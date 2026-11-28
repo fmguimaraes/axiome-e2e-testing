@@ -15,7 +15,8 @@ import { silenceTours } from '../AXI-1904/harness/tours';
  *     vhost `axi-2814`) whose organization AND user databases are the THROWAWAY `E2E_2814_DB`
  *     (default `axiome_axi2814`, a pg_dump/pg_restore clone of the demo database).
  * Every product write goes through the UI or the branch's routes. Every clashing pair of SYSTEM
- * profiles also claims a header token for two fields (A12, still refused), so the combination that
+ * profiles also claims a header token for two fields (refused before A12; since AXI-2815 those ask
+ * instead, but some pairs still carry an override re-point), so the combination that
  * SAVES is two organization profiles this spec creates through the CRUD routes, defining `visit_<run>`
  * with different labels and disjoint header aliases. The only SQL writes (on `E2E_2814_DB` only, all
  * undone in `afterAll` except 2814.7's hold, released through the product): one role admin's Mag4
@@ -341,7 +342,7 @@ test('AXI-2814.4 FR84 FR46 — the Investigator New study and Settings pickers o
   await expect.poll(async () => (await project(projects.study!)).semanticProfileResolutions, { timeout: 30_000 }).toEqual([KEEP_B]);
 });
 
-test('AXI-2814.5 AC77 FR41 — immune_mediated + oncology lists its clashes and stays refused on its header tokens after every choice @SI-014 @SI-010 @SI-030', async ({ page }) => {
+test('AXI-2814.5 AC77 FR41 — immune_mediated + oncology lists its clashes and, keeping oncology, stays refused on its override re-point (amended AXI-2815: header tokens ask, never refuse) @SI-014 @SI-010 @SI-030', async ({ page }) => {
   const pair = ['immune_mediated', 'oncology'];
   const first = await call('POST', `${P}/combination`, { profileIds: pair });
   expect(first.status, JSON.stringify(first.body)).toBe(200);
@@ -353,12 +354,10 @@ test('AXI-2814.5 AC77 FR41 — immune_mediated + oncology lists its clashes and 
   const second = await call('POST', `${P}/combination`, { profileIds: pair, resolutions });
   expect(second.status, JSON.stringify(second.body)).toBe(200);
   expect(second.body.composes).toBe(false);
-  expect(second.body.issues.map((i: any) => `${i.rule}:${i.key}`).sort()).toEqual([
-    'alias-override-repoints-other-profile:group',
-    'alias-token-conflict:biomarker',
-    'alias-token-conflict:expression',
-    'alias-token-conflict:group',
-  ]);
+  // AXI-2815 (ruling 12, FR87): the shared header tokens no longer refuse — they are listed as
+  // columns that will ask; only the override re-pointing oncology's `group` stays refused.
+  expect(second.body.issues.map((i: any) => `${i.rule}:${i.key}`)).toEqual(['alias-override-repoints-other-profile:group']);
+  expect((second.body.askingColumns as { token: string }[]).map((a) => a.token)).toEqual(expect.arrayContaining(['biomarker', 'expression']));
 
   await signIn(page);
   await page.goto(`${BASE_URL}/projects/new`);
@@ -370,8 +369,8 @@ test('AXI-2814.5 AC77 FR41 — immune_mediated + oncology lists its clashes and 
   }
   await expect(page.getByTestId('field-clash-unresolved')).toHaveCount(0);
   const errors = page.getByTestId('semantic-profile-picker-check-errors');
-  await expect(errors).toContainText('biomarker', { timeout: 30_000 });
-  await expect(errors).toContainText('expression');
+  await expect(errors).toContainText('overrides "group" to "disease_group"', { timeout: 30_000 });
+  await expect(errors).not.toContainText('biomarker');
   await expect(page.getByTestId('project-create-submit')).toBeDisabled();
 });
 

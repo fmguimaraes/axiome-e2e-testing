@@ -13,8 +13,9 @@ import { API_BASE_URL } from '../../config/env';
  *     whose organization AND user databases are the THROWAWAY `E2E_2806_DB` (default
  *     `axiome_axi2806`, a clone of A3's `axiome_axi2805`), migrated by the branch at its boot —
  *     the migration `20261128180000_add_project_semantic_profiles` IS the cutover under test.
- * Reads `main` also answers (a one-profile project) must be equal on both stacks; `main` has no
- * `semanticProfileIds`, so that one additive field is the only allowed difference (NFR6).
+ * Reads `main` also answers (a one-profile project) must be equal on both stacks; `main` had no
+ * `semanticProfileIds` before AXI-2806 merged, so that one additive field was the only allowed
+ * difference (NFR6); since the merge both stacks carry it, equal.
  * Writes go to the story stack only. SQL runs only against `E2E_2806_DB`, and every SQL write is
  * an org-profile fixture (no create route before A8) or a rolled-back replay of the migration.
  */
@@ -195,7 +196,9 @@ test.describe('AXI-2806 compose 1..N profiles per project @SI-014 @SI-013 @SI-01
       if (a.status !== 200) continue; // created on the demo after the clone: no reference to compare to.
       const b = await ok(story, 'GET', `/api/v1/projects/${id}`, ws);
       expect(projectFields(b), `project ${id}`).toEqual(projectFields(a.body));
-      expect(a.body).not.toHaveProperty('semanticProfileIds');
+      // Written when `main` predated AXI-2806 (no such field). Since AXI-2806 merged, `main` carries
+      // it too: absent on an older reference, else identical to the story's.
+      if ('semanticProfileIds' in a.body) expect(a.body.semanticProfileIds).toEqual(b.semanticProfileIds);
       expect(b.semanticProfileIds).toEqual([b.semanticProfileId]);
       const [ca, cb] = [await contractOf(ref, id, ws), await contractOf(story, id, ws)];
       expect(JSON.stringify(withoutMappings(cb)), `contract ${id}`).toBe(JSON.stringify(withoutMappings(ca)));
@@ -252,9 +255,11 @@ test.describe('AXI-2806 compose 1..N profiles per project @SI-014 @SI-013 @SI-01
     expect(refused.status).toBe(400);
     expect(String(refused.body.message)).toMatch(/^profile_combination_refused: /);
     const rules = (refused.body.errors as { rule: string; key: string }[]).map((i) => i.rule);
-    expect(rules).toEqual(expect.arrayContaining(['vocabulary-conflict', 'alias-token-conflict']));
-    const tokens = (refused.body.errors as { rule: string; key: string }[]).filter((i) => i.rule === 'alias-token-conflict').map((i) => i.key);
-    expect(tokens).toEqual(expect.arrayContaining(['biomarker', 'expression']));
+    // AXI-2814 (ruling 12): definition differences are field clashes; AXI-2815: shared header
+    // tokens ask instead of refusing — the override re-pointing oncology's `group` still refuses.
+    expect([...new Set(rules)].sort()).toEqual(['alias-override-repoints-other-profile', 'field-clash']);
+    const overrides = (refused.body.errors as { rule: string; key: string }[]).filter((i) => i.rule === 'alias-override-repoints-other-profile').map((i) => i.key);
+    expect(overrides).toEqual(['group']);
     expect({ relation: relationOf(pairProject), mirror: mirrorOf(pairProject), audits: auditsOf(pairProject).length }).toEqual(before);
     // The same combination on create creates no project.
     const name = `${PROJECT_PREFIX} refused ${RUN}`;
@@ -264,7 +269,7 @@ test.describe('AXI-2806 compose 1..N profiles per project @SI-014 @SI-013 @SI-01
     expect(sql(`SELECT count(*) FROM projects WHERE name = ${lit(name)}`)).toEqual(['0']);
   });
 
-  test('AC36, EC6 — 5.2: two different levels registries are refused with levels-conflict, nothing saved', { tag: ['@SI-014'] }, async () => {
+  test('AC36, EC6 — 5.2: two different levels registries are refused as a field clash on the field, nothing saved', { tag: ['@SI-014'] }, async () => {
     insertLevelsProfile();
     const served = await eventually(() => call(story, 'GET', `${P}/${LEVELS_KEY}/resolved`, WS_A), (a) => a.status === 200);
     expect(served.status, JSON.stringify(served.body)).toBe(200);
@@ -273,7 +278,9 @@ test.describe('AXI-2806 compose 1..N profiles per project @SI-014 @SI-013 @SI-01
     const before = relationOf(pairProject);
     const refused = await patchProfile(pairProject, WS_A, { profileIds: ['immune_mediated', LEVELS_KEY] });
     expect(refused.status).toBe(400);
-    expect((refused.body.errors as { rule: string }[]).map((i) => i.rule)).toContain('levels-conflict');
+    // Since AXI-2814 a definition disagreement (levels included) is ONE `field-clash` on the field,
+    // replacing `levels-conflict` (operations.md §7); no choice was sent, so it refuses.
+    expect((refused.body.errors as { rule: string; key: string }[]).map((i) => `${i.rule}:${i.key}`)).toContain('field-clash:disease_group');
     expect(relationOf(pairProject)).toEqual(before);
   });
 

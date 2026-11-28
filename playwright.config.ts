@@ -151,6 +151,8 @@ const AXI_2812_SPEC = /AXI-2802\/AXI-2812-feature-e2e\.spec\.ts$/;
 // organization + user database; SQL on that database only. Run with
 // `BASE_URL=http://localhost:5179 API_BASE_URL=http://localhost:3019 npx playwright test --project=axi-2814-resolve-clashes`.
 const AXI_2814_SPEC = /AXI-2802\/AXI-2814-resolve-clashes\.spec\.ts$/;
+// AXI-2815 (epic AXI-2802, A12) — choosing a column's meaning at link: its own sidecar + worktree Vite.
+const AXI_2815_SPEC = /AXI-2802\/AXI-2815-column-meaning\.spec\.ts$/;
 
 /**
  * Root Playwright configuration (AXI-1261 scaffold).
@@ -222,7 +224,7 @@ export default defineConfig({
         storageState: storageStateFor('admin'),
       },
       dependencies: ['setup'],
-      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC],
+      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC],
     },
     // AXI-1831 — the shadow-run spec is API-only (admin token via
     // `apiRequest.newContext()`, never a `page`/browser `context`): it has no
@@ -385,6 +387,12 @@ export default defineConfig({
     {
       name: 'axi-2814-resolve-clashes',
       testMatch: AXI_2814_SPEC,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    // AXI-2815 (epic AXI-2802, A12) — a column's meaning chosen at link, real browser (see AXI_2815_SPEC above).
+    {
+      name: 'axi-2815-column-meaning',
+      testMatch: AXI_2815_SPEC,
       use: { ...devices['Desktop Chrome'] },
     },
   ],
