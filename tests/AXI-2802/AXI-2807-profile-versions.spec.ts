@@ -417,7 +417,7 @@ test.describe('AXI-2807 profile versions, following the latest, re-match @SI-014
     const strip = (v: unknown): unknown => JSON.parse(JSON.stringify(v, (k, x) => (k === 'pinDrift' ? undefined : x)));
     const qAfter = await questionDataOf(story, DEMO_2411);
     expect(strip(qAfter)).toEqual(strip(qBefore));
-    const drifts = (v: unknown) => JSON.stringify(v).match(/"actualConfigVersion":"[^"]*"/g) ?? [];
+    const drifts = (v: unknown): string[] => JSON.stringify(v).match(/"actualConfigVersion":"[^"]*"/g) ?? [];
     const newDrift = drifts(qAfter).filter((d) => !drifts(qBefore).includes(d));
     for (const d of newDrift) expect(d).toContain(`${SOURCE_PROFILE}@${next}+cid1:`);
     for (const { file, body } of seedFileBackup) fs.writeFileSync(file, body);
