@@ -153,6 +153,9 @@ const AXI_2812_SPEC = /AXI-2802\/AXI-2812-feature-e2e\.spec\.ts$/;
 const AXI_2814_SPEC = /AXI-2802\/AXI-2814-resolve-clashes\.spec\.ts$/;
 // AXI-2815 (epic AXI-2802, A12) — choosing a column's meaning at link: its own sidecar + worktree Vite.
 const AXI_2815_SPEC = /AXI-2802\/AXI-2815-column-meaning\.spec\.ts$/;
+// AXI-2820 (epic AXI-2802, A12) — the investigator surface opens the column-meaning modal in
+// place instead of navigating to the team-only route: its own sidecar + worktree Vite.
+const AXI_2820_SPEC = /AXI-2802\/AXI-2820-investigator-meaning\.spec\.ts$/;
 
 /**
  * Root Playwright configuration (AXI-1261 scaffold).
@@ -224,7 +227,7 @@ export default defineConfig({
         storageState: storageStateFor('admin'),
       },
       dependencies: ['setup'],
-      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC],
+      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC],
     },
     // AXI-1831 — the shadow-run spec is API-only (admin token via
     // `apiRequest.newContext()`, never a `page`/browser `context`): it has no
@@ -393,6 +396,13 @@ export default defineConfig({
     {
       name: 'axi-2815-column-meaning',
       testMatch: AXI_2815_SPEC,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    // AXI-2820 (epic AXI-2802, A12) — investigator in-place column-meaning choice, real browser
+    // (see AXI_2820_SPEC above).
+    {
+      name: 'axi-2820-investigator-meaning',
+      testMatch: AXI_2820_SPEC,
       use: { ...devices['Desktop Chrome'] },
     },
   ],
