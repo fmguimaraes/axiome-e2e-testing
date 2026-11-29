@@ -305,36 +305,61 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
       return `sap-variable-${fieldId}`;
     };
 
-    // Every cell commits immediately (PUT the draft, then the page's own GET reload) — there is
-    // no batched "Save" any more, so each edit below waits for BOTH legs of that round trip
-    // before the next one reads the row's (now server-confirmed) fields, exactly the hazard a
-    // buffered editor didn't have: a Levels edit resaves every OTHER field's CURRENT prop value
-    // unchanged, so a Role edit must be confirmed first or it would be overwritten back.
-    const commitRoundTrip = async (action: () => Promise<void>): Promise<void> => {
-      const saved = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().includes('/draft'), { timeout: 15_000 });
-      const reloaded = page.waitForResponse((r) => r.request().method() === 'GET' && r.url().includes('/sap-draft'), { timeout: 15_000 });
+    // Every cell commits immediately (fires `onSave` with the full fields array built off the
+    // CURRENT `plan` prop, then `await load()` — `useProjectSap.ts`'s `saveSpecification`) — there
+    // is no batched "Save" any more, so a Levels edit resaves every OTHER field's CURRENT role
+    // unchanged, taken from the PAGE's OWN in-memory `plan`, not the server. The Type editor's own
+    // `onChange` (`ProjectSapVariablesCard.tsx`) fires that save and closes the dropdown in the
+    // SAME synchronous handler, NOT after the save settles — so the hazard isn't just "has the
+    // SERVER got the new role yet" (confirming that alone still raced and silently reverted a role:
+    // AXI-2818 round 2), it's "has THIS PAGE's own `plan` state finished reloading from its PUT".
+    // Its "Group" button label is also identical for `grouping_two_levels` and
+    // `grouping_three_plus_levels` (`kindLabelOf` only distinguishes measurement vs. group,
+    // `variablesTable.ts`), so no UI text observes it either. Wait on the PAGE's own PUT+reload-GET
+    // response pair instead (registered right before the action, so it can only catch THIS action's
+    // pair, never a stale one left over from a previous edit — the hazard a looser, after-the-fact
+    // `waitForResponse()` had, and `networkidle` can't tell apart from unrelated background traffic).
+    const commitAndWaitForOwnRoundTrip = async (action: () => Promise<void>): Promise<void> => {
+      const putDone = page.waitForResponse((r) => r.request().method() === 'PUT' && /\/draft(\?|$)/.test(r.url()));
+      const reloadDone = page.waitForResponse((r) => r.request().method() === 'GET' && r.url().includes('/sap-draft'));
       await action();
-      await saved;
-      await reloaded;
+      await putDone;
+      await reloadDone;
     };
 
     const setLevels = async (canonical: string, text: string): Promise<void> => {
       const id = idFor(canonical);
-      await commitRoundTrip(async () => {
+      await commitAndWaitForOwnRoundTrip(async () => {
         const cell = page.getByTestId(`${id}-levels`);
         await cell.click();
         await cell.fill(text);
         await cell.press('Enter');
       });
-      await expect(page.getByTestId(`${id}-levels`)).toHaveText(text.split(',').map((v) => v.trim()).join(', '));
+      const expected = text.split(',').map((v) => v.trim()).join(', ');
+      await expect(page.getByTestId(`${id}-levels`)).toHaveText(expected);
+      // Server-confirm too (not just the optimistic-looking UI text) before the NEXT field's edit
+      // relies on this one having actually landed.
+      await expect(async () => {
+        const draft = await (await investigator.get(`/api/v1/projects/${projectId}/sap-draft`)).body;
+        const fields: Array<{ canonicalField: string; levels?: string[] }> = draft.plan?.dataSpecification?.fields ?? [];
+        const found = fields.find((f) => f.canonicalField === canonical);
+        expect((found?.levels ?? []).join(', ')).toBe(expected);
+      }).toPass({ timeout: 15_000 });
     };
 
     const setThreePlusRole = async (canonical: string): Promise<void> => {
       const id = idFor(canonical);
-      await commitRoundTrip(async () => {
+      await commitAndWaitForOwnRoundTrip(async () => {
         await page.getByTestId(`${id}-type`).click();
         await page.getByTestId(`${id}-fix-role`).selectOption('grouping_three_plus_levels');
       });
+      // Server-confirm too, same reasoning as setLevels above.
+      await expect(async () => {
+        const draft = await (await investigator.get(`/api/v1/projects/${projectId}/sap-draft`)).body;
+        const fields: Array<{ canonicalField: string; semanticRole?: string }> = draft.plan?.dataSpecification?.fields ?? [];
+        const found = fields.find((f) => f.canonicalField === canonical);
+        expect(found?.semanticRole).toBe('grouping_three_plus_levels');
+      }).toPass({ timeout: 15_000 });
     };
 
     // organ_involvement already carries `grouping_two_levels` (the drawer's default for an
