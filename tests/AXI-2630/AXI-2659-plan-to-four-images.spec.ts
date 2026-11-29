@@ -808,6 +808,13 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
       const total = Number((await page.getByTestId('rp-evidence-count').innerText()).match(/of (\d+)/)?.[1] ?? '1');
       let found = false;
       for (let i = 0; i < total; i++) {
+        // AXI-2818 live finding (test-authoring fix, not a product one): a `run_table`/`qc_verdict`
+        // evidence (e.g. "Dunn's post-hoc test") gates its ENTIRE body — the chart included — behind
+        // its own unrelated statistical-table/QC snapshot fetch (`useEvidenceSnapshots`), which
+        // re-fires on every page change and briefly renders a bare "Loading…" in place of
+        // `rp-evidence-chart` altogether. An instantaneous check right after the `Next` click races
+        // that and reads the chart as simply absent. Wait for that outer settle first.
+        await expect(page.getByTestId('rp-evidence')).not.toContainText('Loading…', { timeout: 20_000 });
         const chart = page.getByTestId('rp-evidence-chart').first();
         if (await chart.isVisible().catch(() => false) && (await chart.getByTestId('rp-evidence-chart-missing').count()) === 0) {
           found = true;
