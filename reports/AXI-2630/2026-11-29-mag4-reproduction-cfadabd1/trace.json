@@ -1,0 +1,1065 @@
+{
+  "ending": {
+    "exitCode": 0,
+    "verdict": "ALL VALUES MATCH",
+    "message": "129 values match. Known residual: image-4.MAG4-22 x IgG4-RD RI.rho reads 0.49 against 0.50 on the slide."
+  },
+  "steps": [
+    {
+      "step": "0 inputs",
+      "facts": {
+        "files": [
+          {
+            "key": "T1_LONG",
+            "sha256": "bc98a928ef3bce6a44b8bb2a180e16fb24f20bb72710697dd1ef3169e3f64b36",
+            "rows": 462
+          },
+          {
+            "key": "T2",
+            "sha256": "42fede8a595e05f09589910d5ba91f1602d4a5762c4f834de075d472743e3cbc",
+            "rows": 23
+          }
+        ]
+      }
+    },
+    {
+      "step": "1 project",
+      "facts": {
+        "projectId": "a0982295-ddcd-4fc6-ac10-197fa17e07a2",
+        "name": "AXI-2663 MAG4 reproduction cfadabd1"
+      }
+    },
+    {
+      "step": "2 protocol",
+      "facts": {
+        "title": "MAG4 — IgG4 anti-microbiota references in IgG4-related disease"
+      }
+    },
+    {
+      "step": "3 questions",
+      "facts": {
+        "sapId": "22d71288-44af-4a9a-bf66-0df411835663",
+        "questionIds": {
+          "image-1": "031ece80-32fb-43cd-8a08-665745172298",
+          "image-2": "3abad938-7d67-493b-bf77-be45eae7799a",
+          "image-3": "9b31315b-57f4-410d-a12f-370521ed5f72",
+          "image-4": "b3b2a96c-db69-4d32-9115-93382fd32714"
+        }
+      }
+    },
+    {
+      "step": "4 variables",
+      "facts": {
+        "configVersion": "additions_e2f053a67d654dd181e1f40b5d3709a3+immune_mediated_microbiota@1.0.0~1.0.0+cid1:6d872fd73403b923209c343031b01b60b33a68eb4f222ce725fcc112861be48e",
+        "fieldIds": {
+          "group": "10e7d868-628f-4dc6-a86e-a2ce1836232d",
+          "reference": "51ed2035-9fd0-4044-895c-665ad4ccca3d",
+          "pct": "61a08c6d-301b-437e-b88c-30d50c49cde0",
+          "atteinte_pancreatique": "5e7b6db6-dab7-4abe-b5f1-9fce149cb009",
+          "cluster_selon_acr_eular_2019": "2dd167fb-af50-4b19-b26c-39cfd043b02c",
+          "microbiote_igg4_ent_059": "769d2318-2601-444e-9cc4-580962839dbb",
+          "microbiote_igg4_cer_228": "e5f4d722-908b-4053-bab9-0942507917dc",
+          "microbiote_igg4_mag4_27": "ada56277-0b30-4ac4-96ee-e9ed0012ea59",
+          "microbiote_igg4_mag4_22": "b5e4162d-aece-4314-a297-2ab2df6a59ce",
+          "microbiote_igg4_mag4_13": "9adedbee-6994-4a07-83b5-5c0d62464a0f",
+          "microbiote_igg4_cer_215_et_234": "a9a9e2a2-ecb1-4ab4-b50b-ab9b4ae3b22b",
+          "microbiote_igg4_cer_229": "783464c1-ea45-4136-8edb-5a996fda924c",
+          "igg4_g_l": "9b3933d6-4dab-450c-87ba-7e274f4e41e5",
+          "igg4_rd_ri": "a364505e-3b57-4190-8edf-2ffbc47ed8b1",
+          "igg4_hpf": "69fc43f1-9755-4c90-975e-99a8fb629b44",
+          "eosinophils": "25f9aaf6-b4f2-487a-9b70-6ceb65b2effc",
+          "plasmablasts_cd19_cd38_cd27_mm3": "6611d974-61d0-40ea-9e6e-140d08267b55",
+          "tfh_cxcr5_pd1_cd4": "97b94054-3d73-409f-a105-caf2b4482333"
+        }
+      }
+    },
+    {
+      "step": "5 planning",
+      "facts": {
+        "revision": 10
+      }
+    },
+    {
+      "step": "6 finalise",
+      "facts": {
+        "sapVersionId": "c59d05de-3561-4857-aac1-54e6756eb0a8"
+      }
+    },
+    {
+      "step": "7 column meaning T2",
+      "facts": {
+        "datasetId": "6b91f9dc-30a2-4ab6-9b96-bfbf22373587",
+        "choices": [
+          {
+            "sourceField": "eosinophils",
+            "canonicalField": "cell_count_eosinophils"
+          }
+        ]
+      }
+    },
+    {
+      "step": "7 data",
+      "facts": {
+        "datasetIds": {
+          "T1_LONG": "8b568747-e373-49fc-a4ca-2feccd9493b4",
+          "T2": "6b91f9dc-30a2-4ab6-9b96-bfbf22373587"
+        }
+      }
+    },
+    {
+      "step": "8 run",
+      "facts": {
+        "runIds": {
+          "image-1": "GR-9f8012f2",
+          "image-2": "GR-f8315e27",
+          "image-3": "GR-6906ab2d",
+          "image-4": "GR-e77abe55"
+        },
+        "verdicts": [
+          {
+            "questionId": "031ece80-32fb-43cd-8a08-665745172298",
+            "role": "primary",
+            "position": 1,
+            "alpha": 0.05,
+            "state": "finished",
+            "viewAnalysisId": "236f5975-014c-4c71-ba2c-381749b35aa4",
+            "governedRunId": "GR-9f8012f2",
+            "mainPValue": null,
+            "effectSign": null,
+            "rejected": null,
+            "verdict": "withheld",
+            "descriptiveOnly": false,
+            "withheldReason": "stratified_main_result"
+          },
+          {
+            "questionId": "3abad938-7d67-493b-bf77-be45eae7799a",
+            "role": "secondary",
+            "position": 2,
+            "alpha": 0.05,
+            "state": "finished",
+            "viewAnalysisId": "d72f8bf9-be58-4634-8b90-e87215bae7ec",
+            "governedRunId": "GR-f8315e27",
+            "mainPValue": null,
+            "effectSign": null,
+            "rejected": null,
+            "reusedSource": "source_no_access",
+            "verdict": "failed_to_run",
+            "descriptiveOnly": false
+          },
+          {
+            "questionId": "9b31315b-57f4-410d-a12f-370521ed5f72",
+            "role": "secondary",
+            "position": 3,
+            "alpha": 0.05,
+            "state": "finished",
+            "viewAnalysisId": "a2e2ac14-4df8-4718-94b2-8336132c2636",
+            "governedRunId": "GR-6906ab2d",
+            "mainPValue": null,
+            "effectSign": null,
+            "rejected": null,
+            "reusedSource": "source_no_access",
+            "verdict": "failed_to_run",
+            "descriptiveOnly": false
+          },
+          {
+            "questionId": "b3b2a96c-db69-4d32-9115-93382fd32714",
+            "role": "exploratory",
+            "position": 4,
+            "alpha": 0.05,
+            "state": "finished",
+            "viewAnalysisId": "2dde1996-8f67-4e06-81de-074dfe5633fa",
+            "governedRunId": "GR-e77abe55",
+            "mainPValue": null,
+            "effectSign": null,
+            "rejected": null,
+            "reusedSource": "source_no_access",
+            "verdict": "failed_to_run",
+            "descriptiveOnly": false
+          }
+        ]
+      }
+    },
+    {
+      "step": "9 results image-1",
+      "facts": {
+        "verdictStates": [
+          "unbound"
+        ],
+        "results": [
+          {
+            "ruleRunId": "bfa73c1b-bc5f-4db7-837c-359372ec946c",
+            "operationId": "stats.kruskal_wallis",
+            "hasChart": true,
+            "method": "Kruskal-Wallis test",
+            "dataHash": "sha256:2da87eb48b126c770128ddd4db0929534bb915644abf18cdbcccfc3abe90f8d3",
+            "ruleVersion": "STAT-KRUSKAL-WALLIS v3"
+          },
+          {
+            "ruleRunId": "36cab5a5-69cd-41c3-8f14-12831d0253a8",
+            "operationId": "stats.dunn_posthoc",
+            "hasChart": true,
+            "method": "Dunn's post-hoc test",
+            "dataHash": "sha256:2da87eb48b126c770128ddd4db0929534bb915644abf18cdbcccfc3abe90f8d3",
+            "ruleVersion": "STAT-DUNN-POSTHOC v2"
+          }
+        ]
+      }
+    },
+    {
+      "step": "9 results image-2",
+      "facts": {
+        "verdictStates": [
+          "unbound"
+        ],
+        "results": [
+          {
+            "ruleRunId": "8f7e869d-63ad-4935-80aa-c12ad16b8cf2",
+            "operationId": "stats.kruskal_wallis",
+            "hasChart": true,
+            "method": "Kruskal-Wallis test",
+            "dataHash": "sha256:1ced7aab84387f8f63ed31ae91ceab7354b857f49b8bd224dba2caab961bfe19",
+            "ruleVersion": "STAT-KRUSKAL-WALLIS v3"
+          },
+          {
+            "ruleRunId": "fe1f86da-8db7-4651-bc39-cedebc6e60f8",
+            "operationId": "stats.dunn_posthoc",
+            "hasChart": true,
+            "method": "Dunn's post-hoc test",
+            "dataHash": "sha256:1ced7aab84387f8f63ed31ae91ceab7354b857f49b8bd224dba2caab961bfe19",
+            "ruleVersion": "STAT-DUNN-POSTHOC v2"
+          }
+        ]
+      }
+    },
+    {
+      "step": "9 results image-3",
+      "facts": {
+        "verdictStates": [
+          "unbound"
+        ],
+        "results": [
+          {
+            "ruleRunId": "ad5efa9b-bed9-44e9-9f42-0e6da3c658dc",
+            "operationId": "stats.mann_whitney_u",
+            "hasChart": true,
+            "method": "Mann-Whitney U test",
+            "dataHash": "sha256:1ced7aab84387f8f63ed31ae91ceab7354b857f49b8bd224dba2caab961bfe19",
+            "ruleVersion": "STAT-MANN-WHITNEY-U v3"
+          }
+        ]
+      }
+    },
+    {
+      "step": "9 results image-4",
+      "facts": {
+        "verdictStates": [
+          "unbound"
+        ],
+        "results": [
+          {
+            "ruleRunId": "e10a4f74-8c39-403b-af18-83be7af5e0fd",
+            "operationId": "stats.correlation_matrix",
+            "hasChart": true,
+            "method": "Correlation matrix",
+            "dataHash": "sha256:1ced7aab84387f8f63ed31ae91ceab7354b857f49b8bd224dba2caab961bfe19",
+            "ruleVersion": "STAT-CORRELATION-MATRIX v2"
+          }
+        ]
+      }
+    }
+  ],
+  "comparison": {
+    "verdict": "all-match",
+    "results": [
+      {
+        "id": "image-1.operation",
+        "expected": "stats.dunn_posthoc",
+        "actual": "stats.dunn_posthoc",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.figure",
+        "expected": "true",
+        "actual": "true",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.ENT 059.IgG4-RD-vs-HD.adjusted-p",
+        "expected": "0.0217 (platform), rounding to 0.022 (reference)",
+        "actual": "0.021726630476149797",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.ENT 059.IgG4-RD-vs-HD.adjustment-method",
+        "expected": "holm",
+        "actual": "holm",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.ENT 059.IgG4-RD-vs-HD.n-HD",
+        "expected": "10",
+        "actual": "10",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.ENT 059.IgG4-RD-vs-HD.n-IgG4-RD",
+        "expected": "26",
+        "actual": "26",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.ENT 059.IgG4-RD-vs-SD.adjusted-p",
+        "expected": "0.0217 (platform), rounding to 0.022 (reference)",
+        "actual": "0.021726630476149797",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.ENT 059.IgG4-RD-vs-SD.adjustment-method",
+        "expected": "holm",
+        "actual": "holm",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.ENT 059.IgG4-RD-vs-SD.n-SD",
+        "expected": "10",
+        "actual": "10",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.ENT 059.IgG4-RD-vs-SD.n-IgG4-RD",
+        "expected": "26",
+        "actual": "26",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.CER 229.IgG4-RD-vs-HD.adjusted-p",
+        "expected": "0.0378 (platform), rounding to 0.038 (reference)",
+        "actual": "0.03780401963507184",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.CER 229.IgG4-RD-vs-HD.adjustment-method",
+        "expected": "holm",
+        "actual": "holm",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.CER 229.IgG4-RD-vs-HD.n-HD",
+        "expected": "10",
+        "actual": "10",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.CER 229.IgG4-RD-vs-HD.n-IgG4-RD",
+        "expected": "26",
+        "actual": "26",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.CER 229.IgG4-RD-vs-SD.adjusted-p",
+        "expected": "0.0378 (platform), rounding to 0.038 (reference)",
+        "actual": "0.03780401963507184",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.CER 229.IgG4-RD-vs-SD.adjustment-method",
+        "expected": "holm",
+        "actual": "holm",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.CER 229.IgG4-RD-vs-SD.n-SD",
+        "expected": "10",
+        "actual": "10",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.CER 229.IgG4-RD-vs-SD.n-IgG4-RD",
+        "expected": "26",
+        "actual": "26",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.CER 215 et 234.IgG4-RD-vs-HD.adjusted-p",
+        "expected": "0.437 (platform)",
+        "actual": "0.4372083002732873",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.CER 215 et 234.IgG4-RD-vs-HD.adjustment-method",
+        "expected": "holm",
+        "actual": "holm",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.CER 215 et 234.IgG4-RD-vs-HD.n-HD",
+        "expected": "10",
+        "actual": "10",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.CER 215 et 234.IgG4-RD-vs-HD.n-IgG4-RD",
+        "expected": "26",
+        "actual": "26",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.CER 215 et 234.IgG4-RD-vs-HD.not-significant",
+        "expected": "true",
+        "actual": "true",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.CER 215 et 234.IgG4-RD-vs-SD.adjusted-p",
+        "expected": "0.325 (platform)",
+        "actual": "0.3246047657716078",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.CER 215 et 234.IgG4-RD-vs-SD.adjustment-method",
+        "expected": "holm",
+        "actual": "holm",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.CER 215 et 234.IgG4-RD-vs-SD.n-SD",
+        "expected": "10",
+        "actual": "10",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.CER 215 et 234.IgG4-RD-vs-SD.n-IgG4-RD",
+        "expected": "26",
+        "actual": "26",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.CER 215 et 234.IgG4-RD-vs-SD.not-significant",
+        "expected": "true",
+        "actual": "true",
+        "outcome": "match"
+      },
+      {
+        "id": "image-2.operation",
+        "expected": "stats.kruskal_wallis",
+        "actual": "stats.kruskal_wallis",
+        "outcome": "match"
+      },
+      {
+        "id": "image-2.figure",
+        "expected": "true",
+        "actual": "true",
+        "outcome": "match"
+      },
+      {
+        "id": "image-2.n",
+        "expected": "23",
+        "actual": "23",
+        "outcome": "match"
+      },
+      {
+        "id": "image-2.groups",
+        "expected": "4",
+        "actual": "4",
+        "outcome": "match"
+      },
+      {
+        "id": "image-2.H",
+        "expected": "4.871 (platform)",
+        "actual": "4.870814836377756",
+        "outcome": "match"
+      },
+      {
+        "id": "image-2.p",
+        "expected": "0.1815 (platform), rounding to 0.182 (reference)",
+        "actual": "0.18150483448969706",
+        "outcome": "match"
+      },
+      {
+        "id": "image-3.operation",
+        "expected": "stats.mann_whitney_u",
+        "actual": "stats.mann_whitney_u",
+        "outcome": "match"
+      },
+      {
+        "id": "image-3.figure",
+        "expected": "true",
+        "actual": "true",
+        "outcome": "match"
+      },
+      {
+        "id": "image-3.n-absent",
+        "expected": "9",
+        "actual": "9",
+        "outcome": "match"
+      },
+      {
+        "id": "image-3.n-present",
+        "expected": "14",
+        "actual": "14",
+        "outcome": "match"
+      },
+      {
+        "id": "image-3.U",
+        "expected": "77.5 (platform)",
+        "actual": "77.5",
+        "outcome": "match"
+      },
+      {
+        "id": "image-3.p",
+        "expected": "0.3705 (platform), rounding to 0.371 (reference)",
+        "actual": "0.37051184565070394",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.operation",
+        "expected": "stats.correlation_matrix",
+        "actual": "stats.correlation_matrix",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.figure",
+        "expected": "true",
+        "actual": "true",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.method",
+        "expected": "spearman",
+        "actual": "spearman",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.family-scope",
+        "expected": "per_reference",
+        "actual": "per_reference",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.cells",
+        "expected": "42",
+        "actual": "42",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER228 x sIgG4.rho",
+        "expected": "0.59",
+        "actual": "0.59",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER228 x sIgG4.star",
+        "expected": "star (q < 0.05)",
+        "actual": "star (q = 0.011149097627387718)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER228 x IgG4-RD RI.rho",
+        "expected": "0.58",
+        "actual": "0.58",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER228 x IgG4-RD RI.star",
+        "expected": "star (q < 0.05)",
+        "actual": "star (q = 0.011149097627387718)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER228 x IgG4+/HPF.rho",
+        "expected": "0.53",
+        "actual": "0.53",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER228 x IgG4+/HPF.star",
+        "expected": "star (q < 0.05)",
+        "actual": "star (q = 0.019647656746707903)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER228 x Eosinophils.rho",
+        "expected": "0.23",
+        "actual": "0.23",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER228 x Eosinophils.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.40676512700504014)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER228 x Plasmablasts.rho",
+        "expected": "0.17",
+        "actual": "0.17",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER228 x Plasmablasts.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.45402436101288696)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER228 x TFH.rho",
+        "expected": "0.33",
+        "actual": "0.33",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER228 x TFH.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.1915551251965436)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-27 x sIgG4.rho",
+        "expected": "0.32",
+        "actual": "0.32",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-27 x sIgG4.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.26521290449973356)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-27 x IgG4-RD RI.rho",
+        "expected": "0.42",
+        "actual": "0.42",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-27 x IgG4-RD RI.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.13641361440841074)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-27 x IgG4+/HPF.rho",
+        "expected": "0.66",
+        "actual": "0.66",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-27 x IgG4+/HPF.star",
+        "expected": "star (q < 0.05)",
+        "actual": "star (q = 0.0033860887708800575)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-27 x Eosinophils.rho",
+        "expected": "0.21",
+        "actual": "0.21",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-27 x Eosinophils.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.4517668075045667)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-27 x Plasmablasts.rho",
+        "expected": "0.17",
+        "actual": "0.17",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-27 x Plasmablasts.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.4574770276215944)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-27 x TFH.rho",
+        "expected": "0.24",
+        "actual": "0.24",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-27 x TFH.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.42308660864421427)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-22 x sIgG4.rho",
+        "expected": "0.68",
+        "actual": "0.68",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-22 x sIgG4.star",
+        "expected": "star (q < 0.05)",
+        "actual": "star (q = 0.001874952285592132)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-22 x IgG4-RD RI.rho",
+        "expected": "0.50",
+        "actual": "0.49",
+        "outcome": "known-residual"
+      },
+      {
+        "id": "image-4.MAG4-22 x IgG4-RD RI.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.05517440741510771)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-22 x IgG4+/HPF.rho",
+        "expected": "0.25",
+        "actual": "0.25",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-22 x IgG4+/HPF.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.30931069086821966)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-22 x Eosinophils.rho",
+        "expected": "0.35",
+        "actual": "0.35",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-22 x Eosinophils.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.2493762551202777)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-22 x Plasmablasts.rho",
+        "expected": "0.23",
+        "actual": "0.23",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-22 x Plasmablasts.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.313347333132429)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-22 x TFH.rho",
+        "expected": "0.28",
+        "actual": "0.28",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-22 x TFH.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.30931069086821966)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-13 x sIgG4.rho",
+        "expected": "0.36",
+        "actual": "0.36",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-13 x sIgG4.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.13211173396211162)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-13 x IgG4-RD RI.rho",
+        "expected": "0.38",
+        "actual": "0.38",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-13 x IgG4-RD RI.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.13211173396211162)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-13 x IgG4+/HPF.rho",
+        "expected": "0.47",
+        "actual": "0.47",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-13 x IgG4+/HPF.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.13211173396211162)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-13 x Eosinophils.rho",
+        "expected": "0.29",
+        "actual": "0.29",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-13 x Eosinophils.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.24856250502258445)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-13 x Plasmablasts.rho",
+        "expected": "0.25",
+        "actual": "0.25",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-13 x Plasmablasts.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.2705631402262356)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-13 x TFH.rho",
+        "expected": "0.41",
+        "actual": "0.41",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.MAG4-13 x TFH.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.13211173396211162)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER215+234 x sIgG4.rho",
+        "expected": "0.80",
+        "actual": "0.80",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER215+234 x sIgG4.star",
+        "expected": "star (q < 0.05)",
+        "actual": "star (q = 0.000025882511107668867)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER215+234 x IgG4-RD RI.rho",
+        "expected": "0.61",
+        "actual": "0.61",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER215+234 x IgG4-RD RI.star",
+        "expected": "star (q < 0.05)",
+        "actual": "star (q = 0.0064326066415827336)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER215+234 x IgG4+/HPF.rho",
+        "expected": "0.30",
+        "actual": "0.30",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER215+234 x IgG4+/HPF.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.16225571581325918)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER215+234 x Eosinophils.rho",
+        "expected": "0.56",
+        "actual": "0.56",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER215+234 x Eosinophils.star",
+        "expected": "star (q < 0.05)",
+        "actual": "star (q = 0.021683506490113785)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER215+234 x Plasmablasts.rho",
+        "expected": "0.45",
+        "actual": "0.45",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER215+234 x Plasmablasts.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.05159991449117145)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER215+234 x TFH.rho",
+        "expected": "0.49",
+        "actual": "0.49",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER215+234 x TFH.star",
+        "expected": "star (q < 0.05)",
+        "actual": "star (q = 0.03163387212894037)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER229 x sIgG4.rho",
+        "expected": "0.63",
+        "actual": "0.63",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER229 x sIgG4.star",
+        "expected": "star (q < 0.05)",
+        "actual": "star (q = 0.0038711424854442353)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER229 x IgG4-RD RI.rho",
+        "expected": "0.63",
+        "actual": "0.63",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER229 x IgG4-RD RI.star",
+        "expected": "star (q < 0.05)",
+        "actual": "star (q = 0.0038711424854442353)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER229 x IgG4+/HPF.rho",
+        "expected": "0.37",
+        "actual": "0.37",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER229 x IgG4+/HPF.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.1706465259281645)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER229 x Eosinophils.rho",
+        "expected": "0.34",
+        "actual": "0.34",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER229 x Eosinophils.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.2056088722565158)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER229 x Plasmablasts.rho",
+        "expected": "0.25",
+        "actual": "0.25",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER229 x Plasmablasts.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.32467576827148276)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER229 x TFH.rho",
+        "expected": "0.10",
+        "actual": "0.10",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.CER229 x TFH.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.6690506468846463)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.ENT059 x sIgG4.rho",
+        "expected": "0.78",
+        "actual": "0.78",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.ENT059 x sIgG4.star",
+        "expected": "star (q < 0.05)",
+        "actual": "star (q = 0.00006658412220715134)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.ENT059 x IgG4-RD RI.rho",
+        "expected": "0.53",
+        "actual": "0.53",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.ENT059 x IgG4-RD RI.star",
+        "expected": "star (q < 0.05)",
+        "actual": "star (q = 0.01811117334559813)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.ENT059 x IgG4+/HPF.rho",
+        "expected": "0.34",
+        "actual": "0.34",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.ENT059 x IgG4+/HPF.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.11283239534677374)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.ENT059 x Eosinophils.rho",
+        "expected": "0.55",
+        "actual": "0.55",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.ENT059 x Eosinophils.star",
+        "expected": "star (q < 0.05)",
+        "actual": "star (q = 0.01811117334559813)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.ENT059 x Plasmablasts.rho",
+        "expected": "0.55",
+        "actual": "0.55",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.ENT059 x Plasmablasts.star",
+        "expected": "star (q < 0.05)",
+        "actual": "star (q = 0.01811117334559813)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.ENT059 x TFH.rho",
+        "expected": "0.43",
+        "actual": "0.43",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.ENT059 x TFH.star",
+        "expected": "no star (q >= 0.05)",
+        "actual": "no star (q = 0.054126428095911464)",
+        "outcome": "match"
+      },
+      {
+        "id": "image-4.stars",
+        "expected": "15",
+        "actual": "15",
+        "outcome": "match"
+      }
+    ],
+    "firstMismatch": null,
+    "knownResiduals": [
+      {
+        "id": "image-4.MAG4-22 x IgG4-RD RI.rho",
+        "expected": "0.50",
+        "actual": "0.49",
+        "outcome": "known-residual"
+      }
+    ]
+  }
+}

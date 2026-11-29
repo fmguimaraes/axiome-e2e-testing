@@ -11,9 +11,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { excerpt, type HandoverClient } from '../../AXI-2598/harness/http';
 import { pollUntil, PollTimeoutError } from '../../AXI-2598/harness/poll';
-import { declarationWithFieldAliases, declaredFieldAliases } from '../harness/declared-field-aliases';
 import {
-  csvFacts, extensionFieldsOf, presetProblems, questionBody, sha256Hex, specificationBody,
+  csvFacts, extensionFieldsOf, presetProblems, projectVariableChangesOf, questionBody, sha256Hex, specificationBody,
   type CsvFacts, type FileKey, type NewModelPreset, type PresetFile, type PresetQuestion,
 } from '../harness/new-model-preset';
 import type { ImageKey, ServedPage, ServedPages } from './read-results';
@@ -131,20 +130,29 @@ export async function addQuestions(p: Procedure): Promise<void> {
   p.trace.record('3 questions', { sapId: p.sapId, questionIds: Object.fromEntries(p.questionIdByKey) });
 }
 
-async function addExtensionFields(p: Procedure): Promise<string[]> {
-  const fields = extensionFieldsOf(p.preset).map((f) => `project.${p.projectId}.${f.key}`);
-  const packs = [{ registry_id: `canonical_fields.project.${p.projectId}.v1`, fields }];
-  const url = `/api/v1/semantic-profiles/projects/${p.projectId}/extensions`;
-  expectStatus(await p.actors.provisioner.post(url, { packs }), '4 profile extension', [201]);
-  return fields;
+/**
+ * AXI-2816 (epic AXI-2802 — FR72, OQ-10/OQ-12, ruling 1): the retired `.../extensions` route
+ * (410 since AXI-2811) is never called. The project selects only the frozen system profile
+ * "immune_mediated_microbiota" (no editable organization profile), so these fields go through
+ * the OQ-12 additions-profile route, which creates the organization's additions profile once,
+ * writes the fields as its first version and adds it to the project's selection in one call.
+ */
+async function addProjectVariables(p: Procedure): Promise<string[]> {
+  const changes = projectVariableChangesOf(p.preset);
+  if (changes.length === 0) return [];
+  const url = `/api/v1/semantic-profiles/projects/${p.projectId}/variables/additions-profile`;
+  const saved = expectStatus(await p.actors.provisioner.post(url, { changes }), '4 project variables', [201]);
+  expectValue('4 project variables', 'added field count', changes.length, (saved?.added ?? []).length);
+  expectValue('4 project variables', 'added to selection', true, saved?.addedToSelection);
+  return changes.map((c) => c.field);
 }
 
-/** The live pin, read AFTER the extension: adding a field changes the registry hash. */
-async function liveConfigVersion(p: Procedure, extensionFields: string[]): Promise<string> {
+/** The live pin, read AFTER the project variables are added: that changes the registry hash. */
+async function liveConfigVersion(p: Procedure, projectFields: string[]): Promise<string> {
   const res = await p.actors.investigator.get(`${projectPath(p)}/semantic-contract`);
   const contract = expectStatus(res, '4 semantic contract', [200]);
   const known = new Set<string>(contract?.canonicalFields ?? []);
-  for (const field of extensionFields) expectValue('4 semantic contract', `field ${field} present`, true, known.has(field));
+  for (const field of projectFields) expectValue('4 semantic contract', `field ${field} present`, true, known.has(field));
   return String(contract?.profile?.configVersion);
 }
 
@@ -161,11 +169,11 @@ async function readStandardFields(p: Procedure, configVersion: string): Promise<
 
 /** Step 4: variables and the semantic profile. */
 export async function declareVariables(p: Procedure): Promise<void> {
-  const extensionFields = await addExtensionFields(p);
-  const configVersion = await liveConfigVersion(p, extensionFields);
+  const projectFields = await addProjectVariables(p);
+  const configVersion = await liveConfigVersion(p, projectFields);
   await readStandardFields(p, configVersion);
   const { title, studyPopulation } = p.preset.plan;
-  const dataSpecification = specificationBody(p.preset, p.projectId, configVersion);
+  const dataSpecification = specificationBody(p.preset, configVersion);
   const body = { basedOnRevision: p.revision, title, studyPopulation, dataSpecification };
   const saved = expectStatus(await p.actors.investigator.put(`${sapPath(p)}/draft`, body), '4 variables', [200]);
   p.revision = Number(saved.revision);
@@ -248,34 +256,40 @@ async function addDataFile(p: Procedure, file: PresetFile): Promise<string> {
   return datasetId;
 }
 
-const declarationPath = (datasetId: string) => `/api/v1/discovery/datasets/${datasetId}/semantic-declaration`;
-
-/** Only the provisioning identity may declare: without that right the run cannot continue. */
-function stopWhenForbidden(res: Res, step: string): void {
-  if (res.status !== 403) return;
-  const needed = 'the provisioning identity needs governs_analysis_parameters and no Investigator membership';
-  throw new StopRun(EXIT_BLOCKED, `${step}: refused with HTTP 403, ${needed}: ${excerpt(res.body, 300)}`);
-}
-
 /**
- * AXI-2665 (FR76, AC57): names the column of each extension field the file carries. The PUT replaces
- * the whole declaration and a reference file can serve several projects, so the current one is read
- * first and every other member and term is kept.
+ * AXI-2816 (epic AXI-2802; matching.md §9): the AXI-2665 per-dataset semantic-declaration step
+ * (`PUT discovery/datasets/:id/semantic-declaration`) that used to name each extension field's
+ * column is no longer needed. Since AXI-2811 a project variable is a plain, aliased field of the
+ * organization profile — `addProjectVariables` already gave it the column header as its alias
+ * (`projectVariableChangesOf`), so normal header matching (matching.md §3, pass 1) resolves it at
+ * link time like any other field, through the normal `project_field_mappings` row. That row is
+ * what `question-data.resolver.ts#outcomeOf` (and `waitForQuestionData` below) actually read.
+ *
+ * A NEW consequence of that, not present under the retired extension model (which never carried
+ * aliases, matching.md §9): the project now composes TWO profiles (the frozen system profile plus
+ * the organization's additions profile, OQ-12), and a header whose normalized alias is a SUBSTRING
+ * token shared with an existing generic platform field (AXI-2815, matching.md §3 — e.g. "eosinophils"
+ * matches both the base profile's generic "cell_count" and this preset's own "cell_count_eosinophils")
+ * comes back `ambiguous`, never silently picked. `resolveAmbiguousColumns` answers the chooser with
+ * this preset's OWN field for every such column (`PUT projects/:id/datasets/:datasetId/column-meanings`,
+ * FR89/FR90) — never the generic platform candidate.
  */
-export async function declareFileFields(p: Procedure, file: PresetFile, datasetId: string): Promise<void> {
-  const aliases = declaredFieldAliases(p.preset, p.projectId, file.key);
-  if (aliases.length === 0) return;
-  const step = `7 declaration ${file.key}`;
-  const read = await p.actors.provisioner.get(declarationPath(datasetId));
-  stopWhenForbidden(read, step);
-  const current = expectStatus(read, step, [200])?.declaration ?? null;
-  const declaration = declarationWithFieldAliases(current, aliases);
-  const sent = await p.actors.provisioner.put(declarationPath(datasetId), { declaration });
-  stopWhenForbidden(sent, step);
-  const record = expectStatus(sent, step, [200])?.record;
-  const held = new Set<string>((record?.declaration?.aliases ?? []).map((a: any) => `${a.term}=${a.column}`));
-  for (const a of aliases) expectValue(step, `alias ${a.term} held`, true, held.has(`${a.term}=${a.column}`));
-  p.trace.record(step, { datasetId, revision: record?.revision, aliases });
+async function resolveAmbiguousColumns(p: Procedure, file: PresetFile, datasetId: string): Promise<void> {
+  const wanted = new Set(extensionFieldsOf(p.preset).map((f) => f.key));
+  const step = `7 column meaning ${file.key}`;
+  await p.actors.provisioner.post(`/api/v1/semantic-profiles/projects/${p.projectId}/normalize`);
+  const read = await p.actors.investigator.get(`${projectPath(p)}/datasets/${datasetId}/field-mappings`);
+  const rows: any[] = expectStatus(read, step, [200]) ?? [];
+  const ambiguous = rows.filter((r) => r.status === 'ambiguous');
+  if (ambiguous.length === 0) return;
+  const choices = ambiguous.map((r) => {
+    const candidate = (r.candidates ?? []).find((c: any) => wanted.has(c.field));
+    if (!candidate) throw new StopRun(EXIT_MISMATCH, `${step}: no candidate of this preset's own fields among ${excerpt(r.candidates, 300)}`);
+    return { sourceField: r.sourceField, canonicalField: candidate.field };
+  });
+  const sent = await p.actors.investigator.put(`${projectPath(p)}/datasets/${datasetId}/column-meanings`, { choices });
+  expectStatus(sent, step, [200]);
+  p.trace.record(step, { datasetId, choices });
 }
 
 const unresolved = (body: any): any[] => (body?.questions ?? []).filter((q: any) => q?.resolution?.kind !== 'resolved');
@@ -307,11 +321,11 @@ async function waitForQuestionData(p: Procedure): Promise<void> {
   }
 }
 
-/** Step 7: the two reference files, unchanged, their declared fields, then per-question data readiness. */
+/** Step 7: the two reference files, unchanged, their ambiguous columns chosen, then readiness. */
 export async function addData(p: Procedure): Promise<void> {
   const datasetIds: Record<string, string> = {};
   for (const file of p.preset.files) datasetIds[file.key] = await addDataFile(p, file);
-  for (const file of p.preset.files) await declareFileFields(p, file, datasetIds[file.key]);
+  for (const file of p.preset.files) await resolveAmbiguousColumns(p, file, datasetIds[file.key]);
   await waitForQuestionData(p);
   p.trace.record('7 data', { datasetIds });
 }

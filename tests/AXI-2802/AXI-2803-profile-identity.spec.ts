@@ -186,7 +186,18 @@ test.describe('AXI-2803 profile identity, baseline and legacy conversion @SI-014
     }
   });
 
-  test('AC7 — 4.5: a converted profile can be extended (no "has no manifest" refusal)', { tag: ['@SI-014'] }, async () => {
+  // AXI-2816: AXI-2811 retired `POST .../extensions` (410 `project_extension_retired`
+  // unconditionally — see AXI-2638's spec). This scenario's true intent was never "this one
+  // route" — it was "a converted profile (one that used to lack a manifest) can still have a
+  // project-scoped field added to it, and the contract picks it up with the current identity
+  // format". AC7's replacement capability is the organization-profile variables route (FR72,
+  // OQ-12): `POST .../variables/additions-profile` creates the organization's additions profile
+  // WITH this field and selects it onto the project in one call — the same single-POST shape the
+  // old extensions call had. There is no "has no manifest" refusal to assert the absence of any
+  // more (that was the extensions path's own legacy defect); what the replacement must still
+  // prove is that a freshly converted profile's project is extensible at all, and that the result
+  // is visible on the contract under the current identity format.
+  test('AC7 — 4.5: a converted profile can still gain a project-scoped variable, via the organization-profile route (AXI-2811 replacement)', { tag: ['@SI-014'] }, async () => {
     const res = await story.api.post(`${story.base}/api/v1/projects`, {
       headers: { 'X-Workspace-Id': WS_IO },
       data: { name: `E2E AXI-2803 extension ${Date.now()}`, workspaceId: WS_IO, semanticProfileIds: ['immunology'] },
@@ -194,17 +205,28 @@ test.describe('AXI-2803 profile identity, baseline and legacy conversion @SI-014
     expect(res.status(), await res.text()).toBe(201);
     const projectId: string = (await res.json()).id;
     createdProjects.push(projectId);
-    const field = `project.${projectId}.e2e_titer`;
-    const ext = await story.api.post(`${story.base}/api/v1/semantic-profiles/projects/${projectId}/extensions`, {
+    const field = 'e2e_titer';
+    const additions = await story.api.post(`${story.base}/api/v1/semantic-profiles/projects/${projectId}/variables/additions-profile`, {
       headers: { 'X-Workspace-Id': WS_IO },
-      data: { packs: [{ registry_id: `canonical_fields.project.${projectId}.v1`, fields: [field] }] },
+      data: { changes: [{ action: 'add', field, label: 'E2E Titer' }] },
     });
-    const body = await ext.text();
-    expect(ext.status(), body).toBe(201);
-    expect(body).not.toContain('has no manifest');
-    expect(JSON.parse(body).configVersion).toMatch(CURRENT_IDENTITY);
+    const body = await additions.text();
+    expect(additions.status(), body).toBe(201);
+    const parsed = JSON.parse(body);
+    expect(parsed.added).toContain(field);
+    // `additionsProfileCreated` is false, not a defect, once this organization already has an
+    // additions profile from an earlier project in the same org (OQ-12: created once PER
+    // ORGANIZATION, reused after); what this scenario needs is that the field is added and
+    // selected onto THIS project, which `addedToSelection` and the contract read below confirm.
+    expect(parsed.addedToSelection).toBe(true);
     const contract = await get(story, `/api/v1/projects/${projectId}/semantic-contract`, WS_IO);
     expect(contract.canonicalFields).toContain(field);
+    // The project now composes TWO profiles (its base `immunology`, pinned `1.0.0~2.0.0`, plus
+    // the new org additions profile), so the identity is the composite `additions_<hash>+
+    // immunology@1.0.0~2.0.0+cid1:<hash>` shape, not the single-profile CURRENT_IDENTITY regex —
+    // still built on the current `cid1:` hash format, never the legacy `sha256:` one.
+    expect(contract.profile.configVersion).toContain('immunology@1.0.0~2.0.0');
+    expect(contract.profile.configVersion).toMatch(/\+cid1:[0-9a-f]{64}$/);
   });
 
   test('AC13, AC5 — 4.6: link-time and normalise rows carry one identity format and match as before', { tag: ['@SI-014', '@SI-013'] }, async () => {

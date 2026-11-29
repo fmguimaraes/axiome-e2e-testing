@@ -40,9 +40,16 @@ import { silenceTours } from '../AXI-1904/harness/tours';
  * permanently-empty-options "groups" choice used to block forever.
  *
  * E2E CONTRACT: real w5val stack (BASE_URL :5174, API_BASE_URL :3001), no stub/double anywhere
- * in this file. Two identities: the PROVISIONING identity (project creation + the one semantic-
- * profile-extension admin call, both outside Investigator rights — AXI-2322) and the INVESTIGATOR
+ * in this file. Two identities: the PROVISIONING identity (project creation + the one project-
+ * variables admin call, both outside Investigator rights — AXI-2322) and the INVESTIGATOR
  * identity, who does every other step, in the browser.
+ *
+ * AXI-2816 (epic AXI-2802 — FR72, OQ-10/OQ-12, ruling 1): the retired `.../extensions` route
+ * (410 since AXI-2811) is never called. The nine extension-sourced fields go through the OQ-12
+ * additions-profile route instead (`POST semantic-profiles/projects/:projectId/variables/
+ * additions-profile`), which writes each as a PLAIN organization-profile key — never the retired
+ * extension's `project.<projectId>.<key>` namespace — with its alias set to the exact CSV column
+ * header, exactly as `tests/AXI-2630/reproduction/procedure.ts#addProjectVariables` does.
  */
 
 const WS = process.env.HANDOVER_WORKSPACE_ID ?? '';
@@ -60,13 +67,21 @@ async function shot(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: path.join(SCREEN_DIR, `${String(shotN).padStart(2, '0')}-${name}.png`), fullPage: true }).catch(() => {});
 }
 
-// The nine project-extension fields the preset's T2 file needs (AXI-2648's nine-field pack) —
-// `canonicalFieldSource: 'extension'` rows of fixtures/handover/mag4-new-model-preset.json.
-const EXTENSION_FIELDS = [
-  'igg4_coating_ent_059', 'igg4_coating_cer_228', 'igg4_coating_mag4_27', 'igg4_coating_mag4_22',
-  'igg4_coating_mag4_13', 'igg4_coating_cer_215_et_234', 'igg4_coating_cer_229',
-  'cell_count_eosinophils', 'cell_count_plasmablasts',
+// The nine extension-sourced fields the preset's T2 file needs (AXI-2648's nine-field pack) —
+// `canonicalFieldSource: 'extension'` rows of fixtures/handover/mag4-new-model-preset.json, with
+// each row's own `label` and its CSV column header (`name`, the AXI-2816 additions-profile alias).
+const EXTENSION_FIELDS: ReadonlyArray<{ key: string; label: string; alias: string }> = [
+  { key: 'igg4_coating_ent_059', label: 'IgG4 anti-microbiota reference ENT-059', alias: 'microbiote_igg4_ent_059' },
+  { key: 'igg4_coating_cer_228', label: 'IgG4 anti-microbiota reference CER-228', alias: 'microbiote_igg4_cer_228' },
+  { key: 'igg4_coating_mag4_27', label: 'IgG4 anti-microbiota reference MAG4-27', alias: 'microbiote_igg4_mag4_27' },
+  { key: 'igg4_coating_mag4_22', label: 'IgG4 anti-microbiota reference MAG4-22', alias: 'microbiote_igg4_mag4_22' },
+  { key: 'igg4_coating_mag4_13', label: 'IgG4 anti-microbiota reference MAG4-13', alias: 'microbiote_igg4_mag4_13' },
+  { key: 'igg4_coating_cer_215_et_234', label: 'IgG4 anti-microbiota reference CER-215 and 234', alias: 'microbiote_igg4_cer_215_et_234' },
+  { key: 'igg4_coating_cer_229', label: 'IgG4 anti-microbiota reference CER-229', alias: 'microbiote_igg4_cer_229' },
+  { key: 'cell_count_eosinophils', label: 'Eosinophils', alias: 'eosinophils' },
+  { key: 'cell_count_plasmablasts', label: 'Plasmablasts (CD19+ CD38+ CD27+)', alias: 'plasmablasts_cd19_cd38_cd27_mm3' },
 ];
+const EXTENSION_FIELD_KEYS = EXTENSION_FIELDS.map((f) => f.key);
 
 // Every canonical field the four questions below bind, platform + extension — declared as
 // variables through the real "Add from standard fields" drawer (never a manual/API shortcut).
@@ -172,15 +187,20 @@ test.afterAll(async () => {
 });
 
 test.describe('AXI-2659 plan to four images @SI-042', () => {
-  test('AXI-2659.0 provisioning: a new project, the project extension pack (admin-only, outside Investigator rights)', async () => {
+  test('AXI-2659.0 provisioning: a new project, the project variables pack (admin-only, outside Investigator rights)', async () => {
     const create = await provisioner.post('/api/v1/projects', { name: `E2E AXI-2659 ${Date.now()}`, workspaceId: WS, semanticProfileIds: [PROFILE_ID] });
     expect(create.status, JSON.stringify(create.body)).toBe(201);
     projectId = String(create.body.id);
 
-    const registry_id = `canonical_fields.project.${projectId}.v1`;
-    const fields = EXTENSION_FIELDS.map((f) => `project.${projectId}.${f}`);
-    const ext = await provisioner.post(`/api/v1/semantic-profiles/projects/${projectId}/extensions`, { packs: [{ registry_id, fields }] });
-    expect(ext.status, JSON.stringify(ext.body)).toBe(201);
+    // AXI-2816: the retired `.../extensions` route (410 since AXI-2811) is never called — these
+    // nine fields are added as plain organization-profile variables through the OQ-12
+    // additions-profile route instead, one `add` change per field.
+    const changes = EXTENSION_FIELDS.map((f) => ({ action: 'add', field: f.key, label: f.label, role: null, aliases: [f.alias] }));
+    const url = `/api/v1/semantic-profiles/projects/${projectId}/variables/additions-profile`;
+    const saved = await provisioner.post(url, { changes });
+    expect(saved.status, JSON.stringify(saved.body)).toBe(201);
+    expect(saved.body?.added?.length, JSON.stringify(saved.body)).toBe(changes.length);
+    expect(saved.body?.addedToSelection, JSON.stringify(saved.body)).toBe(true);
 
     const read = await investigator.get(`/api/v1/projects/${projectId}`);
     expect(read.status, 'the Investigator can read the provisioned project').toBe(200);
@@ -229,7 +249,7 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
     await page.getByTestId('sap-variables-add-standard').click();
     await expect(page.getByTestId('sap-standard-fields-drawer')).toBeVisible({ timeout: 15_000 });
 
-    const wanted = [...PLATFORM_FIELDS, ...EXTENSION_FIELDS.map((f) => `project.${projectId}.${f}`)];
+    const wanted = [...PLATFORM_FIELDS, ...EXTENSION_FIELD_KEYS];
     for (const canonical of wanted) {
       const box = page.getByTestId(`sap-standard-field-${canonical}-check`);
       await expect(box).toBeVisible({ timeout: 15_000 });
@@ -245,14 +265,11 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
 
     // Read the fieldIds the server assigned (never guessed): a plain state READ, not a second
     // way of declaring anything — the declaration itself happened entirely through the drawer
-    // above. `canonicalField` on an extension field comes back fully qualified
-    // (`project.<id>.<key>`); indexed here by its short key so QUESTIONS can name fields plainly.
+    // above. AXI-2816: an extension-sourced field's `canonicalField` is now the PLAIN
+    // organization-profile key (no `project.<id>.` namespace), same as a platform field's.
     const draft = await (await investigator.get(`/api/v1/projects/${projectId}/sap-draft`)).body;
-    const prefix = `project.${projectId}.`;
     for (const f of draft.plan?.dataSpecification?.fields ?? []) {
-      const canonical = String(f.canonicalField ?? '');
-      const short = canonical.startsWith(prefix) ? canonical.slice(prefix.length) : canonical;
-      fieldIdByCanonical.set(short, String(f.fieldId));
+      fieldIdByCanonical.set(String(f.canonicalField ?? ''), String(f.fieldId));
     }
     expect(fieldIdByCanonical.size, JSON.stringify(draft.plan?.dataSpecification?.fields)).toBe(wanted.length);
   });

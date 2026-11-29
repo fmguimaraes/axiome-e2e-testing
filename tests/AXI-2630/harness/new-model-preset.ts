@@ -22,14 +22,16 @@
  * the live code (file:line cited below), fixed here:
  *
  * 1. `profilePin` is NOT a fixture literal. `SemanticProfilesService.configVersionOf`
- *    (`semantic-profiles.service.ts:436-439`) computes `<profileId>@<version>+sha256:<hash>`
- *    for a pack-based profile, and CC18 (`cc18-spec-canonical-field.ts:29`) requires
- *    `field.profilePin === profile.configVersion` BYTE-FOR-BYTE. A fixture can never predict
- *    that hash (it depends on what extension packs, if any, are on the project when it is
- *    read), so `PresetField` no longer carries a `profilePin` at all — `specificationBody` now
- *    takes the LIVE `configVersion` (read by the caller off the project's resolved semantic
- *    contract, AFTER any extension below) as an argument and stamps it everywhere, refusing to
- *    build without the `+sha256:` form (`assertLiveConfigVersion`).
+ *    (`semantic-profiles.service.ts:943-945`, `formatProfileIdentity`,
+ *    `profile-identity.ts:141-144`) computes `<profileId>@<version>+cid1:<hash>` (or
+ *    `<a>+<b>@<v1>~<v2>+cid1:<hash>` for a composed selection, `profile-composition.ts:92-98`),
+ *    and CC18 (`cc18-spec-canonical-field.ts:29`) requires `field.profilePin ===
+ *    profile.configVersion` BYTE-FOR-BYTE. A fixture can never predict that hash (it depends on
+ *    what the project's organization profile carries when it is read), so `PresetField` no
+ *    longer carries a `profilePin` at all — `specificationBody` now takes the LIVE
+ *    `configVersion` (read by the caller off the project's resolved semantic contract, AFTER any
+ *    variable write below) as an argument and stamps it everywhere, refusing to build without the
+ *    `+cid1:` form (`assertLiveConfigVersion`).
  *
  * 2. `question-data.resolver.ts#outcomeOf` (`:98-106`) matches a dataset's `ProjectFieldMapping`
  *    rows on `canonicalField` ALONE, within one dataset. T2 declared 7 coating columns and 2
@@ -37,13 +39,15 @@
  *    have produced `matches.length > 1` → `matched_twice` for every one of those 9 columns,
  *    which makes every question touching them `kind: 'none'`. Each of those 9 columns now
  *    declares `canonicalFieldSource: 'extension'` with its own distinct LOCAL key; provisioning
- *    adds them via AXI-2638 `POST semantic-profiles/projects/:projectId/extensions`
- *    (`mapping:confirm_binding`, `semantic-profiles.controller.ts:170-190`) BEFORE reading the
- *    live `configVersion` (an extension changes the registry hash, L3) and namespaces each key
- *    `project.<projectId>.<key>` (`semantic-profile-extension.ts:33` `projectFieldNamespace`) —
- *    `specificationBody` does that namespacing; `extensionFieldsOf`/`provisioningPlan` state the
- *    ordering so a caller cannot read the config version too early. `duplicateCanonicalFieldProblems`
- *    is the static mirror of `matched_twice`.
+ *    adds them as plain variables of the organization's additions profile (AXI-2816, OQ-12,
+ *    `POST semantic-profiles/projects/:projectId/variables/additions-profile`,
+ *    `semantic_profile:edit_org_variables`) BEFORE reading the live `configVersion` (adding the
+ *    additions profile to the project's selection changes the registry hash, L3). The retired
+ *    AXI-2638 extension route (`.../extensions`, 410 since AXI-2811) is never called; no key is
+ *    namespaced `project.<projectId>.<key>` any more — `projectVariableChangesOf` sends each as a
+ *    PLAIN key with its CSV column header as an alias, so normal header matching resolves it
+ *    (matching.md §3, §9). `duplicateCanonicalFieldProblems` is the static mirror of
+ *    `matched_twice`.
  *
  * 3. `neededFieldsOf` (`question-data.resolver.ts:89-96`) adds EVERY `required` field to EVERY
  *    question's needed set, regardless of that question's own file. With all 18 fields marked
@@ -52,6 +56,12 @@
  *    genuinely needed by every question (each question already names its own fields through its
  *    bindings), so every field is now `required: false`; `questionFileCohesionProblems` is the
  *    static mirror that would catch a future field wrongly marked required across files.
+ *
+ * AXI-2816 (epic AXI-2802 — FR75, ruling 1): the AXI-2630/AXI-2811 defect-2 fix above minted a
+ * project-extension revision; AXI-2811 retired that write (410 `project_extension_retired`). This
+ * module now provisions the same 9 local keys through the project's organization "additions"
+ * profile instead (`project-extension.md §8`, `matching.md §9`) — see `projectVariableChangesOf`,
+ * `provisioningPlan` and `specificationBody` below.
  *
  * Owner flag carried into the story report: a WIDE file whose columns all share one platform
  * canonical field (T2's 9 repeated-measure columns here) needs a per-column PROJECT EXTENSION
@@ -417,27 +427,51 @@ function questionFileCohesionProblems(preset: NewModelPreset): string[] {
 }
 
 /**
- * The local extension keys this preset needs the project to already carry before its
- * specification can be posted — the ordered input to AXI-2638's
- * `POST semantic-profiles/projects/:projectId/extensions` (`mapping:confirm_binding`,
- * `semantic-profiles.controller.ts:170-190`). Grouped per file only for readability; the real
- * call posts one pack naming every key at once (`buildCumulativeExtensionPack`).
+ * AXI-2816: the local keys this preset needs the project's organization profile to already carry
+ * before its specification can be posted — the ordered input to `projectVariableChangesOf`
+ * (`POST semantic-profiles/projects/:projectId/variables/additions-profile`,
+ * `semantic_profile:edit_org_variables`). Grouped per file only for readability; the real call
+ * posts every field at once (`MAX_VARIABLE_CHANGES`, `variable-changes.ts`). `name` is the exact
+ * CSV column header (also the alias this field is added with, so header matching resolves it).
  */
 export interface ExtensionFieldSpec {
   key: string;
   label: string;
+  name: string;
   file: FileKey;
 }
 
 export function extensionFieldsOf(preset: NewModelPreset): ExtensionFieldSpec[] {
   return preset.dataSpecification.fields
     .filter((f) => f.canonicalFieldSource === 'extension')
-    .map((f) => ({ key: f.canonicalField, label: f.label, file: f.file }));
+    .map((f) => ({ key: f.canonicalField, label: f.label, name: f.name, file: f.file }));
+}
+
+/** One `add` change of `ChangeProjectVariablesDto#changes` (axiome-back, `variable-changes.ts`). */
+export interface ProjectVariableAdd {
+  action: 'add';
+  field: string;
+  label: string;
+  role: null;
+  aliases: string[];
+}
+
+/**
+ * AXI-2816 (epic AXI-2802 — FR72, OQ-10/OQ-12; `project-extension.md §8`). The body of
+ * `POST semantic-profiles/projects/:projectId/variables/additions-profile`: one `add` change per
+ * extension-sourced field, writing a PLAIN organization-profile key — never the retired
+ * extension's `project.<projectId>.<key>` namespace. Its alias is the exact CSV column header
+ * (the field's own `name`), so normal header matching (`NormalizationService#normalize` pass 1,
+ * `matching.md §3`) resolves it at link time; no per-dataset semantic declaration is needed for a
+ * field added this way (`matching.md §9`).
+ */
+export function projectVariableChangesOf(preset: NewModelPreset): ProjectVariableAdd[] {
+  return extensionFieldsOf(preset).map((f) => ({ action: 'add', field: f.key, label: f.label, role: null, aliases: [f.name] }));
 }
 
 export type ProvisioningStepKind =
   | 'link_project_profile'
-  | 'add_extension'
+  | 'add_project_variables'
   | 'link_files_confirm_mappings'
   | 'read_live_config_version'
   | 'post_specification'
@@ -450,9 +484,10 @@ export interface ProvisioningStep {
 
 /**
  * The ordered provisioning sequence this preset requires (data only — no live call is made
- * here). Pins the ONE ordering fact the review named: an extension is added (if any) BEFORE the
- * live `configVersion` is read, because adding it changes the registry hash (L3,
- * `resolveForProject` / `addProfileExtension`, `semantic-profiles.service.ts:79-217`).
+ * here). Pins the ONE ordering fact the review named: the organization's additions profile is
+ * created/extended (if any field needs it) BEFORE the live `configVersion` is read, because
+ * adding it to the project's selection changes the registry hash (L3, `resolveForProject` /
+ * `ProjectVariablesService#createAdditions`, `project-variables.service.ts`).
  */
 export function provisioningPlan(preset: NewModelPreset): ProvisioningStep[] {
   const extensions = extensionFieldsOf(preset);
@@ -461,51 +496,47 @@ export function provisioningPlan(preset: NewModelPreset): ProvisioningStep[] {
   ];
   if (extensions.length > 0) {
     steps.push({
-      kind: 'add_extension',
-      detail: `POST semantic-profiles/projects/:projectId/extensions with ${extensions.length} field(s): ${extensions
+      kind: 'add_project_variables',
+      detail: `POST semantic-profiles/projects/:projectId/variables/additions-profile with ${extensions.length} field(s): ${extensions
         .map((e) => e.key)
         .join(', ')}`,
     });
   }
   steps.push(
     { kind: 'link_files_confirm_mappings', detail: 'link T1_LONG and T2, confirm one matched mapping row per canonical field per file' },
-    { kind: 'read_live_config_version', detail: "read configVersion off the live semantic contract (resolveSemanticContract), AFTER any extension above (L3)" },
-    { kind: 'post_specification', detail: 'specificationBody(preset, projectId, liveConfigVersion)' },
+    { kind: 'read_live_config_version', detail: "read configVersion off the live semantic contract (resolveSemanticContract), AFTER any variable write above (L3)" },
+    { kind: 'post_specification', detail: 'specificationBody(preset, liveConfigVersion)' },
     { kind: 'post_questions', detail: 'questionBody per question, bindings resolved to server fieldIds' },
   );
   return steps;
 }
 
-/** A live `configVersion` must carry the manifest-profile's registry hash (`configVersionOf`,
- *  `semantic-profiles.service.ts:436-439`) — refuses a stale/bare pin that CC18 would also refuse. */
+/** A live `configVersion` must carry the resolved profile's content identity (`configVersionOf`,
+ *  `semantic-profiles.service.ts:943-945`, `formatProfileIdentity`) — refuses a stale/bare pin
+ *  that CC18 would also refuse. Since AXI-2803 the suffix is `+cid1:<hash>`, single or composed. */
 function assertLiveConfigVersion(configVersion: string): void {
-  if (!/\+sha256:[0-9a-f]+$/.test(configVersion)) {
+  if (!/\+cid1:[0-9a-f]+$/.test(configVersion)) {
     throw new Error(
-      `specificationBody requires a live configVersion with a "+sha256:" suffix (configVersionOf, ` +
-        `semantic-profiles.service.ts:436-439); got "${configVersion}"`,
+      `specificationBody requires a live configVersion with a "+cid1:" suffix (configVersionOf, ` +
+        `semantic-profiles.service.ts:943-945); got "${configVersion}"`,
     );
   }
 }
 
 /**
  * The v2 draft `dataSpecification` body for this preset, built against a LIVE `configVersion`
- * (read by the caller AFTER provisioning any extension, per `provisioningPlan`) and a `projectId`
- * to namespace extension fields under (`project.<projectId>.<key>`,
- * `semantic-profile-extension.ts#projectFieldNamespace`). Throws on a configVersion with no
- * `+sha256:` suffix — never silently builds a body CC18 would refuse anyway.
+ * (read by the caller AFTER provisioning any project variable, per `provisioningPlan`). AXI-2816:
+ * `canonicalField` is sent exactly as declared — never namespaced — because the new write target
+ * (the organization's additions profile) stores a plain key. Throws on a configVersion with no
+ * `+cid1:` suffix — never silently builds a body CC18 would refuse anyway.
  */
 export type ProvisionedSpecField = Omit<PresetField, 'file' | 'canonicalFieldSource'> & { profilePin: string };
 
-export function specificationBody(
-  preset: NewModelPreset,
-  projectId: string,
-  liveConfigVersion: string,
-): { fields: ProvisionedSpecField[] } {
+export function specificationBody(preset: NewModelPreset, liveConfigVersion: string): { fields: ProvisionedSpecField[] } {
   assertLiveConfigVersion(liveConfigVersion);
   return {
-    fields: preset.dataSpecification.fields.map(({ file: _file, canonicalFieldSource, canonicalField, ...rest }) => ({
+    fields: preset.dataSpecification.fields.map(({ file: _file, canonicalFieldSource: _source, ...rest }) => ({
       ...rest,
-      canonicalField: canonicalFieldSource === 'extension' ? `project.${projectId}.${canonicalField}` : canonicalField,
       profilePin: liveConfigVersion,
     })),
   };
