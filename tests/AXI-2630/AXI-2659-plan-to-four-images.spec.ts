@@ -102,10 +102,41 @@ interface QuestionPlan {
   text: string;
   role: 'primary' | 'secondary' | 'exploratory';
   templateId: 'T1' | 'T2' | 'T5';
-  // slot -> canonicalField short names (as declared above) to bind. 'select-all' means use the
-  // multi-slot's own "Select all" control rather than naming fields one by one.
-  slots: Array<{ slot: string; fields: string[] | 'select-all' }>;
+  // slot -> canonicalField short names (as declared above) to bind.
+  slots: Array<{ slot: string; fields: string[] }>;
 }
+
+// AXI-2821 (filed under AXI-2733) — read directly, never copied by hand, so this spec's Q4
+// binding and the reproduction harness's own preset-driven binding
+// (tests/AXI-2630/harness/new-model-preset.ts, tests/AXI-2630/reproduction/procedure.ts) can
+// never drift apart. Each preset field's `name` is the dataset column alias; `canonicalField`
+// is the short name `fieldIdByCanonical` is keyed by (test 6 reads it off the SAME draft plan
+// dataSpecification this preset's own fields were declared from).
+interface PresetDataField { name: string; canonicalField: string }
+interface PresetQuestionBinding { slot: string; field: string }
+interface PresetQuestion { key: string; bindings: PresetQuestionBinding[] }
+interface Preset { dataSpecification: { fields: PresetDataField[] }; questions: PresetQuestion[] }
+
+const PRESET_PATH = path.resolve(process.cwd(), 'fixtures/handover/mag4-new-model-preset.json');
+const PRESET = JSON.parse(fs.readFileSync(PRESET_PATH, 'utf8')) as Preset;
+
+const presetCanonicalFieldOf = (alias: string): string => {
+  const field = PRESET.dataSpecification.fields.find((f) => f.name === alias);
+  if (!field) throw new Error(`${PRESET_PATH}: no dataSpecification field named "${alias}"`);
+  return field.canonicalField;
+};
+
+/** Every canonical field the preset itself binds a question's slot to — the reproduction
+ *  harness's own "every question resolves to one dataset" rule (procedure.ts:308) depends on
+ *  this list never including a field outside that question's one dataset; reading it from here
+ *  rather than naming it by hand keeps that true automatically. */
+const presetSlotFields = (presetQuestionKey: string, slot: string): string[] => {
+  const q = PRESET.questions.find((p) => p.key === presetQuestionKey);
+  if (!q) throw new Error(`${PRESET_PATH}: no question "${presetQuestionKey}"`);
+  const fields = q.bindings.filter((b) => b.slot === slot).map((b) => presetCanonicalFieldOf(b.field));
+  if (fields.length === 0) throw new Error(`${PRESET_PATH}: question "${presetQuestionKey}" binds no field to slot "${slot}"`);
+  return fields;
+};
 
 const QUESTIONS: QuestionPlan[] = [
   {
@@ -129,7 +160,17 @@ const QUESTIONS: QuestionPlan[] = [
   {
     key: 'Q4', role: 'exploratory', templateId: 'T5',
     text: 'How does each IgG4 anti-microbiota reference correlate with the clinical and biological variables?',
-    slots: [{ slot: 'references', fields: 'select-all' }, { slot: 'y', fields: 'select-all' }],
+    // AXI-2821 (filed under AXI-2733): clicking the UI's own "Select all" picks every project-wide
+    // candidate chip the template's match() offers at plan time, not only the ones that share
+    // this question's dataset — once real datasets are linked, those candidates can span more
+    // than one, which a question bound to exactly one dataset can never resolve; it is then left
+    // `not_launched` forever with no visible refusal. Bind EXACTLY the fields the preset's own
+    // "image-4" question names for these two slots instead — every one of them is file "T2", the
+    // same dataset Q2/Q3 already bind to, so Q4 resolves to one dataset like every other question.
+    slots: [
+      { slot: 'references', fields: presetSlotFields('image-4', 'references') },
+      { slot: 'y', fields: presetSlotFields('image-4', 'y') },
+    ],
   },
 ];
 
@@ -408,18 +449,18 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
         const block = page.getByTestId(`pq-input-${binding.slot}`);
         await expect(block).toBeVisible({ timeout: 15_000 });
         // `match()` (per-template candidate resolution) runs after the workflow is chosen; the
-        // slot's chips/Select-all populate once it resolves — never clicked before they exist.
+        // slot's chips populate once it resolves — never clicked before they exist. Every slot
+        // is bound by naming its exact fields (never the UI's own "Select all"): AXI-2821 (filed
+        // under AXI-2733) — "Select all" grabs every project-wide candidate the template offers,
+        // not only the ones sharing this question's dataset, which can leave a question
+        // unresolvable and silently `not_launched` with no visible refusal.
         await expect(block.locator('[data-testid^="pq-chip-"]')).not.toHaveCount(0, { timeout: 20_000 });
-        if (binding.fields === 'select-all') {
-          await block.getByRole('button', { name: 'Select all' }).click();
-        } else {
-          for (const canonical of binding.fields) {
-            const fieldId = fieldIdByCanonical.get(canonical);
-            expect(fieldId, `no fieldId read for canonical field "${canonical}"`).toBeTruthy();
-            const chip = page.getByTestId(`pq-chip-${binding.slot}-${fieldId}`);
-            await expect(chip).toBeVisible({ timeout: 15_000 });
-            await chip.click();
-          }
+        for (const canonical of binding.fields) {
+          const fieldId = fieldIdByCanonical.get(canonical);
+          expect(fieldId, `no fieldId read for canonical field "${canonical}"`).toBeTruthy();
+          const chip = page.getByTestId(`pq-chip-${binding.slot}-${fieldId}`);
+          await expect(chip).toBeVisible({ timeout: 15_000 });
+          await chip.click();
         }
       }
 
