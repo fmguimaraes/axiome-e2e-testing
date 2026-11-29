@@ -162,7 +162,12 @@ test.describe('AXI-2647 ADR-002 acceptance @SI-042 @SI-010 @SI-065', () => {
 
     const contract = await (await investigator.api.get(apiUrl(`/api/v1/projects/${projectId}/semantic-contract`))).json();
     const configVersion = contract.profile.configVersion as string;
-    expect(configVersion).toMatch(/\+sha256:/);
+    // AXI-2803 (epic AXI-2802 A1) replaced the legacy `+sha256:<hash>` identity suffix with the
+    // content-identity format `+cid1:<64 hex>` (`formatProfileIdentity`/`CONTENT_IDENTITY_SCHEME`,
+    // organization-service `profile-identity.ts`). The live contract now always mints `+cid1:`;
+    // this re-derives the assertion to the current format without widening it (still anchored to
+    // a 64-hex-char identity suffix on the profile's configVersion).
+    expect(configVersion).toMatch(/\+cid1:[0-9a-f]{64}$/);
 
     const draft0 = await (await investigator.api.post(apiUrl(`/api/v1/projects/${projectId}/saps/draft`), { data: { planSchemaVersion: 2 } })).json();
     sapId = draft0.sapId;

@@ -117,7 +117,7 @@ test.afterAll(async () => {
 
 test.describe('AXI-2803 profile identity, baseline and legacy conversion @SI-014', () => {
   test('AC69, AC60, FR1 — 4.1: the profile list is unchanged; the three converted profiles read 2.0.0', { tag: ['@SI-014'] }, async () => {
-    const [a, b] = await Promise.all([get<any[]>(ref, '/api/v1/semantic-profiles'), get<any[]>(story, '/api/v1/semantic-profiles')]);
+    const [a, b] = await Promise.all([get<any[]>(ref, '/api/v1/semantic-profiles', WS_IO), get<any[]>(story, '/api/v1/semantic-profiles', WS_IO)]);
     expect(b.map((p) => p.id)).toEqual(LIST_ORDER);
     expect(b.map((p) => [p.id, p.displayName ?? p.display_name])).toEqual(a.map((p) => [p.id, p.displayName ?? p.display_name]));
     for (const p of b) expect(p.version, p.id).toBe(CONVERTED.includes(p.id) ? '2.0.0' : '1.0.0');
@@ -125,7 +125,7 @@ test.describe('AXI-2803 profile identity, baseline and legacy conversion @SI-014
 
   test('AC1, AC2, AC3 — 4.2: converted profiles resolve to the same content; only immunology gains template roles', { tag: ['@SI-014'] }, async () => {
     for (const id of [...CONVERTED, 'immune_mediated', 'immune_mediated_microbiota']) {
-      const [a, b] = await Promise.all([get(ref, `/api/v1/semantic-profiles/${id}/resolved`), get(story, `/api/v1/semantic-profiles/${id}/resolved`)]);
+      const [a, b] = await Promise.all([get(ref, `/api/v1/semantic-profiles/${id}/resolved`, WS_IO), get(story, `/api/v1/semantic-profiles/${id}/resolved`, WS_IO)]);
       for (const section of ['canonicalFields', 'vocabulary', 'filters', 'chartPresets', 'matchingRules']) {
         expect(b[section], `${id}.${section}`).toEqual(a[section]);
       }

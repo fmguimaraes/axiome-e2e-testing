@@ -86,7 +86,11 @@ test.describe('AXI-2673 opening-templates/match tolerates a draft stub question 
 
     const contract = await (await investigator.api.get(apiUrl(`/api/v1/projects/${projectId}/semantic-contract`))).json();
     const configVersion = contract.profile.configVersion as string;
-    expect(configVersion).toMatch(/\+sha256:/);
+    // AXI-2803 (epic AXI-2802 A1) replaced the legacy `+sha256:<hash>` identity suffix with the
+    // content-identity format `+cid1:<64 hex>` (`formatProfileIdentity`/`CONTENT_IDENTITY_SCHEME`,
+    // organization-service `profile-identity.ts`); re-derived to the current format, same as
+    // AXI-2647-adr002-acceptance.spec.ts:165 (AXI-2817).
+    expect(configVersion).toMatch(/\+cid1:[0-9a-f]{64}$/);
 
     const draft0 = await (await investigator.api.post(apiUrl(`/api/v1/projects/${projectId}/saps/draft`), { data: { planSchemaVersion: 2 } })).json();
     const sapId = draft0.sapId;
