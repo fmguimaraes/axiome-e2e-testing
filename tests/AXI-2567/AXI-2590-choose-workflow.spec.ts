@@ -6,6 +6,10 @@ import { PlanQuestionWorld } from './harness/plan-question-world';
  * AXI-2590 (epic AXI-2567 — FR63, FR64, FR67): Plan a question, "1 · Workflow" (reference qp1).
  * Scenarios: `axiome-docs/manual-e2e/AXI-2567-Plan-Before-Data.md` § AXI-2590 (2.1, 2.2).
  *
+ * AXI-2823 (owner ruling 2026-11-29, AC1–AC3): scenario .3 is rewritten — a chosen workflow's
+ * candidates are SUGGESTED, never pre-selected on the person's behalf; see
+ * `axiome-docs/manual-e2e/AXI-2567-Plan-Before-Data.md` § AXI-2823 (2.1).
+ *
  * E2E CONTRACT — sign-in, a throwaway workspace + project, membership and the INVESTIGATOR
  * role's permissions are REAL (demo gateway). The SAP routes are an in-memory DOUBLE
  * (`harness/plan-question-stub.ts`): the shared stack serves `main`, which has neither the
@@ -69,15 +73,19 @@ test.describe('AXI-2590 plan a question — choose a workflow @SI-030 @SI-066 @S
     await expect(page.getByTestId('pq-section-workflow')).toContainText('No workflow matches this search.');
   });
 
-  test('AXI-2590.3 FR64 FR65 choosing a workflow collapses the list, pre-selects variables and draws the workflow', async ({ page }) => {
+  test('AXI-2590.3 FR64 FR65 choosing a workflow collapses the list, SUGGESTS variables (never pre-selects) and draws the workflow', async ({ page }) => {
     const stub = new PlanQuestionStub(w.projectId, w.investigator.userId);
     await w.open(page, stub);
     await page.getByTestId('pq-workflow-card-T1').click();
     await expect(page.getByTestId('pq-workflow-chosen')).toContainText('Compare two groups');
     await expect(page.getByTestId('pq-workflow-chosen')).toContainText('Mann-Whitney U test · v0.4 · validated');
-    await expect(page.getByTestId('pq-chip-groupingColumn-field-arm')).toHaveAttribute('data-selected', 'true');
-    await expect(page.getByTestId('pq-chip-groupingColumn-field-arm')).toContainText('pre-selected');
-    await expect(page.getByTestId('pq-levels-groupingColumn')).toHaveText('Compares A with B · levels declared on the variable');
+    // AXI-2823 (AC1): the candidate is marked "Suggested" but NOT selected — the person's own
+    // click is what adds it, never the workflow choice itself.
+    const chip = page.getByTestId('pq-chip-groupingColumn-field-arm');
+    await expect(chip).toHaveAttribute('data-selected', 'false');
+    await expect(chip).toHaveAttribute('data-suggested', 'true');
+    await expect(chip).toContainText('Suggested');
+    await expect(page.getByTestId('pq-levels-groupingColumn')).toHaveCount(0);
     const panel = page.getByTestId('pq-panel');
     await expect(panel).toContainText('Selected workflow');
     await expect(panel).toContainText('Validator PASS');
@@ -85,7 +93,24 @@ test.describe('AXI-2590 plan a question — choose a workflow @SI-030 @SI-066 @S
     await expect(panel).toContainText('Default chart: Boxplot');
     await expect(page.getByTestId('template-flow-graph')).toHaveAttribute('data-compact', 'true');
     await expect(page.getByTestId('template-flow-graph')).toHaveAttribute('data-read-only', 'true');
-    await expect(page.getByTestId('template-graph-binding-groupingColumn')).toContainText('Treatment arm');
     await expect(page.getByTestId('pq-workflow-change')).toBeVisible();
+
+    // AC2/AC3: clicking the suggested chip ADDS it (never a complement); "Use suggested" gets the
+    // same single candidate for a single-field slot; the levels line now reads from the pick.
+    await chip.click();
+    await expect(chip).toHaveAttribute('data-selected', 'true');
+    await expect(page.getByTestId('pq-levels-groupingColumn')).toHaveText('Compares A with B · levels declared on the variable');
+    await expect(page.getByTestId('template-graph-binding-groupingColumn')).toContainText('Treatment arm');
+    await chip.click();
+    await expect(chip).toHaveAttribute('data-selected', 'false');
+    await expect(page.getByTestId('pq-use-suggested-groupingColumn')).toBeVisible();
+    await page.getByTestId('pq-use-suggested-groupingColumn').click();
+    await expect(chip).toHaveAttribute('data-selected', 'true');
+
+    // AC5: with the suggested chip toggled back off, Save stays closed on this input — the
+    // suggestion alone never counts as "filled".
+    await chip.click();
+    await expect(page.getByTestId('pq-save')).toBeDisabled();
+    await expect(page.getByTestId('pq-first-missing')).toContainText('Choose groups defined by.');
   });
 });

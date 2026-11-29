@@ -12,6 +12,10 @@ import { apiUrl } from '../../config/env';
  * Scenario doc: `axiome-docs/manual-e2e/AXI-2433-Structured-Statistical-
  * Analysis-Plan.md` § AXI-2557.
  *
+ * AXI-2823 (owner ruling 2026-11-29, AC6): the shared pre-selection is now a SUGGESTION, never an
+ * auto-selection — this spec was updated to confirm each suggestion through "Use suggested"
+ * before asserting the pre-2823 "non-zero N of M, Run enabled" behaviour this rule reverses.
+ *
  * Isolation: same project/dataset as the sibling AXI-2297/AXI-2301 specs
  * (synthetic Tableau 2 reproduction project 22585add — never the live demo
  * project), selecting the EXISTING SEEDED `STAT-CORRELATION-MATRIX` system
@@ -214,13 +218,29 @@ test.describe('AXI-2557 - shared pre-selection + unique chip labels on the Run r
     await api?.dispose();
   });
 
-  test('AXI-2557.1 - opening the rule pre-selects References and Variables (non-zero N of M), no duplicate visible labels, Run enabled without a click', async ({ page }) => {
+  // AXI-2823 (owner ruling 2026-11-29, AC6 — "same rule everywhere, now") supersedes what this
+  // test originally pinned: the shared pre-selection is a SUGGESTION, never an auto-selection —
+  // the chip count starts at 0 and Run stays disabled until the person confirms it (here, via
+  // the shared "Use suggested" action), never "without a click".
+  test('AXI-2557.1 - opening the rule SUGGESTS References and Variables (0 of M until confirmed), no duplicate visible labels, Run enabled only after confirming', async ({ page }) => {
     await openCorrelationMatrixConfig(page);
 
     const referenceCount = parseCount(await chipCountText(page, 'referenceColumns'));
     const variableCount = parseCount(await chipCountText(page, 'variableColumns'));
-    expect(referenceCount.selected, 'referenceColumns pre-selected count').toBeGreaterThan(0);
-    expect(variableCount.selected, 'variableColumns pre-selected count').toBeGreaterThan(0);
+    expect(referenceCount.selected, 'referenceColumns starts unselected').toBe(0);
+    expect(variableCount.selected, 'variableColumns starts unselected').toBe(0);
+
+    const submitBeforeConfirm = page.getByRole('button', { name: 'Run rule' }).last();
+    await expect(submitBeforeConfirm).toBeDisabled();
+
+    for (const role of ['referenceColumns', 'variableColumns']) {
+      await roleFrame(page, role).getByTestId('chip-use-suggested').click();
+    }
+
+    const referenceAfter = parseCount(await chipCountText(page, 'referenceColumns'));
+    const variableAfter = parseCount(await chipCountText(page, 'variableColumns'));
+    expect(referenceAfter.selected, 'referenceColumns selected after confirming').toBeGreaterThan(0);
+    expect(variableAfter.selected, 'variableColumns selected after confirming').toBeGreaterThan(0);
 
     for (const role of ['referenceColumns', 'variableColumns']) {
       const labels = await visibleChipLabels(page, role);
@@ -243,13 +263,17 @@ test.describe('AXI-2557 - shared pre-selection + unique chip labels on the Run r
     await expect(submit).toBeEnabled({ timeout: 30_000 });
   });
 
-  test('AXI-2557.2 - a pre-selected chip carries the mark and a hover reason', async ({ page }) => {
+  test('AXI-2557.2 - a suggested chip carries the mark and a hover reason before it is confirmed, and is not yet selected', async ({ page }) => {
     await openCorrelationMatrixConfig(page);
 
     const mark = roleFrame(page, 'referenceColumns').getByTestId('chip-preselected-mark').first();
     await expect(mark).toBeVisible({ timeout: 30_000 });
     const chip = mark.locator('xpath=ancestor::button[1]');
     const title = await chip.getAttribute('title');
-    expect(title, 'pre-selected chip has a hover reason').toBeTruthy();
+    expect(title, 'suggested chip has a hover reason').toBeTruthy();
+    // AXI-2823 (owner ruling 2026-11-29, AC1/AC2): the mark names a SUGGESTION, never implies
+    // the chip is already selected.
+    expect(await chip.getAttribute('aria-pressed'), 'suggested chip starts unselected').toBe('false');
+    expect(await chip.getAttribute('data-suggested')).toBe('true');
   });
 });

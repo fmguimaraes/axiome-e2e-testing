@@ -40,9 +40,20 @@ export class PrivateProjectsWorld {
     const world = new PrivateProjectsWorld();
     world.admin = await adminApiContext();
     world.adminUserId = (await json(await world.admin.get(apiUrl('/api/v1/auth/me')), 'me')).id;
-    const orgs = await json(await world.admin.get(apiUrl('/api/v1/organizations')), 'orgs');
+    // AXI-2823 (coordinator ruling 2026-11-29): `GET /organizations` sorts `createdAt desc` —
+    // never a membership order — so `data[0]` is whichever org was created/touched most
+    // recently SYSTEM-WIDE, not necessarily one the admin actually belongs to. On a long-lived,
+    // realistically-accumulated org list this silently picked an org the admin could not
+    // `department-users` into, failing `addMember` below with "does not belong to any
+    // organization". `userId` narrows the listing server-side to the admin's OWN memberships
+    // (`organizations.service.ts`'s `allowedOrganizationIds`/`subjectOrganizationIds`), the same
+    // predicate `assertOrganizationScope` reads — never relying on list order again.
+    const orgs = await json(
+      await world.admin.get(apiUrl(`/api/v1/organizations?userId=${world.adminUserId}`)),
+      'orgs',
+    );
     world.orgId = orgs?.data?.[0]?.id;
-    if (!world.orgId) throw new Error('AXI-2267 fixture: no organization available to the admin');
+    if (!world.orgId) throw new Error('AXI-2267 fixture: admin belongs to no organization');
     const ws = await json(
       await world.admin.post(apiUrl('/api/v1/workspaces'), {
         data: {
