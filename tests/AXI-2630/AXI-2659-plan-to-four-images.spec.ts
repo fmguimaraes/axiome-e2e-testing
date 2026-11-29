@@ -165,7 +165,10 @@ async function signInBrowser(page: Page, tokens: { accessToken: string; refreshT
 }
 
 test.use({ storageState: { cookies: [], origins: [] } });
-test.describe.configure({ mode: 'serial', timeout: 20 * 60_000 });
+// Test 12 (AXI-2659.7) alone polls up to 15 min for "Run plan" to appear, then up to another
+// 15 min for all four verdicts — so the per-test ceiling must clear their sum plus the
+// surrounding steps; every other test here finishes in well under a minute.
+test.describe.configure({ mode: 'serial', timeout: 35 * 60_000 });
 
 let provisioner: HandoverClient;
 let investigator: HandoverClient;
@@ -517,10 +520,86 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
     }
   });
 
+  // AXI-2815 (A12, ruling 12; FR87-FR91): since the project composes the system profile AND the
+  // org's additions profile, a header BOTH claim (here "eosinophils" — the base profile's generic
+  // `cell_count` vs. the additions profile's own `cell_count_eosinophils`) links `ambiguous`, never
+  // silently picked — `normalize` (test 6's own retry loop, left untouched) is never meant to clear
+  // it (§19 fact 3: never guess). The Study page refuses the launch (`data_meaning_to_choose`) and
+  // surfaces "Choose the meaning of …" beside the blocked question (`MeaningToChooseLinks`) until a
+  // person chooses — the driving cause test 12 was previously reading as a stuck launch gate.
+  //
+  // PRODUCT-SCOPE GAP, confirmed live, not fixed here (filed separately — see the story report for
+  // the Jira key): `chooseMeaningPath()` (lib/project/columnMeaning.ts) hardcodes the ONLY route to
+  // `ColumnMeaningModal` as `/project-datasets` — a TEAM-surface route — yet `MeaningToChooseLinks`
+  // (the link this very Study page renders) is mounted on two INVESTIGATOR-surface pages
+  // (InvestigatorHome, ProjectSapInvestigatorPage). `SurfaceGate expected="team"` (AXI-2322,
+  // FR5/FR6) redirects ANY investigator-role session reaching a team route straight back to
+  // `/investigator` — reproduced directly, bypassing the link click entirely
+  // (`page.goto('/project-datasets?chooseMeaning=<id>')` as the investigator lands back on
+  // `/investigator`). So an Investigator can never reach the FR89/FR90 chooser through the UI the
+  // product itself offers them — the link is a dead end for exactly the role that sees it. Until
+  // that is fixed, this spec resolves the choice the only way an Investigator identity actually can
+  // today: the documented REST contract, `PUT …/column-meanings`, gated by `DatasetLinkGuard` (the
+  // same call AXI-2816's `resolveAmbiguousColumns` makes) — never the UI, which is unreachable here.
+  const resolveColumnMeaningIfAsked = async (): Promise<void> => {
+    // The project-dataset LINK row's own `id` is never the dataset's id (`datasetId` is) — using
+    // the link id here would silently read an empty field-mappings list for every dataset and
+    // write nothing, with no error anywhere to say so.
+    const links = (await (await investigator.get(`/api/v1/projects/${projectId}/datasets`)).body) as Array<{ datasetId: string }>;
+    const wanted = new Set(EXTENSION_FIELD_KEYS);
+    for (const link of links) {
+      const rows = (await (await investigator.get(`/api/v1/projects/${projectId}/datasets/${link.datasetId}/field-mappings`)).body) as Array<{
+        sourceField: string;
+        status: string;
+        candidates?: Array<{ field: string }>;
+      }>;
+      const ambiguous = rows.filter((r) => r.status === 'ambiguous');
+      if (ambiguous.length === 0) continue;
+
+      const choices = ambiguous.map((r) => {
+        const candidate = (r.candidates ?? []).find((c) => wanted.has(c.field));
+        if (!candidate) {
+          throw new Error(`dataset ${link.datasetId}: column "${r.sourceField}" is ambiguous but no candidate matches this preset's own extension fields (${EXTENSION_FIELD_KEYS.join(', ')}) — candidates: ${JSON.stringify(r.candidates)}`);
+        }
+        return { sourceField: r.sourceField, canonicalField: candidate.field };
+      });
+
+      const put = await investigator.put(`/api/v1/projects/${projectId}/datasets/${link.datasetId}/column-meanings`, { choices });
+      expect(put.status, `PUT column-meanings for dataset ${link.datasetId}`).toBe(200);
+    }
+  };
+
+  // Server-confirms the choice landed as the field-mappings contract actually reports it: a
+  // `matched` row naming THIS preset's own extension field — never trusting the modal's own
+  // optimistic close. (The internal `MappingSource` 'auto' | 'human' distinction — a chosen row is
+  // internally `source: 'human'` — is not projected on this endpoint; `status`/`canonicalField` are
+  // the only observable contract, so that is what is asserted.)
+  const expectColumnMeaningsResolved = async (): Promise<void> => {
+    const links = (await (await investigator.get(`/api/v1/projects/${projectId}/datasets`)).body) as Array<{ datasetId: string }>;
+    for (const link of links) {
+      const rows = (await (await investigator.get(`/api/v1/projects/${projectId}/datasets/${link.datasetId}/field-mappings`)).body) as Array<{ sourceField: string; canonicalField: string | null; status: string }>;
+      expect(rows.filter((r) => r.status === 'ambiguous'), `dataset ${link.datasetId} field-mappings`).toEqual([]);
+      for (const f of EXTENSION_FIELDS) {
+        const row = rows.find((r) => r.sourceField === f.alias);
+        if (!row) continue;
+        expect(row.status).toBe('matched');
+        expect(row.canonicalField).toBe(f.key);
+      }
+    }
+  };
+
   test('AXI-2659.7 launch all four from the Study home, wait for all four to finish', async ({ page }) => {
     await signInBrowser(page, invTokens, orgId, projectId);
     await page.goto(`${BASE_URL}/investigator`);
     await expect(page.getByTestId('investigator-home')).toBeVisible({ timeout: 30_000 });
+    await resolveColumnMeaningIfAsked();
+    await expectColumnMeaningsResolved();
+
+    // The choice above was made over the API, behind this open page's back — the page loaded
+    // its snapshot BEFORE the choice and has no reason of its own to refetch it. Reload once,
+    // explicitly, so the very next read is a page that has actually seen the new field-mappings
+    // — never trust an already-open page to notice a change made out of band.
+    await page.reload({ waitUntil: 'load' });
 
     // The primary action is "Run plan vN" once the data check is ok (pageState 5/9); poll by
     // reloading — the same page a human would refresh — rather than a second, API-only readiness
@@ -528,23 +607,36 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
     // when a reload fires, which aborts that reload's own navigation (net::ERR_ABORTED / frame
     // detached); a plain `goto` of the same URL avoids racing an in-flight `history` transition,
     // and a failed navigation is treated as "not ready yet" rather than a test failure.
+    //
+    // A single `goto` call is given its own short `timeout` rather than inheriting the poll's
+    // full 15-minute budget. Evidence (AXI-2818, run13 trace.zip): on a long-lived page doing
+    // dozens of these reloads back to back against the Vite dev server, one `goto` occasionally
+    // never settles — neither resolving nor rejecting — for 10+ minutes (the dev server's own
+    // module-transform pipeline stalling under the request churn, confirmed via the trace's
+    // network log: the hung attempt's own document request completes, but the chained
+    // `/src/main.tsx` request that `waitUntil: 'load'` is still waiting on never does). Without
+    // a per-attempt cap, that one stuck call burns the whole outer timeout and the test reports
+    // "never reached a launchable state" even though every surrounding attempt took seconds.
+    // Capping each attempt lets a stuck one fail fast and the poll simply try again.
     await expect.poll(async () => {
       try {
-        await page.goto(`${BASE_URL}/investigator`, { waitUntil: 'load' });
+        await page.goto(`${BASE_URL}/investigator`, { waitUntil: 'load', timeout: 20_000 });
       } catch {
         return null;
       }
       const btn = page.getByTestId('study-primary-action');
       return (await btn.count()) > 0 ? await btn.textContent() : null;
-    }, { timeout: 180_000, message: 'the Study page never reached a launchable state' }).toMatch(/Run plan/);
+    }, { timeout: 15 * 60_000, message: 'the Study page never reached a launchable state' }).toMatch(/Run plan/);
 
     await page.getByTestId('study-primary-action').click();
     await expect(page.getByTestId('study-launch-progress')).toBeVisible({ timeout: 15_000 }).catch(() => {});
     await shot(page, 'launch-all-clicked');
 
+    // Same per-attempt cap as above, and for the same reason — a single stuck `goto` must not
+    // be able to consume the entire 15-minute verdict-wait budget by itself.
     await expect.poll(async () => {
       try {
-        await page.goto(`${BASE_URL}/investigator`, { waitUntil: 'load' });
+        await page.goto(`${BASE_URL}/investigator`, { waitUntil: 'load', timeout: 20_000 });
       } catch {
         return -1;
       }
