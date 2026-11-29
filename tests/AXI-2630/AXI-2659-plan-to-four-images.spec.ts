@@ -30,10 +30,12 @@ import { silenceTours } from '../AXI-1904/harness/tours';
  *
  * AXI-2659.3b (a second, SEPARATE real-UI step, not an API shortcut): `organ_involvement` and
  * `phenotype_cluster` land from "Add from standard fields" with no declared levels at all
- * (`levels: []`) — only `disease_group` ships pre-baked levels in this profile — so the manual
- * "Add a custom variable, or edit a field by hand" editor is used to declare their real levels
- * (read from the two reference CSVs) before Q2/Q3 are planned; without it the Plan-a-question
- * page offers no `groupingColumn` candidate for either field at all.
+ * (`levels: []`) — only `disease_group` ships pre-baked levels in this profile — so the Variables
+ * table's own inline editors (AXI-2818: the disclosed "Add a custom variable, or edit a field by
+ * hand" editor this used to drive was removed when that table went always-visible and fully
+ * inline-editable, owner ad-hoc 2026-11-23) are used to declare their real levels (read from the
+ * two reference CSVs) before Q2/Q3 are planned; without it the Plan-a-question page offers no
+ * `groupingColumn` candidate for either field at all.
  *
  * Reviewer-required coverage (AXI-2674): Q1 and Q2 (both template T2) each assert `pq-save`
  * reaches an ENABLED state while planning, through the real browser — the exact scenario a
@@ -114,7 +116,7 @@ const QUESTIONS: QuestionPlan[] = [
   {
     key: 'Q2', role: 'secondary', templateId: 'T2',
     text: 'Does the ENT-059 reference level differ across the four ACR/EULAR 2019 clusters?',
-    // AXI-2659.3b declares phenotype_cluster's 4 levels through the manual spec editor first —
+    // AXI-2659.3b declares phenotype_cluster's 4 levels through the Variables table first —
     // without that, the standard-fields drawer alone leaves it with no known levels and the
     // "Plan a question" page never offers it as a groupingColumn candidate at all.
     slots: [{ slot: 'groupingColumn', fields: ['phenotype_cluster'] }, { slot: 'outcome', fields: ['igg4_coating_ent_059'] }],
@@ -278,39 +280,73 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
   // "Type…" picker (AXI-2674's `-kind` select) carries no level-count information, so every
   // grouping field it adds lands with `levels: []` except the one platform field whose levels
   // ship pre-baked in the profile (`disease_group`) — the real, intended lever for a declared
-  // (pre-data) grouping field's levels is the SEPARATE manual "Add a custom variable, or edit a
-  // field by hand" editor (`sap-spec-table`), which both fields already added above pass through
-  // (same `dataSpecification.fields` array) and which has its own per-row Levels input and Role
-  // select. Declares `organ_involvement` (binary) and `phenotype_cluster` (4 ACR/EULAR clusters)
-  // here, through that real UI, from the two reference files' own observed values — never an API
-  // shortcut. This directly unblocks Q2 (phenotype_cluster as a 3+-group `groupingColumn`
-  // candidate) and Q3 (organ_involvement as a 2-group `groupingColumn` candidate).
-  test('AXI-2659.3b declare levels for organ_involvement and phenotype_cluster through the manual spec editor', async ({ page }) => {
+  // (pre-data) grouping field's levels is the SAME Variables table used by AXI-2659.3
+  // (`sap-variables-table`; AXI-2818 — the disclosed "Add a custom variable, or edit a field by
+  // hand" editor this test used to drive was removed when that table went always-visible and
+  // fully inline-editable, owner ad-hoc 2026-11-23: every cell — Name, Label, Type/Role, Levels,
+  // Unit — now commits immediately in place, there is no longer a separate buffered editor or
+  // "Save" button). Declares `organ_involvement` (binary) and `phenotype_cluster` (4 ACR/EULAR
+  // clusters) here, through that real UI, from the two reference files' own observed values —
+  // never an API shortcut. This directly unblocks Q2 (phenotype_cluster as a 3+-group
+  // `groupingColumn` candidate) and Q3 (organ_involvement as a 2-group `groupingColumn`
+  // candidate).
+  test('AXI-2659.3b declare levels for organ_involvement and phenotype_cluster through the variables table', async ({ page }) => {
     await signInBrowser(page, invTokens, orgId, projectId);
     await page.goto(`${BASE_URL}/investigator/projects/${projectId}/sap`);
     await expect(page.getByTestId('project-sap-page')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('sap-variables-table')).toBeVisible({ timeout: 15_000 });
 
-    const manualEditor = page.getByTestId('sap-variables-manual-editor');
-    if (!(await manualEditor.getAttribute('open'))) {
-      await page.locator('[data-testid="sap-variables-manual-editor"] summary').click();
-    }
-    await expect(page.getByTestId('sap-spec-table')).toBeVisible({ timeout: 15_000 });
-
-    const rowCount = await page.locator('[data-testid^="sap-spec-field-"][data-testid$="-name"]').count();
-    const rowIndexOf = async (canonical: string): Promise<number> => {
-      for (let i = 0; i < rowCount; i++) {
-        const v = await page.getByTestId(`sap-spec-field-${i}-name`).inputValue();
-        if (v === canonical) return i;
-      }
-      throw new Error(`no spec row found for canonical field "${canonical}"`);
+    // Row ids come from the fieldIds AXI-2659.3 already read off the server above — never
+    // guessed, and never matched by on-screen text. Each row's own cells are
+    // `sap-variable-<fieldId>-*` (`ProjectSapVariablesCard.tsx`).
+    const idFor = (canonical: string): string => {
+      const fieldId = fieldIdByCanonical.get(canonical);
+      if (!fieldId) throw new Error(`no fieldId recorded for canonical field "${canonical}"`);
+      return `sap-variable-${fieldId}`;
     };
 
-    const organIdx = await rowIndexOf('organ_involvement');
-    await page.getByTestId(`sap-spec-field-${organIdx}-levels`).fill('0, 1');
+    // Every cell commits immediately (PUT the draft, then the page's own GET reload) — there is
+    // no batched "Save" any more, so each edit below waits for BOTH legs of that round trip
+    // before the next one reads the row's (now server-confirmed) fields, exactly the hazard a
+    // buffered editor didn't have: a Levels edit resaves every OTHER field's CURRENT prop value
+    // unchanged, so a Role edit must be confirmed first or it would be overwritten back.
+    const commitRoundTrip = async (action: () => Promise<void>): Promise<void> => {
+      const saved = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().includes('/draft'), { timeout: 15_000 });
+      const reloaded = page.waitForResponse((r) => r.request().method() === 'GET' && r.url().includes('/sap-draft'), { timeout: 15_000 });
+      await action();
+      await saved;
+      await reloaded;
+    };
 
-    const clusterIdx = await rowIndexOf('phenotype_cluster');
-    await page.getByTestId(`sap-spec-field-${clusterIdx}-role`).selectOption('grouping_three_plus_levels');
-    await page.getByTestId(`sap-spec-field-${clusterIdx}-levels`).fill('C1, C2, C3, C4');
+    const setLevels = async (canonical: string, text: string): Promise<void> => {
+      const id = idFor(canonical);
+      await commitRoundTrip(async () => {
+        const cell = page.getByTestId(`${id}-levels`);
+        await cell.click();
+        await cell.fill(text);
+        await cell.press('Enter');
+      });
+      await expect(page.getByTestId(`${id}-levels`)).toHaveText(text.split(',').map((v) => v.trim()).join(', '));
+    };
+
+    const setThreePlusRole = async (canonical: string): Promise<void> => {
+      const id = idFor(canonical);
+      await commitRoundTrip(async () => {
+        await page.getByTestId(`${id}-type`).click();
+        await page.getByTestId(`${id}-fix-role`).selectOption('grouping_three_plus_levels');
+      });
+    };
+
+    // organ_involvement already carries `grouping_two_levels` (the drawer's default for an
+    // unleveled group field, `groupRoleOf(0)` — `variableDraft.ts`) — only its levels need
+    // declaring, exactly as before.
+    await setLevels('organ_involvement', '0, 1');
+
+    // phenotype_cluster needs its Role raised to 3+ levels first (the inline Type editor), THEN
+    // its Levels — the same two-step order the old manual editor's own Role select + Levels
+    // input enforced.
+    await setThreePlusRole('phenotype_cluster');
+    await setLevels('phenotype_cluster', 'C1, C2, C3, C4');
 
     // `reference_microbiota` isn't bound by any of the four questions, but the plan's own
     // completeness gate ("Groups declare at least 2 levels") checks every declared grouping
@@ -318,19 +354,16 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
     // strata (the image-1 reference's own ENT059/CER229/CER215+234) declared here for the same
     // reason as above; this does NOT reopen the stratifyBy gap (that is a per-question choice
     // list on the workflow catalog, unrelated to a field's own declared levels).
-    const referenceIdx = await rowIndexOf('reference_microbiota');
-    await page.getByTestId(`sap-spec-field-${referenceIdx}-role`).selectOption('grouping_three_plus_levels');
-    await page.getByTestId(`sap-spec-field-${referenceIdx}-levels`).fill('ENT 059, CER 229, CER 215 et 234');
+    await setThreePlusRole('reference_microbiota');
+    await setLevels('reference_microbiota', 'ENT 059, CER 229, CER 215 et 234');
 
-    await shot(page, 'levels-declared-manual-editor');
-    await expect(page.getByTestId('sap-spec-save')).toBeEnabled({ timeout: 10_000 });
-    await page.getByTestId('sap-spec-save').click();
-    await expect(page.getByTestId('sap-spec-save')).toBeDisabled({ timeout: 15_000 });
+    await shot(page, 'levels-declared-variables-table');
 
     const draft = await (await investigator.get(`/api/v1/projects/${projectId}/sap-draft`)).body;
     const roles = new Map<string, string>((draft.plan?.dataSpecification?.fields ?? []).map((f: { canonicalField: string; semanticRole: string }) => [f.canonicalField, f.semanticRole]));
     expect(roles.get('organ_involvement')).toBe('grouping_two_levels');
     expect(roles.get('phenotype_cluster')).toBe('grouping_three_plus_levels');
+    expect(roles.get('reference_microbiota')).toBe('grouping_three_plus_levels');
   });
 
   for (const q of QUESTIONS) {
