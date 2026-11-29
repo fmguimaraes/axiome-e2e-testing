@@ -528,8 +528,8 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
   // surfaces "Choose the meaning of …" beside the blocked question (`MeaningToChooseLinks`) until a
   // person chooses — the driving cause test 12 was previously reading as a stuck launch gate.
   //
-  // PRODUCT-SCOPE GAP, confirmed live, not fixed here (filed separately — see the story report for
-  // the Jira key): `chooseMeaningPath()` (lib/project/columnMeaning.ts) hardcodes the ONLY route to
+  // PRODUCT-SCOPE GAP, confirmed live — filed as AXI-2820 (a separate developer owns the fix):
+  // `chooseMeaningPath()` (lib/project/columnMeaning.ts) hardcodes the ONLY route to
   // `ColumnMeaningModal` as `/project-datasets` — a TEAM-surface route — yet `MeaningToChooseLinks`
   // (the link this very Study page renders) is mounted on two INVESTIGATOR-surface pages
   // (InvestigatorHome, ProjectSapInvestigatorPage). `SurfaceGate expected="team"` (AXI-2322,
@@ -538,9 +538,10 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
   // (`page.goto('/project-datasets?chooseMeaning=<id>')` as the investigator lands back on
   // `/investigator`). So an Investigator can never reach the FR89/FR90 chooser through the UI the
   // product itself offers them — the link is a dead end for exactly the role that sees it. Until
-  // that is fixed, this spec resolves the choice the only way an Investigator identity actually can
-  // today: the documented REST contract, `PUT …/column-meanings`, gated by `DatasetLinkGuard` (the
-  // same call AXI-2816's `resolveAmbiguousColumns` makes) — never the UI, which is unreachable here.
+  // AXI-2820 ships, this spec resolves the choice the only way an Investigator identity actually
+  // can today: the documented REST contract, `PUT …/column-meanings`, gated by `DatasetLinkGuard`
+  // (the same call AXI-2816's `resolveAmbiguousColumns` makes) — never the UI, which is
+  // unreachable here.
   const resolveColumnMeaningIfAsked = async (): Promise<void> => {
     // The project-dataset LINK row's own `id` is never the dataset's id (`datasetId` is) — using
     // the link id here would silently read an empty field-mappings list for every dataset and
@@ -588,6 +589,37 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
     }
   };
 
+  // Reads the SAME facts `resolveStudyPageState` (axiome-front, studyPageState.ts) reads for
+  // state 5 ("Ready to run plan vN"): no open draft, an un-superseded final version, no
+  // `ambiguous` field-mapping row left on any linked dataset (ruling 12/FR89, AXI-2815 — the
+  // choice this test already made above), and at least one linked dataset whose own ingestion
+  // actually finished (`useUploads`/`statusOf`'s `latestIngestion.status === 'ready'` read).
+  // Pre-launch there is no run yet, so `runBlocksReady` is trivially false and not read here.
+  const readStudyLaunchReadiness = async (): Promise<boolean> => {
+    const draft = await investigator.get(`/api/v1/projects/${projectId}/sap-draft`);
+    if (draft.status !== 404) return false;
+
+    const saps = (await (await investigator.get(`/api/v1/projects/${projectId}/saps`)).body) as {
+      data: Array<{ status: string; supersededBy: string | null }>;
+    };
+    if (!saps.data.some((v) => v.status === 'final' && v.supersededBy === null)) return false;
+
+    const links = (await (await investigator.get(`/api/v1/projects/${projectId}/datasets`)).body) as Array<{ datasetId: string }>;
+    for (const link of links) {
+      const rows = (await (await investigator.get(`/api/v1/projects/${projectId}/datasets/${link.datasetId}/field-mappings`)).body) as Array<{ status: string }>;
+      if (rows.some((r) => r.status === 'ambiguous')) return false;
+    }
+
+    const workspaceDatasets = (await (await investigator.get(`/api/v1/workspaces/${WS}/datasets?limit=1000`)).body) as {
+      data: Array<{ id: string; availability: string; latestIngestion?: { status: string } | null }>;
+    };
+    const byId = new Map(workspaceDatasets.data.map((d) => [d.id, d] as const));
+    return links.some((link) => {
+      const d = byId.get(link.datasetId);
+      return !!d && d.availability !== 'failed' && d.latestIngestion?.status === 'ready';
+    });
+  };
+
   test('AXI-2659.7 launch all four from the Study home, wait for all four to finish', async ({ page }) => {
     await signInBrowser(page, invTokens, orgId, projectId);
     await page.goto(`${BASE_URL}/investigator`);
@@ -595,54 +627,44 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
     await resolveColumnMeaningIfAsked();
     await expectColumnMeaningsResolved();
 
-    // The choice above was made over the API, behind this open page's back — the page loaded
-    // its snapshot BEFORE the choice and has no reason of its own to refetch it. Reload once,
-    // explicitly, so the very next read is a page that has actually seen the new field-mappings
-    // — never trust an already-open page to notice a change made out of band.
-    await page.reload({ waitUntil: 'load' });
+    // Poll the API only — never the page — for launch readiness, then navigate ONCE. Evidence
+    // (AXI-2818, run13/run14 traces, preserved with the story report): reload-polling the UI
+    // itself, a few dozen hard `page.goto` reloads in a few minutes, wedges the Vite DEV server
+    // — one `goto` stops resolving or rejecting at all, even with an explicit per-call timeout,
+    // until the test's own teardown force-closes the browser context. The outer 15-minute budget
+    // is unchanged; only the way this test waits is.
+    await expect.poll(readStudyLaunchReadiness, {
+      timeout: 15 * 60_000,
+      message: 'launch readiness (plan final, dataset ready, no ambiguous mapping) never reached state 5 over the API',
+    }).toBe(true);
 
-    // The primary action is "Run plan vN" once the data check is ok (pageState 5/9); poll by
-    // reloading — the same page a human would refresh — rather than a second, API-only readiness
-    // read standing in for this UI's own gate. The SPA can still be mid client-side navigation
-    // when a reload fires, which aborts that reload's own navigation (net::ERR_ABORTED / frame
-    // detached); a plain `goto` of the same URL avoids racing an in-flight `history` transition,
-    // and a failed navigation is treated as "not ready yet" rather than a test failure.
-    //
-    // A single `goto` call is given its own short `timeout` rather than inheriting the poll's
-    // full 15-minute budget. Evidence (AXI-2818, run13 trace.zip): on a long-lived page doing
-    // dozens of these reloads back to back against the Vite dev server, one `goto` occasionally
-    // never settles — neither resolving nor rejecting — for 10+ minutes (the dev server's own
-    // module-transform pipeline stalling under the request churn, confirmed via the trace's
-    // network log: the hung attempt's own document request completes, but the chained
-    // `/src/main.tsx` request that `waitUntil: 'load'` is still waiting on never does). Without
-    // a per-attempt cap, that one stuck call burns the whole outer timeout and the test reports
-    // "never reached a launchable state" even though every surrounding attempt took seconds.
-    // Capping each attempt lets a stuck one fail fast and the poll simply try again.
-    await expect.poll(async () => {
-      try {
-        await page.goto(`${BASE_URL}/investigator`, { waitUntil: 'load', timeout: 20_000 });
-      } catch {
-        return null;
-      }
-      const btn = page.getByTestId('study-primary-action');
-      return (await btn.count()) > 0 ? await btn.textContent() : null;
-    }, { timeout: 15 * 60_000, message: 'the Study page never reached a launchable state' }).toMatch(/Run plan/);
+    await page.goto(`${BASE_URL}/investigator`, { waitUntil: 'load' });
+    await expect(page.getByTestId('study-primary-action')).toHaveText(/Run plan/, { timeout: 60_000 });
 
     await page.getByTestId('study-primary-action').click();
     await expect(page.getByTestId('study-launch-progress')).toBeVisible({ timeout: 15_000 }).catch(() => {});
     await shot(page, 'launch-all-clicked');
 
-    // Same per-attempt cap as above, and for the same reason — a single stuck `goto` must not
-    // be able to consume the entire 15-minute verdict-wait budget by itself.
+    const saps = (await (await investigator.get(`/api/v1/projects/${projectId}/saps`)).body) as {
+      data: Array<{ id: string; sapVersionId: string; status: string; supersededBy: string | null }>;
+    };
+    const current = saps.data.find((v) => v.status === 'final' && v.supersededBy === null);
+    if (!current) throw new Error('no current final SAP version found after launch');
+
+    // Same pattern as the readiness wait above: poll the verdicts endpoint the Study page itself
+    // reads (`questionVerdictLine` renders a verdict span only once a question's `state` leaves
+    // `not_launched` and its `verdict` leaves `pending`), then navigate once to confirm the UI
+    // shows the same four.
     await expect.poll(async () => {
-      try {
-        await page.goto(`${BASE_URL}/investigator`, { waitUntil: 'load', timeout: 20_000 });
-      } catch {
-        return -1;
-      }
-      const verdicts = await page.getByTestId(/^study-question-verdict-/).allInnerTexts().catch(() => []);
-      return verdicts.length;
+      const verdicts = (await (await investigator.get(
+        `/api/v1/projects/${projectId}/saps/${current.id}/versions/${current.sapVersionId}/verdicts`,
+      )).body) as { questions: Array<{ state: string; verdict: string }> };
+      return verdicts.questions.filter((q) => q.state !== 'not_launched' && q.verdict !== 'pending').length;
     }, { timeout: 15 * 60_000, message: 'not all four questions produced a verdict in time' }).toBeGreaterThanOrEqual(4);
+
+    await page.goto(`${BASE_URL}/investigator`, { waitUntil: 'load' });
+    const verdictTexts = await page.getByTestId(/^study-question-verdict-/).allInnerTexts();
+    expect(verdictTexts.length).toBeGreaterThanOrEqual(4);
     await shot(page, 'all-four-finished-on-study-home');
   });
 
