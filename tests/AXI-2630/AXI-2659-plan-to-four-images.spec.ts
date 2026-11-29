@@ -69,6 +69,68 @@ async function shot(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: path.join(SCREEN_DIR, `${String(shotN).padStart(2, '0')}-${name}.png`), fullPage: true }).catch(() => {});
 }
 
+// AXI-2818 (bounded probe, lead ruling 2026-11-29): a Data-section slot's chips can start
+// PRE-SELECTED ("Filled from your variables · change any choice" — DataSection.tsx's own
+// `freshSelection`/`matchSelection`, by design). A MULTI slot (`references`/`y` on T5) may seed
+// every match()-offered candidate pre-checked, or none — clicking only the fields you WANT then
+// never removes a field you DON'T want that started checked, and clicking a field that already
+// reads selected TOGGLES IT OFF. Every binding here is therefore driven to the slot's EXACT
+// intended set, never by "click these chips" alone:
+//  - MULTI slot (a "Clear" control exists, DataSection.tsx's `multi &&` block): if the count
+//    badge doesn't already read "0 of N", click Clear and assert it does; then click exactly the
+//    wanted fields, asserting `data-selected="true"` after each; then assert the badge reads
+//    "<wanted.length> of N" and that the slot's own selected set is EXACTLY the wanted set (no
+//    pre-selected leftover, nothing missed).
+//  - SINGLE-select slot (radiogroup, no Clear control at all — clicking an already-selected chip
+//    would instead CLEAR it, `DataSection.tsx`'s `!multi` toggle branch): click the wanted chip
+//    only if it does not already read selected; a different pre-selected chip is naturally
+//    replaced by a single-select click, so no explicit Clear step exists or is needed.
+async function setSlotToExactly(
+  page: Page,
+  slot: string,
+  wantedCanonicalFields: readonly string[],
+  fieldIdByCanonical: ReadonlyMap<string, string>,
+): Promise<void> {
+  const block = page.getByTestId(`pq-input-${slot}`);
+  await expect(block).toBeVisible({ timeout: 15_000 });
+  await expect(block.locator('[data-testid^="pq-chip-"]')).not.toHaveCount(0, { timeout: 20_000 });
+
+  const wantedIds = wantedCanonicalFields.map((canonical) => {
+    const fieldId = fieldIdByCanonical.get(canonical);
+    expect(fieldId, `no fieldId read for canonical field "${canonical}"`).toBeTruthy();
+    return fieldId as string;
+  });
+
+  const countBadge = block.getByTestId(`pq-input-count-${slot}`);
+  const isMulti = (await countBadge.count()) > 0; // only a multi slot renders the "x of N" badge + Clear.
+  const total = isMulti ? Number((await countBadge.innerText()).split(' of ')[1]?.split(' ')[0] ?? '0') : wantedIds.length;
+
+  if (isMulti) {
+    const current = await countBadge.innerText();
+    if (!current.startsWith('0 of ')) {
+      await block.getByRole('button', { name: 'Clear', exact: true }).click();
+      await expect(countBadge).toHaveText(/^0 of /, { timeout: 10_000 });
+    }
+  }
+
+  for (const fieldId of wantedIds) {
+    const chip = page.getByTestId(`pq-chip-${slot}-${fieldId}`);
+    await expect(chip).toBeVisible({ timeout: 15_000 });
+    const alreadySelected = (await chip.getAttribute('data-selected')) === 'true';
+    if (!alreadySelected) await chip.click();
+    await expect(chip).toHaveAttribute('data-selected', 'true', { timeout: 10_000 });
+  }
+
+  if (isMulti) {
+    await expect(countBadge).toHaveText(`${wantedIds.length} of ${total} selected`, { timeout: 10_000 });
+    const selectedIds = await block.locator('[data-testid^="pq-chip-"][data-selected="true"]').evaluateAll(
+      (nodes) => nodes.map((n) => n.getAttribute('data-testid')),
+    );
+    const expectedTestIds = wantedIds.map((id) => `pq-chip-${slot}-${id}`).sort();
+    expect((selectedIds as string[]).sort(), `slot "${slot}" must select EXACTLY its preset fields, no pre-selected leftover`).toEqual(expectedTestIds);
+  }
+}
+
 // The nine extension-sourced fields the preset's T2 file needs (AXI-2648's nine-field pack) —
 // `canonicalFieldSource: 'extension'` rows of fixtures/handover/mag4-new-model-preset.json, with
 // each row's own `label` and its CSV column header (`name`, the AXI-2816 additions-profile alias).
@@ -445,23 +507,20 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
       await page.getByTestId(`pq-workflow-card-${q.templateId}`).click();
       await expect(page.getByTestId('pq-workflow-chosen')).toBeVisible({ timeout: 15_000 });
 
+      // `match()` (per-template candidate resolution) runs after the workflow is chosen; the
+      // slot's chips populate once it resolves — never driven before they exist (`setSlotToExactly`
+      // itself waits for at least one chip). Every slot is set to EXACTLY its preset fields
+      // (never the UI's own "Select all", and never a bare click sequence — AXI-2818, see
+      // `setSlotToExactly`'s own comment): a slot can start pre-selected
+      // ("Filled from your variables · change any choice"), with every match()-offered candidate
+      // checked or none, by design — a plain click-the-wanted-chips loop then either leaves an
+      // unwanted pre-selected field behind or, worse, DESELECTS a wanted field that happened to
+      // start pre-checked. Separately (AXI-2821, filed under AXI-2733): the UI's own "Select all"
+      // grabs every project-wide candidate the template offers, not only the ones sharing this
+      // question's dataset, which can leave a question unresolvable and silently `not_launched`
+      // with no visible refusal — never used here either.
       for (const binding of q.slots) {
-        const block = page.getByTestId(`pq-input-${binding.slot}`);
-        await expect(block).toBeVisible({ timeout: 15_000 });
-        // `match()` (per-template candidate resolution) runs after the workflow is chosen; the
-        // slot's chips populate once it resolves — never clicked before they exist. Every slot
-        // is bound by naming its exact fields (never the UI's own "Select all"): AXI-2821 (filed
-        // under AXI-2733) — "Select all" grabs every project-wide candidate the template offers,
-        // not only the ones sharing this question's dataset, which can leave a question
-        // unresolvable and silently `not_launched` with no visible refusal.
-        await expect(block.locator('[data-testid^="pq-chip-"]')).not.toHaveCount(0, { timeout: 20_000 });
-        for (const canonical of binding.fields) {
-          const fieldId = fieldIdByCanonical.get(canonical);
-          expect(fieldId, `no fieldId read for canonical field "${canonical}"`).toBeTruthy();
-          const chip = page.getByTestId(`pq-chip-${binding.slot}-${fieldId}`);
-          await expect(chip).toBeVisible({ timeout: 15_000 });
-          await chip.click();
-        }
+        await setSlotToExactly(page, binding.slot, binding.fields, fieldIdByCanonical);
       }
 
       // AXI-2659 live finding (supersedes the pre-session assumption): the "groups" choice DOES
@@ -704,7 +763,16 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
     }, { timeout: 15 * 60_000, message: 'not all four questions produced a verdict in time' }).toBeGreaterThanOrEqual(4);
 
     await page.goto(`${BASE_URL}/investigator`, { waitUntil: 'load' });
-    const verdictTexts = await page.getByTestId(/^study-question-verdict-/).allInnerTexts();
+    // AXI-2818 live finding (test-authoring fix, not a product one): once every question has
+    // left `not_launched`, the page renders the "Results" card grid (`StudyResultCard.tsx`), not
+    // the pre-launch questions table — its own verdict span is `study-result-verdict`
+    // (per-card, no question-id suffix), never `study-question-verdict-<id>` (that testid belongs
+    // to the pre-launch table row and was never going to appear here). The page's own data fetch
+    // (not just the document load event) is what populates it — `waitUntil: 'load'` only
+    // guarantees the shell has painted, still a spinner at that point — so wait for the FIRST
+    // card's verdict span before reading all of them.
+    await expect(page.getByTestId('study-result-verdict').first()).toBeVisible({ timeout: 30_000 });
+    const verdictTexts = await page.getByTestId('study-result-verdict').allInnerTexts();
     expect(verdictTexts.length).toBeGreaterThanOrEqual(4);
     await shot(page, 'all-four-finished-on-study-home');
   });
@@ -714,15 +782,41 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
       await signInBrowser(page, invTokens, orgId, projectId);
       await page.goto(`${BASE_URL}/investigator`);
       await expect(page.getByTestId('study-results')).toBeVisible({ timeout: 30_000 });
-      // The result card's own "Open result" affordance resolves the latest run id async
-      // (`openStudyResult`) — give it room, then land on the result page either way it opens.
-      const openLink = page.getByText(q.text, { exact: false }).first();
+      // AXI-2818 live finding (test-authoring fix, not a product one): the question TEXT itself
+      // (`StudyResultCard.tsx`'s plain `<p>`) is never a link — the real "Open full result"
+      // affordance is each card's own `study-result-open` testid (`<Link>`/`<button>`, async-
+      // resolving the latest run id via `openStudyResult`). Scope to the card by its text first
+      // (cards carry no per-question testid suffix), then click ITS open control.
+      const card = page.locator('[data-testid="study-result-card"]').filter({ hasText: q.text });
+      await expect(card.first()).toBeVisible({ timeout: 20_000 });
+      const openLink = card.first().getByTestId('study-result-open');
       await expect(openLink).toBeVisible({ timeout: 20_000 });
       await openLink.click();
       await expect(page).toHaveURL(new RegExp(`/investigator/projects/${projectId}/runs/`), { timeout: 30_000 });
-      const chart = page.getByTestId('rp-chart').or(page.getByTestId('rp-figure'));
-      await expect(chart.first()).toBeVisible({ timeout: 30_000 });
-      await shot(page, `${q.key}-result-chart`);
+      // AXI-2818 live finding (test-authoring fix, not a product one): this spec always signs in
+      // as Investigator, whose result page renders the EVIDENCE-LED layout
+      // (`ResultEvidenceSection.tsx`'s `RunEvidenceChart`/`SpecEvidenceCharts`), never the team
+      // `ResultTabs`/`ResultFigureCard` path — so a chart lives under `rp-evidence-chart`, never
+      // `rp-chart`/`rp-figure` (those belong to the non-evidence-led team page, which this spec
+      // never reaches). `chartEvidencesFirst` only reorders a MIX of chart and non-chart
+      // evidences — a question whose first evidence(s) are table/note-only (as for Q1: evidence
+      // 1 of 2 is a plain statistical table) still carries its chart on a LATER evidence page.
+      // Page through every evidence (what a user does via Previous/Next) until a real, resolved
+      // chart is found; a question that genuinely carries none across all its evidences is a
+      // real defect, reported rather than worked around.
+      await expect(page.getByTestId('rp-evidence-count')).toBeVisible({ timeout: 30_000 });
+      const total = Number((await page.getByTestId('rp-evidence-count').innerText()).match(/of (\d+)/)?.[1] ?? '1');
+      let found = false;
+      for (let i = 0; i < total; i++) {
+        const chart = page.getByTestId('rp-evidence-chart').first();
+        if (await chart.isVisible().catch(() => false) && (await chart.getByTestId('rp-evidence-chart-missing').count()) === 0) {
+          found = true;
+          await shot(page, `${q.key}-result-chart`);
+          break;
+        }
+        if (i < total - 1) await page.getByTestId('rp-evidence-next').click();
+      }
+      expect(found, `${q.key}: no evidence page (of ${total}) rendered a resolved chart`).toBe(true);
     });
   }
 
