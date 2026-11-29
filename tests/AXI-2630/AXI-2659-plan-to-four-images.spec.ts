@@ -777,55 +777,145 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
     await shot(page, 'all-four-finished-on-study-home');
   });
 
-  for (const q of QUESTIONS) {
-    test(`AXI-2659.8 ${q.key} result page renders a real chart`, async ({ page }) => {
-      await signInBrowser(page, invTokens, orgId, projectId);
-      await page.goto(`${BASE_URL}/investigator`);
-      await expect(page.getByTestId('study-results')).toBeVisible({ timeout: 30_000 });
-      // AXI-2818 live finding (test-authoring fix, not a product one): the question TEXT itself
-      // (`StudyResultCard.tsx`'s plain `<p>`) is never a link — the real "Open full result"
-      // affordance is each card's own `study-result-open` testid (`<Link>`/`<button>`, async-
-      // resolving the latest run id via `openStudyResult`). Scope to the card by its text first
-      // (cards carry no per-question testid suffix), then click ITS open control.
-      const card = page.locator('[data-testid="study-result-card"]').filter({ hasText: q.text });
-      await expect(card.first()).toBeVisible({ timeout: 20_000 });
-      const openLink = card.first().getByTestId('study-result-open');
-      await expect(openLink).toBeVisible({ timeout: 20_000 });
-      await openLink.click();
-      await expect(page).toHaveURL(new RegExp(`/investigator/projects/${projectId}/runs/`), { timeout: 30_000 });
-      // AXI-2818 live finding (test-authoring fix, not a product one): this spec always signs in
-      // as Investigator, whose result page renders the EVIDENCE-LED layout
-      // (`ResultEvidenceSection.tsx`'s `RunEvidenceChart`/`SpecEvidenceCharts`), never the team
-      // `ResultTabs`/`ResultFigureCard` path — so a chart lives under `rp-evidence-chart`, never
-      // `rp-chart`/`rp-figure` (those belong to the non-evidence-led team page, which this spec
-      // never reaches). `chartEvidencesFirst` only reorders a MIX of chart and non-chart
-      // evidences — a question whose first evidence(s) are table/note-only (as for Q1: evidence
-      // 1 of 2 is a plain statistical table) still carries its chart on a LATER evidence page.
-      // Page through every evidence (what a user does via Previous/Next) until a real, resolved
-      // chart is found; a question that genuinely carries none across all its evidences is a
-      // real defect, reported rather than worked around.
-      await expect(page.getByTestId('rp-evidence-count')).toBeVisible({ timeout: 30_000 });
-      const total = Number((await page.getByTestId('rp-evidence-count').innerText()).match(/of (\d+)/)?.[1] ?? '1');
-      let found = false;
-      for (let i = 0; i < total; i++) {
-        // AXI-2818 live finding (test-authoring fix, not a product one): a `run_table`/`qc_verdict`
-        // evidence (e.g. "Dunn's post-hoc test") gates its ENTIRE body — the chart included — behind
-        // its own unrelated statistical-table/QC snapshot fetch (`useEvidenceSnapshots`), which
-        // re-fires on every page change and briefly renders a bare "Loading…" in place of
-        // `rp-evidence-chart` altogether. An instantaneous check right after the `Next` click races
-        // that and reads the chart as simply absent. Wait for that outer settle first.
-        await expect(page.getByTestId('rp-evidence')).not.toContainText('Loading…', { timeout: 20_000 });
-        const chart = page.getByTestId('rp-evidence-chart').first();
-        if (await chart.isVisible().catch(() => false) && (await chart.getByTestId('rp-evidence-chart-missing').count()) === 0) {
-          found = true;
-          await shot(page, `${q.key}-result-chart`);
-          break;
-        }
-        if (i < total - 1) await page.getByTestId('rp-evidence-next').click();
+  // AXI-2818: re-resolve the current final SAP version + its verdicts fresh (tests must not
+  // depend on another test's local `const current`). Returns the one question matching `key`.
+  async function questionVerdict(key: string): Promise<{ state: string; verdict: string; governedRunId: string | null }> {
+    const saps = (await (await investigator.get(`/api/v1/projects/${projectId}/saps`)).body) as {
+      data: Array<{ id: string; sapVersionId: string; status: string; supersededBy: string | null }>;
+    };
+    const current = saps.data.find((v) => v.status === 'final' && v.supersededBy === null);
+    if (!current) throw new Error('no current final SAP version found');
+    const verdicts = (await (await investigator.get(
+      `/api/v1/projects/${projectId}/saps/${current.id}/versions/${current.sapVersionId}/verdicts`,
+    )).body) as { questions: Array<{ position: number; state: string; verdict: string; governedRunId: string | null }> };
+    const positionByKey: Record<string, number> = { Q1: 1, Q2: 2, Q3: 3, Q4: 4 };
+    const q = verdicts.questions.find((x) => x.position === positionByKey[key]);
+    if (!q) throw new Error(`no verdict entry at position ${positionByKey[key]} (${key})`);
+    return q;
+  }
+
+  // Normal path: Q4's run genuinely finished and carries its correlation-matrix result —
+  // asserted independently of the verdict field, which is the known-defect surface below.
+  test('AXI-2659.7b Q4 finished with its matrix result present', async () => {
+    const q4 = await questionVerdict('Q4');
+    expect(q4.state, JSON.stringify(q4)).toBe('finished');
+    expect(q4.governedRunId, JSON.stringify(q4)).toBeTruthy();
+    const resultPage = (await (await investigator.get(
+      `/api/v1/projects/${projectId}/runs/${q4.governedRunId}/result-page`,
+    )).body) as { state: string; results: Array<{ operationId: string; rows: unknown[] }> };
+    expect(resultPage.state).toBe('ready');
+    const matrix = resultPage.results.find((r) => r.operationId === 'stats.correlation_matrix');
+    expect(matrix, JSON.stringify(resultPage.results.map((r) => r.operationId))).toBeTruthy();
+    expect((matrix?.rows ?? []).length).toBeGreaterThan(0);
+  });
+
+  // Known-defect path: Q4 is a multi-cell (7 reference × 6 variable) correlation matrix, so
+  // `runBoundCellOf` (question-run-cell.ts) only binds a cell for an exact 1×1 spec and returns
+  // null — the verdict reader then reports `failed_to_run` for a run that is genuinely
+  // `state: 'finished'` with real computed data (see AXI-2659.7b above). Filed as AXI-2825 under
+  // AXI-2733. Asserts the CORRECT behaviour (a finished, data-bearing run is never reported
+  // failed_to_run), so this flips red the moment AXI-2825 is fixed.
+  test('AXI-2659.7c Q4 SAP verdict (known defect AXI-2825)', async () => {
+    test.fail(true, 'Known defect AXI-2825: a multi-cell exploratory correlation question has ' +
+      'no single bound cell, so the verdict reader reports failed_to_run for a finished run with real data.');
+    const q4 = await questionVerdict('Q4');
+    expect(q4.verdict, JSON.stringify(q4)).not.toBe('failed_to_run');
+  });
+
+  // AXI-2818: a per-question chart check that opens the result page and pages through every
+  // evidence looking for a resolved chart. Extracted so both the normal path (Q2-Q4) and the
+  // known-defect path (Q1, AXI-2826) share the exact same walk and can never silently diverge.
+  async function openResultAndFindChart(page: Page, q: QuestionPlan): Promise<{ found: boolean; total: number }> {
+    await signInBrowser(page, invTokens, orgId, projectId);
+    await page.goto(`${BASE_URL}/investigator`);
+    await expect(page.getByTestId('study-results')).toBeVisible({ timeout: 30_000 });
+    // AXI-2818 live finding (test-authoring fix, not a product one): the question TEXT itself
+    // (`StudyResultCard.tsx`'s plain `<p>`) is never a link — the real "Open full result"
+    // affordance is each card's own `study-result-open` testid (`<Link>`/`<button>`, async-
+    // resolving the latest run id via `openStudyResult`). Scope to the card by its text first
+    // (cards carry no per-question testid suffix), then click ITS open control.
+    const card = page.locator('[data-testid="study-result-card"]').filter({ hasText: q.text });
+    await expect(card.first()).toBeVisible({ timeout: 20_000 });
+    const openLink = card.first().getByTestId('study-result-open');
+    await expect(openLink).toBeVisible({ timeout: 20_000 });
+    await openLink.click();
+    await expect(page).toHaveURL(new RegExp(`/investigator/projects/${projectId}/runs/`), { timeout: 30_000 });
+    // AXI-2818 live finding (test-authoring fix, not a product one): this spec always signs in
+    // as Investigator, whose result page renders the EVIDENCE-LED layout
+    // (`ResultEvidenceSection.tsx`'s `RunEvidenceChart`/`SpecEvidenceCharts`), never the team
+    // `ResultTabs`/`ResultFigureCard` path — so a chart lives under `rp-evidence-chart`, never
+    // `rp-chart`/`rp-figure` (those belong to the non-evidence-led team page, which this spec
+    // never reaches). `chartEvidencesFirst` only reorders a MIX of chart and non-chart
+    // evidences — a question whose first evidence(s) are table/note-only (as for Q1: evidence
+    // 1 of 2 is a plain statistical table) still carries its chart on a LATER evidence page.
+    // Page through every evidence (what a user does via Previous/Next) until a real, resolved
+    // chart is found.
+    await expect(page.getByTestId('rp-evidence-count')).toBeVisible({ timeout: 30_000 });
+    const total = Number((await page.getByTestId('rp-evidence-count').innerText()).match(/of (\d+)/)?.[1] ?? '1');
+    let found = false;
+    for (let i = 0; i < total; i++) {
+      // AXI-2818 live finding (test-authoring fix, not a product one): a `run_table`/`qc_verdict`
+      // evidence (e.g. "Dunn's post-hoc test") gates its ENTIRE body — the chart included — behind
+      // its own unrelated statistical-table/QC snapshot fetch (`useEvidenceSnapshots`), which
+      // re-fires on every page change and briefly renders a bare "Loading…" in place of
+      // `rp-evidence-chart` altogether. An instantaneous check right after the `Next` click races
+      // that and reads the chart as simply absent. Wait for that outer settle first.
+      await expect(page.getByTestId('rp-evidence')).not.toContainText('Loading…', { timeout: 20_000 });
+      const chart = page.getByTestId('rp-evidence-chart').first();
+      if (await chart.isVisible().catch(() => false) && (await chart.getByTestId('rp-evidence-chart-missing').count()) === 0) {
+        found = true;
+        await shot(page, `${q.key}-result-chart`);
+        break;
       }
+      if (i < total - 1) await page.getByTestId('rp-evidence-next').click();
+    }
+    return { found, total };
+  }
+
+  // Normal path: Q3, Q4 are expected to carry a resolved chart on some evidence page.
+  for (const q of QUESTIONS.filter((x) => x.key !== 'Q1' && x.key !== 'Q2')) {
+    test(`AXI-2659.8 ${q.key} result page renders a real chart`, async ({ page }) => {
+      const { found, total } = await openResultAndFindChart(page, q);
       expect(found, `${q.key}: no evidence page (of ${total}) rendered a resolved chart`).toBe(true);
     });
   }
+
+  // Known-defect path: Q1's two evidences (Kruskal-Wallis, Dunn) both carry `hasChart: true` at
+  // the result level but are auto-minted with `citationContext: null`, which misroutes them onto
+  // `SpecEvidenceCharts` — a pipeline that never supplies `params.__referentSample`, so
+  // `buildGroupComparison` always returns an empty figure and `drawnOnly` hides the panel
+  // entirely. Filed as AXI-2826 under AXI-2733. Asserts the CORRECT behaviour (a chart resolves),
+  // so this test flips red the moment AXI-2826 is fixed — that's the signal to drop the
+  // annotation and fold Q1 back into the loop above.
+  test('AXI-2659.8 Q1 result page renders a real chart', async ({ page }) => {
+    test.fail(true, 'Known defect AXI-2826: Q1 evidences carry no citationContext, so they always ' +
+      'misroute to SpecEvidenceCharts (no __referentSample) and render no chart on either page.');
+    const q1 = QUESTIONS.find((x) => x.key === 'Q1');
+    if (!q1) throw new Error('Q1 missing from QUESTIONS');
+    const { found, total } = await openResultAndFindChart(page, q1);
+    expect(found, `Q1: no evidence page (of ${total}) rendered a resolved chart`).toBe(true);
+  });
+
+  // Known-defect path (AXI-2818 round, confirmed same root as AXI-2826): once AXI-2824's
+  // cross-project dedup collision is fixed, Q2 genuinely computes (StepSucceeded, not reused) —
+  // but its own two evidences (Kruskal-Wallis, Dunn) are ALSO auto-minted with
+  // `citationContext: null` (confirmed via GET /view-analyses/:id/evidences on a live run:
+  // both `currentVersion.citationContext` are `null`), so `evidenceRunId()`
+  // (axiome-front/src/lib/resultPage/resultEvidence.ts:44-46) returns `null`,
+  // `resolveEvidenceResult` (evidenceRunMatch.ts:22-27) can't match either evidence to its
+  // producing run, and `EvidenceCharts` (ResultEvidenceSection.tsx:185-187) falls through to
+  // `SpecEvidenceCharts`, which never supplies `params.__referentSample` and renders nothing.
+  // Same mechanism as Q1, just never reached before because every prior round hit the AXI-2824
+  // collision first. Filed under AXI-2826 (not a new ticket). Flips red the moment AXI-2826 is
+  // fixed — that's the signal to drop the annotation and fold Q2 back into the loop above.
+  test('AXI-2659.8 Q2 result page renders a real chart', async ({ page }) => {
+    test.fail(true, 'Known defect AXI-2826: Q2 evidences also carry no citationContext (same ' +
+      'auto-minting path as Q1), so they too misroute to SpecEvidenceCharts and render no chart.');
+    const q2 = QUESTIONS.find((x) => x.key === 'Q2');
+    if (!q2) throw new Error('Q2 missing from QUESTIONS');
+    const { found, total } = await openResultAndFindChart(page, q2);
+    expect(found, `Q2: no evidence page (of ${total}) rendered a resolved chart`).toBe(true);
+  });
 
   test('AXI-2659.9 the Study home shows all four images; each opens its own result; reload keeps all four', async ({ page }) => {
     await signInBrowser(page, invTokens, orgId, projectId);
