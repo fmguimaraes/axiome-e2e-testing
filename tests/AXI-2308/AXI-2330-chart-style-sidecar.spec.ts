@@ -115,7 +115,10 @@ test.describe('AXI-2330 — chart style controls as a run sidecar (FR31/AC24/EC1
 
     const refused = await setChartStyle(api, t, specId, { highlightedGroup: 'A', evilKey: 'x' });
     expect(refused.status, JSON.stringify(refused.body)).toBe(400);
-    expect(JSON.stringify(refused.body)).toContain('CHART_STYLE_OVERRIDES_INVALID');
+    // AXI-2723 g2 (epic AXI-2716): the gateway ValidationPipe (forbidNonWhitelisted)
+    // now refuses an unknown key before the sidecar's own coded refusal runs.
+    // Either refusal satisfies NFR8; what matters is 400 + nothing applied.
+    expect(JSON.stringify(refused.body)).toMatch(/CHART_STYLE_OVERRIDES_INVALID|evilKey should not exist/);
 
     // Nothing from the refused call was applied — a fresh render carries no
     // sidecar-sourced highlightedGroup for this chart yet.
