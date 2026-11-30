@@ -14,6 +14,8 @@ import { API, randomUuid, wsHeader, type Topology } from './harness/tenancy';
  * demo admin is a role-assigned superuser AND the creator-admin of every workspace
  * it provisions, so it can not be shown to bypass while being a non-member) and
  * §5.19-§5.22 (rule-access RBAC needs custom roles + org rule grants + rule runs).
+ *
+ * AXI-2838 (FR44/AC19) — Playwright `tag`s on each describe (`--grep @SI-nnn`): @SI-010 @SI-012 @SI-013
  */
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -31,7 +33,7 @@ async function member(topo: Topology, ws: string, userId: string): Promise<{ rol
 
 const count = (rows: string[], needle: string) => rows.filter((a) => a.includes(needle)).length;
 
-test.describe('AXI-1149 role tier and cross-tenant mutations', () => {
+test.describe('AXI-1149 role tier and cross-tenant mutations', { tag: ['@SI-010', '@SI-012', '@SI-013'] }, () => {
   test('AC1 AC2 AC3 §5.3 — cross-tenant project mutations are 404 and leave the row untouched', async ({ topo }) => {
     const { alice, bob, WS_A, WS_B, PROJ_B } = topo;
     const h = wsHeader(WS_A);

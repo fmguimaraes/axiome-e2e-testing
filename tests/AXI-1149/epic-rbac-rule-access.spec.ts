@@ -19,6 +19,8 @@ import { approveSeededRules } from '../AXI-1762/seeded-rule-approval';
  * (`GET /admin/rulesets` is empty), and minting one means importing AND
  * activating a platform-wide ruleset on the shared demo DB — a global side
  * effect that this suite must not have and that cannot be undone over the API.
+ *
+ * AXI-2838 (FR44/AC19) — Playwright `tag`s on each describe (`--grep @SI-nnn`): @SI-010 @SI-013 @SI-016 @SI-017
  */
 test.use({ storageState: { cookies: [], origins: [] } });
 test.describe.configure({ mode: 'serial' });
@@ -34,7 +36,7 @@ const runIds = async (rbac: Rbac, who: Principal, ruleId: string): Promise<strin
 };
 const execProbe = (rbac: Rbac, who: Principal) => (ruleId: string) => rbac.execQc(who, ruleId);
 
-test.describe('AXI-1149 rule-access RBAC (AXI-1290)', () => {
+test.describe('AXI-1149 rule-access RBAC (AXI-1290)', { tag: ['@SI-010', '@SI-013', '@SI-016', '@SI-017'] }, () => {
   test('AC21 §5.19 — a caller whose role carries no rule:* permission is denied workspace/project rules despite membership', async ({ rbac }) => {
     const { uNone, RULE_WS } = rbac;
     // control: the rule exists, is published, and IS visible to a role that carries rule:read

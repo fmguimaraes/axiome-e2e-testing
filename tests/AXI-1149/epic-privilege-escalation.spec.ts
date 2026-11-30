@@ -13,21 +13,20 @@ import { expectIndistinguishableFromMiss, expectStatus } from './harness/asserti
  * AC36: a cross-tenant `datasetId` / `projectId` on `POST /rule-runs` is a 404
  *       identical to a genuine miss (it was a 403 "... not found in this workspace").
  *
- * EXPECTED-FAIL ON THE LIVE DEMO STACK: it serves the PRIMARY checkout, which does
- * NOT yet contain the fix (axiome-back worktree branch AXI-1149-validation,
- * commit fa57db4b). Tests carrying `test.fail` are annotated with that SHA; their
- * assertions are the correct post-fix ones and are unchanged. Remove each
- * `test.fail` once fa57db4b is merged and the stack redeployed.
+ * The fix landed on axiome-back main as commit 0b2d03e1 ("AXI-1149 - Epic
+ * validation: privilege-escalation fix, uniform cross-tenant 404s,
+ * referent-picker read-hiding") — every `test.fail` this file carried is
+ * removed (AXI-2838); assertions are unchanged, they now simply pass.
+ *
+ * AXI-2838 (FR44/AC19) — Playwright `tag`s on each describe (`--grep @SI-nnn`): @SI-010 @SI-011 @SI-013 @SI-014 @SI-017
  */
-
-const FIX = 'axiome-back AXI-1149-validation @ fa57db4b (not merged; the demo stack serves the primary checkout without it)';
 
 function jwtRole(accessToken: string): string | undefined {
   const p = accessToken.split('.')[1];
   return JSON.parse(Buffer.from(p, 'base64url').toString('utf8')).role;
 }
 
-test.describe('AC35 — users cannot self-elevate or update others (§5.23)', () => {
+test.describe('AC35 — users cannot self-elevate or update others (§5.23)', { tag: ['@SI-010', '@SI-011'] }, () => {
   test.describe.configure({ mode: 'serial' });
   let tag: string;
   let plain: Principal;
@@ -64,7 +63,6 @@ test.describe('AC35 — users cannot self-elevate or update others (§5.23)', ()
   });
 
   test('AC35 §5.23 — a plain USER cannot promote itself to ADMIN (403) and its JWT role stays USER', async ({ topo }) => {
-    test.fail(true, `Fails until ${FIX}: live, PATCH /users/:id {role:'ADMIN'} succeeds for any authenticated user.`);
     const res = await plain.ctx.patch(`${API}/users/${plain.id}`, { data: { role: 'ADMIN' } });
     expect(res.status(), await res.text()).toBe(403);
 
@@ -77,13 +75,11 @@ test.describe('AC35 — users cannot self-elevate or update others (§5.23)', ()
   });
 
   test('AC35 §5.23 — a plain USER cannot change its own status either (403)', async () => {
-    test.fail(true, `Fails until ${FIX}.`);
     const res = await plain.ctx.patch(`${API}/users/${plain.id}`, { data: { status: 'ACTIVE' } });
     expect(res.status(), await res.text()).toBe(403);
   });
 
   test('AC35 AC1 AC3 §5.23 — a plain USER cannot update another user: 404, byte-identical to a genuine miss', async ({ topo }) => {
-    test.fail(true, `Fails until ${FIX}: live, the update of another user's record succeeds (200).`);
     const probe = (id: string) => plain.ctx.patch(`${API}/users/${id}`, { data: { firstName: 'hijacked' } });
     await expectIndistinguishableFromMiss(victim.id, probe);
     const after = await expectStatus(await topo.admin.ctx.get(`${API}/users/${victim.id}`), 200);
@@ -91,7 +87,6 @@ test.describe('AC35 — users cannot self-elevate or update others (§5.23)', ()
   });
 
   test('AC35 AC3 §5.23 — a plain USER cannot set another user password or role (404, victim unchanged)', async ({ topo }) => {
-    test.fail(true, `Fails until ${FIX}.`);
     for (const data of [{ password: 'Owned!12345' }, { role: 'ADMIN' }]) {
       const res = await plain.ctx.patch(`${API}/users/${victim.id}`, { data });
       expect(res.status(), await res.text()).toBe(404);
@@ -105,10 +100,9 @@ test.describe('AC35 — users cannot self-elevate or update others (§5.23)', ()
   });
 
   test('AC35 §5.23 — a plain USER cannot mint an ADMIN via POST /users (403)', async () => {
-    test.fail(true, `Fails until ${FIX}.`);
     const email = `minted-${tag}@privesc.test`;
     const res = await plain.ctx.post(`${API}/users`, { data: { email, password, role: 'ADMIN' } });
-    if (res.status() < 300) created.push((await res.json()).id); // clean up if the (unfixed) stack let it through
+    if (res.status() < 300) created.push((await res.json()).id); // defensive cleanup, should never fire post-fix
     expect(res.status()).toBe(403);
   });
 
@@ -126,14 +120,12 @@ test.describe('AC35 — users cannot self-elevate or update others (§5.23)', ()
   });
 });
 
-test.describe('AC36 — cross-tenant dataset/project on rule-run execute is 404 identical to a miss (§5.23)', () => {
+test.describe('AC36 — cross-tenant dataset/project on rule-run execute is 404 identical to a miss (§5.23)', { tag: ['@SI-010', '@SI-013', '@SI-014', '@SI-017'] }, () => {
   test('AC36 AC3 §5.23 — cross-tenant datasetId is a 404 equal to a miss', async ({ topo, rbac }) => {
-    test.fail(true, `Fails until ${FIX}: live it is a 403 "Dataset not found in this workspace".`);
     await expectIndistinguishableFromMiss(topo.DS_B, (id) => rbac.execQc(rbac.uRules, rbac.RULE_WS, { datasetId: id }));
   });
 
   test('AC36 AC3 §5.23 — cross-tenant projectId is a 404 equal to a miss', async ({ topo, rbac }) => {
-    test.fail(true, `Fails until ${FIX}: live it is a 403 "Project not found in this workspace".`);
     await expectIndistinguishableFromMiss(topo.PROJ_B, (id) => rbac.execQc(rbac.uRules, rbac.RULE_WS, { projectId: id }));
   });
 

@@ -8,12 +8,14 @@ import { API, randomUuid, wsHeader } from './harness/tenancy';
  * Alice = admin of A, not a member of B. Carol = viewer in A, editor in C.
  * Not automated here (see the report): §5.16 (needs an Excel import batch whose
  * sheet rows only exist after a real workbook upload + parse).
+ *
+ * AXI-2838 (FR44/AC19) — Playwright `tag`s on each describe (`--grep @SI-nnn`): @SI-010 @SI-013 @SI-014
  */
 test.use({ storageState: { cookies: [], origins: [] } });
 
 const CONGRUENCE = /Route workspace does not match the authenticated workspace context/;
 
-test.describe('AXI-1149 confused deputy', () => {
+test.describe('AXI-1149 confused deputy', { tag: ['@SI-010', '@SI-013', '@SI-014'] }, () => {
   test('AC11 §5.13 — header A + route B is a 403 on datasets, ingestions and import-batches', async ({ topo }) => {
     const { alice, WS_A, WS_B, DS_B } = topo;
     const h = wsHeader(WS_A);

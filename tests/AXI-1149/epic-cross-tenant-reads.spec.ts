@@ -9,11 +9,13 @@ import { API, randomUuid, wsHeader, canon } from './harness/tenancy';
  * (§4.1, §4.2, §5.1–§5.5, §5.7, §5.18). Alice = workspace admin of A; Bob = admin of
  * the disjoint tenant B. Every Alice call carries `X-Workspace-Id: WS_A` (what the
  * front end always emits) unless the scenario is about the header.
+ *
+ * AXI-2838 (FR44/AC19) — Playwright `tag`s on each describe (`--grep @SI-nnn`): @SI-010 @SI-013 @SI-014 @SI-015 @SI-016
  */
 // API-only: no browser session, so opt out of the default admin storageState.
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test.describe('AXI-1149 cross-tenant reads', () => {
+test.describe('AXI-1149 cross-tenant reads', { tag: ['@SI-010', '@SI-013', '@SI-014', '@SI-015', '@SI-016'] }, () => {
   test('AC6 §4.1 — a member still reads and mutates their own tenant', async ({ topo }) => {
     const { alice, WS_A, ORG_A, PROJ_A, SLICE_A } = topo;
     const h = wsHeader(WS_A);

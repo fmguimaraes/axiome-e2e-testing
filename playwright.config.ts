@@ -165,6 +165,17 @@ const AXI_2820_SPEC = /AXI-2802\/AXI-2820-investigator-meaning\.spec\.ts$/;
 // capture and no bearer token to risk recording (NFR6).
 const AXI_1305_SPEC = /AXI-1292\/AXI-1305-[^/]+\.spec\.ts$/;
 
+// AXI-2838 (epic AXI-1293) — the AXI-1149 two-tenant REST harness: API-only, every
+// spec provisions its own principals/tenants over the gateway (`harness/tenancy.ts`
+// `provisionTopology`), no `page`/browser `context` anywhere, so (same AXI-1831
+// shape as every spec above) it has no business depending on the fixture-org
+// `setup` project's storageState. A dedicated project with no `dependencies` lets
+// the new CI job (`tenant-hardening-api-probes`) run it against its own ephemeral
+// stack without the browser-app preflight `setup` performs. `trace`/`video`/
+// `screenshot` off — no page to capture, and a trace would record the bearer
+// token of every principal the harness mints (NFR6).
+const AXI_1149_SPEC = /AXI-1149\/epic-[^/]+\.spec\.ts$/;
+
 /**
  * Root Playwright configuration (AXI-1261 scaffold).
  *
@@ -235,7 +246,7 @@ export default defineConfig({
         storageState: storageStateFor('admin'),
       },
       dependencies: ['setup'],
-      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC, AXI_1305_SPEC],
+      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC, AXI_1305_SPEC, AXI_1149_SPEC],
     },
     // AXI-1831 — the shadow-run spec is API-only (admin token via
     // `apiRequest.newContext()`, never a `page`/browser `context`): it has no
@@ -418,6 +429,14 @@ export default defineConfig({
     {
       name: 'axi-1305-tenant-harness',
       testMatch: AXI_1305_SPEC,
+      use: { trace: 'off', video: 'off', screenshot: 'off' },
+    },
+    // AXI-2838 (epic AXI-1293) — the AXI-1149 two-tenant REST harness (see
+    // AXI_1149_SPEC above). No browser, no `setup` dependency; the CI job runs
+    // this project with BASE_URL/API_BASE_URL pointed at its own ephemeral stack.
+    {
+      name: 'axi-1149-tenant-hardening-api',
+      testMatch: AXI_1149_SPEC,
       use: { trace: 'off', video: 'off', screenshot: 'off' },
     },
   ],

@@ -23,6 +23,8 @@ import type { Rbac } from './harness/rbac';
  *    permissions for two principals — a multi-actor artifact fixture this
  *    suite does not build. `invitedBy`, `revokedBy`, `publishedBy`,
  *    `assignedBy` and `performedBy` (three writes) ARE covered.
+ *
+ * AXI-2838 (FR44/AC19) — Playwright `tag`s on each describe (`--grep @SI-nnn`): @SI-010 @SI-012 @SI-013 @SI-016 @SI-017
  */
 test.use({ storageState: { cookies: [], origins: [] } });
 test.describe.configure({ mode: 'serial' });
@@ -32,7 +34,7 @@ const sysList = async (rbac: Rbac, who: Principal, qs: string) => {
   return { ids: (body.data as { id: string }[]).map((r) => r.id), total: body.meta.total as number };
 };
 
-test.describe('AXI-1149 entitlement dual-source and revoked-run hiding (AXI-1143, AXI-1317)', () => {
+test.describe('AXI-1149 entitlement dual-source and revoked-run hiding (AXI-1143, AXI-1317)', { tag: ['@SI-010', '@SI-013', '@SI-016', '@SI-017'] }, () => {
   test('AC27 §5.20 — a department-only user (no WorkspaceMember row) is governed by the org grant: listed when ALL, omitted when NONE', async ({ rbac }) => {
     const { uDan, uShared, RULE_SYS } = rbac;
     const ws = await expectStatus(await uDan.ctx.get(`${API}/workspaces`), 200);
@@ -78,12 +80,10 @@ test.describe('AXI-1149 entitlement dual-source and revoked-run hiding (AXI-1143
   });
 
   test('AC34 §5.22 — the selectable-group-nodes picker drops group nodes of a revoked system rule', async ({ rbac }) => {
-    // AXI-1149 validation debt fix = axiome-back commit 62fb9017 ("Hide revoked system-rule group
-    // nodes from the stratify referent picker"). It exists only on the back worktree; the demo stack
-    // serves a primary checkout without commit 62fb9017, which lacks it, so the picker still leaks the group
-    // nodes there. Expected-fail (assertions unchanged) until the stack serves 62fb9017 — Playwright
-    // then reports "expected to fail but passed", which is the signal to drop this line.
-    test.fail(true, 'stack serves an axiome-back checkout without commit 62fb9017 (selectable-group-nodes read-hiding)');
+    // AXI-1149 validation debt fix landed as axiome-back main commit 0b2d03e1
+    // ("Hide revoked system-rule group nodes from the stratify referent
+    // picker" — StratifyReferentService.findSelectableGroupNodes). The fix is
+    // on main; `test.fail` removed (AXI-2838).
     const { uShared, RULE_STRAT } = rbac;
     await rbac.setMode('ALL');
     const STRAT_RUN = await rbac.stratRun();
@@ -103,7 +103,7 @@ test.describe('AXI-1149 entitlement dual-source and revoked-run hiding (AXI-1143
   });
 });
 
-test.describe('AXI-1149 the audit actor is non-spoofable (AXI-1289)', () => {
+test.describe('AXI-1149 the audit actor is non-spoofable (AXI-1289)', { tag: ['@SI-010', '@SI-012', '@SI-013'] }, () => {
   test('AC29 §5.21 — a client-supplied performedBy / invitedBy / revokedBy / publishedBy / assignedBy never becomes the actor', async ({ rbac, topo }) => {
     const { alice, bob, WS_A, ORG_A } = topo;
     const h = wsHeader(WS_A);
@@ -195,11 +195,20 @@ test.describe('AXI-1149 the audit actor is non-spoofable (AXI-1289)', () => {
   });
 
   test('AC31 §5.21 (negative counterpart) — the audit hash chain still verifies', async ({ rbac }) => {
-    // The demo DB's __platform__ chain is already broken at index 0 by an entry written 2026-09-04
-    // (ObjectId 6a9a7fe4…), long before any AXI-1289 write: `verify` reports valid:false, so the
-    // documented "chain still verifies" expectation cannot hold on this database. Assertion unchanged;
-    // expected-fail keeps the gap visible without a red suite. Drop the line once the chain is repaired.
-    test.fail(true, 'demo DB __platform__ audit chain invalid at index 0 (pre-existing 2026-09-04 entry)');
+    // KNOWN PRODUCT DEFECT, not demo-DB data: tenancy threat model residual R15
+    // (axiome-docs `04 - architecture/tenancy-system/threat-model-and-defects.md`).
+    // The shared audit chain is ONE global list — `EventsService.createAuditLog`
+    // links every row to `findLastAuditLogHash()` (no workspace filter, no lock) —
+    // but `verify?workspaceId=X` walks only X's rows starting from
+    // `previousHash = null`. Any X row preceded by a row of another workspace fails,
+    // so a scoped verify can only pass on a store that never held another
+    // workspace's audit row. This suite itself writes WS_A rows (AC29) before the
+    // __platform__ row (AC31 above), so it is expected to fail on a fresh ephemeral
+    // stack too — the demo DB's "broken at index 0" is this same defect.
+    // AXI-2727 (Done) fixed it for tenant-bound stores only; the shared-store half
+    // of R15 is open. Assertion unchanged; Playwright's "expected to fail but
+    // passed" is the signal to drop this line once R15 is fixed (AXI-2838 review).
+    test.fail(true, 'R15: shared audit chain is global, verify?workspaceId= walks a subsequence from a null head (AXI-2727 fixed tenant stores only)');
     const verify = await expectStatus(await rbac.radm.ctx.get(`${API}/audit-logs/verify?workspaceId=__platform__`), 200);
     expect(verify.valid, JSON.stringify(verify)).toBe(true);
   });

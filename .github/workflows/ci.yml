@@ -16,6 +16,19 @@
 #                its OWN ephemeral Postgres service container (never the
 #                shared/demo stack), needs no deployed Axiome environment, and
 #                therefore runs on every push/PR independently of `vars.BASE_URL`.
+#  - `tenant-hardening-api-probes` (AXI-2838, epic AXI-1293 — FR44/AC19) — the
+#                AXI-1149 two-tenant REST harness (`tests/AXI-1149/epic-*.spec.ts`,
+#                project `axi-1149-tenant-hardening-api`). API-level only, no
+#                browser. It stands up its OWN ephemeral Axiome stack (fresh
+#                Postgres/Mongo/Redis/RabbitMQ/MinIO service containers + the
+#                `axiome-back` app checked out at `main`, or at
+#                `client_payload.back_ref` on a `repository_dispatch`) — never the
+#                shared/demo stack — migrates it from scratch (`migrate deploy`)
+#                and is discarded with the runner. Runs on every push/PR to THIS
+#                repo once `secrets.AXIOME_BACK_READ_TOKEN` exists (axiome-back is
+#                private); without it the job is SKIPPED, never green. NOTE: no
+#                service repo fires `e2e-subset` today, so a backend PR touching
+#                SI-010/011/013/016 does NOT yet trigger it (follow-up, owner).
 #
 # The fail-closed preflight (AXI-1263) aborts with exit 78 if the target is
 # down, surfaced here as an environment fault distinct from a test failure (FR28).
@@ -133,3 +146,193 @@ jobs:
       - name: Sweep safety net — assert nothing of this story's prefix survives
         if: always()
         run: npm run tenant-harness:sweep -- AXI-1305
+
+  # AXI-2838 review gate: axiome-back is a PRIVATE repo and this one is public,
+  # so the default GITHUB_TOKEN cannot check it out — a read-only token in
+  # `secrets.AXIOME_BACK_READ_TOKEN` (owner-provisioned) is required. This probe
+  # job only reports whether it exists; without it the probes job below shows as
+  # SKIPPED (grey), never as a green pass.
+  tenant-hardening-api-probes-precondition:
+    name: Tenant hardening — precondition (axiome-back read token present?)
+    runs-on: ubuntu-latest
+    outputs:
+      has_back_token: ${{ steps.probe.outputs.has_back_token }}
+    steps:
+      - id: probe
+        env:
+          BACK_TOKEN: ${{ secrets.AXIOME_BACK_READ_TOKEN }}
+        run: |
+          if [ -n "$BACK_TOKEN" ]; then
+            echo "has_back_token=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_back_token=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::secrets.AXIOME_BACK_READ_TOKEN is not set — tenant-hardening-api-probes is SKIPPED (not a pass)."
+          fi
+
+  tenant-hardening-api-probes:
+    name: Tenant hardening — AXI-1149 two-tenant API probes (AXI-2838)
+    needs: [tenant-hardening-api-probes-precondition]
+    if: ${{ needs.tenant-hardening-api-probes-precondition.outputs.has_back_token == 'true' }}
+    runs-on: ubuntu-latest
+    # Self-contained: this job stands up its OWN ephemeral Axiome stack below
+    # (own Postgres/Mongo/Redis/RabbitMQ/MinIO on the runner VM, own axiome-back
+    # checkout) and never touches the shared/demo stack — never gated on
+    # vars.BASE_URL.
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: axiome
+          POSTGRES_PASSWORD: axiome_ci
+          POSTGRES_DB: axiome
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U axiome"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+      rabbitmq:
+        image: rabbitmq:3.13-management-alpine
+        env:
+          RABBITMQ_DEFAULT_USER: axiome
+          RABBITMQ_DEFAULT_PASS: axiome_ci
+        ports: ["5672:5672"]
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping" --health-interval 10s --health-timeout 5s --health-retries 10
+      # MinIO is NOT a `services:` entry: the image needs the `server /data`
+      # command, which `services:` cannot pass (it would print help and exit),
+      # and the image ships no curl for a health-cmd. Started by hand below.
+    env:
+      # Throwaway values for a job-scoped stack destroyed with the runner VM —
+      # not secrets of any real environment.
+      DATABASE_URL: postgresql://axiome:axiome_ci@localhost:5432/axiome?schema=organization_svc
+      ORGANIZATION_DATABASE_URL: postgresql://axiome:axiome_ci@localhost:5432/axiome?schema=organization_svc
+      USER_DATABASE_URL: postgresql://axiome:axiome_ci@localhost:5432/axiome?schema=user_svc
+      CONTROL_PLANE_DATABASE_URL: postgresql://axiome:axiome_ci@localhost:5432/axiome?schema=control_plane_svc
+      # control-plane refuses to boot without an assertion signing key (fail-closed).
+      CONTROL_ASSERTION_SIGNING_KEY: axiome-ci-ephemeral-assertion-key
+      MONGODB_URL: mongodb://localhost:27017/axiome?replicaSet=rs0&directConnection=true
+      REDIS_URL: redis://localhost:6379/0
+      RABBITMQ_URL: amqp://axiome:axiome_ci@localhost:5672/%2f
+      S3_ENDPOINT: http://localhost:9000
+      S3_PUBLIC_ENDPOINT: http://localhost:9000
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY: axiome
+      S3_SECRET_KEY: axiome_ci_minio
+      S3_BUCKET: axiome-ci
+      S3_BUCKET_UPLOADS: axiome-ci
+      S3_BUCKET_ARTIFACTS: axiome-ci-artifacts
+      S3_BUCKET_SYSTEM: axiome-ci-system
+      S3_FORCE_PATH_STYLE: "true"
+      JWT_SECRET: axiome-ci-jwt-secret
+      BOOTSTRAP_ADMIN_EMAIL: admin@axiome.local
+      BOOTSTRAP_ADMIN_PASSWORD: ci-admin-password
+      GUIDED_ANALYSIS_LLM_TRANSPORT: recorded
+      PORT: "3000"
+    steps:
+      - name: Checkout axiome-e2e-testing (this repo)
+        uses: actions/checkout@v4
+        with:
+          path: e2e-testing
+      - name: Checkout axiome-back (main, or the ref a dispatcher passes as client_payload.back_ref)
+        uses: actions/checkout@v4
+        with:
+          repository: fmguimaraes/axiome-back
+          ref: ${{ github.event.client_payload.back_ref || 'main' }}
+          token: ${{ secrets.AXIOME_BACK_READ_TOKEN }}
+          path: axiome-back
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Start an ephemeral single-node MongoDB replica set
+        # `services:` offers no way to pass `mongod` the `--replSet` flag Prisma
+        # needs for writes on MongoDB, so this job-scoped container is started
+        # by hand instead.
+        run: |
+          docker run -d --name mongo-ci -p 27017:27017 mongo:7 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 30); do
+            docker exec mongo-ci mongosh --quiet --eval "db.runCommand({ping:1})" && break
+            sleep 2
+          done
+          docker exec mongo-ci mongosh --quiet --eval "rs.initiate({_id:'rs0', members:[{_id:0, host:'localhost:27017'}]})"
+          for i in $(seq 1 30); do
+            [ "$(docker exec mongo-ci mongosh --quiet --eval 'db.hello().isWritablePrimary')" = "true" ] && exit 0
+            sleep 2
+          done
+          echo "mongo replica set never elected a primary"; exit 1
+      - name: Start an ephemeral MinIO and create its buckets
+        run: |
+          docker run -d --name minio-ci -p 9000:9000 \
+            -e MINIO_ROOT_USER=axiome -e MINIO_ROOT_PASSWORD=axiome_ci_minio \
+            minio/minio:latest server /data
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:9000/minio/health/live >/dev/null 2>&1 && break
+            sleep 2
+          done
+          docker run --rm --network host --entrypoint /bin/sh minio/mc -c "
+            mc alias set ci http://localhost:9000 axiome axiome_ci_minio &&
+            mc mb -p ci/axiome-ci ci/axiome-ci-artifacts ci/axiome-ci-system
+          "
+      - name: Install axiome-back dependencies
+        working-directory: axiome-back
+        run: npm ci
+      - name: Generate every Prisma client (`npm ci` does not)
+        working-directory: axiome-back
+        run: |
+          for s in organization-service user-service control-plane event-service; do
+            npx prisma generate --schema "apps/$s/src/prisma/schema.prisma"
+          done
+      - name: Build the fresh ephemeral databases from the migration history
+        # `migrate deploy`, NOT `db push`: the user-service migrations carry the
+        # role/permission DATA (e.g. the 'Rule Approver' role the bootstrap admin
+        # is granted, workspace-member/workspace-create grants) that `db push`
+        # never inserts. event-service is MongoDB (no SQL migrations) → db push.
+        working-directory: axiome-back
+        run: |
+          npx prisma migrate deploy --schema apps/organization-service/src/prisma/schema.prisma
+          npx prisma migrate deploy --schema apps/user-service/src/prisma/schema.prisma
+          npx prisma migrate deploy --schema apps/control-plane/src/prisma/schema.prisma
+          npx prisma db push --schema apps/event-service/src/prisma/schema.prisma --skip-generate
+      - name: Boot axiome-back (gateway + every service)
+        working-directory: axiome-back
+        run: |
+          nohup npm run dev > /tmp/axiome-back.log 2>&1 &
+          echo $! > /tmp/axiome-back.pid
+      - name: Wait for the gateway to report healthy
+        # Same route the suite's own fail-closed preflight (AXI-1263) checks.
+        run: |
+          for i in $(seq 1 90); do
+            if curl -fsS http://localhost:3000/api/v1/health/live >/dev/null 2>&1; then echo "gateway up"; exit 0; fi
+            sleep 5
+          done
+          echo "gateway never became healthy"; tail -n 300 /tmp/axiome-back.log; exit 1
+      - name: Install e2e dependencies (API-only project, no browser download)
+        working-directory: e2e-testing
+        run: npm ci
+      - name: Run the AXI-1149 two-tenant API probes (project axi-1149-tenant-hardening-api)
+        working-directory: e2e-testing
+        env:
+          BASE_URL: http://localhost:3000
+          API_BASE_URL: http://localhost:3000
+          E2E_ADMIN_EMAIL: admin@axiome.local
+          E2E_ADMIN_PASSWORD: ci-admin-password
+        run: npx playwright test --project=axi-1149-tenant-hardening-api --grep-invert=@flaky
+      - name: Publish report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: axi-1149-api-probes-report
+          path: |
+            e2e-testing/playwright-report/
+            e2e-testing/test-results/
+          retention-days: 90
+      - name: Backend log tail on failure
+        if: ${{ failure() }}
+        run: tail -n 300 /tmp/axiome-back.log || true
+      - name: Stop the hand-started containers
+        if: always()
+        run: docker rm -f mongo-ci minio-ci || true
