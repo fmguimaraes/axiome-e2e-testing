@@ -749,3 +749,55 @@ AXI-2667 (epic AXI-2630, FR77, AC58): the preset's chart declarations name level
 | UT-PRESET-2667-004 | Image 2 declares a log axis and labels every cluster of the file, in order | Pass |
 | UT-PRESET-2667-005 | Image 3 declares a log axis and labels the raw levels 0 and 1 | Pass |
 | UT-PRESET-2667-006 | Image 4 declares no chart display | Pass |
+
+## AXI-1305/count-parity-gate.spec.ts
+
+AXI-1305 (epic AXI-1292 Wave 2 — FR22, NFR3, AC10; SI-042). Pure coverage of
+`evaluateCountParityGate`/`canActivateTenant`
+(`tests/AXI-1292/harness/count-parity-gate.ts`) — the count-parity gate the
+feature doc's FR20 live-DB harness judges a migration report against. No
+database, no fixture: the shape (`ParityReport`) is defined here so the real
+migration engine's report (AXI-1303, not merged yet) can be handed to this
+same function unchanged once it lands (Part B). The live, Postgres-backed
+half of this story's harness is
+`tests/AXI-1292/AXI-1305-tenant-isolation.spec.ts` (Playwright project
+`axi-1305-tenant-harness`, opt-in via `RUN_TENANT_HARNESS=1`).
+
+| ID | Description | Status |
+|----|-------------|--------|
+| UT-TENANT-130500 | `evaluateCountParityGate` passes when Σ tenant copies + quarantine + platform equals the source total and there are no orphans | Pass |
+| UT-TENANT-130501 | `evaluateCountParityGate` fails when the accounted total is short of the source total | Pass |
+| UT-TENANT-130502 | `evaluateCountParityGate` fails when the accounted total exceeds the source total | Pass |
+| UT-TENANT-130503 | `evaluateCountParityGate` fails on any silently-migrated orphan, even when the arithmetic identity balances | Pass |
+| UT-TENANT-130504 | `evaluateCountParityGate` rejects a negative `tenantCopies.copiedCount` rather than letting it offset the sum | Pass |
+| UT-TENANT-130505 | `evaluateCountParityGate` rejects a negative `quarantineCount` | Pass |
+| UT-TENANT-130506 | `evaluateCountParityGate` rejects a negative `platformCount` | Pass |
+| UT-TENANT-130507 | `evaluateCountParityGate` rejects a negative `sourceTotal` | Pass |
+| UT-TENANT-130508 | `evaluateCountParityGate` handles zero tenants (platform/quarantine-only migration) without dividing by anything | Pass |
+| UT-TENANT-130509 | `canActivateTenant` mirrors the gate result (FR22 — a tenant activates only when the gate passed) | Pass |
+
+## AXI-1305/tenant-migration-parity-adapter.spec.ts
+
+AXI-1305 Part B (epic AXI-1292 — FR22, NFR3, AC10; SI-042). Wires the gate to
+the REAL migration engine's report shape: `evaluateMigrationParityGate`
+(`tests/AXI-1292/harness/tenant-migration-parity-adapter.ts`), a structural
+mirror of `axiome-back`'s `scripts/tenant-migration/parity.ts` `ParityReport`
+(AXI-1303, merged `cb115c0c`), landed once the lead reported the merge —
+superseding this story's earlier invented interface wherever they differ.
+Independently recomputes the FR22 identity from the report's own totals,
+checks every table the engine itself flagged unbalanced, and cross-checks
+the engine's own `balanced` flag as a third signal — never trusting one
+field alone. `dangling_reference`-quarantined rows (FR16's orphan case) are
+reported via `orphanReasonCounts` for visibility; they are not themselves a
+failure, because quarantining an orphan IS it being caught, not migrated.
+
+| ID | Description | Status |
+|----|-------------|--------|
+| UT-TENANT-130510 | `evaluateMigrationParityGate` passes a balanced real-shape report with no unbalanced tables | Pass |
+| UT-TENANT-130511 | `evaluateMigrationParityGate` fails when the engine itself reports `balanced=false`, even if the totals happen to sum | Pass |
+| UT-TENANT-130512 | `evaluateMigrationParityGate` fails when a table is in `unbalancedTables`, naming it | Pass |
+| UT-TENANT-130513 | `evaluateMigrationParityGate` fails when the independently recomputed total disagrees with `totals.sourceCount` | Pass |
+| UT-TENANT-130514 | `evaluateMigrationParityGate` reports `dangling_reference`-quarantined rows as `orphanReasonCounts`, never as a failure on its own | Pass |
+| UT-TENANT-130515 | `evaluateMigrationParityGate` reports zero for `dangling_reference` when the run quarantined none for that reason | Pass |
+| UT-TENANT-130516 | `evaluateMigrationParityGate` folds `copiedByTenant` per tenant into the generic `accountedTotal` (matches the `computeParity` fixture totals) | Pass |
+| UT-TENANT-130517 | `evaluateMigrationParityGate` collects every reason at once (unbalanced table AND engine-reported false), never short-circuiting on the first | Pass |

@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# AXI-1305 (epic AXI-1292) — run axi1305-tenant-rpc-isolation.livedb-spec.ts
+# against an EPHEMERAL Postgres AND an EPHEMERAL RabbitMQ, both started and
+# removed by this script. Never the demo/shared stack.
+#
+# Extends AXI-1302's own run-ephemeral.sh pattern one layer further: a real
+# AMQP broker + a real NestJS microservice stand-in for organization-service's
+# tenant-db routing seam, driven by a real RMQ client stamped exactly like the
+# real gateway (`stampVerifiedTenant`, imported from the gateway's own code —
+# see the spec file header for what this does and does not exercise).
+#
+#   apps/organization-service/src/tenant-db/__livedb__/axi1305-run-ephemeral-rpc.sh   (from axiome-back/)
+set -euo pipefail
+
+PG_NAME="${AXI1305_PG_NAME:-axi1305-pg-$$}"
+PG_PORT="${AXI1305_PG_PORT:-55305}"
+RMQ_NAME="${AXI1305_RMQ_NAME:-axi1305-rmq-$$}"
+RMQ_PORT="${AXI1305_RMQ_PORT:-55672}"
+ADMIN_USER=axi1305
+ADMIN_PW=axi1305pw
+ORG_SCHEMA_FILE=apps/organization-service/src/prisma/schema.prisma
+CP_SCHEMA_FILE=apps/control-plane/src/prisma/schema.prisma
+SECRETS_DIR=$(mktemp -d)
+
+cleanup() {
+  docker rm -f "$PG_NAME" >/dev/null 2>&1 || true
+  docker rm -f "$RMQ_NAME" >/dev/null 2>&1 || true
+  rm -rf "$SECRETS_DIR"
+}
+trap cleanup EXIT
+
+docker run -d --rm --name "$PG_NAME" -e POSTGRES_USER=$ADMIN_USER -e POSTGRES_PASSWORD=$ADMIN_PW \
+  -e POSTGRES_DB=axi1292_admin -p "127.0.0.1:${PG_PORT}:5432" postgres:16 >/dev/null
+docker run -d --rm --name "$RMQ_NAME" -p "127.0.0.1:${RMQ_PORT}:5672" rabbitmq:3-alpine >/dev/null
+
+for _ in $(seq 1 30); do
+  docker exec "$PG_NAME" pg_isready -U $ADMIN_USER -d axi1292_admin >/dev/null 2>&1 && break
+  sleep 1
+done
+for _ in $(seq 1 30); do
+  docker exec "$RMQ_NAME" rabbitmq-diagnostics -q ping >/dev/null 2>&1 && break
+  sleep 1
+done
+sleep 2
+
+ADMIN_URL="postgresql://${ADMIN_USER}:${ADMIN_PW}@127.0.0.1:${PG_PORT}/axi1292_admin"
+psql "$ADMIN_URL" -v ON_ERROR_STOP=1 -q <<'SQL'
+CREATE ROLE axi1305_shared_user LOGIN PASSWORD 'shared_pw';
+CREATE ROLE axi1305_control_user LOGIN PASSWORD 'control_pw';
+CREATE DATABASE axi1292_shared OWNER axi1305_shared_user;
+CREATE DATABASE axi1292_control OWNER axi1305_control_user;
+REVOKE CONNECT ON DATABASE axi1292_shared FROM PUBLIC;
+REVOKE CONNECT ON DATABASE axi1292_control FROM PUBLIC;
+SQL
+
+SHARED_URL="postgresql://axi1305_shared_user:shared_pw@127.0.0.1:${PG_PORT}/axi1292_shared?schema=organization_svc"
+CONTROL_URL="postgresql://axi1305_control_user:control_pw@127.0.0.1:${PG_PORT}/axi1292_control"
+ORGANIZATION_DATABASE_URL="$SHARED_URL" npx prisma migrate deploy --schema "$ORG_SCHEMA_FILE" >/dev/null
+CONTROL_PLANE_DATABASE_URL="$CONTROL_URL" npx prisma migrate deploy --schema "$CP_SCHEMA_FILE" >/dev/null
+
+psql "$CONTROL_URL" -v ON_ERROR_STOP=1 -q <<'SQL'
+INSERT INTO organizations (id, name, type, created_by, updated_at) VALUES
+  ('axi1305-org-a', 'axi1305-org-a', 'biotech', 'axi1305', now()),
+  ('axi1305-org-b', 'axi1305-org-b', 'biotech', 'axi1305', now());
+SQL
+
+for T in a b; do
+  PG_ADMIN_URL="$ADMIN_URL" TENANT_DB_NAME="axi1305_tenant_${T}" \
+  TENANT_DB_LOCAL_SECRETS_FILE="$SECRETS_DIR/tenant-db-secrets.json" \
+  CONTROL_PLANE_DATABASE_URL="$CONTROL_URL" TENANT_ID="axi1305-tenant-${T}" ORGANIZATION_ID="axi1305-org-${T}" \
+    apps/organization-service/src/tenant-db/local/create-local-tenant.sh >/dev/null
+done
+
+RUN_LIVEDB=1 \
+AXI1305_LIVEDB_SHARED_URL="$SHARED_URL" \
+AXI1305_LIVEDB_CONTROL_URL="$CONTROL_URL" \
+AXI1305_LIVEDB_RMQ_URL="amqp://guest:guest@127.0.0.1:${RMQ_PORT}" \
+TENANT_DB_LOCAL_SECRETS_FILE="$SECRETS_DIR/tenant-db-secrets.json" \
+ORGANIZATION_DATABASE_URL="$SHARED_URL" \
+CONTROL_PLANE_DATABASE_URL="$CONTROL_URL" \
+npx jest --config jest.livedb.config.ts --maxWorkers=1 --json --outputFile="${AXI1305_JEST_JSON_OUT:-/tmp/axi1305-rpc-isolation-jest-result.json}" \
+  apps/organization-service/src/tenant-db/__livedb__/axi1305-tenant-rpc-isolation.livedb-spec.ts "$@"

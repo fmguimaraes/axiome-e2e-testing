@@ -1,15 +1,21 @@
 # CI for axiome-e2e-testing (AXI-1267 — FR22/FR23/FR24/FR25, NFR1, AC12/AC13).
 #
-# Two jobs:
+# Three jobs:
 #  - `checks`  — stack-independent gates that run on every push and PR:
-#                typecheck, the spec-convention linter (AXI-1265), and the
-#                coverage report (AXI-1266). These never need a running platform.
+#                typecheck, the spec-convention linter (AXI-1265), the
+#                coverage report (AXI-1266), and the `harness-unit/**` pure
+#                unit suite. These never need a running platform.
 #  - `e2e`     — the browser suite. It needs a reachable Axiome stack, so it runs
 #                against `vars.BASE_URL` / `vars.API_BASE_URL` (a deployed
 #                environment) when configured, or on-demand via workflow_dispatch
 #                / repository_dispatch (the cross-repo trigger a service-repo PR
 #                fires, FR23). A path filter (`inputs.filter`) runs only the
 #                relevant subset to keep PR runtime bounded (NFR1).
+#  - `tenant-segregation-harness` (AXI-1305, epic AXI-1292 — FR20/NFR3, AC10)
+#                — the live-DB cross-tenant harness. Self-contained: brings
+#                its OWN ephemeral Postgres service container (never the
+#                shared/demo stack), needs no deployed Axiome environment, and
+#                therefore runs on every push/PR independently of `vars.BASE_URL`.
 #
 # The fail-closed preflight (AXI-1263) aborts with exit 78 if the target is
 # down, surfaced here as an environment fault distinct from a test failure (FR28).
@@ -52,6 +58,7 @@ jobs:
           # The scenario library + feature docs live in axiome-docs; point the
           # report at a checkout of it when available, else it maps specs only.
           E2E_DOCS_DIR: ${{ vars.E2E_DOCS_DIR }}
+      - run: npm run harness:unit   # pure-function node:test suite, e.g. AXI-1305's count-parity gate
 
   e2e:
     name: E2E suite (browser)
@@ -92,3 +99,37 @@ jobs:
             test-results/
           # Retained as qualification evidence for the release line (NFR9).
           retention-days: 90
+
+  tenant-segregation-harness:
+    name: Tenant segregation — live-DB cross-tenant harness (AXI-1305)
+    runs-on: ubuntu-latest
+    # Self-contained: own Postgres service container, no deployed Axiome stack
+    # needed — runs on every push/PR, never gated on vars.BASE_URL.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # AXI-1156's own gate shape: explicit opt-in, never derived from the URL
+      # being set (see tests/AXI-1292/harness/tenant-pg-harness.ts header for why).
+      RUN_TENANT_HARNESS: "1"
+      TENANT_HARNESS_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - run: npx playwright test --project=axi-1305-tenant-harness
+      - name: Sweep safety net — assert nothing of this story's prefix survives
+        if: always()
+        run: npm run tenant-harness:sweep -- AXI-1305

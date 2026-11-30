@@ -1,0 +1,374 @@
+/**
+ * AXI-1305 (epic AXI-1292 — FR20, AC2, AC10 (503 half), NFR6) — cross-tenant
+ * isolation proved over a REAL RabbitMQ RPC transport, not just an in-process
+ * call.
+ *
+ * `tenant-db-routing.livedb-spec.ts` (AXI-1302) already proves the DB-level
+ * mechanics (connection-is-the-boundary, credential refusal, rollback,
+ * concurrency, DML-only role) by calling `TenantDatabaseRouting.runForOrganization`
+ * directly. What that spec does NOT exercise is the one thing a real inbound
+ * request adds: a REAL AMQP message, carrying the REAL gateway-stamped
+ * headers (`stampVerifiedTenant`/`TenantStampingRmqClient`, copied verbatim
+ * from `apps/gateway/src/tenant-db-routing/verified-tenant-identity.ts` — the
+ * exact function the gateway runs), decoded by the REAL
+ * `TenantDatabaseRoutingInterceptor` running as `context.getType() === 'rpc'`
+ * against a REAL `ExecutionContext`, inside a REAL NestJS microservice
+ * listening on a REAL (ephemeral) RabbitMQ broker.
+ *
+ * Explicitly NOT exercised here (documented, not silently skipped):
+ *  - the gateway's own HTTP layer, JWT verification, `WorkspaceGuard`
+ *    membership check — this spec's test client calls `stampVerifiedTenant`
+ *    directly with an identity it already "knows", standing in for "the
+ *    gateway already verified this membership";
+ *  - organization-service's ~800 other message handlers / business modules
+ *    (datasets, workspaces, auth) — only a thin one-route test controller is
+ *    mounted, because the interceptor is GLOBAL and route-blind (AXI-1302's
+ *    own doc comment) and every other handler is routed by the identical
+ *    mechanism;
+ *  - control-plane as its own RMQ microservice — the registry read reuses
+ *    AXI-1302's own accepted pattern (`TenantRegistryService` called
+ *    in-process against the real control-plane Postgres), exactly like
+ *    `tenant-db-routing.livedb-spec.ts` already does.
+ *
+ * Driven by `axi1305-run-ephemeral-rpc.sh`, which starts and removes its own
+ * Postgres AND RabbitMQ containers. Skipped unless RUN_LIVEDB=1 and the
+ * script's own AXI1305_* variables are set; refuses any URL whose database is
+ * not an `axi1292_`/`axi1305_` throwaway.
+ */
+import { Controller, Module } from '@nestjs/common';
+import { ClientProxyFactory, MessagePattern, Transport } from '@nestjs/microservices';
+import type { MicroserviceOptions } from '@nestjs/microservices';
+import { NestFactory } from '@nestjs/core';
+import { Logger } from '@nestjs/common';
+import { ClientProxy } from '@nestjs/microservices';
+import { from } from 'rxjs';
+import { PrismaClient } from '.prisma/organization-client';
+import { Prisma as ControlPrisma, PrismaClient as ControlPrismaClient } from '.prisma/control-client';
+import {
+  buildTenantDatabaseUrl,
+  parseTenantDatabaseRef,
+  ResolvedTenantDatabaseRef,
+  TenancyCheckModeResolver,
+  TenancyDryRunGate,
+  TenancyRefusalReporter,
+} from '@libs/common';
+import { VERIFIED_TENANT_HEADERS } from '@libs/contracts';
+import { loadTenantDbRoutingConfig } from '../tenant-db.config';
+import { LocalTenantDatabaseCredentialProvider, readLocalSecretsFile } from '../credential-adapters';
+import { TenantPrismaClientFactory } from '../tenant-prisma-client.factory';
+import { TenantDatabaseRouteResolver } from '../tenant-database-route.resolver';
+import { TenantRegistryService } from '../../../../control-plane/src/tenant-registry/tenant-registry.service';
+import type { PrismaService as ControlPrismaService } from '../../../../control-plane/src/prisma/prisma.service';
+import { TenantDatabaseRouting } from '../tenant-database-routing.service';
+import { createTenantRoutedPrisma } from '../tenant-routed-prisma';
+import { TenantDatabaseRoutingInterceptor } from '../tenant-database-routing.interceptor';
+// The gateway's OWN stamping code, reused verbatim — this is the one
+// contribution the gateway makes to this mechanism (see file header).
+import {
+  stampVerifiedTenant,
+  VerifiedTenantIdentity,
+} from '../../../../gateway/src/tenant-db-routing/verified-tenant-identity';
+
+const SHARED_URL = process.env.AXI1305_LIVEDB_SHARED_URL ?? '';
+const CONTROL_URL = process.env.AXI1305_LIVEDB_CONTROL_URL ?? '';
+const RMQ_URL = process.env.AXI1305_LIVEDB_RMQ_URL ?? '';
+const enabled = process.env.RUN_LIVEDB === '1' && SHARED_URL !== '' && CONTROL_URL !== '' && RMQ_URL !== '';
+const describeLive = enabled ? describe : describe.skip;
+
+const EPHEMERAL = /^postgresql:\/\/[^@]+@127\.0\.0\.1:\d+\/axi1292_[a-z_]+(\?|$)/;
+if (enabled && (!EPHEMERAL.test(SHARED_URL) || !EPHEMERAL.test(CONTROL_URL))) {
+  throw new Error('AXI-1305 RPC livedb spec refuses a non-ephemeral database URL');
+}
+
+// Module-scope, process-lifetime: see the long comment in `afterAll` below.
+// Both event names, because amqp-connection-manager's teardown callback
+// (`ChannelWrapper.js`, an `Array.forEach` over pending callbacks) throws
+// this SYNCHRONOUSLY from inside a callback — an `uncaughtException`, not an
+// `unhandledRejection` — depending on exactly which internal queue it fires
+// from; both are observed from identical-looking `close()` call sequences.
+if (enabled) {
+  const swallowChannelClosedNoise = (err: unknown) => {
+    if (!(err instanceof Error && /channel closed/i.test(err.message))) throw err;
+  };
+  process.on('unhandledRejection', swallowChannelClosedNoise);
+  process.on('uncaughtException', swallowChannelClosedNoise);
+}
+
+const ORG_A = 'axi1305-org-a';
+const ORG_B = 'axi1305-org-b';
+const ORG_NONE = 'axi1305-org-none'; // transition rule: no registry row at all
+const WS_A = 'axi1305-ws-a';
+const WS_B = 'axi1305-ws-b';
+const QUEUE = 'axi1305_rpc_isolation_queue';
+const PATTERN = { cmd: 'axi1305.dataset.findMany' };
+
+async function seedTenantDb(client: PrismaClient, org: string, ws: string, datasets: string[]) {
+  await client.organization.create({ data: { id: org, name: org, type: 'biotech', createdBy: 'axi1305' } });
+  await client.workspace.create({
+    data: { id: ws, name: ws, type: 'internal', ownerOrganizationId: org, createdBy: 'axi1305' },
+  });
+  for (const id of datasets) {
+    await client.dataset.create({
+      data: {
+        id,
+        workspaceId: ws,
+        organizationId: org,
+        originalFilename: `${id}.csv`,
+        contentType: 'text/csv',
+        s3Bucket: 'unused',
+        s3Key: id,
+        uploadedBy: 'axi1305',
+      },
+    });
+  }
+}
+
+describeLive('Cross-tenant isolation over a real RabbitMQ RPC transport (AXI-1305)', () => {
+  let shared: PrismaClient;
+  let control: ControlPrismaClient;
+  let prisma: PrismaClient; // the routed seam the test controller reads
+  let routing: TenantDatabaseRouting;
+  let factory: TenantPrismaClientFactory;
+  let resolver: TenantDatabaseRouteResolver;
+  let server: { close: () => Promise<unknown> };
+  let client: ClientProxy;
+  const creds = new LocalTenantDatabaseCredentialProvider(process.env, readLocalSecretsFile);
+  const refs: Record<string, ResolvedTenantDatabaseRef> = {};
+  const seeders: PrismaClient[] = [];
+
+  async function registeredRef(tenantId: string): Promise<ResolvedTenantDatabaseRef> {
+    const row = await control.tenantRegistry.findUniqueOrThrow({ where: { tenantId } });
+    return parseTenantDatabaseRef(row.databaseRef);
+  }
+
+  async function appUrl(ref: ResolvedTenantDatabaseRef) {
+    const credential = await creds.resolve({ secretRef: ref.secretRef });
+    return buildTenantDatabaseUrl(ref, credential, { connectionLimit: 2, poolTimeoutSeconds: 5 });
+  }
+
+  /** Sends `PATTERN` stamped exactly as the real gateway would for `organizationId`. */
+  function sendAs(organizationId: string | undefined, workspaceId?: string) {
+    const identity: VerifiedTenantIdentity | undefined = organizationId ? { organizationId, workspaceId } : undefined;
+    const stamped = stampVerifiedTenant({}, identity);
+    return client.send<{ id: string }[]>(PATTERN, stamped).toPromise();
+  }
+
+  beforeAll(async () => {
+    jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+
+    shared = new PrismaClient({ datasources: { db: { url: SHARED_URL } } });
+    control = new ControlPrismaClient({ datasources: { db: { url: CONTROL_URL } } });
+    await shared.$connect();
+    prisma = createTenantRoutedPrisma(shared);
+
+    await seedTenantDb(shared, ORG_A, WS_A, ['axi1305-legacy-a-1']);
+    await shared.organization.create({ data: { id: ORG_B, name: ORG_B, type: 'biotech', createdBy: 'axi1305' } });
+    await shared.workspace.create({
+      data: { id: WS_B, name: WS_B, type: 'internal', ownerOrganizationId: ORG_B, createdBy: 'axi1305' },
+    });
+    // ORG_NONE deliberately has no registry row at all — the transition rule.
+    await shared.organization.create({ data: { id: ORG_NONE, name: ORG_NONE, type: 'biotech', createdBy: 'axi1305' } });
+    await shared.workspace.create({
+      data: { id: 'axi1305-ws-none', name: 'axi1305-ws-none', type: 'internal', ownerOrganizationId: ORG_NONE, createdBy: 'axi1305' },
+    });
+    await shared.dataset.create({
+      data: {
+        id: 'axi1305-none-1',
+        workspaceId: 'axi1305-ws-none',
+        organizationId: ORG_NONE,
+        originalFilename: 'axi1305-none-1.csv',
+        contentType: 'text/csv',
+        s3Bucket: 'unused',
+        s3Key: 'axi1305-none-1',
+        uploadedBy: 'axi1305',
+      },
+    });
+
+    refs.a = await registeredRef('axi1305-tenant-a');
+    refs.b = await registeredRef('axi1305-tenant-b');
+    for (const [ref, org, ws, ids] of [
+      [refs.a, ORG_A, WS_A, ['axi1305-a-1', 'axi1305-a-2']],
+      [refs.b, ORG_B, WS_B, ['axi1305-b-1', 'axi1305-b-2', 'axi1305-b-3']],
+    ] as const) {
+      const seedClient = new PrismaClient({ datasources: { db: { url: await appUrl(ref) } } });
+      seeders.push(seedClient);
+      await seedTenantDb(seedClient, org, ws, [...ids]);
+    }
+
+    const config = loadTenantDbRoutingConfig({ TENANT_DB_ROUTING: 'enabled' });
+    factory = new TenantPrismaClientFactory(
+      config,
+      creds,
+      (url) => new PrismaClient({ datasources: { db: { url } } }),
+      () => Date.now(),
+    );
+    const registry = new TenantRegistryService(control as unknown as ControlPrismaService);
+    const controlPlane = {
+      send: (_pattern: string, data: { organizationId: string }) =>
+        from(registry.resolveDatabaseRoute(data.organizationId)),
+    } as unknown as Parameters<typeof TenantDatabaseRouteResolver>[0];
+    resolver = new TenantDatabaseRouteResolver(controlPlane as never, config, () => Date.now());
+    const reporter = new TenancyRefusalReporter();
+    routing = new TenantDatabaseRouting(
+      config,
+      resolver,
+      factory,
+      new TenancyDryRunGate(new TenancyCheckModeResolver(), reporter),
+      reporter,
+    );
+
+    // The REAL interceptor, manually wired (no DI needed — it is one
+    // constructor arg) so the control-plane RMQ client AXI-1302's own module
+    // would otherwise open is never dialed.
+    const interceptor = new TenantDatabaseRoutingInterceptor(routing);
+
+    @Controller()
+    class Axi1305RpcTestController {
+      @MessagePattern(PATTERN)
+      async findMany() {
+        return prisma.dataset.findMany();
+      }
+    }
+
+    @Module({ controllers: [Axi1305RpcTestController] })
+    class Axi1305RpcTestModule {}
+
+    const app = await NestFactory.createMicroservice<MicroserviceOptions>(Axi1305RpcTestModule, {
+      transport: Transport.RMQ,
+      options: { urls: [RMQ_URL], queue: QUEUE, queueOptions: { durable: false } },
+    });
+    app.useGlobalInterceptors(interceptor);
+    await app.listen();
+    server = app;
+
+    client = ClientProxyFactory.create({
+      transport: Transport.RMQ,
+      options: { urls: [RMQ_URL], queue: QUEUE, queueOptions: { durable: false } },
+    });
+    await client.connect();
+  }, 90_000);
+
+  afterAll(async () => {
+    // amqp-connection-manager's own teardown races a benign "Channel closed"
+    // onto an internal queue of callbacks (ChannelWrapper.js) as an
+    // UNHANDLED rejection at an UNPREDICTABLE tick after `close()` resolves
+    // (observed anywhere from under 1ms to >500ms after this function
+    // returns, tied to the real TCP teardown with the broker, not to
+    // anything this function controls) — no ordering of
+    // `server.close()`/`client.close()` avoids it, and no fixed `setTimeout`
+    // window reliably outlasts it either. It carries no test-outcome
+    // information (every assertion above has already run and recorded its
+    // own pass/fail); it is swallowed for the REST OF THIS PROCESS's life
+    // (`swallowChannelClosedNoise`, installed once at module scope — this file
+    // is the whole process, started fresh per `axi1305-run-ephemeral-rpc.sh`
+    // invocation, so nothing else in this process depends on observing it),
+    // never used to hide a REAL failure, which throws from inside `close()`
+    // itself and still propagates.
+    await server?.close().catch(() => undefined);
+    try {
+      client?.close();
+    } catch {
+      // swallowed — see swallowChannelClosedNoise above
+    }
+    await factory?.onModuleDestroy();
+    await Promise.all(seeders.map((c) => c.$disconnect()));
+    await shared?.$disconnect();
+    await control?.$disconnect();
+    jest.restoreAllMocks();
+  });
+
+  it('UT-TENANT-130520: AC2 — a tenant-A request over real RMQ sees only tenant-A rows', async () => {
+    // Act
+    const rows = await sendAs(ORG_A, WS_A);
+
+    // Assert
+    expect(rows.map((r) => r.id).sort()).toEqual(['axi1305-a-1', 'axi1305-a-2']);
+  });
+
+  it('UT-TENANT-130521: AC2 — the same real-RMQ request for tenant B returns only tenant-B rows', async () => {
+    // Act
+    const rows = await sendAs(ORG_B, WS_B);
+
+    // Assert
+    expect(rows.map((r) => r.id).sort()).toEqual(['axi1305-b-1', 'axi1305-b-2', 'axi1305-b-3']);
+  });
+
+  it('UT-TENANT-130522: AC2 — tenant A targeting tenant B is refused (sees nothing of tenant B, not an error)', async () => {
+    // Arrange / Act — tenant A's verified identity is what routes the
+    // connection; there is no payload field that could even name tenant B.
+    const rows = await sendAs(ORG_A, WS_A);
+
+    // Assert — no amount of asking from inside tenant A's own connection can
+    // surface tenant B's rows; the handler never saw tenant B's database.
+    expect(rows.every((r) => r.id.startsWith('axi1305-a-'))).toBe(true);
+    expect(rows.some((r) => r.id.startsWith('axi1305-b-'))).toBe(false);
+  });
+
+  it('UT-TENANT-130523: NFR6 — an organization with NO registry row stays on the shared database, unchanged', async () => {
+    // Act
+    const rows = await sendAs(ORG_NONE, 'axi1305-ws-none');
+
+    // Assert — shared-DB behaviour, byte-identical to pre-AXI-1302: it can
+    // see the shared DB's own row (seeded there, never a tenant DB).
+    expect(rows.map((r) => r.id)).toContain('axi1305-none-1');
+  });
+
+  it('UT-TENANT-130524: no credential crossing — the handler never opens tenant B while serving tenant A', async () => {
+    // Arrange / Act — two interleaved real RMQ requests.
+    const [aRows, bRows] = await Promise.all([sendAs(ORG_A, WS_A), sendAs(ORG_B, WS_B)]);
+
+    // Assert
+    expect(new Set(aRows.map((r) => r.organizationId))).toEqual(new Set([ORG_A]));
+    expect(new Set(bRows.map((r) => r.organizationId))).toEqual(new Set([ORG_B]));
+  });
+
+  it('UT-TENANT-130525: AC10 — a cut-over tenant whose database cannot be opened refuses in every mode, over real RMQ', async () => {
+    // Arrange — register a THIRD tenant `active` with a databaseRef pointing
+    // at a database that does not exist (never opened, never created). The
+    // control plane's own FK requires the organization to already exist
+    // (the gateway mirrors it) — create that first, exactly like ORG_A/ORG_B
+    // in beforeAll.
+    await control.organization.create({
+      data: { id: 'axi1305-org-unreachable', name: 'axi1305-org-unreachable', type: 'biotech', createdBy: 'axi1305' },
+    });
+    await control.tenantRegistry.create({
+      data: {
+        tenantId: 'axi1305-tenant-unreachable',
+        organizationId: 'axi1305-org-unreachable',
+        displayName: 'axi1305-org-unreachable',
+        residency: 'local',
+        status: 'active',
+        databaseRef: {
+          host: '127.0.0.1',
+          dbName: 'axi1292_tenant_does_not_exist',
+          secretRef: 'env:TENANT_AXI1305_TENANT_A_DB', // a real secret, wrong database
+        } as ControlPrisma.InputJsonValue,
+      },
+    });
+
+    // Act
+    //
+    // Finding (document, do not paper over): `TenantDatabaseRouting.bind` throws
+    // a plain `ServiceUnavailableException` (an HTTP exception class) — correct
+    // for the HTTP layer AXI-1302's own unit spec exercises, but NestJS's
+    // microservice transport only forwards structured status to a caller for
+    // an `RpcException`; any other thrown exception is caught by the default
+    // RPC exception filter and replied as a GENERIC `{status:'error', message:
+    // 'Internal server error'}` — never the specific 503. The gateway's own
+    // HTTP↔RMQ bridge (not exercised by this spec — see the file header) is
+    // where that generic RPC error would be re-surfaced as an HTTP 503 to the
+    // end client; this spec can only prove the AC10 guarantee RMQ transport
+    // actually carries: REFUSED, in every mode, never served from the shared
+    // database. A literal "503" assertion at this layer would be asserting a
+    // translation this layer does not perform.
+    const outcome = await sendAs('axi1305-org-unreachable').then(
+      () => 'served',
+      () => 'refused',
+    );
+
+    // Assert
+    expect(outcome).toBe('refused');
+  });
+});

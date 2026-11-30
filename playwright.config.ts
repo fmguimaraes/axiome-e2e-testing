@@ -157,6 +157,14 @@ const AXI_2815_SPEC = /AXI-2802\/AXI-2815-column-meaning\.spec\.ts$/;
 // place instead of navigating to the team-only route: its own sidecar + worktree Vite.
 const AXI_2820_SPEC = /AXI-2802\/AXI-2820-investigator-meaning\.spec\.ts$/;
 
+// AXI-1305 (epic AXI-1292) — live-DB cross-tenant harness: no `page`/browser `context`
+// at all, no app under test (it proves DB-level tenant isolation directly against an
+// ephemeral Postgres it provisions itself — RUN_TENANT_HARNESS=1), so it has no
+// business depending on the fixture-org `setup` project's storageState (same AXI-1831
+// shape as every spec above). `trace`/`video`/`screenshot` off: there is no page to
+// capture and no bearer token to risk recording (NFR6).
+const AXI_1305_SPEC = /AXI-1292\/AXI-1305-[^/]+\.spec\.ts$/;
+
 /**
  * Root Playwright configuration (AXI-1261 scaffold).
  *
@@ -227,7 +235,7 @@ export default defineConfig({
         storageState: storageStateFor('admin'),
       },
       dependencies: ['setup'],
-      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC],
+      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC, AXI_1305_SPEC],
     },
     // AXI-1831 — the shadow-run spec is API-only (admin token via
     // `apiRequest.newContext()`, never a `page`/browser `context`): it has no
@@ -404,6 +412,13 @@ export default defineConfig({
       name: 'axi-2820-investigator-meaning',
       testMatch: AXI_2820_SPEC,
       use: { ...devices['Desktop Chrome'] },
+    },
+    // AXI-1305 (epic AXI-1292) — live-DB cross-tenant harness (see AXI_1305_SPEC above).
+    // No browser, no `setup` dependency, no app-reachability preflight relevance.
+    {
+      name: 'axi-1305-tenant-harness',
+      testMatch: AXI_1305_SPEC,
+      use: { trace: 'off', video: 'off', screenshot: 'off' },
     },
   ],
 });
