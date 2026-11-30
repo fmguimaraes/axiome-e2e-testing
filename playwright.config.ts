@@ -200,6 +200,13 @@ const AXI_2827_SPEC = /AXI-1293\/AXI-2827-teams-tenant-confined\.spec\.ts$/;
 // tenancy checks set to `enforce` (see the spec header).
 const AXI_2828_SPEC = /AXI-1293\/AXI-2828-[^/]+\.spec\.ts$/;
 
+// AXI-2830 (epic AXI-1293) — summaries/layout-presets by-id ownership + threshold/annotation
+// writes on an unresolvable owner (FR32/FR35, R10): API-only, self-provisioned principals/orgs,
+// no `page`, no `setup` storageState (the AXI-1831 shape). `AXI_2830_TENANCY_MODE=enforce`
+// exercises the enforce-mode assertions; the shipped default (dry_run) is what the spec checks
+// absent that override.
+const AXI_2830_SPEC = /AXI-1293\/AXI-2830-by-id-ownership\.spec\.ts$/;
+
 /**
  * Root Playwright configuration (AXI-1261 scaffold).
  *
@@ -497,6 +504,13 @@ export default defineConfig({
     {
       name: 'axi-2828-users-by-id-visibility',
       testMatch: AXI_2828_SPEC,
+      use: { trace: 'off', video: 'off', screenshot: 'off' },
+    },
+    // AXI-2830 (epic AXI-1293) — summaries/layout-presets/threshold by-id ownership (see
+    // AXI_2830_SPEC above).
+    {
+      name: 'axi-2830-by-id-ownership',
+      testMatch: AXI_2830_SPEC,
       use: { trace: 'off', video: 'off', screenshot: 'off' },
     },
   ],
