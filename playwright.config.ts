@@ -195,6 +195,11 @@ const AXI_2829_SPEC = /AXI-1293\/AXI-2829-clients-sites-host-org\.spec\.ts$/;
 // `setup` storageState (the AXI-1831 shape).
 const AXI_2827_SPEC = /AXI-1293\/AXI-2827-teams-tenant-confined\.spec\.ts$/;
 
+// AXI-2828 (epic AXI-1293) — by-id user visibility: API-only, own logins, no `page`, no
+// `setup` storageState (the AXI-1831 shape). Runs against a gateway with the two AXI-2828
+// tenancy checks set to `enforce` (see the spec header).
+const AXI_2828_SPEC = /AXI-1293\/AXI-2828-[^/]+\.spec\.ts$/;
+
 /**
  * Root Playwright configuration (AXI-1261 scaffold).
  *
@@ -265,7 +270,7 @@ export default defineConfig({
         storageState: storageStateFor('admin'),
       },
       dependencies: ['setup'],
-      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC, AXI_1305_SPEC, AXI_1149_SPEC, AXI_2833_SPEC, AXI_2834_SPEC, AXI_2835_SPEC, AXI_2829_SPEC, AXI_2827_SPEC],
+      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC, AXI_1305_SPEC, AXI_1149_SPEC, AXI_2833_SPEC, AXI_2834_SPEC, AXI_2835_SPEC, AXI_2829_SPEC, AXI_2827_SPEC, AXI_2828_SPEC],
     },
     // AXI-1831 — the shadow-run spec is API-only (admin token via
     // `apiRequest.newContext()`, never a `page`/browser `context`): it has no
@@ -486,6 +491,12 @@ export default defineConfig({
     {
       name: 'axi-2827-teams-tenant-confined',
       testMatch: AXI_2827_SPEC,
+      use: { trace: 'off', video: 'off', screenshot: 'off' },
+    },
+    // AXI-2828 (epic AXI-1293) — by-id user visibility (see AXI_2828_SPEC above).
+    {
+      name: 'axi-2828-users-by-id-visibility',
+      testMatch: AXI_2828_SPEC,
       use: { trace: 'off', video: 'off', screenshot: 'off' },
     },
   ],
