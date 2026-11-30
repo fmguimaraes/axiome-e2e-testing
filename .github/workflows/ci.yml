@@ -215,6 +215,10 @@ jobs:
       CONTROL_PLANE_DATABASE_URL: postgresql://axiome:axiome_ci@localhost:5432/axiome?schema=control_plane_svc
       # control-plane refuses to boot without an assertion signing key (fail-closed).
       CONTROL_ASSERTION_SIGNING_KEY: axiome-ci-ephemeral-assertion-key
+      # internal HTTP listeners refuse every call without this pair since AXI-2833
+      # (fail-closed) — digest must be sha256(token), same pair as local/demo compose.
+      INTERNAL_SERVICE_TOKEN: axiome-ci-ephemeral-internal-token
+      INTERNAL_SERVICE_TOKEN_SHA256: 389bceb7395387ba385a5bc95a50139be6504a90f242ceb76958822915a8f8de
       MONGODB_URL: mongodb://localhost:27017/axiome?replicaSet=rs0&directConnection=true
       REDIS_URL: redis://localhost:6379/0
       RABBITMQ_URL: amqp://axiome:axiome_ci@localhost:5672/%2f
