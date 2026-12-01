@@ -8,14 +8,22 @@ Run mode: one spec at a time, `--workers=1`, recorded LLM transport. Logs and tr
 Re-realigned against current `main`, which now includes AXI-2854 ("Result page: one
 bracket source per figure" — the doubled-Dunn-bracket defect this report previously
 filed as AXI-2845 is fixed; AXI-2406.2's `drawn.shapes === 3 * dunn.rows.length` now
-passes unmodified). Four specs got spec fixes to match later-story intent (AXI-2642,
-AXI-2643, AXI-2453, and the AXI-2327 fresh-browser-context sign-in pattern); two
+passes unmodified). Five specs got spec fixes to match later-story intent (AXI-2642,
+AXI-2643, AXI-2453, AXI-2349's server-side slot re-check, and the AXI-2327
+fresh-browser-context sign-in pattern); two
 failures were investigated and found to be genuine product issues, NOT spec drift,
 and were **reported, not edited around** (see "New findings" below). Full run below
 is against a **freshly reset** stack (`docker compose -p axi2414w5 down -v && up -d`,
 MinIO buckets re-created) — a prior same-session rerun of AXI-2407.5 showed a false
 failure caused by cross-run LLM/dedup state on a long-lived stack, not by the code;
 it disappeared on the fresh stack and is not a real defect.
+
+**Review-gate rework (AXI-2855, 2026-12-01):** AXI-2409.2 was made SELF-CONTAINED — it now
+seeds the `C5-unobserved` declaration in its own `beforeAll` (the AXI-2407/AXI-2408 pattern)
+instead of inheriting AXI-2407's declaration off the shared dataset; and AXI-2413's one-line
+`groups`-slot fix is re-justified against AXI-2349 (below). **Not yet re-run:** 2409's
+self-contained form has not been executed in isolation on this pass — the authoritative serial
+E2E run that verifies it happens later, in the epic's final run.
 
 ## Results per spec (authoritative run, fresh stack, file order, `--workers=1`)
 
@@ -26,11 +34,11 @@ Specs use serial describes, so the first failure in a file stops the rest of it 
 | AXI-2406 chart presets | 10 | 0 | 0 | — | Fixed: 2406.6 now asserts `group_comparison`/"Default chart: group comparison" (AXI-2642). AXI-2845/AXI-2854 bracket-doubling defect confirmed fixed on main. |
 | AXI-2407 restrictTo | 10 | 1 | 0 | 2407.9 `recording_missing` | Environment: no LLM recording for the fresh tenant's vocabulary (last test in file, non-blocking) |
 | AXI-2408 stratifyBy | 8 | 1 | 1 | 2408.5 `INTENT_REFUSED` (I05) instead of a graceful refused panel | **Product gap, reported below — not fixed.** 2408.1 fixed to match AXI-2643's single-run model; blocks 2408.8 |
-| AXI-2409 T2 groups | 7 | 1 | 0 | 2409.6 `recording_missing` | Environment: no LLM recording for the fresh tenant's vocabulary (last test in file, non-blocking). 2409.2 fixed to match AXI-2453's narrowing |
+| AXI-2409 T2 groups | 7 | 1 | 0 | 2409.6 `recording_missing` | Environment: no LLM recording for the fresh tenant's vocabulary (last test in file, non-blocking). 2409.2 fixed to match AXI-2453's narrowing, now seeding its own `C5-unobserved` declaration so it is self-contained |
 | AXI-2410 display labels | 4 | 0 | 2 skipped | — | 2410.1 and 2410.2 are manual by design (unchanged) |
 | AXI-2411 post-hoc choice | 7 | 1 | 2 | 2411.5b: `microbiote_igg4_cer_228` is "not a continuous column" | **Product defect, reported below — not fixed.** Blocks 2411.6/2411.7 |
 | AXI-2412 variant + evidence | 9 | 0 | 0 | — | Fixed: 2412.7 now opens a fresh, empty-storageState browser context (AXI-2327's `fresh(browser)` pattern) before the Reviewer signs in |
-| AXI-2413 no-question title | 3 | 0 | 0 | — | Passes unmodified |
+| AXI-2413 no-question title | 3 | 0 | 0 | — | Fixed: `T1_SLOTS` now sends the `groups` answer. T1's `groups` is a non-defaultable `levels_of` slot, required by AXI-2349's server-side slot re-check (`WIZ_SLOT_MISSING`); not a regression (Mann–Whitney = exactly two groups). |
 
 **41 passed / 4 failed / 3 did not run**, across 8 files, 51 tests total.
 
@@ -47,13 +55,17 @@ Specs use serial describes, so the first failure in a file stops the rest of it 
    old per-stratum branch-fan model (`independentBranches`, `facetColumn`) in favour of
    a single run with a per-reference feature-column pivot.
 3. **AXI-2409.2** — asserts the T2 default comparison set (no `groups` named) now
-   compiles the SAME filtered plan as naming all 4 observed levels explicitly (both
-   carry a `filter` node; `comparisonSetNarrows` true either way), because the
-   fixture's `cluster_selon_acr_eular_2019` column declares a 5th, zero-row level
-   (`C5-unobserved`) alongside the 4 the CSV actually carries — confirmed by querying
-   `organization_svc.dataset_semantic_declarations` directly. Confirmed intentional:
-   axiome-back `9b45949e` ("AXI-2453 - T2 default comparison set = declared levels
-   that are observed; observed-not-declared narrowed away").
+   compiles the SAME filtered plan (same `planId`) as naming all 4 observed levels
+   explicitly, and that both carry one `in` filter (`comparisonSetNarrows` true for
+   either). This holds because `cluster_selon_acr_eular_2019` DECLARES a 5th, zero-row
+   level (`C5-unobserved`) beside the 4 the CSV carries, making the observed set a strict
+   subset of the declared set. **Self-contained (review rework):** this spec's own
+   `beforeAll` now seeds that declaration directly in
+   `organization_svc.dataset_semantic_declarations` (the AXI-2407/AXI-2408 pattern), so
+   the assertion is true in isolation and no longer depends on AXI-2407 having run first
+   on the shared dataset. Confirmed intentional: axiome-back `9b45949e` ("AXI-2453 - T2
+   default comparison set = declared levels that are observed; observed-not-declared
+   narrowed away"), condition in `opening-template.comparison-set.ts#comparisonSetNarrows`.
 4. **AXI-2412.7** — the default `page` fixture carries the `setup` project's admin
    storageState (AXI-1264 FR12); signing in as a second person (`reviewer`) on that
    page redirected away from `/login` before it ever submitted credentials. Fixed by
@@ -62,7 +74,16 @@ Specs use serial describes, so the first failure in a file stops the rest of it 
    (`fresh(browser)`) for the same "second person, same file" shape. This is a harness
    drift fix, not a behavior-intent question — no later story changed sign-in.
 
-No other spec in the 8 files needed a change; AXI-2410 and AXI-2413 pass unmodified.
+5. **AXI-2413** — `T1_SLOTS` now sends `{ slot: 'groups', value: ['F','M'] }`. On the first
+   fresh-DB W5 run every AXI-2413 test failed with `groups: no answer was given`
+   (`WIZ_SLOT_MISSING`, `wizard-answers.validator.ts:219` `slotSetViolations`, added by
+   AXI-2349). T1 declares `groups` as a `levels_of` slot kind
+   (`opening-template.catalog.ts` `T1_SLOT_KINDS`), which is NOT in the validator's
+   `KINDS_WITH_DEFAULT` (`level_set_of`, `choice`), so a T1 wizard launch must answer it —
+   unlike T2's defaultable `level_set_of`. This is correct product behaviour (Mann–Whitney
+   compares exactly two groups), not a regression, so the slot was added.
+
+No other spec needed a change; AXI-2410 passes unmodified.
 
 ## New findings (investigated, NOT spec-edited — reported per the task's "stop and report" rule)
 

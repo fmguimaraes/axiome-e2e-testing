@@ -33,7 +33,10 @@ const TITLE = 'Guided: Compare two groups (no question)';
 const TYPED_QUESTION = 'Does igg4 differ by sex?';
 const T1_SLOTS = [
   { slot: 'groupingColumn', value: 'sexe' },
-  { slot: 'groups', value: ['F', 'M'] }, // W5 2026-12-01: T1 now requires the groups slot
+  { slot: 'groups', value: ['F', 'M'] }, // T1's `groups` is a non-defaultable `levels_of` slot
+  // (T2's is a defaultable `level_set_of`), so AXI-2349's server-side slot re-check
+  // (`slotSetViolations` → `WIZ_SLOT_MISSING`) requires a T1 launch to answer it. Not a product
+  // regression: Mann–Whitney compares exactly two groups, and `sexe` is F/M.
   { slot: 'outcome', value: 'igg4_g_l' },
 ];
 

@@ -7,15 +7,17 @@ import { silenceTours } from '../AXI-1904/harness/tours';
 import { compileTemplate, ingestCsvFixture } from '../AXI-2308/harness/opening-templates';
 import { answered, askQuestion, choose, gotoSettled, seedScope, stubWizardRoutes } from '../AXI-2308/harness/new-analysis';
 import { launchAndDrain, WIZARD_RUNS, wizardBody } from '../AXI-2308/harness/result-page';
-import { psqlRows } from '../AXI-1640/harness/seed';
+import { psql, psqlRows } from '../AXI-1640/harness/seed';
 
 /**
  * AXI-2409 (epic AXI-2414 — FR60, FR20, FR22 amended, AC57): T2 (Kruskal–Wallis, then Dunn with
  * Holm) takes an optional `groups` slot, a `level_set_of` the grouping column with at least three
- * levels. Absent means every level. A STRICT subset compiles to one `in` filter on the grouping
+ * levels. Absent means every observed level. A STRICT subset compiles to one `in` filter on the grouping
  * column ahead of BOTH operations, so both compare exactly the chosen groups, and the Holm family is
- * k(k-1)/2 of the chosen k. The full set, in any order, builds no filter: same plan, same `planId`
- * (NFR10). Fewer than three, a foreign level, or a duplicate is refused (`GUARD_UNMET T2.grouping`
+ * k(k-1)/2 of the chosen k. Naming every OBSERVED level, in any order, is the same plan as naming
+ * no `groups` at all: same `planId` (NFR10). Since AXI-2453 both carry the one `in` filter that
+ * narrows a declared-but-unobserved level away (this spec seeds such a level — see `beforeAll`).
+ * Fewer than three, a foreign level, or a duplicate is refused (`GUARD_UNMET T2.grouping`
  * at compile; `WIZ_TOO_FEW_GROUPS` and siblings through the wizard, naming the `groups` slot).
  *
  * Scenarios: `axiome-docs/manual-e2e/AXI-2414-Guided-Wizard-Follow-up.md` § AXI-2409 (.1–.6).
@@ -25,6 +27,10 @@ import { psqlRows } from '../AXI-1640/harness/seed';
  *
  * Fixture: `tests/AXI-2308/fixtures/opening-templates-paul-header.csv` (AXI-2339; synthetic,
  * 24 rows). `cluster_selon_acr_eular_2019` C1–C4, six rows each, so three clusters are 18 rows.
+ * This spec's `beforeAll` additionally declares a 5th, zero-row level (`C5-unobserved`) directly in
+ * `dataset_semantic_declarations` (the AXI-2407/AXI-2408 pattern), so the observed C1–C4 are a
+ * strict subset of the DECLARED levels — self-contained, this is what arms AXI-2453's default `in`
+ * filter here rather than relying on a sibling spec's declaration leaking onto the shared dataset.
  *
  * Run: `BASE_URL=<Vite serving the branch> API_BASE_URL=<its gateway> E2E_TEST_EMAIL=<platform admin>
  *   npx playwright test tests/AXI-2414/AXI-2409-* --project=chromium` (the `setup` project writes `.auth/`).
@@ -38,6 +44,8 @@ const KW = 'stats.kruskal_wallis';
 const DUNN = 'stats.dunn_posthoc';
 const SVC = 'organization_svc';
 const CHOSEN = ['C1', 'C2', 'C4'];
+const OBSERVED = ['C1', 'C2', 'C3', 'C4'];
+const UNOBSERVED = 'C5-unobserved';
 const QUESTION = `Does ${OUTCOME} differ across the clusters?`;
 const UI_QUESTION = 'Does IgG4 differ across clusters?';
 const UI_READ = answered(UI_QUESTION, 'compare_groups', [['outcome', OUTCOME, 'IgG4'], ['groupingColumn', CLUSTER, 'clusters']]);
@@ -91,6 +99,23 @@ async function resultPage(runId: string): Promise<any> {
   return served.body;
 }
 
+/**
+ * A declared `cluster` level with NO current row — seeded directly so this spec is SELF-CONTAINED
+ * (the AXI-2407/AXI-2408 pattern). It makes the observed C1–C4 a STRICT subset of the DECLARED
+ * levels, which is what AXI-2453's `comparisonSetNarrows` keys the default `in` filter on. Without
+ * it, 2409.2 would only be green by inheriting AXI-2407's declaration off the shared dataset.
+ */
+function declareUnobservedClusterLevel(): void {
+  const table = `${SVC}.dataset_semantic_declarations`;
+  const maxRevision = Number(psqlRows(`SELECT COALESCE(MAX(revision), 0) FROM ${table} WHERE dataset_id = '${dataset.datasetId}'`)[0] ?? '0');
+  const declaration = JSON.stringify({ scopeRoles: [], templateColumnBindings: [{ column: CLUSTER, role: 'group', levels: [...OBSERVED, UNOBSERVED] }] });
+  const inserted = psql(
+    `INSERT INTO ${table} (dataset_semantic_declaration_id, workspace_id, dataset_id, revision, declaration, identity_hash, declared_by)
+     VALUES (gen_random_uuid()::text, '${t.workspaceId}', '${dataset.datasetId}', ${maxRevision + 1}, '${declaration}'::jsonb, 'e2e-axi-2409', 'e2e-axi-2409')`,
+  );
+  expect(inserted).toBe(true);
+}
+
 test.describe.serial('AXI-2409 T2 groups — compare three or more chosen levels @SI-045 @SI-017 @SI-066', () => {
   test.beforeAll(async () => {
     test.setTimeout(300_000); // hooks are governed by setTimeout, never describe.configure
@@ -100,6 +125,7 @@ test.describe.serial('AXI-2409 T2 groups — compare three or more chosen levels
     const anchored = await anchorDataset(api, t.workspaceId, t.projectId, { datasetId });
     if (!anchored) throw new Error('fixture dataset could not be anchored');
     dataset = anchored;
+    declareUnobservedClusterLevel();
     await approveCarriersFor([KW, DUNN]);
     await silenceTours(await adminToken());
   });
@@ -133,12 +159,12 @@ test.describe.serial('AXI-2409 T2 groups — compare three or more chosen levels
     // Assert
     for (const res of [none, all, subset, reordered]) expect(res.body.ok, JSON.stringify(res.body)).toBe(true);
     expect(all.body.plan.planId).toBe(none.body.plan.planId);
-    // AXI-2453 (TPL FR53): this fixture's `cluster_selon_acr_eular_2019` column DECLARES a 5th
-    // level ('C5-unobserved', zero rows) beside the 4 this CSV actually carries. Naming all 4
-    // OBSERVED levels explicitly is therefore a strict subset of the 5 DECLARED ones, and the
-    // default (no `groups`) now resolves to that same observed-only set too (declared-not-observed
-    // levels never enter the default) - so both compile the SAME filtered plan, not an unfiltered
-    // one: comparisonSetNarrows is true for either.
+    // AXI-2453 (TPL FR53): this spec's own `beforeAll` declares a 5th, zero-row level
+    // ('C5-unobserved') on `cluster_selon_acr_eular_2019` beside the 4 the CSV carries, so the 4
+    // OBSERVED levels are a strict subset of the DECLARED ones. The default (no `groups`) resolves
+    // to that observed-only set, and naming all 4 explicitly resolves to the same set — so both
+    // compile the SAME filtered plan with one `in` filter (comparisonSetNarrows is true for either),
+    // never an unfiltered one. `all.planId === none.planId` (asserted above) is the NFR10 invariant.
     expect(all.body.plan.nodes.some((n: any) => n.nodeType === 'filter')).toBe(true);
     expect(none.body.familySize).toBe(6);
     expect(reordered.body.plan.planId).toBe(subset.body.plan.planId);
