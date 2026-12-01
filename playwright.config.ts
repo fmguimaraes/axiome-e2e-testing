@@ -210,6 +210,9 @@ const AXI_2830_SPEC = /AXI-1293\/AXI-2830-by-id-ownership\.spec\.ts$/;
 // AXI-2831 (epic AXI-1293) — client-exploration child ids bound to the verified project: API-only,
 // own login, no `page`, no `setup` storageState (the AXI-1831 shape).
 const AXI_2831_SPEC = /AXI-1293\/AXI-2831-client-exploration-child-ids\.spec\.ts$/;
+// AXI-2289 (epic AXI-2280) — API-only NestJS 11 / Express 5 / puppeteer 25 runtime
+// smoke; own project so it never inherits the `setup` project's storageState.
+const AXI_2289_SPEC = /AXI-2280\/AXI-2289-nestjs11-runtime\.spec\.ts$/;
 
 /**
  * Root Playwright configuration (AXI-1261 scaffold).
@@ -281,7 +284,7 @@ export default defineConfig({
         storageState: storageStateFor('admin'),
       },
       dependencies: ['setup'],
-      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC, AXI_1305_SPEC, AXI_1149_SPEC, AXI_2833_SPEC, AXI_2834_SPEC, AXI_2835_SPEC, AXI_2829_SPEC, AXI_2827_SPEC, AXI_2828_SPEC, AXI_2830_SPEC, AXI_2831_SPEC],
+      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC, AXI_1305_SPEC, AXI_1149_SPEC, AXI_2833_SPEC, AXI_2834_SPEC, AXI_2835_SPEC, AXI_2829_SPEC, AXI_2827_SPEC, AXI_2828_SPEC, AXI_2830_SPEC, AXI_2831_SPEC, AXI_2289_SPEC],
     },
     // AXI-1831 — the shadow-run spec is API-only (admin token via
     // `apiRequest.newContext()`, never a `page`/browser `context`): it has no
@@ -521,6 +524,12 @@ export default defineConfig({
     {
       name: 'axi-2831-client-exploration-child-ids',
       testMatch: AXI_2831_SPEC,
+      use: { trace: 'off', video: 'off', screenshot: 'off' },
+    },
+    // AXI-2289 (epic AXI-2280) — runtime-migration smoke (see AXI_2289_SPEC above).
+    {
+      name: 'axi-2289-nestjs11-runtime',
+      testMatch: AXI_2289_SPEC,
       use: { trace: 'off', video: 'off', screenshot: 'off' },
     },
   ],
