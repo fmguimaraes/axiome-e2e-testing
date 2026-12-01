@@ -173,7 +173,7 @@ test.describe.serial('AXI-2412 deterministic chart variant + save chart as evide
     expect(drawn.yType).toBe('log');
     const boxes = drawn.traces.filter((tr) => tr.type === 'box');
     expect(boxes.length).toBeGreaterThan(0);
-    for (const box of boxes) expect(box).toMatchObject({ boxpoints: 'all', fillcolor: 'rgba(0,0,0,0)' });
+    for (const box of boxes) expect(box).toMatchObject({ boxpoints: 'all', fillcolor: expect.stringMatching(/^rgba\(0,\s*0,\s*0,\s*0\)$/) }); // W5 2026-12-01: Plotly serialises with spaces
   });
 
   test('AC53 FR56 — AXI-2412.2 a variant named in the question is selected with its source span; only the named aspect moves @SI-068 @SI-045 @SI-066', async ({ page }) => {

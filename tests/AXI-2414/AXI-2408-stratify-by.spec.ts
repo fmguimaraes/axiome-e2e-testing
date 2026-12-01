@@ -226,14 +226,19 @@ test.describe.serial('AXI-2408 stratifyBy — one run per stratum, a faceted cha
 
     // Assert — every stratum answered on its own rows, with its own Holm family (AC56 golden)
     expect(served.state).toBe('ready');
-    expect(Number(resultFor(served, KW, 'ENT 059')?.rows?.[0]?.pValue), JSON.stringify(served.results.map((r: any) => r.label))).toBeCloseTo(0.0039, 3);
-    expect(Number(resultFor(served, KW, 'CER 229')?.rows?.[0]?.pValue)).toBeCloseTo(0.0093, 3);
-    const ent = resultFor(served, DUNN, 'ENT 059').rows;
-    const hdRd = ent.find((r: any) => [r.groupA, r.groupB].sort().join('|') === 'HD|IgG4-RD');
+    // W5 2026-12-01: after AXI-2643 the page serves ONE Kruskal-Wallis and ONE Dunn result whose rows carry the stratum in `feature`
+    // (pivot.featureColumn = 'reference'); the golden numbers are unchanged, only where they are read from.
+    const rowsOf = (op: string) => served.results.find((r: any) => r.operationId === op)?.rows ?? [];
+    const kwOf = (stratum: string) => rowsOf(KW).find((r: any) => r.feature === stratum);
+    expect(Number(kwOf('ENT 059')?.pValue), JSON.stringify(served.results.map((r: any) => r.label))).toBeCloseTo(0.0039, 3);
+    expect(Number(kwOf('CER 229')?.pValue)).toBeCloseTo(0.0093, 3);
+    expect(Number(kwOf('CER 215 et 234')?.pValue)).toBeGreaterThanOrEqual(0.05);
+    const dunnOf = (stratum: string) => rowsOf(DUNN).filter((r: any) => r.feature === stratum);
+    const hdRd = dunnOf('ENT 059').find((r: any) => [r.groupA, r.groupB].sort().join('|') === 'HD|IgG4-RD');
     expect(Number(hdRd.adjustedPValue)).toBeCloseTo(0.0217, 3);
-    const cer229 = resultFor(served, DUNN, 'CER 229').rows.filter((r: any) => Math.abs(Number(r.adjustedPValue) - 0.0378) < 0.0005);
+    const cer229 = dunnOf('CER 229').filter((r: any) => Math.abs(Number(r.adjustedPValue) - 0.0378) < 0.0005);
     expect(cer229).toHaveLength(2);
-    for (const r of resultFor(served, DUNN, 'CER 215 et 234').rows) expect(Number(r.adjustedPValue)).toBeGreaterThanOrEqual(0.05);
+    for (const r of dunnOf('CER 215 et 234')) expect(Number(r.adjustedPValue)).toBeGreaterThanOrEqual(0.05);
 
     // Assert — one answer sentence per stratum, prefixed with its level; the record carries the answer
     for (const stratum of STRATA) expect(served.answer.some((s: string) => s.startsWith(`reference = ${stratum}:`)), JSON.stringify(served.answer)).toBe(true);

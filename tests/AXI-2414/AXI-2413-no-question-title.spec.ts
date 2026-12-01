@@ -33,6 +33,7 @@ const TITLE = 'Guided: Compare two groups (no question)';
 const TYPED_QUESTION = 'Does igg4 differ by sex?';
 const T1_SLOTS = [
   { slot: 'groupingColumn', value: 'sexe' },
+  { slot: 'groups', value: ['F', 'M'] }, // W5 2026-12-01: T1 now requires the groups slot
   { slot: 'outcome', value: 'igg4_g_l' },
 ];
 
