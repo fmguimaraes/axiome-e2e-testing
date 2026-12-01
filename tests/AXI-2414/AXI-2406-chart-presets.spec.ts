@@ -113,7 +113,11 @@ test.describe.serial('AXI-2406 template chart presets — cited chart instances 
     // Assert
     expect(first.body.ok, JSON.stringify(first.body)).toBe(true);
     const nodeOf = (operationId: string) => first.body.plan.nodes.find((n: any) => n.operation?.operationId === operationId).id;
-    expect(first.body.chartPresets).toEqual([
+    // W5 2026-12-01: AXI-2412 (FR56) added a `variants` array to every compiled preset after this assertion was written; the
+    // AXI-2406 contract is the rest of the preset, so compare it without `variants` (the variants themselves are AXI-2412.1-.4).
+    const withoutVariants = (presets: any[]) => presets.map(({ variants, ...rest }: any) => ({ ...rest }));
+    first.body.chartPresets.forEach((p: any) => expect(Array.isArray(p.variants), JSON.stringify(p)).toBe(true));
+    expect(withoutVariants(first.body.chartPresets)).toEqual([
       {
         presetKey: 'primary',
         panels: [{ facet: null, chartPlanNodeId: nodeOf(KW), citedPlanNodeIds: [nodeOf(KW), nodeOf(DUNN)] }],
