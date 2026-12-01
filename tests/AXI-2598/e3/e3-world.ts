@@ -1,4 +1,5 @@
 import { expect, request as apiRequest, type APIRequestContext, type Page } from '@playwright/test';
+import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import * as path from 'node:path';
 import { apiUrl } from '../../../config/env';
@@ -13,7 +14,7 @@ import { adminApiContext } from '../../AXI-1236/rules-fixtures';
  * Identities (D40 / FR58: the right is NEVER granted by migration, so the spec grants it itself):
  *   - the SYSTEM admin (`ROLES` `admin`, E2E_TEST_EMAIL/_PASSWORD — `POST /roles` is system-admin
  *     only) — creates (and deletes) the one throwaway role, nothing else.
- *   - `admin` (HANDOVER_PROVISIONER_EMAIL/_PASSWORD, default the local demo workspace admin) —
+ *   - `admin` (HANDOVER_PROVISIONER_EMAIL/_PASSWORD, required — a workspace admin member) —
  *     provisioning only: project, the throwaway users, the editor-rank `normalize`, the switch.
  *   - `explorer` — a throwaway user holding a throwaway WORKSPACE role = the Investigator role's
  *     own permissions + `sap:suggested_questions`; does every Investigator step.
@@ -22,8 +23,8 @@ import { adminApiContext } from '../../AXI-1236/rules-fixtures';
  */
 
 export const WS = process.env.HANDOVER_WORKSPACE_ID ?? '';
-const ADMIN_EMAIL = process.env.HANDOVER_PROVISIONER_EMAIL || 'admin@cro-one.com';
-const ADMIN_PASSWORD = process.env.HANDOVER_PROVISIONER_PASSWORD || 'admin';
+const ADMIN_EMAIL = process.env.HANDOVER_PROVISIONER_EMAIL ?? '';
+const ADMIN_PASSWORD = process.env.HANDOVER_PROVISIONER_PASSWORD ?? '';
 const PROFILE_ID = 'immune_mediated_microbiota';
 const INVESTIGATOR_ROLE_ID = '00000000-0000-0000-0000-000000000105';
 const FIXTURE_CSV = path.resolve(process.cwd(), 'fixtures/handover/final_tableau1_long_synthetic.csv');
@@ -72,7 +73,7 @@ async function member(
   roleId: string,
 ): Promise<Session> {
   const email = `axi2600-${label}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@axiomebio.local`;
-  const password = 'Axi2600E3Member!1';
+  const password = `Axi2600!${randomBytes(12).toString('hex')}`;
   const create = await admin.api.post(apiUrl('/api/v1/users'), {
     data: { email, password, firstName: 'AXI-2600', lastName: label, organizationId: orgId },
   });
@@ -88,6 +89,7 @@ async function member(
 /** The world: admin, a throwaway role = Investigator + `sap:suggested_questions`, two members. */
 export async function createE3World(): Promise<E3World> {
   const anon = await apiRequest.newContext();
+  expect(ADMIN_EMAIL && ADMIN_PASSWORD, 'HANDOVER_PROVISIONER_EMAIL/_PASSWORD must be set').toBeTruthy();
   const admin = await login(anon, ADMIN_EMAIL, ADMIN_PASSWORD);
   const workspace = await (await admin.api.get(apiUrl(`/api/v1/workspaces/${WS}`))).json();
   const orgId = workspace.ownerOrganizationId as string;
