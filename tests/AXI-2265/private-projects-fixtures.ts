@@ -113,8 +113,18 @@ export class PrivateProjectsWorld {
   async addMember(actor: Actor, role: WorkspaceRoleName | { roleId: string }): Promise<void> {
     const membership = typeof role === 'string' ? { role } : role;
     // AXI-2735 (FR9): addMember derives the invitee organization from the user's own organization
-    // membership, so a throwaway user must belong to the fixture organization first (idempotent).
-    await this.admin.post(apiUrl(`/api/v1/organizations/${this.orgId}/department-users`), { data: { userId: actor.userId } });
+    // membership, so a throwaway user must belong to the fixture organization first (idempotent —
+    // `addUserToDepartment` returns the existing row rather than erroring on a repeat call).
+    // AXI-2782: this call went unchecked, so a non-2xx here (e.g. the platform-admin caller
+    // itself not resolving to an organization) surfaced downstream as the workspace-members
+    // call's unrelated 400 "the user does not belong to any organization" — `json()` here fails
+    // loudly at the actual fault instead.
+    await json(
+      await this.admin.post(apiUrl(`/api/v1/organizations/${this.orgId}/department-users`), {
+        data: { userId: actor.userId },
+      }),
+      'add to organization',
+    );
     await json(
       await this.admin.post(apiUrl(`/api/v1/workspaces/${this.workspaceId}/members`), {
         data: { userId: actor.userId, organizationId: this.orgId, ...membership },
