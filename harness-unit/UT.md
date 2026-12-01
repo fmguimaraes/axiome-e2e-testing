@@ -826,14 +826,16 @@ satisfy FR33/AC16 (`platform-version.ts`). No network, no live endpoint call.
 | UT-TARGETWORLD-2605-003 | `armTargetTripwire` arms the provisioner identity too, when configured | Pass |
 | UT-WRITEGUARD-2605-001 | `isForbiddenWrite` blocks a dataset upload init path | Pass |
 | UT-WRITEGUARD-2605-002 | `isForbiddenWrite` blocks a dataset finalize path | Pass |
-| UT-WRITEGUARD-2605-003 | `isForbiddenWrite` blocks a mapping confirmation path | Pass |
-| UT-WRITEGUARD-2605-004 | `isForbiddenWrite` blocks "Start run" | Pass |
-| UT-WRITEGUARD-2605-005 | `isForbiddenWrite` blocks a run sub-resource (e.g. sign-off) | Pass |
-| UT-WRITEGUARD-2605-006 | `isForbiddenWrite` does NOT block the plan/protocol/draft/finalise paths provisioning needs | Pass |
-| UT-WRITEGUARD-2605-007 | `noBindNoRun` lets a GET to a forbidden-looking path through (read-only is never blocked) | Pass |
-| UT-WRITEGUARD-2605-008 | `noBindNoRun` throws on POST to a forbidden path, never reaching the wrapped client | Pass |
+| UT-WRITEGUARD-2605-003 | `isForbiddenWrite` blocks the mapping/normalisation recompute trigger (`/normalize`, ADR-002) | Pass |
+| UT-WRITEGUARD-2605-004 | `isForbiddenWrite` blocks "Start run" — the real per-version question `/launch` (ADR-002 has no `/saps/:id/runs`) | Pass |
+| UT-WRITEGUARD-2605-005 | `isForbiddenWrite` blocks a project-level run sub-resource (e.g. sign-off) | Pass |
+| UT-WRITEGUARD-2605-006 | `isForbiddenWrite` does NOT block the plan/protocol/draft/question-stubs/finalise/additions-profile paths provisioning needs | Pass |
+| UT-WRITEGUARD-2605-007 | `noBindNoRun` lets a GET to a forbidden-looking path (`/launch`) through (read-only is never blocked) | Pass |
+| UT-WRITEGUARD-2605-008 | `noBindNoRun` throws on POST to a run-launch path, never reaching the wrapped client | Pass |
 | UT-WRITEGUARD-2605-009 | `noBindNoRun` throws on DELETE to a forbidden path | Pass |
 | UT-WRITEGUARD-2605-010 | `noBindNoRun` lets a POST to an allowed provisioning path through | Pass |
+| UT-WRITEGUARD-2605-011 | `isForbiddenWrite` blocks ADR-002's real "bind": `POST /projects/:id/datasets` (link) | Pass |
+| UT-WRITEGUARD-2605-012 | `isForbiddenWrite` does NOT block a plan question edit (`PUT …/draft/questions/:id`) — no false positive against `/launch` | Pass |
 | UT-PLATVER-2605-001 | `fetchPlatformVersion` reports the composed version and hash on 200 | Pass |
 | UT-PLATVER-2605-002 | `fetchPlatformVersion` names the HTTP status when the endpoint answers non-200 | Pass |
 | UT-PLATVER-2605-003 | `fetchPlatformVersion` names the cause when the target is unreachable, never throws | Pass |
