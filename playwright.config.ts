@@ -88,6 +88,12 @@ const AXI_2647_SPEC = /AXI-2630\/AXI-2647-adr002-acceptance\.spec\.ts$/;
 // never the fixture-org `setup` project's storageState (same shape as AXI_2647_SPEC).
 const AXI_2659_SPEC = /AXI-2630\/AXI-2659-plan-to-four-images\.spec\.ts$/;
 
+// AXI-2607 (epic AXI-2599) — preset-built-through-the-screens showcase: real browser
+// `page` throughout, its own throwaway-workspace investigator/owner sign-in
+// (`PrivateProjectsWorld`/`person`), never the fixture-org `setup` project's
+// storageState (same shape as AXI_2647_SPEC).
+const AXI_2607_SPEC = /AXI-2599\/AXI-2607-ui-preset-showcase\.spec\.ts$/;
+
 // AXI-2680 (epic AXI-2679) — save as workflow: real browser `page` plus own API logins (the
 // admin, and a self-registered workspace Viewer), never the fixture-org `setup` storageState
 // (same shape as AXI_2647_SPEC). It WRITES a template, so it runs against an isolated stack.
@@ -284,7 +290,7 @@ export default defineConfig({
         storageState: storageStateFor('admin'),
       },
       dependencies: ['setup'],
-      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC, AXI_1305_SPEC, AXI_1149_SPEC, AXI_2833_SPEC, AXI_2834_SPEC, AXI_2835_SPEC, AXI_2829_SPEC, AXI_2827_SPEC, AXI_2828_SPEC, AXI_2830_SPEC, AXI_2831_SPEC, AXI_2289_SPEC],
+      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC, AXI_1305_SPEC, AXI_1149_SPEC, AXI_2833_SPEC, AXI_2834_SPEC, AXI_2835_SPEC, AXI_2829_SPEC, AXI_2827_SPEC, AXI_2828_SPEC, AXI_2830_SPEC, AXI_2831_SPEC, AXI_2289_SPEC, AXI_2607_SPEC],
     },
     // AXI-1831 — the shadow-run spec is API-only (admin token via
     // `apiRequest.newContext()`, never a `page`/browser `context`): it has no
@@ -357,6 +363,13 @@ export default defineConfig({
     {
       name: 'axi-2659-plan-to-four-images',
       testMatch: AXI_2659_SPEC,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    // AXI-2607 (epic AXI-2599) — preset-built-through-the-screens showcase (see
+    // AXI_2607_SPEC above). No `setup` dependency, no inherited storageState.
+    {
+      name: 'axi-2607-ui-preset-showcase',
+      testMatch: AXI_2607_SPEC,
       use: { ...devices['Desktop Chrome'] },
     },
     // AXI-2680 (epic AXI-2679) — save as workflow (see AXI_2680_SPEC above). Signs itself in.
