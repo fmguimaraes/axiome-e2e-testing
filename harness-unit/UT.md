@@ -801,3 +801,40 @@ failure, because quarantining an orphan IS it being caught, not migrated.
 | UT-TENANT-130515 | `evaluateMigrationParityGate` reports zero for `dangling_reference` when the run quarantined none for that reason | Pass |
 | UT-TENANT-130516 | `evaluateMigrationParityGate` folds `copiedByTenant` per tenant into the generic `accountedTotal` (matches the `computeParity` fixture totals) | Pass |
 | UT-TENANT-130517 | `evaluateMigrationParityGate` collects every reason at once (unbalanced table AND engine-reported false), never short-circuiting on the first | Pass |
+
+## AXI-2605/target-config.spec.ts, write-guard.spec.ts, target-world.spec.ts, platform-version.spec.ts
+
+AXI-2605/AXI-2606 (epic AXI-2598 — "make the headless handover suite runnable on production").
+Pure coverage of the `provision`/`verify` config reader (`tests/AXI-2598/harness/target-config.ts`,
+env-only, no client identifier default — EC14), the structural "never bind or run" write guard
+(`write-guard.ts`), the named-target request tripwire's forbid-list computation
+(`target-world.ts`'s `armTargetTripwire`), and the live `GET /api/v1/version` reader used to
+satisfy FR33/AC16 (`platform-version.ts`). No network, no live endpoint call.
+
+| ID | Description | Status |
+|----|-------------|--------|
+| UT-TARGET-2605-001 | `readTargetConfig` resolves with every required var set | Pass |
+| UT-TARGET-2605-002 | `readTargetConfig` reports every missing var at once (preflight doctrine) | Pass |
+| UT-TARGET-2605-003 | a non-uuid `HANDOVER_TARGET_ORG_ID` is refused, never coerced | Pass |
+| UT-TARGET-2605-004 | an empty `HANDOVER_TARGET_STUDY_NAME` is refused (EC14: no client identifier default) | Pass |
+| UT-TARGET-2605-005 | FR8 symmetry: a non-local API target with no org/workspace pin fails closed | Pass |
+| UT-TARGET-2605-006 | the provisioner identity is optional (null when unset, verify-only runs still configure) | Pass |
+| UT-TARGET-2605-007 | the provisioner identity resolves when both env vars are set | Pass |
+| UT-TARGET-2605-008 | no client identifier is ever a literal default: targetStudyName/org/workspace come only from env | Pass |
+| UT-TARGETWORLD-2605-001 | `armTargetTripwire` forbids every OTHER project when the target already exists | Pass |
+| UT-TARGETWORLD-2605-002 | `armTargetTripwire` forbids EVERY existing project when the target does not exist yet | Pass |
+| UT-TARGETWORLD-2605-003 | `armTargetTripwire` arms the provisioner identity too, when configured | Pass |
+| UT-WRITEGUARD-2605-001 | `isForbiddenWrite` blocks a dataset upload init path | Pass |
+| UT-WRITEGUARD-2605-002 | `isForbiddenWrite` blocks a dataset finalize path | Pass |
+| UT-WRITEGUARD-2605-003 | `isForbiddenWrite` blocks a mapping confirmation path | Pass |
+| UT-WRITEGUARD-2605-004 | `isForbiddenWrite` blocks "Start run" | Pass |
+| UT-WRITEGUARD-2605-005 | `isForbiddenWrite` blocks a run sub-resource (e.g. sign-off) | Pass |
+| UT-WRITEGUARD-2605-006 | `isForbiddenWrite` does NOT block the plan/protocol/draft/finalise paths provisioning needs | Pass |
+| UT-WRITEGUARD-2605-007 | `noBindNoRun` lets a GET to a forbidden-looking path through (read-only is never blocked) | Pass |
+| UT-WRITEGUARD-2605-008 | `noBindNoRun` throws on POST to a forbidden path, never reaching the wrapped client | Pass |
+| UT-WRITEGUARD-2605-009 | `noBindNoRun` throws on DELETE to a forbidden path | Pass |
+| UT-WRITEGUARD-2605-010 | `noBindNoRun` lets a POST to an allowed provisioning path through | Pass |
+| UT-PLATVER-2605-001 | `fetchPlatformVersion` reports the composed version and hash on 200 | Pass |
+| UT-PLATVER-2605-002 | `fetchPlatformVersion` names the HTTP status when the endpoint answers non-200 | Pass |
+| UT-PLATVER-2605-003 | `fetchPlatformVersion` names the cause when the target is unreachable, never throws | Pass |
+| UT-PLATVER-2605-004 | `fetchPlatformVersion` always names the frontend-build gap (FR33 scope) | Pass |
