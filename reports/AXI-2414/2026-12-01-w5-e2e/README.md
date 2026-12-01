@@ -3,33 +3,132 @@
 Stack: an isolated per-run compose stack (`axi2414w5`, fresh database) serving `main` as of 2026-12-01. It never used the shared demo gateway or frontend, and it never wrote to the demo DB.
 Run mode: one spec at a time, `--workers=1`, recorded LLM transport. Logs and traces stay out of the repo (traces carry a bearer token).
 
-## Results per spec (final fresh-DB pass, with the spec fixes on this branch)
+## AXI-2855 update (2026-12-01, this pass)
+
+Re-realigned against current `main`, which now includes AXI-2854 ("Result page: one
+bracket source per figure" — the doubled-Dunn-bracket defect this report previously
+filed as AXI-2845 is fixed; AXI-2406.2's `drawn.shapes === 3 * dunn.rows.length` now
+passes unmodified). Four specs got spec fixes to match later-story intent (AXI-2642,
+AXI-2643, AXI-2453, and the AXI-2327 fresh-browser-context sign-in pattern); two
+failures were investigated and found to be genuine product issues, NOT spec drift,
+and were **reported, not edited around** (see "New findings" below). Full run below
+is against a **freshly reset** stack (`docker compose -p axi2414w5 down -v && up -d`,
+MinIO buckets re-created) — a prior same-session rerun of AXI-2407.5 showed a false
+failure caused by cross-run LLM/dedup state on a long-lived stack, not by the code;
+it disappeared on the fresh stack and is not a real defect.
+
+## Results per spec (authoritative run, fresh stack, file order, `--workers=1`)
 
 Specs use serial describes, so the first failure in a file stops the rest of it ("did not run").
 
 | Spec | Passed | Failed | Did not run | Failing test | Triage |
 | --- | --- | --- | --- | --- | --- |
-| AXI-2406 chart presets | 4 | 1 | 5 | 2406.3 expects 18 bracket shapes, gets 36 | **Product defect, filed as AXI-2845** (bracket drawn twice: `group_comparison` builder + preset overlay) |
-| AXI-2407 restrictTo | 10 | 1 | 0 | 2407.9 `recording_missing` | Environment: no LLM recording for the fresh tenant's vocabulary |
-| AXI-2408 stratifyBy | 2 | 1 | 7 | 2408.1 expects 3 KW + 3 Dunn nodes, gets 1 | Spec drift: AXI-2643 compiles stratified post-hoc to one run with a per-reference pivot |
-| AXI-2409 T2 groups | 3 | 1 | 4 | 2409.2 expects no `filter` node for the full level set | Spec drift: AXI-2453 narrows observed-but-undeclared levels away with an `in` filter |
-| AXI-2410 display labels | 4 | 0 | 2 skipped | (none) | 2410.1 and 2410.2 are manual by design |
-| AXI-2411 post-hoc choice | 7 | 1 | 2 | 2411.5b: `microbiote_igg4_cer_228` is "not a continuous column" | Spec drift (likely): the AXI-2390 semantic profile pivots the wide `microbiote_igg4_*` columns to a long `pct` measure keyed by a `reference` qualifier. The spec should name `pct` restricted to `reference=cer_228` |
-| AXI-2412 variant + evidence | 8 | 1 | 0 | 2412.7 times out on `input[type=email]` | Harness drift: `/login` sends a signed-in browser to the dashboard, so the second-user sign-in needs a fresh context |
-| AXI-2413 no-question title | 3 | 0 | 0 | (none) | (none) |
+| AXI-2406 chart presets | 10 | 0 | 0 | — | Fixed: 2406.6 now asserts `group_comparison`/"Default chart: group comparison" (AXI-2642). AXI-2845/AXI-2854 bracket-doubling defect confirmed fixed on main. |
+| AXI-2407 restrictTo | 10 | 1 | 0 | 2407.9 `recording_missing` | Environment: no LLM recording for the fresh tenant's vocabulary (last test in file, non-blocking) |
+| AXI-2408 stratifyBy | 8 | 1 | 1 | 2408.5 `INTENT_REFUSED` (I05) instead of a graceful refused panel | **Product gap, reported below — not fixed.** 2408.1 fixed to match AXI-2643's single-run model; blocks 2408.8 |
+| AXI-2409 T2 groups | 7 | 1 | 0 | 2409.6 `recording_missing` | Environment: no LLM recording for the fresh tenant's vocabulary (last test in file, non-blocking). 2409.2 fixed to match AXI-2453's narrowing |
+| AXI-2410 display labels | 4 | 0 | 2 skipped | — | 2410.1 and 2410.2 are manual by design (unchanged) |
+| AXI-2411 post-hoc choice | 7 | 1 | 2 | 2411.5b: `microbiote_igg4_cer_228` is "not a continuous column" | **Product defect, reported below — not fixed.** Blocks 2411.6/2411.7 |
+| AXI-2412 variant + evidence | 9 | 0 | 0 | — | Fixed: 2412.7 now opens a fresh, empty-storageState browser context (AXI-2327's `fresh(browser)` pattern) before the Reviewer signs in |
+| AXI-2413 no-question title | 3 | 0 | 0 | — | Passes unmodified |
 
-Earlier individual reruns (before this pass) also showed failures in tests that this pass never reached:
-- 2406.6 expects chart type `box_plot` and gets `group_comparison`. This is drift from AXI-2642.
-- 2408.8, 2409.6 and 2411.6 fail with `recording_missing`. This is an environment gap.
+**41 passed / 4 failed / 3 did not run**, across 8 files, 51 tests total.
 
-## Spec-only fixes on this branch
-1. AXI-2406.1: strip `variants` before the `toEqual` (the field was added by AXI-2412).
-2. AXI-2408.4: read the KW and Dunn rows by `feature` from the single pivoted result (post-AXI-2643). Not yet exercised, because 2408.1 still fails first.
-3. AXI-2412.1: whitespace-tolerant `fillcolor` match. Verified green.
-4. AXI-2413: T1 now needs a `groups` slot. Verified green (3/3).
+## Spec fixes on this branch (AXI-2855), each checked against the later story's intent
+1. **AXI-2406.6** — chart type/caption changed `box_plot`/"Default chart: box plot" →
+   `group_comparison`/"Default chart: group comparison". Confirmed intentional:
+   axiome-back `7f83fa16` and axiome-front `33f18929` ("AXI-2642 - Recommended chart
+   types group_comparison and stratified_posthoc") move Kruskal-Wallis's
+   `defaultChart` from `COMPARISON_BOX_CHART` to `groupComparisonChart(...)`.
+2. **AXI-2408.1** — fully rewritten to assert exactly one KW + one Dunn node bound via
+   `roleBindings.featureColumn`, a single filter chain, `declaredFamily.familySize=1`,
+   and no `facetColumn`/single unfaceted panel. Confirmed intentional: axiome-back
+   `70052228` ("AXI-2643 - Stratified post-hoc compiles to one Dunn run") removed the
+   old per-stratum branch-fan model (`independentBranches`, `facetColumn`) in favour of
+   a single run with a per-reference feature-column pivot.
+3. **AXI-2409.2** — asserts the T2 default comparison set (no `groups` named) now
+   compiles the SAME filtered plan as naming all 4 observed levels explicitly (both
+   carry a `filter` node; `comparisonSetNarrows` true either way), because the
+   fixture's `cluster_selon_acr_eular_2019` column declares a 5th, zero-row level
+   (`C5-unobserved`) alongside the 4 the CSV actually carries — confirmed by querying
+   `organization_svc.dataset_semantic_declarations` directly. Confirmed intentional:
+   axiome-back `9b45949e` ("AXI-2453 - T2 default comparison set = declared levels
+   that are observed; observed-not-declared narrowed away").
+4. **AXI-2412.7** — the default `page` fixture carries the `setup` project's admin
+   storageState (AXI-1264 FR12); signing in as a second person (`reviewer`) on that
+   page redirected away from `/login` before it ever submitted credentials. Fixed by
+   opening a fresh `browser.newContext({ storageState: { cookies: [], origins: [] } })`
+   for that one test — the exact pattern already used by `AXI-2327-result-page.spec.ts`
+   (`fresh(browser)`) for the same "second person, same file" shape. This is a harness
+   drift fix, not a behavior-intent question — no later story changed sign-in.
 
-Still stale and not fixed: 2406.6, 2408.1, 2409.2, 2411.5b, 2412.7 (see the triage above).
-`AXI-2414-w5-golden-slide3.spec.ts` and the fixture `mag4-final-tableau2-synthetic.csv` are an **unrun draft**.
+No other spec in the 8 files needed a change; AXI-2410 and AXI-2413 pass unmodified.
+
+## New findings (investigated, NOT spec-edited — reported per the task's "stop and report" rule)
+
+### 1. AXI-2411.5b — genuine, pre-existing product defect in `StructureProfilerService.detectTimepoint` (not AXI-2390)
+Root cause confirmed directly (printed the anchored dataset's own profiled column
+types): `microbiote_igg4_cer_228` profiles as `type: "timepoint"` with its 24 distinct
+*values* turned into `categories`, which drops it from BOTH `continuous` and
+`grouping` candidates (`opening-template.columns.ts`'s `columnRolesOf`), so T2's
+`T2.outcome` guard correctly refuses it as "not a continuous column".
+
+This is **not** AXI-2390's qualifier pivot: this project has no semantic profile
+configured at all (`organization_svc.project_semantic_profiles` and
+`organization_semantic_profile_defaults` are both empty for this tenant/workspace),
+and the qualifier registry's own notes scope it to the "Tableau 2" dataset, a
+different fixture (`mag4-final-tableau2-synthetic.csv`, AXI-2856's sibling story),
+not `opening-templates-paul-header.csv`.
+
+The real cause: `StructureProfilerService.detectTimepoint`
+(`apps/organization-service/src/guided-analysis/profiling/structure-profiler.service.ts:45`)
+picks the dataset's second column (`dataset.columns[1]`) as a fallback "timepoint
+variable" whenever **no column name** matches `/time|visit|timepoint|tp/i` — which is
+every non-longitudinal dataset. In this fixture, `patient_id` is column 0 and
+`microbiote_igg4_cer_228` happens to be column 1, so it is forced into `type:
+'timepoint'` for no reason connected to its content. This is a pre-existing gap in
+the original `StructureProfilerService` (unchanged since AXI-1458's spike,
+confirmed via `git log`), silently corrupting the type of an arbitrary column of
+**any** wide, non-longitudinal dataset through the exact same `/guided-analysis/profile`
+endpoint `anchorDataset()` (and axiome-front's `loadProjectDatasets.ts`) use in
+production. It is not something AXI-2411 or any later story intended — recommend a
+follow-up story to make the fallback refuse to guess (or fall back to "no timepoint
+variable" / `undefined`) rather than mislabeling an arbitrary column.
+**Repro:** POST the anchored dataset payload (columns `patient_id`,
+`microbiote_igg4_cer_228`, `microbiote_igg4_mag4_27`, …) to
+`/api/v1/guided-analysis/profile`; the returned `variables` array types
+`microbiote_igg4_cer_228` as `"timepoint"`.
+
+### 2. AXI-2408.5 — genuine, pre-existing product gap: no domain-widening for `stratifyBy`'s own column
+EC31/D30's "one empty stratum is a refused panel" scenario fails to compile at all
+(`INTENT_REFUSED`, rule `I05`: `"filter value 'REF-unobserved-1' is not in the
+category domain of column 'reference'"`) instead of reaching a graceful run-time
+refused-panel state. Traced through `intent-rules.ts`, `opening-template.compiler.ts`
+(`withRestrictToDomain`), and `opening-template.columns.ts`: AXI-2407's EC32 fix
+(`withRestrictToDomain`) widens I05's judged domain for the `restrictTo` column only
+(declared-but-unobserved levels admitted), but **no equivalent widening exists for the
+`stratifyBy` column itself** — so a declared-but-unobserved stratum level is refused
+at compile time rather than reaching AXI-2408's own designed "empty panel" behavior.
+This looks like a genuine pre-existing gap in the original AXI-2408 story (the I05
+domain check predates it and was never widened for this parameter), not something
+AXI-2643 (which this story otherwise fixed 2408.1 against) changed or regressed.
+Fixing it needs a `stratifyBy`-column domain-widening function mirroring
+`withRestrictToDomain`, which is a backend change out of scope for an E2E-realignment
+story. Recommend a follow-up story. This also blocks 2408.8 ("did not run").
+
+### 3. LLM recordings — not attempted, by design (dataset-ID-in-prompt non-reproducibility)
+`2407.9`, `2408.8` (blocked by #2, not reached), `2409.6`, `2411.6` (blocked by #1, not
+reached) all fail (or would fail) with `recording_missing`. Diffed two
+`llm-debug/pending/*.request.json` payloads for the `intent-prefill` call site
+(confirmed again on this pass, two near-identical files differing in exactly one
+field): the dataset's own randomly-generated `datasetId` is embedded directly inside
+the LLM prompt's JSON content, and that value is part of what `requestSha256` keys
+on. Every fresh ingestion (including a fresh-stack E2E run) assigns a new random
+`datasetId`, so a recording made against today's `datasetId` can **never** match a
+future run's `requestSha256` — recording any of these would be wasted effort per the
+task's own instruction. No blind subagent was spawned for any pending payload this
+pass. Recommend the `intent-prefill` call site stop embedding the dataset UUID inside
+the hashed prompt content (or hash it separately), so a recording can be reused.
 
 ## Golden checks
 - **AC56 (slide2_Q1, stratified T2): matches.** These values were read from the result-page API of run GR-e7d80e6d on the isolated stack, which used the synthetic reference fixture, not the real data.
