@@ -236,8 +236,9 @@ test.describe.serial('AXI-2406 template chart presets — cited chart instances 
     // Assert
     expect(presetRows(directRunId)).toEqual([]);
     expect(served.results.map((r: any) => r.preset)).toEqual(served.results.map(() => null));
-    expect(resultOf(served, KW).chart).toMatchObject({ type: 'box_plot' });
-    await expect(page.getByTestId('rp-chart-type')).toHaveText('Default chart: box plot');
+    // AXI-2642: Kruskal-Wallis's defaultChart is now the group-comparison figure, not the generic comparison box.
+    expect(resultOf(served, KW).chart).toMatchObject({ type: 'group_comparison' });
+    await expect(page.getByTestId('rp-chart-type')).toHaveText('Default chart: group comparison');
     await expect(page.getByTestId('rp-chart-citation')).toHaveCount(0);
   });
 

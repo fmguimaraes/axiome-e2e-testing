@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Browser, type Page } from '@playwright/test';
 import { apiUrl } from '../../config/env';
 import { adminApi, adminToken, type Api } from '../AXI-1400/harness/api';
 import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
@@ -67,6 +67,15 @@ const t2Slots = (outcome: string, posthoc?: string): Slot[] => [
   ...(posthoc ? [{ slot: 'posthoc', value: posthoc }] : []),
 ];
 const pagePath = (runId: string) => `/projects/${t.projectId}/runs/${runId}`;
+
+// AXI-2412.7 (AXI-2327 precedent, `fresh(browser)`): the default `page` fixture carries the
+// `setup` project's admin storageState (AXI-1264 FR12), so a second person's `signIn` would
+// redirect away from `/login` before it ever submits credentials. A context with empty
+// storageState starts unauthenticated, exactly like a Reviewer's own fresh browser session.
+async function fresh(browser: Browser): Promise<Page> {
+  const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  return context.newPage();
+}
 const apiPath = (runId: string) => `/api/v1/projects/${t.projectId}/runs/${runId}/result-page`;
 const evidencePath = (runId: string) => `${apiPath(runId)}/chart-evidence`;
 const sqlId = (id: string) => {
@@ -304,9 +313,10 @@ test.describe.serial('AXI-2412 deterministic chart variant + save chart as evide
     );
   });
 
-  test('FR57 FR35 — AXI-2412.7 a Reviewer sees the chart and the saved evidence but cannot save @SI-010 @SI-066', async ({ page }) => {
+  test('FR57 FR35 — AXI-2412.7 a Reviewer sees the chart and the saved evidence but cannot save @SI-010 @SI-066', async ({ browser }) => {
     // Arrange
     const { result } = await variantsOf(plainRunId, KW);
+    const page = await fresh(browser);
 
     // Act
     const refused = await reviewer.api.post(apiUrl(evidencePath(plainRunId)), { data: { presetId: result.preset.presetId, variantKey: 'box_linear' } });
@@ -321,5 +331,6 @@ test.describe.serial('AXI-2412 deterministic chart variant + save chart as evide
     await expect(page.getByTestId('rp-variant')).toBeVisible();
     await expect(page.getByTestId('rp-saved-evidence')).toBeVisible();
     await expect(page.getByTestId('rp-save-evidence')).toHaveCount(0);
+    await page.context().close();
   });
 });

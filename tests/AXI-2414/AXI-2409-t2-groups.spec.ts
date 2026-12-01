@@ -133,7 +133,13 @@ test.describe.serial('AXI-2409 T2 groups — compare three or more chosen levels
     // Assert
     for (const res of [none, all, subset, reordered]) expect(res.body.ok, JSON.stringify(res.body)).toBe(true);
     expect(all.body.plan.planId).toBe(none.body.plan.planId);
-    expect(all.body.plan.nodes.some((n: any) => n.nodeType === 'filter')).toBe(false);
+    // AXI-2453 (TPL FR53): this fixture's `cluster_selon_acr_eular_2019` column DECLARES a 5th
+    // level ('C5-unobserved', zero rows) beside the 4 this CSV actually carries. Naming all 4
+    // OBSERVED levels explicitly is therefore a strict subset of the 5 DECLARED ones, and the
+    // default (no `groups`) now resolves to that same observed-only set too (declared-not-observed
+    // levels never enter the default) - so both compile the SAME filtered plan, not an unfiltered
+    // one: comparisonSetNarrows is true for either.
+    expect(all.body.plan.nodes.some((n: any) => n.nodeType === 'filter')).toBe(true);
     expect(none.body.familySize).toBe(6);
     expect(reordered.body.plan.planId).toBe(subset.body.plan.planId);
     expect(subset.body.plan.planId).not.toBe(none.body.plan.planId);

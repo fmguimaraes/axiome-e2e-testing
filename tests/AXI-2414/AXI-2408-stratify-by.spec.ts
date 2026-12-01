@@ -87,13 +87,6 @@ function ancestorsOf(plan: any, id: string): Set<string> {
   return seen;
 }
 
-/** The `reference eq <stratum>` filters a node depends on. */
-function strataOf(plan: any, id: string): string[] {
-  const ancestors = ancestorsOf(plan, id);
-  return plan.nodes
-    .filter((n: any) => ancestors.has(n.id) && n.nodeType === 'filter' && n.params?.column === 'reference' && n.params?.operator === 'eq')
-    .map((n: any) => n.params.value);
-}
 
 /** Everything EC31's refusal must not have written: analysis containers, governed runs, wizard records. */
 function durableWrites(): { analyses: number; runs: number; records: number } {
@@ -151,39 +144,49 @@ test.describe.serial('AXI-2408 stratifyBy — one run per stratum, a faceted cha
     await api?.ctx.dispose();
   });
 
-  test('FR59 FR20 AC56 D29 — AXI-2408.1 one Kruskal–Wallis + Dunn per stratum, each Holm over its own 3 pairs, and a faceted preset @SI-045 @SI-002', async () => {
+  test('FR59 FR20 AC56 D29 — AXI-2408.1 one Kruskal–Wallis + Dunn run, featureColumn bound to the stratification column, an unfaceted preset @SI-045 @SI-002', async () => {
+    // AXI-2643 (L11, FR39 amended): a stratified T2 no longer fans into one branch (and one
+    // Kruskal-Wallis/Dunn run) per stratum. The stratum column is bound as the `featureColumn`
+    // role on the SAME single KW/Dunn nodes a plain T2 compiles - ONE run each, computing one row
+    // per stratum internally (Holm per feature). The explicit strata subset narrows the SAME
+    // referent chain with one `in` filter (never a branch), and the chart preset stays unfaceted
+    // (one panel, never per stratum) since there is only ever one run to cite.
     // Act
     const compiled = await compileTemplate(api, t, dataset, 'T2', t2Parameters({ column: 'reference', strata: ['ENT 059', 'CER 229', 'CER 215 et 234'] }));
 
-    // Assert — one chain per stratum, never another stratum's
+    // Assert — exactly one run each, both bound to the same stratum column
     expect(compiled.body.ok, JSON.stringify(compiled.body)).toBe(true);
     const plan = compiled.body.plan;
-    for (const op of [KW, DUNN]) {
-      const nodes = nodesOf(plan, op);
-      expect(nodes).toHaveLength(3);
-      expect(nodes.map((n: any) => strataOf(plan, n.id)).flat().sort()).toEqual([...STRATA].sort());
-      for (const n of nodes) expect(strataOf(plan, n.id)).toHaveLength(1);
-    }
-    const groupFilter = plan.nodes.find((n: any) => n.nodeType === 'filter' && n.params?.column === 'group');
-    expect(groupFilter?.params).toMatchObject({ operator: 'in', value: GROUPS });
-    for (const n of nodesOf(plan, KW)) expect(ancestorsOf(plan, n.id)).toContain(groupFilter.id);
-    for (const n of nodesOf(plan, DUNN)) expect(n.params.multipleTesting).toMatchObject({ method: 'holm', declaredFamilySize: 3 });
-    // D29 for the omnibus too (review bounce #1, B2): no family pooled across the strata - each
-    // stratum's Kruskal–Wallis is declared outside it and keeps its own ceiling (never 'exploratory')
-    expect(plan.declaredFamily).toMatchObject({ familySize: 0, memberNodeIds: [] });
-    for (const n of nodesOf(plan, KW)) {
-      expect(n.familyId ?? null).toBeNull();
-      expect(n.proposedClaimCeiling).not.toBe('exploratory');
-      expect(n.params.in_correction_family).toBe(false);
-    }
+    const kw = nodesOf(plan, KW);
+    const dunn = nodesOf(plan, DUNN);
+    expect(kw).toHaveLength(1);
+    expect(dunn).toHaveLength(1);
+    expect(kw[0].operation?.roleBindings?.featureColumn).toBe('reference');
+    expect(dunn[0].operation?.roleBindings?.featureColumn).toBe('reference');
+    expect(dunn[0].dependsOn).toEqual([kw[0].id]);
 
-    // Assert — every preset faceted by reference, one panel per stratum citing its own nodes only
+    // Assert — the comparison-set filter, then the stratum `in` filter (STRATA is a strict subset
+    // of the column's 7 levels) - a single chain, never one per stratum
+    const filters = plan.nodes.filter((n: any) => n.nodeType === 'filter');
+    const groupFilter = filters.find((n: any) => n.params?.column === 'group');
+    const stratumFilter = filters.find((n: any) => n.params?.column === 'reference');
+    expect(groupFilter?.params).toMatchObject({ operator: 'in', value: GROUPS });
+    expect(stratumFilter?.params).toMatchObject({ operator: 'in', value: STRATA });
+    expect(ancestorsOf(plan, kw[0].id)).toContain(groupFilter.id);
+    expect(ancestorsOf(plan, kw[0].id)).toContain(stratumFilter.id);
+    expect(dunn[0].params.multipleTesting).toMatchObject({ method: 'holm', declaredFamilySize: 3 });
+
+    // Assert — a stratified T2 is the SAME one-member family an unstratified T2 declares (AXI-2643:
+    // there is no fan any more, so D29's old "no pooled family" shape no longer applies)
+    expect(plan.declaredFamily).toMatchObject({ familySize: 1, memberNodeIds: [kw[0].id] });
+    expect(kw[0].familyId).toBe(plan.declaredFamily?.id);
+    expect(kw[0].proposedClaimCeiling).not.toBe('exploratory');
+
+    // Assert — the preset stays unfaceted: one panel, citing the one run each operation declares
     for (const preset of compiled.body.chartPresets) {
-      expect(preset.facetColumn).toBe('reference');
-      expect(preset.panels.map((p: any) => p.facet).sort()).toEqual([...STRATA].sort());
-      for (const panel of preset.panels) {
-        for (const id of panel.citedPlanNodeIds) expect(strataOf(plan, id)).toEqual([panel.facet]);
-      }
+      expect(preset).not.toHaveProperty('facetColumn');
+      expect(preset.panels).toHaveLength(1);
+      expect(preset.panels[0].facet).toBeNull();
     }
   });
 
