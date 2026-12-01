@@ -1,0 +1,151 @@
+# Investigator Handover suite (AXI-2605/AXI-2606 — epic AXI-2598: FR9, FR33).
+#
+# Manually dispatched ONLY — never scheduled, never triggered automatically. It mirrors
+# `.github/workflows/prod-e2e-daily.yml` for how secrets/vars are scoped (a GitHub Environment
+# per target, never a committed value), and for the same reason: test code never runs beside an
+# AWS key or a write token, and nothing beyond a report (ids/hashes/counts only) is ever published.
+#
+# Modes (FR3):
+#   rehearsal — the full chain (upload, map, run, results, downloads) in a THROWAWAY project of
+#               a CONFINED test workspace. Runs `npm run reproduce:mag4` (AXI-2663), which already
+#               carries the fail-closed tripwire (`HANDOVER_*` + `PROD_E2E_FORBIDDEN_ORG_IDS` via
+#               `tests/AXI-2598/harness/world.ts#setUpWorld`) — never a second implementation.
+#   provision  — create the client's NAMED study from the AXI-2648 preset, idempotently, with
+#               NO binding/mapping/run (`AXI-2606-provision.spec.ts`).
+#   verify    — read-only checks on that provisioned study (`AXI-2606-verify.spec.ts`).
+#
+# `target` selects which GitHub Environment supplies `vars.*`/`secrets.*` below — create one
+# Environment per real target (e.g. `demo`, `production`) with its own values; this workflow
+# commits none of them. A `production` environment should carry required reviewers so a
+# dispatch against it needs a human approval, same as `deploy-production.yml`.
+#
+# Required config per Environment (names chosen to match `prod-e2e-daily.yml`'s pattern):
+#   vars:    HANDOVER_BASE_URL, HANDOVER_API_BASE_URL, HANDOVER_WORKSPACE_ID (rehearsal),
+#            HANDOVER_TARGET_ORG_ID / HANDOVER_TARGET_WORKSPACE_ID / HANDOVER_TARGET_STUDY_NAME
+#            (provision/verify), PROD_E2E_FORBIDDEN_ORG_IDS (rehearsal — non-UUID/empty aborts it),
+#            HANDOVER_TARGET_LABEL, HANDOVER_COMMITS, HANDOVER_COMMITS_ON_MAIN (FR33/EC20 — the
+#            operator's own statement; the run ALSO records the live `GET /api/v1/version` fact
+#            independently, see `harness/platform-version.ts`).
+#   secrets: E2E_INVESTIGATOR_PASSWORD, HANDOVER_PROVISIONER_EMAIL, HANDOVER_PROVISIONER_PASSWORD.
+
+name: Investigator Handover suite
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "rehearsal | provision | verify (FR3)"
+        type: choice
+        options: [rehearsal, provision, verify]
+        required: true
+      target:
+        description: "GitHub Environment supplying this run's vars/secrets (e.g. demo, production)"
+        type: string
+        required: true
+
+concurrency:
+  group: handover-suite-${{ inputs.target }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  rehearsal:
+    name: Rehearsal (reproduce:mag4)
+    if: ${{ inputs.mode == 'rehearsal' }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    timeout-minutes: 45
+    env:
+      BASE_URL: ${{ vars.HANDOVER_BASE_URL }}
+      API_BASE_URL: ${{ vars.HANDOVER_API_BASE_URL }}
+      HANDOVER_WORKSPACE_ID: ${{ vars.HANDOVER_WORKSPACE_ID }}
+      E2E_INVESTIGATOR_EMAIL: ${{ vars.E2E_INVESTIGATOR_EMAIL }}
+      E2E_INVESTIGATOR_PASSWORD: ${{ secrets.E2E_INVESTIGATOR_PASSWORD }}
+      HANDOVER_PROVISIONER_EMAIL: ${{ secrets.HANDOVER_PROVISIONER_EMAIL }}
+      HANDOVER_PROVISIONER_PASSWORD: ${{ secrets.HANDOVER_PROVISIONER_PASSWORD }}
+      PROD_E2E_FORBIDDEN_ORG_IDS: ${{ vars.PROD_E2E_FORBIDDEN_ORG_IDS }}
+      HANDOVER_TARGET_LABEL: ${{ inputs.target }}
+      HANDOVER_COMMITS: ${{ vars.HANDOVER_COMMITS }}
+      HANDOVER_COMMITS_ON_MAIN: ${{ vars.HANDOVER_COMMITS_ON_MAIN }}
+      # The fail-closed tripwire (FR8, `world.ts#setUpWorld`) refuses a non-local target with an
+      # empty forbidden-org list before anything is written — never relying on this var alone.
+      GUIDED_ANALYSIS_LLM_TRANSPORT: recorded
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - name: Check reachability configuration (fail loud, never skip)
+        run: |
+          missing=""
+          for name in BASE_URL API_BASE_URL HANDOVER_WORKSPACE_ID E2E_INVESTIGATOR_EMAIL E2E_INVESTIGATOR_PASSWORD PROD_E2E_FORBIDDEN_ORG_IDS; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::handover rehearsal is not configured on this Environment — missing:$missing"
+            exit 78
+          fi
+      - name: Rehearsal — reproduce:mag4 (AXI-2663, AXI-2648 preset; no trace/video)
+        run: npm run reproduce:mag4
+      - name: Upload the dated report (ids/hashes/counts only, NFR4/NFR5)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: handover-rehearsal-report-${{ inputs.target }}
+          path: reports/AXI-2630/
+          retention-days: 90
+          if-no-files-found: warn
+
+  provision-or-verify:
+    name: ${{ inputs.mode }}
+    if: ${{ inputs.mode == 'provision' || inputs.mode == 'verify' }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    timeout-minutes: 20
+    env:
+      BASE_URL: ${{ vars.HANDOVER_BASE_URL }}
+      API_BASE_URL: ${{ vars.HANDOVER_API_BASE_URL }}
+      HANDOVER_TARGET_ORG_ID: ${{ vars.HANDOVER_TARGET_ORG_ID }}
+      HANDOVER_TARGET_WORKSPACE_ID: ${{ vars.HANDOVER_TARGET_WORKSPACE_ID }}
+      HANDOVER_TARGET_STUDY_NAME: ${{ vars.HANDOVER_TARGET_STUDY_NAME }}
+      E2E_INVESTIGATOR_EMAIL: ${{ vars.E2E_INVESTIGATOR_EMAIL }}
+      E2E_INVESTIGATOR_PASSWORD: ${{ secrets.E2E_INVESTIGATOR_PASSWORD }}
+      HANDOVER_PROVISIONER_EMAIL: ${{ secrets.HANDOVER_PROVISIONER_EMAIL }}
+      HANDOVER_PROVISIONER_PASSWORD: ${{ secrets.HANDOVER_PROVISIONER_PASSWORD }}
+      HANDOVER_TARGET_LABEL: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Check reachability configuration (fail loud, never skip)
+        run: |
+          missing=""
+          for name in BASE_URL API_BASE_URL HANDOVER_TARGET_ORG_ID HANDOVER_TARGET_WORKSPACE_ID HANDOVER_TARGET_STUDY_NAME E2E_INVESTIGATOR_EMAIL E2E_INVESTIGATOR_PASSWORD; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::handover ${{ inputs.mode }} is not configured on this Environment — missing:$missing"
+            exit 78
+          fi
+      - name: Run ${{ inputs.mode }} (named-target tripwire — never binds data or starts a run)
+        run: npx playwright test tests/AXI-2598/AXI-2606-${{ inputs.mode }}.spec.ts --reporter=list
+      - name: Upload the dated report (ids/hashes/counts only, NFR4/NFR5)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: handover-${{ inputs.mode }}-report-${{ inputs.target }}
+          path: reports/AXI-2598/
+          retention-days: 90
+          if-no-files-found: warn

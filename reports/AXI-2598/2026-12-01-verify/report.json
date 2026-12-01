@@ -1,0 +1,53 @@
+{
+  "mode": "verify",
+  "targetLabel": "local demo stack :5173/:3000",
+  "startedAt": "2026-12-01T10:14:34.720Z",
+  "ok": true,
+  "facts": [
+    "target: org e2f053a6-7d65-4dd1-81e1-f40b5d3709a3, workspace 1eebb49b-a1f6-4e69-b880-20d0e7d1f739, study \"AXI-2605 throwaway local-demo verification\"",
+    "protocol: MAG4 — IgG4 anti-microbiota references in IgG4-related disease",
+    "plan: status final, version 1, planTiming before_data, 4 question(s)",
+    "linked datasets: 0"
+  ],
+  "problems": [],
+  "result": {
+    "ok": true,
+    "found": true,
+    "projectId": "16fa6c37-9b61-4c66-b2b8-da371710208b",
+    "sapId": "eb33b672-ac77-406e-aa8d-7d5518415baf",
+    "protocolTitle": "MAG4 — IgG4 anti-microbiota references in IgG4-related disease",
+    "questionCount": 4,
+    "planTiming": "before_data",
+    "planStatus": "final",
+    "bindingsCount": 0,
+    "facts": [
+      "target: org e2f053a6-7d65-4dd1-81e1-f40b5d3709a3, workspace 1eebb49b-a1f6-4e69-b880-20d0e7d1f739, study \"AXI-2605 throwaway local-demo verification\"",
+      "protocol: MAG4 — IgG4 anti-microbiota references in IgG4-related disease",
+      "plan: status final, version 1, planTiming before_data, 4 question(s)",
+      "linked datasets: 0"
+    ],
+    "problems": []
+  },
+  "platformVersion": {
+    "ok": true,
+    "platformVersion": "0.0.1+bc.0.1.0",
+    "platformHash": "44815d",
+    "back": {
+      "service": "axiome-back",
+      "version": "0.0.1",
+      "buildSha": null,
+      "buildDate": null,
+      "startedAt": "2026-11-30T20:28:41.300Z",
+      "reachable": true
+    },
+    "biocompute": {
+      "service": "axiome-bio-compute",
+      "version": "0.1.0",
+      "buildSha": null,
+      "buildDate": null,
+      "startedAt": "2026-12-01T10:05:53.821802+00:00",
+      "reachable": true
+    },
+    "note": "GET /api/v1/version names back + bio-compute only; there is no equivalent endpoint for the frontend build — record HANDOVER_COMMITS (front=…) if that fact is needed too"
+  }
+}
