@@ -160,10 +160,13 @@ the hashed prompt content (or hash it separately), so a recording can be reused.
     - CER 215 et 234: 0.437, 0.211, 0.325.
   - One answer sentence per stratum (n=46).
   - Not re-derived independently.
-- **AC60 slide 3 (slide3_clusters, slide3_heatmap): NOT DONE.** No analyses with those names exist in the demo DB. The reference values to verify are in `axiome-docs/demo/mag4-microbiote/final/final-trace.json`:
-  - slide3_clusters: KW H=4.871, p=0.1815, n=23, no Dunn.
-  - Mann-Whitney: p=0.371.
-  - slide3_heatmap: 42 rows; ENT059 x TFH rho 0.43, p 0.045, q 0.054.
+- **AC60 slide 3 (slide3_clusters, slide3_heatmap): DONE 2026-12-04 (AXI-2856).** See
+  `reports/AXI-2414/2026-12-04-axi2856-golden-recheck/README.md` — slide3_clusters matches the
+  reference exactly (H=4.871, p=0.1815, n=23, no Dunn, log y); slide3_heatmap matches on rows/
+  rho/p/chart shape but NOT on the BH-adjusted q (0.095 obtained vs 0.054 reference — a per-run
+  vs per-reference correction-family discrepancy, documented there, not resolved here). The
+  Mann-Whitney sub-check (p=0.371) is out of scope for AXI-2856 and was not re-derived; the
+  synthetic fixture's semantic profile refuses its grouping column.
 
 ## Manual-E2E residue (needs human eyes or recordings)
 - 2410.1 and 2410.2.
