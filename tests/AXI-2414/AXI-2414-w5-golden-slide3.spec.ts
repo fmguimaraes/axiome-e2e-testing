@@ -1,4 +1,4 @@
-// UNRUN DRAFT (AXI-2414 W5, 2026-12-01): never executed; slot names and group values are guesses. Do not trust until run green.
+// RUN GREEN under AXI-2856 (2026-12-04): slot names/group values fixed and verified; slide3_clusters matches reference exactly, slide3_heatmap matches on rho/p/shape (q is a documented per-family correction gap). See reports/AXI-2414/2026-12-04-axi2856-golden-recheck/README.md.
 import { test, expect } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 import { adminApi, type Api } from '../AXI-1400/harness/api';
