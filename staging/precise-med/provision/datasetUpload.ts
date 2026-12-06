@@ -44,6 +44,8 @@ export interface UploadedDataset {
 }
 
 export async function uploadDataset(client: ActingClient, actor: IdentityKey, workspaceId: string, bytes: Buffer, meta: UploadMeta): Promise<UploadedDataset> {
+  const existingId = await findExistingUpload(client, actor, workspaceId, meta.originalFilename, sha256Hex(bytes));
+  if (existingId) return { datasetId: existingId, fileHash: sha256Hex(bytes), reused: true };
   const initiated = await initiateUpload(client, actor, workspaceId, meta);
   await putBytes(initiated.presignedUrl, bytes, meta.contentType);
   const finalized = await finalizeUpload(client, actor, workspaceId, initiated.id);
@@ -51,6 +53,45 @@ export async function uploadDataset(client: ActingClient, actor: IdentityKey, wo
     return { datasetId: finalized.existingDatasetId, fileHash: sha256Hex(bytes), reused: true };
   }
   return { datasetId: initiated.id, fileHash: sha256Hex(bytes), reused: false };
+}
+
+interface ListedDataset {
+  id: string;
+  originalFilename?: string;
+  rawFileHash?: string | null;
+  availability?: string;
+}
+
+/**
+ * AXI-2908 (NFR6, live-run finding). The finalize-time dedup (EC3) still
+ * leaves one soft-deleted, `failed` placeholder row per re-upload: `initiate`
+ * creates it and `refuseDuplicateUpload` (`datasets.service.ts:~370-412`)
+ * only tombstones it. On the demo stack every provisioning re-run added five
+ * such rows (2 copies + 3 partner files). So, before initiating, look the
+ * dataset up by name and reuse an available one whose server-computed raw
+ * hash (`datasets.service.ts:261`, `sha256:<hex>` of the stored bytes,
+ * served by `mapToResponse` as `rawFileHash`) equals the local bytes' hash.
+ * Route: `GET /workspaces/:ws/datasets?search=` (`datasets.controller.ts:116,
+ * 213-261`, `search` = `originalFilename contains`, `datasets.service.ts:493`),
+ * a `{data, meta}` envelope (`createPaginatedResult`). No match → the
+ * initiate/PUT/finalize path runs unchanged, so the finalize 409 stays the
+ * backstop.
+ */
+export function pickExistingUpload(rows: readonly ListedDataset[], originalFilename: string, sha256: string): string | undefined {
+  const wanted = `sha256:${sha256}`;
+  return rows.find((r) => r.originalFilename === originalFilename && r.rawFileHash === wanted && r.availability === 'available')?.id;
+}
+
+async function findExistingUpload(client: ActingClient, actor: IdentityKey, workspaceId: string, originalFilename: string, sha256: string): Promise<string | undefined> {
+  const res = await client.as<{ data?: ListedDataset[] }>(
+    actor,
+    'GET',
+    `/api/v1/workspaces/${workspaceId}/datasets?search=${encodeURIComponent(originalFilename)}&page=1&limit=100`,
+    undefined,
+    workspaceHeaders(workspaceId),
+  );
+  const body = requireOk(res, `listing datasets named "${originalFilename}"`);
+  return pickExistingUpload(body.data ?? [], originalFilename, sha256);
 }
 
 async function initiateUpload(

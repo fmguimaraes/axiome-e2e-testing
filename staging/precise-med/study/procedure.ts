@@ -307,6 +307,15 @@ export interface QuestionServed {
   evidence: AnalysisEvidence | null;
 }
 
+/**
+ * AXI-2908 (AC13): a trace `deepLink` is the FRONT result page `/projects/:projectId/runs/:runId`
+ * (`axiome-front/src/App.tsx:434`, `ResultPage`); `.../result-page` is the GATEWAY read route
+ * (`launch.ts:102`), which the app does not serve.
+ */
+export function resultPageDeepLink(projectId: string, runId: string): string {
+  return `/projects/${projectId}/runs/${runId}`;
+}
+
 /** §10.4: one question's served/expected/match row, built from its own `ComparedValue[]` (never from "it ran"). */
 export function questionTraceEntry(q: QuestionServed, comparedValues: readonly ComparedValue[]): QuestionTraceEntry {
   const outcomes = comparedValues.map(compareValue);
@@ -321,7 +330,7 @@ export function questionTraceEntry(q: QuestionServed, comparedValues: readonly C
     served: toFlatMap(outcomes, 'actual'),
     expected: toFlatMap(outcomes, 'expected'),
     match: allMatched(outcomes),
-    deepLink: `/projects/${q.projectId}/runs/${q.runId}/result-page`,
+    deepLink: resultPageDeepLink(q.projectId, q.runId),
   };
 }
 
@@ -333,7 +342,7 @@ export function workflowRerunTraceEntry(projectId: string, rerun: WorkflowRerun,
     served: toFlatMap(outcomes, 'actual'),
     expected: toFlatMap(outcomes, 'expected'),
     match: allMatched(outcomes),
-    deepLink: `/projects/${projectId}/runs/${rerun.runId}/result-page`,
+    deepLink: resultPageDeepLink(projectId, rerun.runId),
   };
 }
 

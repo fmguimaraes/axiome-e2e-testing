@@ -38,8 +38,8 @@ export function buildSeedManifest(input: BuildSeedManifestInput): SeedManifest {
     sites: tenants.siteIds,
     collaborations: tenants.collaborations,
     centres: {
-      krakow: buildCentreEntry(centreResults.krakow, APP_BASE_URL, tenants.workspaceIds.krakow),
-      malaga: buildCentreEntry(centreResults.malaga, APP_BASE_URL, tenants.workspaceIds.malaga),
+      krakow: buildCentreEntry(centreResults.krakow, APP_BASE_URL),
+      malaga: buildCentreEntry(centreResults.malaga, APP_BASE_URL),
     },
     consortium: {
       copies: {
@@ -47,9 +47,9 @@ export function buildSeedManifest(input: BuildSeedManifestInput): SeedManifest {
         malaga: buildCopyEntry(copies.malaga, tenants, 'malaga', centreResults.malaga, identities.leadId),
       },
       partnerDatasets: {
-        metabolomics: { ...partnerDatasets.metabolomics, deepLink: datasetDeepLink(APP_BASE_URL, tenants.workspaceIds.consortium, partnerDatasets.metabolomics.datasetId) },
-        mrs: { ...partnerDatasets.mrs, deepLink: datasetDeepLink(APP_BASE_URL, tenants.workspaceIds.consortium, partnerDatasets.mrs.datasetId) },
-        pgx: { ...partnerDatasets.pgx, deepLink: datasetDeepLink(APP_BASE_URL, tenants.workspaceIds.consortium, partnerDatasets.pgx.datasetId) },
+        metabolomics: { ...partnerDatasets.metabolomics, deepLink: datasetDeepLink(APP_BASE_URL, partnerDatasets.metabolomics.datasetId) },
+        mrs: { ...partnerDatasets.mrs, deepLink: datasetDeepLink(APP_BASE_URL, partnerDatasets.mrs.datasetId) },
+        pgx: { ...partnerDatasets.pgx, deepLink: datasetDeepLink(APP_BASE_URL, partnerDatasets.pgx.datasetId) },
       },
       glossaryEntries: { krakow: input.fixtures.dictionaryTerms.length, malaga: input.fixtures.dictionaryTerms.length, consortium: input.fixtures.dictionaryTerms.length },
     },
@@ -75,7 +75,7 @@ function buildWorkspaceMap(tenants: Awaited<ReturnType<typeof ensureTenants>>): 
   return { krakow: entry('krakow'), malaga: entry('malaga'), consortium: entry('consortium') };
 }
 
-function buildCentreEntry(result: Awaited<ReturnType<typeof provisionCentre>>, appBaseUrl: string, workspaceId: string): SeedManifest['centres']['krakow'] {
+function buildCentreEntry(result: Awaited<ReturnType<typeof provisionCentre>>, appBaseUrl: string): SeedManifest['centres']['krakow'] {
   return {
     subjectSchema: result.schema,
     timepoints: result.timepoints,
@@ -86,7 +86,7 @@ function buildCentreEntry(result: Awaited<ReturnType<typeof provisionCentre>>, a
       id: result.promotion.datasetId,
       version: result.promotion.version,
       fileHash: result.promotion.fileHash,
-      deepLink: datasetDeepLink(appBaseUrl, workspaceId, result.promotion.datasetId),
+      deepLink: datasetDeepLink(appBaseUrl, result.promotion.datasetId),
     },
   };
 }
@@ -111,6 +111,6 @@ function buildCopyEntry(
       sharedBy,
       sharedAt: new Date().toISOString(),
     },
-    deepLink: datasetDeepLink(APP_BASE_URL, tenants.workspaceIds.consortium, copy.datasetId),
+    deepLink: datasetDeepLink(APP_BASE_URL, copy.datasetId),
   };
 }

@@ -52,6 +52,7 @@ test('copyPromotedDatasetToConsortium downloads via the real {url} field with X-
   try {
     const { client, calls } = scriptedClient({
       'GET /api/v1/workspaces/ws-krk/datasets/ds-krk/download': { status: 200, ok: true, body: { url: 'https://s3.example/get', expiresIn: 900 } },
+      'GET /api/v1/workspaces/ws-con/datasets?search=krakow-promoted-v3.csv&page=1&limit=100': { status: 200, ok: true, body: { data: [] } },
       'POST /api/v1/workspaces/ws-con/datasets': { status: 201, ok: true, body: { dataset: { id: 'ds-pending' }, presignedUrl: 'https://s3.example/put' } },
       'PATCH /api/v1/workspaces/ws-con/datasets/ds-pending/finalize': {
         status: 409,
@@ -76,6 +77,7 @@ test('copyPromotedDatasetToConsortium refuses when the copy hash does not match 
   try {
     const { client } = scriptedClient({
       'GET /api/v1/workspaces/ws-krk/datasets/ds-krk/download': { status: 200, ok: true, body: { url: 'https://s3.example/get', expiresIn: 900 } },
+      'GET /api/v1/workspaces/ws-con/datasets?search=krakow-promoted-v3.csv&page=1&limit=100': { status: 200, ok: true, body: { data: [] } },
       'POST /api/v1/workspaces/ws-con/datasets': { status: 201, ok: true, body: { dataset: { id: 'ds-copy' }, presignedUrl: 'https://s3.example/put' } },
       'PATCH /api/v1/workspaces/ws-con/datasets/ds-copy/finalize': { status: 200, ok: true, body: undefined },
     });

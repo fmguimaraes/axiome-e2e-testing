@@ -234,3 +234,11 @@ mirror of the server's v2 question validators (each rule cites its
 | UT-STAGE-494 | served.spec.ts | comparePartialCorrelation reads CQ2 against the real `centre.CQ2` spearman values. | Pass |
 | UT-STAGE-495 | dataOperations.spec.ts | unlinkDataset sends DELETE as lead, accepts 204, stops otherwise. | Pass |
 | UT-STAGE-496 | caller.spec.ts | DryRunCaller.delete is a recorded no-op. | Pass |
+
+## AXI-2908 (Area G — live run) — `UT-STAGE-504`
+
+Run: `npx tsx --test $(find staging/precise-med/study -name '*.spec.ts')` — 137/137 pass (2026-12-06).
+
+| ID | File | Behaviour | Status |
+| --- | --- | --- | --- |
+| UT-STAGE-504 | procedure.spec.ts | resultPageDeepLink is the front ResultPage route `/projects/:p/runs/:r` (`axiome-front/src/App.tsx:434`), never the gateway `/result-page` read route | Pass |

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { uploadDataset } from './datasetUpload';
+import { createHash } from 'node:crypto';
+import { pickExistingUpload, uploadDataset } from './datasetUpload';
 import type { ActingClient } from './httpActor';
 
 const ORIGINAL_FETCH = globalThis.fetch;
@@ -32,6 +33,7 @@ test('uploadDataset sends X-Workspace-Id on initiate and finalize, and forwards 
   globalThis.fetch = (async () => ({ ok: true })) as unknown as typeof fetch;
   try {
     const { client, calls } = scriptedClient({
+      'GET /api/v1/workspaces/ws-con/datasets?search=krakow-promoted-v1.csv&page=1&limit=100': { status: 200, ok: true, body: { data: [] } },
       'POST /api/v1/workspaces/ws-con/datasets': { status: 201, ok: true, body: { dataset: { id: 'ds-copy' }, presignedUrl: 'https://s3.example/put' } },
       'PATCH /api/v1/workspaces/ws-con/datasets/ds-copy/finalize': { status: 200, ok: true, body: undefined },
     });
@@ -62,6 +64,7 @@ test('uploadDataset reuses the existing dataset on a finalize-time DUPLICATE_DAT
   globalThis.fetch = (async () => ({ ok: true })) as unknown as typeof fetch;
   try {
     const { client } = scriptedClient({
+      'GET /api/v1/workspaces/ws-con/datasets?search=krakow-promoted-v1.csv&page=1&limit=100': { status: 200, ok: true, body: { data: [] } },
       'POST /api/v1/workspaces/ws-con/datasets': { status: 201, ok: true, body: { dataset: { id: 'ds-pending' }, presignedUrl: 'https://s3.example/put' } },
       'PATCH /api/v1/workspaces/ws-con/datasets/ds-pending/finalize': {
         status: 409,
@@ -79,4 +82,44 @@ test('uploadDataset reuses the existing dataset on a finalize-time DUPLICATE_DAT
   } finally {
     globalThis.fetch = ORIGINAL_FETCH;
   }
+});
+
+const BYTES = Buffer.from('a,b\n1,2\n');
+const BYTES_SHA = createHash('sha256').update(BYTES).digest('hex');
+
+// UT-STAGE-500 (AXI-2908, NFR6 live-run finding) — a re-run whose bytes are
+// already stored (same name, server `rawFileHash` = sha256 of the bytes,
+// available) reuses that dataset and never initiates: initiate would leave a
+// soft-deleted `failed` placeholder row behind on every re-run.
+test('uploadDataset reuses an available same-name same-raw-hash dataset without initiating', async () => {
+  // Arrange
+  const { client, calls } = scriptedClient({
+    'GET /api/v1/workspaces/ws-con/datasets?search=krakow-promoted-v1.csv&page=1&limit=100': {
+      status: 200,
+      ok: true,
+      body: { data: [{ id: 'ds-original', originalFilename: 'krakow-promoted-v1.csv', rawFileHash: `sha256:${BYTES_SHA}`, availability: 'available' }], meta: { total: 1 } },
+    },
+  });
+  // Act
+  const result = await uploadDataset(client, 'lead', 'ws-con', BYTES, { originalFilename: 'krakow-promoted-v1.csv', contentType: 'text/csv', sourceSystem: 'x' });
+  // Assert
+  assert.deepEqual({ id: result.datasetId, reused: result.reused }, { id: 'ds-original', reused: true });
+  assert.deepEqual(calls.map((c) => c.method), ['GET']);
+  assert.deepEqual(calls[0].headers, { 'X-Workspace-Id': 'ws-con' });
+});
+
+// UT-STAGE-501 (AXI-2908) — only an exact name + raw-hash + available match
+// is reused: a `contains` search hit with another name, another hash, or a
+// failed row never short-circuits the upload.
+test('pickExistingUpload ignores rows with another name, another hash, or not available', () => {
+  // Arrange
+  const rows = [
+    { id: 'a', originalFilename: 'x-krakow-promoted-v1.csv', rawFileHash: `sha256:${BYTES_SHA}`, availability: 'available' },
+    { id: 'b', originalFilename: 'krakow-promoted-v1.csv', rawFileHash: 'sha256:other', availability: 'available' },
+    { id: 'c', originalFilename: 'krakow-promoted-v1.csv', rawFileHash: `sha256:${BYTES_SHA}`, availability: 'failed' },
+  ];
+  // Act
+  const picked = pickExistingUpload(rows, 'krakow-promoted-v1.csv', BYTES_SHA);
+  // Assert
+  assert.equal(picked, undefined);
 });

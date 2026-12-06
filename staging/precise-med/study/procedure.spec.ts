@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { compareAll, compareValue } from './compare';
-import { allMatched, compareDeltas, compareQuestions, isCentreKey, questionTraceEntry, withEvidence, workflowRerunTraceEntry } from './procedure';
+import { allMatched, compareDeltas, compareQuestions, isCentreKey, questionTraceEntry, resultPageDeepLink, withEvidence, workflowRerunTraceEntry } from './procedure';
 import { partialRow, readyPage, realExpectedResults, result } from './testSupport';
 import { verdictOf } from './trace';
 
@@ -71,4 +71,15 @@ test('UT-STAGE-432: questionTraceEntry fills viewAnalysisId from the page analys
   assert.equal(entry.verdict, 'met');
   const none = questionTraceEntry({ key: 'Q2', template: 'T1', projectId: 'p', runId: 'GR-2', page: undefined, verdict: undefined, evidence: null }, []);
   assert.deepEqual(none.evidence, { id: null, version: null, viewAnalysisId: null });
+});
+
+// UT-STAGE-504 (AXI-2908, AC13): the trace deep link is the front ResultPage route
+// (`axiome-front/src/App.tsx:434`), never the gateway's `/result-page` read route.
+test('UT-STAGE-504: resultPageDeepLink is the front /projects/:p/runs/:r route', () => {
+  // Arrange
+  const projectId = 'p1';
+  // Act
+  const link = resultPageDeepLink(projectId, 'run-9');
+  // Assert
+  assert.equal(link, '/projects/p1/runs/run-9');
 });

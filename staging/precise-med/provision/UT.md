@@ -61,8 +61,8 @@ I/O except where the test itself builds a tiny on-disk fixture
 | UT-STAGE-333 | rung2.spec.ts | upload meta names Malaga centre | Pass |
 | UT-STAGE-334 | rung2.spec.ts | copy hash match is exact | Pass |
 | UT-STAGE-335 | deepLink.spec.ts | workspace deep link trims slash | Pass |
-| UT-STAGE-336 | deepLink.spec.ts | organization deep link shape | Pass |
-| UT-STAGE-337 | deepLink.spec.ts | dataset deep link nests under workspace | Pass |
+| UT-STAGE-336 | deepLink.spec.ts | organization deep link shape — **superseded by UT-STAGE-502 (AXI-2908)**: `/system/organizations/:id` is not a front route | Retired |
+| UT-STAGE-337 | deepLink.spec.ts | dataset deep link nests under workspace — **superseded by UT-STAGE-503 (AXI-2908)**: `/workspaces/:ws/datasets/:id` is not a front route | Retired |
 | UT-STAGE-338 | seedManifest.spec.ts | assertNoSecrets passes a clean payload | Pass |
 | UT-STAGE-339 | seedManifest.spec.ts | assertNoSecrets throws on "password" (AC11) | Pass |
 | UT-STAGE-340 | seedManifest.spec.ts | assertNoSecrets throws on "email" | Pass |
@@ -122,3 +122,15 @@ local demo stack (`http://localhost:3000`), both exit 0; the second run's
 `seed-manifest.json` is byte-identical to the first's (every id, version and
 `fileHash`, modulo the `sharedAt`/`generatedAt` timestamps) — FR13/FR14/
 AC10/AC11 confirmed empirically, not just by mocked UTs.
+
+## AXI-2908 (Area G — live run) — `UT-STAGE-500..503`
+
+Found while preparing the live run (read-only demo-DB evidence + front route table), fixed in
+`AXI-2908-live-run`. Run: `npx tsx --test $(find staging/precise-med/provision -name '*.spec.ts')` — 89/89 pass (2026-12-06).
+
+| ID | File | Behaviour | Status |
+| --- | --- | --- | --- |
+| UT-STAGE-500 | datasetUpload.spec.ts | uploadDataset reuses an available same-name, same-`rawFileHash` dataset found by `GET /workspaces/:ws/datasets?search=` and never initiates (NFR6: each re-run used to leave 5 soft-deleted `failed` placeholder rows) | Pass |
+| UT-STAGE-501 | datasetUpload.spec.ts | pickExistingUpload ignores another name, another hash, or a non-available row | Pass |
+| UT-STAGE-502 | deepLink.spec.ts | organizationDeepLink is the `/organizations/:id` front route (`App.tsx:457`) | Pass |
+| UT-STAGE-503 | deepLink.spec.ts | datasetDeepLink is the `/datasets/:datasetId` front route (`App.tsx:491`) | Pass |
