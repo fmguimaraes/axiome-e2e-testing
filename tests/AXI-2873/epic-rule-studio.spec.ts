@@ -150,17 +150,17 @@ test.describe('AXI-2873 §2.2 canvas from the stored rule', { tag: ['@SI-035'] }
     await expect(canvasNode(page, 'input').filter({ hasText: `e2e_unused_${RUN}` })).toContainText(/unlinked|not used|unused|warning/i);
   });
 
-  test('AC4 — the "reads as" sentence is identical across loads and is never stored', async ({ page }) => {
+  test('AC4 — the "reads as" sentence on the Definition tab is identical across loads, present in edit state, and never stored', async ({ page }) => {
     const rule = await world.draftRule('reads', twoConditionDefinition(RUN));
-    const submitted = await world.api.post(`/api/v1/rules/${rule.id}/submit-for-review`, {});
-    test.skip(submitted.status >= 300, `fixture cannot reach in_review (${submitted.status}); needs a checked rule`);
     const before = (await world.rule(rule.id)).logicSummary ?? null;
     await openStudio(page, rule.id);
-    const sentence = page.getByTestId('rule-review-reads-as');
+    const sentence = page.getByTestId('rule-studio-reads-as');
     await expect(sentence).toBeVisible();
     const first = await sentence.innerText();
     await page.reload();
     await expect(sentence).toHaveText(first);
+    await startEdit(page);
+    await expect(sentence).toBeVisible(); // edit state keeps it (hidden only while the review screen shows)
     expect((await world.rule(rule.id)).logicSummary ?? null).toBe(before);
   });
 });
@@ -220,6 +220,8 @@ test.describe('AXI-2873 §2.4 edit state', { tag: ['@SI-035', '@SI-030'] }, () =
     const newInput = canvasNode(page, 'input').filter({ hasText: `e2e_new_${RUN}` });
     await expect(newInput).toBeVisible();
     await expect(newInput).toContainText(/changed|proposed/i); // NFR10: change carried by text, not only colour
+    await expect(page.getByTestId('rule-studio-base-version')).toContainText(/Draft based on version v\d+/);
+    await expect(page.getByTestId('rule-studio-base-version')).toContainText('1 change'); // FR48/FR49
 
     await newInput.getByTestId('canvas-add-condition-trigger').click();
     const form = page.getByTestId('add-condition-form');
@@ -371,36 +373,52 @@ test.describe('AXI-2873 §2.6 tracking funnel', { tag: ['@SI-030'] }, () => {
 });
 
 test.describe('AXI-2873 §2.7 create state (story AXI-2883)', { tag: ['@SI-035', '@SI-030'] }, () => {
-  test('AC1 AC9 — /rules/new opens the Studio create setup; code is derived and read-only', async ({ page }) => {
+  async function pickInterpretationWithPrefix(page: Page): Promise<void> {
     await page.goto('/rules/new');
-    await expect(page.getByTestId('create-rule-setup')).toBeVisible();
+    await expect(page.getByTestId('rule-studio-page')).toHaveAttribute('data-mode', 'create');
     await page.getByTestId('create-rule-type-INTERPRET_RULE').click();
     await expect(page.getByTestId('create-rule-type-INTERPRET_RULE')).toHaveAttribute('aria-pressed', 'true');
     await page.getByTestId('create-rule-new-prefix').fill('ETW');
     await page.getByTestId('create-rule-new-prefix').blur();
     await expect(page.getByTestId('create-rule-prefix-ETW')).toHaveAttribute('aria-pressed', 'true');
+  }
+
+  test('AC1 AC9 — /rules/new opens the Studio in create mode; code is derived and read-only; submit is blocked until title', async ({ page }) => {
+    await pickInterpretationWithPrefix(page);
     const badge = page.getByTestId('rule-code-badge');
     await expect(badge).toHaveText(/^ETW-INT-\d{2}$/);
     await expect(badge.locator('input')).toHaveCount(0); // read-only: not a field
+    await expect(page.getByTestId('rule-studio-create-submit')).toBeDisabled();
+    await expect(page.getByTestId('rule-studio-create-blocker')).toBeVisible();
   });
 
-  test('AC7 AC10 — create state: add a standalone input, checklist lists what remains, no error before a field is touched', async ({ page }) => {
-    await page.goto('/rules/new');
-    await page.getByTestId('create-rule-type-INTERPRET_RULE').click();
-    await page.getByTestId('create-rule-new-prefix').fill('ETW');
-    await page.getByTestId('create-rule-new-prefix').blur();
-    // GUESS: page-level create testids are not settled; role/text locators below.
+  test('AC7 AC10 — create state: add a standalone input, no error before a field is touched; Create rule is saved and opens the Studio', async ({ page }) => {
+    await pickInterpretationWithPrefix(page);
     await expect(page.getByTestId('rule-studio-page').locator('[aria-invalid="true"]')).toHaveCount(0);
+    await expect(page.getByTestId('rule-studio-create-error')).toHaveCount(0);
     await page.getByRole('button', { name: '+ Standalone' }).click();
-    await page.getByRole('dialog', { name: 'Add a standalone input' }).getByPlaceholder('e.g. cd4_count').fill(`e2e_c_${RUN}`);
-    await page.getByRole('dialog', { name: 'Add a standalone input' }).getByRole('button', { name: 'Add input' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Add a standalone input' });
+    await dialog.getByPlaceholder('e.g. cd4_count').fill(`e2e_c_${RUN}`);
+    await dialog.getByRole('button', { name: 'Add input' }).click();
     await expect(canvasNode(page, 'input').filter({ hasText: `e2e_c_${RUN}` })).toBeVisible();
     await expect(page.getByTestId('rule-studio-checklist-tab')).toBeVisible();
+    await page.getByTestId('rule-studio-create-title').fill(`E2E created ${RUN}`);
+    await page.getByTestId('rule-studio-create-question').fill('E2E question?');
+    await expect(page.getByTestId('rule-studio-create-submit')).toBeEnabled();
+    await page.getByTestId('rule-studio-create-submit').click();
+    await expect(page).toHaveURL(/\/rules\/(?!new)[^/]+$/);
+    const id = page.url().split('/').pop()!;
+    world.created.push(id); // cleaned up in afterAll
+    await expect(page.getByTestId('rule-studio-page')).toHaveAttribute('data-mode', 'view');
+    await expect(page.getByTestId('rule-studio-header')).toContainText(/ETW-INT-\d{2}/);
+    expect((await world.rule(id)).signals).toContain(`marker:e2e_c_${RUN}`);
   });
 
-  test('AC17 — classic create stays reachable at /rules/new/classic', async ({ page }) => {
-    await page.goto('/rules/new/classic');
+  test('AC17 — classic create stays reachable from the create page and at /rules/new/classic', async ({ page }) => {
+    await page.goto('/rules/new');
+    await page.getByRole('link', { name: 'Classic create' }).click();
+    await expect(page).toHaveURL(/\/rules\/new\/classic$/);
     await expect(page.getByTestId('create-rule-setup')).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: /create/i }).first()).toBeVisible(); // GUESS: classic page heading
+    await expect(page.getByTestId('rule-studio-page')).toHaveCount(0);
   });
 });
