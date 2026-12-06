@@ -38,7 +38,8 @@
     "capture": "tsx capture/runCapture.ts",
     "reproduce:mag4": "tsx tests/AXI-2630/reproduction/run.ts",
     "tenant-harness:sweep": "tsx tests/AXI-1292/harness/sweep-cli.ts",
-    "stage:precise-med:provision": "tsx staging/precise-med/provision/main.ts"
+    "stage:precise-med:provision": "tsx staging/precise-med/provision/main.ts",
+    "stage:precise-med:study": "tsx staging/precise-med/study/run.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.47.0",

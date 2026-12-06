@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-06T00:00:00.000Z",
+  "apiBaseUrl": "http://localhost:3000",
+  "appBaseUrl": "http://localhost:5173",
+  "dataManifestSha256": "0000000000000000000000000000000000000000000000000000000000000",
+  "users": {
+    "lead": { "id": "user-lead-0001", "roles": ["approver"] },
+    "investigator": { "id": "user-investigator-0001", "roles": ["investigator"] },
+    "partnerModel": { "id": "user-partner-0001", "roles": ["editor"] }
+  },
+  "organizations": {
+    "krakow": { "id": "org-krakow-0001", "name": "PRECISE-MED Krakow Centre (synthetic)", "deepLink": "/organizations/org-krakow-0001" },
+    "malaga": { "id": "org-malaga-0001", "name": "PRECISE-MED Malaga Centre (synthetic)", "deepLink": "/organizations/org-malaga-0001" },
+    "consortium": { "id": "org-consortium-0001", "name": "PRECISE-MED Consortium (synthetic)", "deepLink": "/organizations/org-consortium-0001" }
+  },
+  "workspaces": {
+    "krakow": { "id": "ws-krakow-0001", "name": "PRECISE-MED Krakow", "organizationId": "org-krakow-0001", "deepLink": "/workspaces/ws-krakow-0001" },
+    "malaga": { "id": "ws-malaga-0001", "name": "PRECISE-MED Malaga", "organizationId": "org-malaga-0001", "deepLink": "/workspaces/ws-malaga-0001" },
+    "consortium": { "id": "ws-consortium-0001", "name": "PRECISE-MED Consortium", "organizationId": "org-consortium-0001", "deepLink": "/workspaces/ws-consortium-0001" }
+  },
+  "sites": {
+    "krakow": { "centreOrgSiteId": "site-krakow-0001", "consortiumSiteId": "site-krakow-c-0001" },
+    "malaga": { "centreOrgSiteId": "site-malaga-0001", "consortiumSiteId": "site-malaga-c-0001" }
+  },
+  "collaborations": [
+    { "id": "collab-0001", "from": "org-krakow-0001", "to": "org-consortium-0001", "status": "accepted" },
+    { "id": "collab-0002", "from": "org-malaga-0001", "to": "org-consortium-0001", "status": "accepted" }
+  ],
+  "centres": {
+    "krakow": {
+      "subjectSchema": { "id": "schema-0001", "version": 1 },
+      "timepoints": { "baseline": "tp-baseline-0001", "week8": "tp-week8-0001" },
+      "subjectCount": 40,
+      "recordCount": 80,
+      "promotion": { "id": "promotion-krakow-0001" },
+      "promotedDataset": { "id": "dataset-krakow-promoted-0001", "version": 1, "fileHash": "aaaa", "deepLink": "/datasets/dataset-krakow-promoted-0001" }
+    },
+    "malaga": {
+      "subjectSchema": { "id": "schema-0001", "version": 1 },
+      "timepoints": { "baseline": "tp-baseline-0002", "week8": "tp-week8-0002" },
+      "subjectCount": 40,
+      "recordCount": 80,
+      "promotion": { "id": "promotion-malaga-0001" },
+      "promotedDataset": { "id": "dataset-malaga-promoted-0001", "version": 1, "fileHash": "bbbb", "deepLink": "/datasets/dataset-malaga-promoted-0001" }
+    }
+  },
+  "consortium": {
+    "copies": {
+      "krakow": {
+        "datasetId": "dataset-krakow-copy-0001",
+        "version": 1,
+        "fileHash": "aaaa",
+        "origin": {
+          "organizationId": "org-krakow-0001",
+          "workspaceId": "ws-krakow-0001",
+          "datasetId": "dataset-krakow-promoted-0001",
+          "version": 1,
+          "fileHash": "aaaa",
+          "sharedBy": "user-lead-0001",
+          "sharedAt": "2026-12-06T00:00:00.000Z"
+        },
+        "deepLink": "/datasets/dataset-krakow-copy-0001"
+      },
+      "malaga": {
+        "datasetId": "dataset-malaga-copy-0001",
+        "version": 1,
+        "fileHash": "bbbb",
+        "origin": {
+          "organizationId": "org-malaga-0001",
+          "workspaceId": "ws-malaga-0001",
+          "datasetId": "dataset-malaga-promoted-0001",
+          "version": 1,
+          "fileHash": "bbbb",
+          "sharedBy": "user-lead-0001",
+          "sharedAt": "2026-12-06T00:00:00.000Z"
+        },
+        "deepLink": "/datasets/dataset-malaga-copy-0001"
+      }
+    },
+    "partnerDatasets": {
+      "metabolomics": { "datasetId": "dataset-metabolomics-0001", "fileHash": "cccc", "deepLink": "/datasets/dataset-metabolomics-0001" },
+      "mrs": { "datasetId": "dataset-mrs-0001", "fileHash": "dddd", "deepLink": "/datasets/dataset-mrs-0001" },
+      "pgx": { "datasetId": "dataset-pgx-0001", "fileHash": "eeee", "deepLink": "/datasets/dataset-pgx-0001" }
+    },
+    "glossaryEntries": { "krakow": 27, "malaga": 27, "consortium": 44 }
+  }
+}

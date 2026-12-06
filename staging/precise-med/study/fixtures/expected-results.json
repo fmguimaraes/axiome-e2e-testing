@@ -1,0 +1,540 @@
+{
+  "schemaVersion": 1,
+  "seed": 20261206,
+  "dataManifestSha256": "065be3d97791fda281a872fdd5fe3a9f13dd172b5ce3cf6b474b712f7ef4c72e",
+  "libraries": {
+    "python": "3.10.12",
+    "numpy": "1.26.2",
+    "scipy": "1.11.4",
+    "pandas": "2.1.4"
+  },
+  "population": {
+    "rows": "timepoint == week8",
+    "n": {
+      "pooled": 80,
+      "krakow": 40,
+      "malaga": 40
+    }
+  },
+  "delta": {
+    "KRK-001": -0.21,
+    "KRK-002": 4.0,
+    "KRK-003": 2.85,
+    "KRK-004": 3.13,
+    "KRK-005": 2.81,
+    "KRK-006": 3.26,
+    "KRK-007": 0.45,
+    "KRK-008": 4.77,
+    "KRK-009": 2.79,
+    "KRK-010": -0.21,
+    "KRK-011": 2.28,
+    "KRK-012": 7.71,
+    "KRK-013": 1.49,
+    "KRK-014": 1.06,
+    "KRK-015": 1.48,
+    "KRK-016": 2.54,
+    "KRK-017": 2.03,
+    "KRK-018": -0.43,
+    "KRK-019": 2.06,
+    "KRK-020": 4.92,
+    "KRK-021": 0.25,
+    "KRK-022": 3.92,
+    "KRK-023": 2.74,
+    "KRK-024": 3.48,
+    "KRK-025": 0.79,
+    "KRK-026": 2.99,
+    "KRK-027": 0.06,
+    "KRK-028": 1.27,
+    "KRK-029": 1.13,
+    "KRK-030": 0.63,
+    "KRK-031": 1.56,
+    "KRK-032": 6.18,
+    "KRK-033": 2.75,
+    "KRK-034": 4.82,
+    "KRK-035": 1.08,
+    "KRK-036": 6.84,
+    "KRK-037": 5.14,
+    "KRK-038": 3.77,
+    "KRK-039": 2.02,
+    "KRK-040": 1.77,
+    "MLG-001": 3.22,
+    "MLG-002": 3.46,
+    "MLG-003": 0.37,
+    "MLG-004": 5.23,
+    "MLG-005": 3.47,
+    "MLG-006": 4.3,
+    "MLG-007": 4.86,
+    "MLG-008": 3.42,
+    "MLG-009": 0.99,
+    "MLG-010": 1.7,
+    "MLG-011": 2.14,
+    "MLG-012": 6.1,
+    "MLG-013": 3.51,
+    "MLG-014": 0.78,
+    "MLG-015": 1.87,
+    "MLG-016": 7.21,
+    "MLG-017": 2.4,
+    "MLG-018": 2.95,
+    "MLG-019": 1.13,
+    "MLG-020": 3.11,
+    "MLG-021": 5.7,
+    "MLG-022": 0.62,
+    "MLG-023": 1.16,
+    "MLG-024": 0.29,
+    "MLG-025": 2.65,
+    "MLG-026": 1.1,
+    "MLG-027": 9.18,
+    "MLG-028": 1.13,
+    "MLG-029": 3.81,
+    "MLG-030": 3.16,
+    "MLG-031": 2.89,
+    "MLG-032": 4.49,
+    "MLG-033": 2.11,
+    "MLG-034": 2.53,
+    "MLG-035": 2.68,
+    "MLG-036": 1.96,
+    "MLG-037": 3.13,
+    "MLG-038": 5.38,
+    "MLG-039": 2.48,
+    "MLG-040": 1.36
+  },
+  "questions": {
+    "Q1": {
+      "template": "T3",
+      "x": "dn_olz_conc",
+      "y": "delta_homa_ir",
+      "n": 80,
+      "rho": 0.6052287660905981,
+      "pValue": 2.7356070392782025e-09
+    },
+    "Q2": {
+      "template": "T1",
+      "outcome": "delta_homa_ir",
+      "group": "valproate",
+      "nByLevel": {
+        "yes": 22,
+        "no": 58
+      },
+      "U": 1166.0,
+      "pValue": {
+        "asymptotic": 1.3151538614642395e-08,
+        "exact": 2.394161521330713e-10
+      }
+    },
+    "Q3": {
+      "template": "T4",
+      "variants": {
+        "bmi": {
+          "pearson": {
+            "r": 0.598115113731756,
+            "pValue": 5.860690164862318e-09,
+            "n": 80
+          },
+          "spearman": {
+            "r": 0.6060156251248153,
+            "pValue": 3.2590658647693983e-09,
+            "n": 80
+          }
+        },
+        "bmi_site": {
+          "pearson": {
+            "r": 0.5859756329298407,
+            "pValue": 1.73940049931825e-08,
+            "n": 80
+          },
+          "spearman": {
+            "r": 0.5920509511335323,
+            "pValue": 1.1359412537847667e-08,
+            "n": 80
+          }
+        }
+      }
+    },
+    "Q4": {
+      "template": "T2",
+      "strata": {
+        "no": {
+          "kruskal": {
+            "H": 24.066488546869678,
+            "pValue": 5.943310399970952e-06,
+            "n": 58
+          },
+          "dunnHolm": [
+            {
+              "groupA": "low",
+              "groupB": "mid",
+              "pAdj": 0.026538633088754114
+            },
+            {
+              "groupA": "low",
+              "groupB": "high",
+              "pAdj": 2.8333374949194287e-06
+            },
+            {
+              "groupA": "mid",
+              "groupB": "high",
+              "pAdj": 0.007019418911874527
+            }
+          ]
+        },
+        "yes": {
+          "kruskal": {
+            "H": 14.456916996047426,
+            "pValue": 0.0007256385747482486,
+            "n": 22
+          },
+          "dunnHolm": [
+            {
+              "groupA": "low",
+              "groupB": "mid",
+              "pAdj": 0.18231443298387762
+            },
+            {
+              "groupA": "low",
+              "groupB": "high",
+              "pAdj": 0.0006522256947263037
+            },
+            {
+              "groupA": "mid",
+              "groupB": "high",
+              "pAdj": 0.054656252755516964
+            }
+          ]
+        }
+      }
+    },
+    "Q5": {
+      "template": "T5",
+      "familyScope": "global",
+      "adjustment": "BH",
+      "cells": [
+        {
+          "feature": "met_c2_acetylcarnitine",
+          "variable": "delta_homa_ir",
+          "rho": 0.10353274886805573,
+          "pValue": 0.36076416184902416,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_c2_acetylcarnitine",
+          "variable": "dn_olz_conc",
+          "rho": -0.11178114945954007,
+          "pValue": 0.32356241812629905,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_c3_propionylcarnitine",
+          "variable": "delta_homa_ir",
+          "rho": 0.5999542881151397,
+          "pValue": 4.070739645965548e-09,
+          "qValue": 1.3026366867089755e-07
+        },
+        {
+          "feature": "met_c3_propionylcarnitine",
+          "variable": "dn_olz_conc",
+          "rho": 0.4184413788253495,
+          "pValue": 0.00011220143930778857,
+          "qValue": 0.0017952230289246171
+        },
+        {
+          "feature": "met_c5_isovalerylcarnitine",
+          "variable": "delta_homa_ir",
+          "rho": 0.0373496023640781,
+          "pValue": 0.7422145645776324,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_c5_isovalerylcarnitine",
+          "variable": "dn_olz_conc",
+          "rho": 0.055568578732807315,
+          "pValue": 0.62443348941081,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_c8_octanoylcarnitine",
+          "variable": "delta_homa_ir",
+          "rho": -0.02362393924414879,
+          "pValue": 0.8352270881128032,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_c8_octanoylcarnitine",
+          "variable": "dn_olz_conc",
+          "rho": 0.038244929295006745,
+          "pValue": 0.7362581868976745,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_c16_palmitoylcarnitine",
+          "variable": "delta_homa_ir",
+          "rho": -0.07498051351734114,
+          "pValue": 0.5085978450274962,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_c16_palmitoylcarnitine",
+          "variable": "dn_olz_conc",
+          "rho": -0.25540331467564603,
+          "pValue": 0.022224622203198513,
+          "qValue": 0.15509021299684814
+        },
+        {
+          "feature": "met_leucine",
+          "variable": "delta_homa_ir",
+          "rho": -0.020406369233940104,
+          "pValue": 0.8574146311340599,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_leucine",
+          "variable": "dn_olz_conc",
+          "rho": -0.024754157924963955,
+          "pValue": 0.8274628790274096,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_isoleucine",
+          "variable": "delta_homa_ir",
+          "rho": -0.05193633083146778,
+          "pValue": 0.6472897140563516,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_isoleucine",
+          "variable": "dn_olz_conc",
+          "rho": -0.09427029307990782,
+          "pValue": 0.4055425750045599,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_valine",
+          "variable": "delta_homa_ir",
+          "rho": -0.12904889446621512,
+          "pValue": 0.25392809731319665,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_valine",
+          "variable": "dn_olz_conc",
+          "rho": -0.155018225717601,
+          "pValue": 0.16974641440909383,
+          "qValue": 0.7759836087272861
+        },
+        {
+          "feature": "met_phenylalanine",
+          "variable": "delta_homa_ir",
+          "rho": -0.30384049605219726,
+          "pValue": 0.006144675562781127,
+          "qValue": 0.06554320600299869
+        },
+        {
+          "feature": "met_phenylalanine",
+          "variable": "dn_olz_conc",
+          "rho": -0.2485319456359938,
+          "pValue": 0.026218822062462056,
+          "qValue": 0.15509021299684814
+        },
+        {
+          "feature": "met_tyrosine",
+          "variable": "delta_homa_ir",
+          "rho": -0.24413800389071708,
+          "pValue": 0.029079414936909027,
+          "qValue": 0.15509021299684814
+        },
+        {
+          "feature": "met_tyrosine",
+          "variable": "dn_olz_conc",
+          "rho": -0.06139312462640209,
+          "pValue": 0.5885177538549142,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_glutamate",
+          "variable": "delta_homa_ir",
+          "rho": -0.0358901026869678,
+          "pValue": 0.7519566276699614,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_glutamate",
+          "variable": "dn_olz_conc",
+          "rho": -0.07151438433756777,
+          "pValue": 0.5284427528722057,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_glycine",
+          "variable": "delta_homa_ir",
+          "rho": 0.04689596973290888,
+          "pValue": 0.6795508053707722,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_glycine",
+          "variable": "dn_olz_conc",
+          "rho": 0.03973323644205862,
+          "pValue": 0.7263913283390804,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_alanine",
+          "variable": "delta_homa_ir",
+          "rho": -0.053115549616710035,
+          "pValue": 0.639832210151556,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_alanine",
+          "variable": "dn_olz_conc",
+          "rho": -0.08357703378668001,
+          "pValue": 0.46108491791246453,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_cholic_acid",
+          "variable": "delta_homa_ir",
+          "rho": -0.01659116349835854,
+          "pValue": 0.8838658352166993,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_cholic_acid",
+          "variable": "dn_olz_conc",
+          "rho": 0.02215215837035127,
+          "pValue": 0.8453612549310523,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_glycocholic_acid",
+          "variable": "delta_homa_ir",
+          "rho": 0.01874230791900418,
+          "pValue": 0.8689342090661993,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_glycocholic_acid",
+          "variable": "dn_olz_conc",
+          "rho": -0.07695373166132054,
+          "pValue": 0.49747408504220325,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_taurocholic_acid",
+          "variable": "delta_homa_ir",
+          "rho": 0.05818335260038982,
+          "pValue": 0.6081948327576788,
+          "qValue": 0.8838658352166993
+        },
+        {
+          "feature": "met_taurocholic_acid",
+          "variable": "dn_olz_conc",
+          "rho": 0.11676179983356577,
+          "pValue": 0.3023317702676752,
+          "qValue": 0.8838658352166993
+        }
+      ]
+    }
+  },
+  "centre": {
+    "CQ1": {
+      "outcome": "delta_homa_ir",
+      "group": "site",
+      "nByLevel": {
+        "Krakow": 40,
+        "Malaga": 40
+      },
+      "U": 689.5,
+      "pValue": {
+        "asymptotic": 0.28982175782440633,
+        "exact": 0.29377440245712266
+      }
+    },
+    "CQ2": {
+      "template": "T4",
+      "x": "dn_olz_conc",
+      "y": "delta_homa_ir",
+      "covariate": "site_code",
+      "pearson": {
+        "r": 0.5844826883297114,
+        "pValue": 1.555368861645541e-08,
+        "n": 80
+      },
+      "spearman": {
+        "r": 0.5979067539129119,
+        "pValue": 5.9508197858539495e-09,
+        "n": 80
+      }
+    },
+    "perCentrePrimary": {
+      "krakow": {
+        "template": "T3",
+        "x": "dn_olz_conc",
+        "y": "delta_homa_ir",
+        "n": 40,
+        "rho": 0.6462779687207338,
+        "pValue": 6.650573086655468e-06
+      },
+      "malaga": {
+        "template": "T3",
+        "x": "dn_olz_conc",
+        "y": "delta_homa_ir",
+        "n": 40,
+        "rho": 0.5420771179285112,
+        "pValue": 0.00030274220409948525
+      }
+    },
+    "malagaT2Rerun": {
+      "template": "T2",
+      "strata": {
+        "no": {
+          "kruskal": {
+            "H": 13.537748171368861,
+            "pValue": 0.0011489875844683986,
+            "n": 28
+          },
+          "dunnHolm": [
+            {
+              "groupA": "low",
+              "groupB": "mid",
+              "pAdj": 0.13952036153075442
+            },
+            {
+              "groupA": "low",
+              "groupB": "high",
+              "pAdj": 0.0008697387437032276
+            },
+            {
+              "groupA": "mid",
+              "groupB": "high",
+              "pAdj": 0.033651242171419654
+            }
+          ]
+        },
+        "yes": {
+          "kruskal": {
+            "H": 8.62564102564103,
+            "pValue": 0.01339571347909675,
+            "n": 12
+          },
+          "dunnHolm": [
+            {
+              "groupA": "low",
+              "groupB": "mid",
+              "pAdj": 0.26527347931654455
+            },
+            {
+              "groupA": "low",
+              "groupB": "high",
+              "pAdj": 0.009990681618347229
+            },
+            {
+              "groupA": "mid",
+              "groupB": "high",
+              "pAdj": 0.26052435146410385
+            }
+          ]
+        }
+      }
+    }
+  }
+}
