@@ -268,14 +268,14 @@ test.describe('AXI-2873 §2.4 edit state', { tag: ['@SI-035', '@SI-030'] }, () =
     await canvasNode(page, 'outputs').click();
     await expect(page.getByTestId('rule-studio-outputs-inspector-readonly')).toBeVisible();
     await page.getByTestId('rule-studio-drawer-tab-checklist').click();
-    await expect(page.getByTestId('rule-studio-checklist-tab')).toBeVisible();
+    await expect(page.getByTestId('rule-studio-drawer-tab-checklist')).toBeVisible();
     await expect(page.getByTestId('checklist-progress')).toBeVisible();
     await expect(page.getByTestId('rule-studio-page').locator('[aria-invalid="true"]')).toHaveCount(0);
     await startEdit(page);
     await canvasNode(page, 'outputs').click();
     await expect(page.getByTestId('rule-studio-outputs-inspector')).toBeVisible();
     await page.getByTestId('rule-studio-drawer-tab-settings').click();
-    await expect(page.getByTestId('rule-studio-settings-tab')).toBeVisible();
+    await expect(page.getByTestId('rule-studio-drawer-tab-settings')).toBeVisible();
   });
 
   test('AC18 — canvas actions are keyboard reachable; selection is carried by a text tag', async ({ page }) => {
@@ -401,7 +401,7 @@ test.describe('AXI-2873 §2.7 create state (story AXI-2883)', { tag: ['@SI-035',
     await dialog.getByPlaceholder('e.g. cd4_count').fill(`e2e_c_${RUN}`);
     await dialog.getByRole('button', { name: 'Add input' }).click();
     await expect(canvasNode(page, 'input').filter({ hasText: `e2e_c_${RUN}` })).toBeVisible();
-    await expect(page.getByTestId('rule-studio-checklist-tab')).toBeVisible();
+    await expect(page.getByTestId('rule-studio-drawer-tab-checklist')).toBeVisible();
     await page.getByTestId('rule-studio-create-title').fill(`E2E created ${RUN}`);
     await page.getByTestId('rule-studio-create-question').fill('E2E question?');
     await expect(page.getByTestId('rule-studio-create-submit')).toBeEnabled();
