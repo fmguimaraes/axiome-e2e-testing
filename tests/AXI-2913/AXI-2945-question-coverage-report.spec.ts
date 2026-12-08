@@ -68,7 +68,9 @@ test.describe('AXI-2945 — question coverage report (FR119)', () => {
     // This pins the authoring-wave baseline this story ships (see the story
     // report). It tightens: every area story that lands converts one of its
     // "fixme" ids to "real"; this test's expectation is updated alongside it.
-    const ids = Array.from({ length: 23 }, (_, i) => `R${i}`).concat(Array.from({ length: 33 }, (_, i) => `F${i}`));
+    // Synthetic 2-digit ids (the QUESTION_TITLE matcher requires `[A-Z]\\d{2}`): R01..R23 real, F01..F33 fixme.
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const ids = Array.from({ length: 23 }, (_, i) => `R${pad(i + 1)}`).concat(Array.from({ length: 33 }, (_, i) => `F${pad(i + 1)}`));
     const specs = [
       { file: 'real.spec.ts', source: ids.slice(0, 23).map((id) => `test('AC5 — ${id} — q', TAGS, async () => {});`).join('\n') },
       { file: 'fixme.spec.ts', source: ids.slice(23).map((id) => `test.fixme('AC5 — ${id} — q', TAGS, async () => {});`).join('\n') },
