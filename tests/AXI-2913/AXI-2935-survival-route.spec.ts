@@ -91,7 +91,11 @@ test.describe.serial('AXI-2935 T6 survival route — KM + log-rank, conditional 
     const rows = res.body as any[];
     const t6 = rows.find((r) => r.templateId === 'T6');
     expect(t6, JSON.stringify(rows.map((r) => r.templateId))).toBeTruthy();
-    expect(t6.operations).toEqual(['stats.kaplan_meier', 'stats.log_rank']);
+    // AXI-2935 review: the catalog descriptor's `operations` lists every op the template CAN
+    // bind (primary first); Cox is listed here too even though it only binds when covariates are
+    // declared (a compiled plan binds a PREFIX of this list). `offeredDescriptors` passes it
+    // through verbatim, so the list endpoint returns all three.
+    expect(t6.operations).toEqual(['stats.kaplan_meier', 'stats.log_rank', 'stats.cox_proportional_hazards']);
     expect(t6.clarificationSlots).toEqual(expect.arrayContaining(['timeColumn', 'eventColumn']));
     expect(t6.defaultChart).toBeTruthy();
     expect(t6.answerSentenceTemplateId).toMatch(/^opening\.t6\./);
