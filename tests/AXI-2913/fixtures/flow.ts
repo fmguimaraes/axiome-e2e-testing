@@ -112,7 +112,7 @@ export function generateFlowFixture(seed: number): FlowFixture {
     },
     tolerance: {
       F01_auc: 0.1,
-      F03_mean_decline: 0, // exact by construction
+      F03_mean_decline: 0.1, // a float mean (control-arm clamping makes the per-subject decline non-constant); small tolerance absorbs kernel/JS rounding, never a zero-tolerance float compare
       F04_correlation: 0.25,
       F06_admissible_count: 0,
       group_mean: 8,
