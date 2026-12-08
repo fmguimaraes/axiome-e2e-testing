@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "lint:specs": "tsx scripts/lint-specs.ts",
     "coverage": "tsx scripts/coverage-report.ts",
+    "question-coverage": "tsx scripts/question-coverage-report.ts",
     "story-gate": "tsx scripts/story-e2e-gate.ts",
     "epic-acceptance": "tsx scripts/epic-acceptance.ts",
     "quarantine": "tsx scripts/quarantine-report.ts",
