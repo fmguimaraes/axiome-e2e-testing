@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { adminApi } from './harness/api';
 import { ensureTenant2913, type Tenant } from './harness/tenant';
-import { uploadCsvAndLink, runGuidedQuestion, withinTolerance } from './harness/guided-flow';
+import { uploadCsvAndLink, runGuidedQuestion, withinTolerance, compareResultRows } from './harness/guided-flow';
 import { generateClinicalFixture } from './fixtures/clinical';
 
 /**
@@ -15,6 +15,11 @@ import { generateClinicalFixture } from './fixtures/clinical';
  * only once that area merges (dev-epic-context AXI-2913 story map). This wave does NOT
  * run the suite live; `npx playwright test` against a running stack is the next story
  * (or the lead's Testing step) to execute, per the story report.
+ *
+ * Bounce round 1 (B2/B3): a SCALAR question asserts the exact quantity its own chain
+ * computes (never a reused unrelated field); a VECTOR question (a result table or a
+ * per-group/per-cell channel) is compared row-by-row against the fixture's expected
+ * cells via `compareResultRows`, never `toBeDefined()` on a local constant.
  */
 
 const TAGS = { tag: ['@SI-042', '@SI-045', '@SI-068'] };
@@ -40,32 +45,39 @@ test.describe('AXI-2945 — clinical acceptance scenarios', () => {
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
     const expected = fixture.expected.C01_auc as number;
+    const tolerance = fixture.tolerance.C01_auc;
     const actual = Object.values(result.numericAnswers)[0] as number;
-    expect(withinTolerance(actual, expected, 0.1)).toBe(true);
+    expect(withinTolerance(actual, expected, tolerance)).toBe(true);
   });
 
   test('AC5 FR116 FR117 — C02 — Does serum IgG4 differ across the four clinical phenotype groups (pancreato-hepato-biliary, retroperitoneal/aortic, head and neck-limited, Mikulicz/systemic)?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Does serum IgG4 differ across the four clinical phenotype groups (pancreato-hepato-biliary, retroperitoneal/aortic, head and neck-limited, Mikulicz/systemic)?', datasetId);
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
-    const expected = fixture.expected.C02_phenotype_means;
-    expect(expected).toBeDefined(); // ground-truth values the run's result table is compared against (AXI-2945)
+    const cells = fixture.cells.C02;
+    const tolerance = fixture.tolerance.C02_phenotype_mean;
+    const mismatches = compareResultRows(result.resultRows, cells, tolerance);
+    expect(mismatches).toEqual([]);
   });
 
   test('AC5 FR116 FR117 — C03 — Does baseline serum IgG4 correlate with the IgG4-RD Responder Index?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Does baseline serum IgG4 correlate with the IgG4-RD Responder Index?', datasetId);
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
-    const expected = fixture.expected.C03_spearman_direction as string;
-    expect(['positive', 'negative', 'attenuated', 'none']).toContain(expected);
+    const expected = fixture.expected.C03_spearman as number;
+    const tolerance = fixture.tolerance.C03_spearman;
+    const actual = Object.values(result.numericAnswers)[0] as number;
+    expect(withinTolerance(actual, expected, tolerance)).toBe(true);
   });
 
   test('AC5 FR116 FR117 — C04 — Does plasmablast count correlate with the Responder Index once serum IgG4 is accounted for?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Does plasmablast count correlate with the Responder Index once serum IgG4 is accounted for?', datasetId);
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
-    const expected = fixture.expected.C04_partial_direction as string;
-    expect(['positive', 'negative', 'attenuated', 'none']).toContain(expected);
+    const expected = fixture.expected.C04_partial_correlation as number;
+    const tolerance = fixture.tolerance.C04_partial_correlation;
+    const actual = Object.values(result.numericAnswers)[0] as number;
+    expect(withinTolerance(actual, expected, tolerance)).toBe(true);
   });
 
   // BLOCKED on AXI-2937 (Two-categorical route): No rule classifies serum IgG4 against a cited cutoff (the Feature executor exists but no rule is authored); no operation returns a proportion with its CI
@@ -85,8 +97,9 @@ test.describe('AXI-2945 — clinical acceptance scenarios', () => {
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
     const expected = fixture.expected.C07_mean_decline as number;
+    const tolerance = fixture.tolerance.C07_mean_decline;
     const actual = Object.values(result.numericAnswers)[0] as number;
-    expect(withinTolerance(actual, expected, 15)).toBe(true);
+    expect(withinTolerance(actual, expected, tolerance)).toBe(true);
   });
 
   // BLOCKED on AXI-2937 (Two-categorical route): No rule classifies a within-subject change against a cited response threshold; no proportion-with-CI operation
@@ -136,8 +149,9 @@ test.describe('AXI-2945 — clinical acceptance scenarios', () => {
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
     const expected = fixture.expected.C15_auc as number;
+    const tolerance = fixture.tolerance.C15_auc;
     const actual = Object.values(result.numericAnswers)[0] as number;
-    expect(withinTolerance(actual, expected, 0.1)).toBe(true);
+    expect(withinTolerance(actual, expected, tolerance)).toBe(true);
   });
 
   // BLOCKED on AXI-2937 (Two-categorical route): Fisher exists only as a carrier; no template or shape compares two categorical variables
@@ -162,18 +176,20 @@ test.describe('AXI-2945 — clinical acceptance scenarios', () => {
     const result = await runGuidedQuestion(api, tenant, 'What is the median and IQR of serum IgG4 in each disease group?', datasetId);
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
-    const expected = fixture.expected.C19_group_count as number;
-    const actual = Object.values(result.numericAnswers)[0] as number;
-    expect(withinTolerance(actual, expected, 0)).toBe(true);
+    const cells = fixture.cells.C19;
+    const tolerance = fixture.tolerance.C19_stat;
+    const mismatches = compareResultRows(result.resultRows, cells, tolerance);
+    expect(mismatches).toEqual([]);
   });
 
   test('AC5 FR116 FR117 — C20 — How many subjects have baseline, month-6 and month-12 visits?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'How many subjects have baseline, month-6 and month-12 visits?', datasetId);
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
-    const expected = fixture.expected.C20_organ_coverage_subjects as number;
+    const expected = fixture.expected.C20_all_three_visits as number;
+    const tolerance = fixture.tolerance.C20_all_three_visits;
     const actual = Object.values(result.numericAnswers)[0] as number;
-    expect(withinTolerance(actual, expected, 0)).toBe(true);
+    expect(withinTolerance(actual, expected, tolerance)).toBe(true);
   });
 
   // BLOCKED on AXI-2937 (Two-categorical route): No row-level derivation from two columns; no classification rule
@@ -210,9 +226,10 @@ test.describe('AXI-2945 — clinical acceptance scenarios', () => {
     const result = await runGuidedQuestion(api, tenant, 'How many serum IgG4 values fall below the assay LLOQ in each group?', datasetId);
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
-    const expected = fixture.expected.C26_proportion_above_135 as number;
-    const actual = Object.values(result.numericAnswers)[0] as number;
-    expect(withinTolerance(actual, expected, 0.08)).toBe(true);
+    const cells = fixture.cells.C26;
+    const tolerance = fixture.tolerance.C26_count;
+    const mismatches = compareResultRows(result.resultRows, cells, tolerance);
+    expect(mismatches).toEqual([]);
   });
 
   // BLOCKED on AXI-2932 (Corpus QC and Feature rules, signals): Corpus rule IMM-SAFE-03 (prozone guard) is not loaded; its signal is not registered

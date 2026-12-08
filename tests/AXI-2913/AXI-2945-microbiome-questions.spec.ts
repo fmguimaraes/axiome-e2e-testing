@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { adminApi } from './harness/api';
 import { ensureTenant2913, type Tenant } from './harness/tenant';
-import { uploadCsvAndLink, runGuidedQuestion, withinTolerance } from './harness/guided-flow';
+import { uploadCsvAndLink, runGuidedQuestion, withinTolerance, compareResultRows } from './harness/guided-flow';
 import { generateMicrobiomeFixture } from './fixtures/microbiome';
 
 /**
@@ -15,6 +15,11 @@ import { generateMicrobiomeFixture } from './fixtures/microbiome';
  * only once that area merges (dev-epic-context AXI-2913 story map). This wave does NOT
  * run the suite live; `npx playwright test` against a running stack is the next story
  * (or the lead's Testing step) to execute, per the story report.
+ *
+ * Bounce round 1 (B2/B3): a SCALAR question asserts the exact quantity its own chain
+ * computes (never a reused unrelated field); a VECTOR question (a result table or a
+ * per-group/per-cell channel) is compared row-by-row against the fixture's expected
+ * cells via `compareResultRows`, never `toBeDefined()` on a local constant.
  */
 
 const TAGS = { tag: ['@SI-042', '@SI-045', '@SI-068'] };
@@ -57,24 +62,30 @@ test.describe('AXI-2945 — microbiome acceptance scenarios', () => {
     const result = await runGuidedQuestion(api, tenant, 'Is the fraction of IgG4-coated bacteria higher in IgG4-RD?', datasetId);
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
-    const expected = fixture.expected.M04_group_means;
-    expect(expected).toBeDefined(); // ground-truth values the run's result table is compared against (AXI-2945)
+    const cells = fixture.cells.M04;
+    const tolerance = fixture.tolerance.group_mean;
+    const mismatches = compareResultRows(result.resultRows, cells, tolerance);
+    expect(mismatches).toEqual([]);
   });
 
   test('AC5 FR116 FR117 — M05 — Does IgG4 coating of each reference strain differ across groups?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Does IgG4 coating of each reference strain differ across groups?', datasetId);
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
-    const expected = fixture.expected.M05_batch_means;
-    expect(expected).toBeDefined(); // ground-truth values the run's result table is compared against (AXI-2945)
+    const cells = fixture.cells.M05;
+    const tolerance = fixture.tolerance.group_mean;
+    const mismatches = compareResultRows(result.resultRows, cells, tolerance);
+    expect(mismatches).toEqual([]);
   });
 
   test('AC5 FR116 FR117 — M06 — Does coating of each reference strain correlate with serum IgG4?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Does coating of each reference strain correlate with serum IgG4?', datasetId);
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
-    const expected = fixture.expected.M06_matrix_taxa;
-    expect(expected).toBeDefined(); // ground-truth values the run's result table is compared against (AXI-2945)
+    const cells = fixture.cells.M06;
+    const tolerance = fixture.tolerance.correlation;
+    const mismatches = compareResultRows(result.resultRows, cells, tolerance);
+    expect(mismatches).toEqual([]);
   });
 
   // BLOCKED on AXI-2923 (Row derivation): No row-level derivation; corpus method iga-coating-index-palm-2014 is not wired
@@ -111,8 +122,10 @@ test.describe('AXI-2945 — microbiome acceptance scenarios', () => {
     const result = await runGuidedQuestion(api, tenant, 'Which taxa correlate with serum IgG4, BH across taxa?', datasetId);
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
-    const expected = fixture.expected.M12_matrix_taxa;
-    expect(expected).toBeDefined(); // ground-truth values the run's result table is compared against (AXI-2945)
+    const cells = fixture.cells.M12;
+    const tolerance = fixture.tolerance.correlation;
+    const mismatches = compareResultRows(result.resultRows, cells, tolerance);
+    expect(mismatches).toEqual([]);
   });
 
 });

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { adminApi } from './harness/api';
 import { ensureTenant2913, type Tenant } from './harness/tenant';
-import { uploadCsvAndLink, runGuidedQuestion, withinTolerance } from './harness/guided-flow';
+import { uploadCsvAndLink, runGuidedQuestion, withinTolerance, compareResultRows } from './harness/guided-flow';
 import { generateFlowFixture } from './fixtures/flow';
 
 /**
@@ -15,6 +15,11 @@ import { generateFlowFixture } from './fixtures/flow';
  * only once that area merges (dev-epic-context AXI-2913 story map). This wave does NOT
  * run the suite live; `npx playwright test` against a running stack is the next story
  * (or the lead's Testing step) to execute, per the story report.
+ *
+ * Bounce round 1 (B2/B3): a SCALAR question asserts the exact quantity its own chain
+ * computes (never a reused unrelated field); a VECTOR question (a result table or a
+ * per-group/per-cell channel) is compared row-by-row against the fixture's expected
+ * cells via `compareResultRows`, never `toBeDefined()` on a local constant.
  */
 
 const TAGS = { tag: ['@SI-042', '@SI-045', '@SI-068'] };
@@ -40,16 +45,19 @@ test.describe('AXI-2945 — flow acceptance scenarios', () => {
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
     const expected = fixture.expected.F01_auc as number;
+    const tolerance = fixture.tolerance.F01_auc;
     const actual = Object.values(result.numericAnswers)[0] as number;
-    expect(withinTolerance(actual, expected, 0.1)).toBe(true);
+    expect(withinTolerance(actual, expected, tolerance)).toBe(true);
   });
 
   test('AC5 FR116 FR117 — F02 — Do CD4+ cytotoxic T lymphocyte frequencies differ across controls, inactive and active disease?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Do CD4+ cytotoxic T lymphocyte frequencies differ across controls, inactive and active disease?', datasetId);
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
-    const expected = fixture.expected.F02_group_means;
-    expect(expected).toBeDefined(); // ground-truth values the run's result table is compared against (AXI-2945)
+    const cells = fixture.cells.F02;
+    const tolerance = fixture.tolerance.group_mean;
+    const mismatches = compareResultRows(result.resultRows, cells, tolerance);
+    expect(mismatches).toEqual([]);
   });
 
   test('AC5 FR116 FR117 — F03 — Do plasmablast frequencies fall after rituximab within the same patients?', TAGS, async () => {
@@ -57,33 +65,39 @@ test.describe('AXI-2945 — flow acceptance scenarios', () => {
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
     const expected = fixture.expected.F03_mean_decline as number;
+    const tolerance = fixture.tolerance.F03_mean_decline;
     const actual = Object.values(result.numericAnswers)[0] as number;
-    expect(withinTolerance(actual, expected, 0)).toBe(true);
+    expect(withinTolerance(actual, expected, tolerance)).toBe(true);
   });
 
   test('AC5 FR116 FR117 — F04 — Do Tfh2 frequencies correlate with serum IgG4?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Do Tfh2 frequencies correlate with serum IgG4?', datasetId);
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
-    const expected = fixture.expected.F04_correlation_direction as string;
-    expect(['positive', 'negative', 'attenuated', 'none']).toContain(expected);
+    const expected = fixture.expected.F04_correlation as number;
+    const tolerance = fixture.tolerance.F04_correlation;
+    const actual = Object.values(result.numericAnswers)[0] as number;
+    expect(withinTolerance(actual, expected, tolerance)).toBe(true);
   });
 
   test('AC5 FR116 FR117 — F05 — Which of 12 populations correlate with 4 clinical variables, BH across the grid?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Which of 12 populations correlate with 4 clinical variables, BH across the grid?', datasetId);
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
-    const expected = fixture.expected.F05_matrix_populations;
-    expect(expected).toBeDefined(); // ground-truth values the run's result table is compared against (AXI-2945)
+    const cells = fixture.cells.F05;
+    const tolerance = fixture.tolerance.matrix_cell;
+    const mismatches = compareResultRows(result.resultRows, cells, tolerance);
+    expect(mismatches).toEqual([]);
   });
 
   test('AC5 FR116 FR117 — F06 — Is each population admissible (enough parent events, same panel, same gating)?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Is each population admissible (enough parent events, same panel, same gating)?', datasetId);
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
-    const expected = fixture.expected.F06_qc_pass_count as number;
+    const expected = fixture.expected.F06_admissible_count as number;
+    const tolerance = fixture.tolerance.F06_admissible_count;
     const actual = Object.values(result.numericAnswers)[0] as number;
-    expect(withinTolerance(actual, expected, 0)).toBe(true);
+    expect(withinTolerance(actual, expected, tolerance)).toBe(true);
   });
 
   // BLOCKED on AXI-2932 (Corpus QC and Feature rules, signals): No classification rule authored for plasmablast count
@@ -108,8 +122,10 @@ test.describe('AXI-2945 — flow acceptance scenarios', () => {
     const result = await runGuidedQuestion(api, tenant, 'Do population frequencies differ by site or batch before pooling?', datasetId);
     expect(result.status).toBe('completed');
     expect(result.operationsRun.length).toBeGreaterThan(0);
-    const expected = fixture.expected.F10_site_means;
-    expect(expected).toBeDefined(); // ground-truth values the run's result table is compared against (AXI-2945)
+    const cells = fixture.cells.F10;
+    const tolerance = fixture.tolerance.site_mean;
+    const mismatches = compareResultRows(result.resultRows, cells, tolerance);
+    expect(mismatches).toEqual([]);
   });
 
 });

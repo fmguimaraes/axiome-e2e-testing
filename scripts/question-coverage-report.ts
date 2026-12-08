@@ -12,10 +12,13 @@ import path from 'node:path';
  * **fixme** (`test.fixme(...)`, blocked on a named area), or **missing**
  * (no test at all — always a gap).
  *
- * Per the story brief this check REPORTS gaps; it never throws. The CLI
- * always exits 0 — a missing question is a loud, named line in the report,
- * not a crashed process. `tightens()` gives the current count so a baseline
- * test can assert today's known state and fail loudly the day it regresses.
+ * The pure function (`buildQuestionCoverage`) never throws — it always
+ * returns a full report, real/fixme/missing counted separately, so a caller
+ * can inspect the breakdown without the process exiting underneath it. The
+ * CLI (`main`, below) is where FR119's own "SHALL fail" is honoured: real
+ * and fixme are both acknowledged, in-progress states (never failing exit),
+ * and `missing` is the one state FR119 requires to fail the process —
+ * `process.exit(1)` naming every missing id, never a thrown exception.
  */
 
 export type QuestionCoverageState = 'real' | 'fixme' | 'missing';
@@ -104,11 +107,13 @@ function main(): void {
   console.log(`  real (non-fixme, ready to run): ${report.real.length} — ${report.real.map((r) => r.id).join(', ')}`);
   console.log(`  fixme (blocked, authored):      ${report.fixme.length} — ${report.fixme.map((r) => r.id).join(', ')}`);
   console.log(`  MISSING (no scenario at all):   ${report.missing.length}${report.missing.length ? ' — ' + report.missing.map((r) => r.id).join(', ') : ''}`);
-  // FR119 says the check "fails naming" a missing question — the report line above
-  // already names it; this story's standing rule is report-the-gap-don't-throw, so
-  // the process itself always exits 0. A CI gate that wants a hard failure greps
-  // the MISSING count in this output instead of relying on the exit code.
-  process.exit(0);
+  // FR119: "A coverage check SHALL fail naming any question id ... without a
+  // scenario." The report above always names every question in every state —
+  // real and fixme are both ACKNOWLEDGED gaps-in-progress and never fail the
+  // process (the story brief's report-don't-throw rule). A genuinely MISSING
+  // question (no scenario at all, not even `test.fixme`) is the one state
+  // FR119 requires to fail: exit 1, naming each missing id (bounce round 1).
+  process.exit(report.missing.length > 0 ? 1 : 0);
 }
 
 if (process.argv[1] && process.argv[1].endsWith('question-coverage-report.ts')) main();

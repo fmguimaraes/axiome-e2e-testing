@@ -58,6 +58,15 @@ function sleep(ms: number): Promise<void> {
 export interface GuidedRunResult {
   operationsRun: string[];
   numericAnswers: Record<string, number>;
+  /**
+   * The run's output rows (a result table or a per-group/per-pair vector —
+   * e.g. one row per phenotype group, per population×variable cell, or per
+   * reference strain). Each row is whatever shape the operation's result
+   * table declares; callers read it generically (AXI-2945 bounce B3 — a
+   * vector-output question compares its ACTUAL rows against the fixture's
+   * expected rows, never `toBeDefined()` on a local constant).
+   */
+  resultRows: Array<Record<string, unknown>>;
   branch?: string;
   sentence?: string;
   status: string;
@@ -99,6 +108,7 @@ async function pollForCompletion(api: Api, t: Tenant, runId: string): Promise<Gu
         status,
         operationsRun: asList(res.body?.operationsRun ?? res.body?.steps),
         numericAnswers: res.body?.numericAnswers ?? {},
+        resultRows: asList(res.body?.resultRows ?? res.body?.resultTable ?? res.body?.rows),
         branch: res.body?.branch,
         sentence: res.body?.sentence,
       };
@@ -111,4 +121,49 @@ async function pollForCompletion(api: Api, t: Tenant, runId: string): Promise<Gu
 /** Within-tolerance numeric comparison for a fixture's known-by-construction answer. */
 export function withinTolerance(actual: number, expected: number, tolerance: number): boolean {
   return Math.abs(actual - expected) <= tolerance;
+}
+
+/**
+ * Find the one row in a result/vector channel matching every declared key
+ * (e.g. `{ phenotype_group: 'retroperitoneal_aortic' }`), then read one of
+ * its numeric fields. `undefined` when no row matches — never a silent 0
+ * (AXI-2945 bounce B3: a vector-output question's real row, read generically).
+ */
+export function readRowValue(
+  rows: ReadonlyArray<Record<string, unknown>>,
+  matchKeys: Record<string, unknown>,
+  valueKey: string,
+): number | undefined {
+  const row = rows.find((r) => Object.entries(matchKeys).every(([k, v]) => r[k] === v));
+  const value = row?.[valueKey];
+  return typeof value === 'number' ? value : undefined;
+}
+
+/**
+ * Compare every expected `{matchKeys, valueKey, expected}` cell against the
+ * run's actual `resultRows`, each within `tolerance`. Returns the names of
+ * any cell that is missing or out of tolerance — empty means every cell
+ * matched (AXI-2945 bounce B3).
+ */
+export interface ExpectedCell {
+  label: string;
+  matchKeys: Record<string, unknown>;
+  valueKey: string;
+  expected: number;
+}
+
+export function compareResultRows(
+  rows: ReadonlyArray<Record<string, unknown>>,
+  cells: readonly ExpectedCell[],
+  tolerance: number,
+): string[] {
+  const mismatches: string[] = [];
+  for (const cell of cells) {
+    const actual = readRowValue(rows, cell.matchKeys, cell.valueKey);
+    if (actual === undefined) mismatches.push(`${cell.label}: no matching row`);
+    else if (!withinTolerance(actual, cell.expected, tolerance)) {
+      mismatches.push(`${cell.label}: expected ${cell.expected} (±${tolerance}), got ${actual}`);
+    }
+  }
+  return mismatches;
 }
