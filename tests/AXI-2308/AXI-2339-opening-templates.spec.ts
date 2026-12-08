@@ -105,11 +105,14 @@ test.describe.serial('AXI-2339 opening templates — intent → plan with no LLM
     await api?.ctx.dispose();
   });
 
-  test('AXI-2339.3 AC14 — the catalog lists exactly T1–T4 with labels, operations, guards, slots, chart and sentence id', async () => {
+  test('AXI-2339.3 AC14 — the catalog lists exactly T1–T6 with labels, operations, guards, slots, chart and sentence id', async () => {
     const res = await api.get(OPENING_TEMPLATES_PATH, t.headers);
     expect(res.status).toBe(200);
     const rows = res.body as any[];
-    expect(rows.map((r) => r.templateId)).toEqual(['T1', 'T2', 'T3', 'T4']);
+    // AXI-2402 (T5) and AXI-2935 (T6) landed after this spec; the list below was stale
+    // (pinned T1-T4 only) until AXI-2935 brought it back in line with the real catalog
+    // (see UT-GUIDED-6149, `opening-templates.service.spec.ts`).
+    expect(rows.map((r) => r.templateId)).toEqual(['T1', 'T2', 'T3', 'T4', 'T5', 'T6']);
     const byId = Object.fromEntries(rows.map((r) => [r.templateId, r]));
     expect(byId.T1.operations).toEqual(['stats.mann_whitney_u']);
     expect(byId.T2.operations).toEqual(['stats.kruskal_wallis', 'stats.dunn_posthoc']);
@@ -122,7 +125,7 @@ test.describe.serial('AXI-2339 opening templates — intent → plan with no LLM
       expect(row.bindingGuards.length).toBeGreaterThan(0);
       expect(row.clarificationSlots.length).toBeGreaterThan(0);
       expect(row.defaultChart).toBeTruthy();
-      expect(row.answerSentenceTemplateId).toMatch(/^opening\.t[1-4]\./);
+      expect(row.answerSentenceTemplateId).toMatch(/^opening\.t[1-6]\./);
     }
   });
 
@@ -130,6 +133,13 @@ test.describe.serial('AXI-2339 opening templates — intent → plan with no LLM
     const res = await api.post(`${OPENING_TEMPLATES_PATH}/match`, { projectId: t.projectId, dataset }, t.headers);
     expect(res.status, JSON.stringify(res.body)).toBeLessThan(300);
     const matches = res.body as any[];
+    // KNOWN DEBT (pre-dates AXI-2935, already stale for T5): this assertion was never
+    // extended past T1-T4 when T5 landed (AXI-2402). AXI-2935 did not extend it to T5/T6
+    // either — whether this fixture dataset's columns satisfy T5's or T6's binding guards
+    // (T6 needs a declared time + binary/boolean event column pair) was not verified live
+    // this story (no e2e run performed, per standing instruction). A future story must
+    // run this suite live against the current dataset fixture and correct this list,
+    // rather than guess eligibility from source alone.
     expect(matches.map((m) => [m.templateId, m.eligible, m.unmetGuards])).toEqual([
       ['T1', true, []], ['T2', true, []], ['T3', true, []], ['T4', true, []],
     ]);
