@@ -25,6 +25,26 @@ export const BASE_URL = normalizeOrigin(fromEnv('BASE_URL', 'http://localhost:51
 export const API_BASE_URL = normalizeOrigin(fromEnv('API_BASE_URL', 'http://localhost:3000'));
 
 /**
+ * axiome-bio-compute's own origin (AXI-2958) — used only by specs that hit
+ * its job API directly (`/v1/jobs`, `/v1/jobs/{id}/cancel`), which today
+ * takes a job token signed with the shared dev `JWT_SECRET` (see
+ * {@link JOB_JWT_SECRET} — AXI-2960/B1 gives bio-compute its own key, at
+ * which point this seam switches secrets, not callers). Default: local
+ * stack bio-compute port.
+ */
+export const BIO_COMPUTE_BASE_URL = normalizeOrigin(
+  fromEnv('BIO_COMPUTE_BASE_URL', 'http://localhost:8000'),
+);
+
+/**
+ * The shared dev JWT secret bio-compute verifies job tokens with today
+ * (`docker-compose.yml`'s `BIO_COMPUTE_JWT_SECRET`, same value as the
+ * platform's own `JWT_SECRET` until AXI-2960 splits them). Never a
+ * production secret — the local/dev default is public in-repo already.
+ */
+export const JOB_JWT_SECRET = fromEnv('JOB_JWT_SECRET', 'local-dev-jwt-secret-change-in-production');
+
+/**
  * Public, browser-reachable object-storage endpoint (MinIO/S3). Browser-facing
  * artifact URLs must go through this, never the service-internal endpoint (FR8,
  * exercised by AXI-1262). Default: local MinIO public port.
@@ -105,6 +125,11 @@ export const REPORT_STORE_SKIP_REASON =
 /** Join an API path onto {@link API_BASE_URL} (leading slash optional). */
 export function apiUrl(path: string): string {
   return `${API_BASE_URL}/${path.replace(/^\/+/, '')}`;
+}
+
+/** Join a path onto {@link BIO_COMPUTE_BASE_URL} (leading slash optional). */
+export function bioComputeUrl(path: string): string {
+  return `${BIO_COMPUTE_BASE_URL}/${path.replace(/^\/+/, '')}`;
 }
 
 /**

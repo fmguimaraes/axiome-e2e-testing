@@ -57,6 +57,12 @@ const AXI_2422_REGISTRY_SPEC = /AXI-2422\/AXI-242[34]-[^/]+\.spec\.ts$/;
 // `page`/browser `context`, no `setup` storageState dependency.
 const AXI_2549_SPEC = /AXI-2540\/AXI-2549-ingestion-watchdog-retry\.spec\.ts$/;
 
+// AXI-2958 (epic AXI-2957, area A1) — hits bio-compute's own job API directly
+// with a self-signed job token (`tests/AXI-2957/harness/job-token.ts`); no
+// platform login at all, no `page`/browser `context`, no `setup` storageState
+// dependency.
+const AXI_2958_SPEC = /AXI-2957\/AXI-2958-durable-jobs\.spec\.ts$/;
+
 // AXI-2318 — the prod E2E daily suite and its infra verification spec: API-only
 // (the harness's own fetch client, never a `page`), no `setup` storageState
 // dependency, and NO trace/video/screenshot — a trace records the test user's
@@ -376,6 +382,11 @@ export default defineConfig({
     {
       name: 'axi-2549-api',
       testMatch: AXI_2549_SPEC,
+    },
+    // AXI-2958 (epic AXI-2957, area A1) — API-only durable-jobs spec (see AXI_2958_SPEC above).
+    {
+      name: 'axi-2958-api',
+      testMatch: AXI_2958_SPEC,
     },
     // AXI-2601 (epic AXI-2598) — handover suite, rehearsal mode (see HANDOVER_SPEC above).
     {
