@@ -269,6 +269,7 @@ const AXI_2837_SPEC = /AXI-1293\/AXI-2837-audit-workspace-backfill\.spec\.ts$/;
 // `context`, no API login, no `setup` storageState dependency — the AXI-1831
 // shape taken to its logical end (no HTTP server involved at all).
 const AXI_2964_SPEC = /AXI-2957\/AXI-2964-base-image-harness\.spec\.ts$/;
+const AXI_2961_SPEC = /AXI-2957\/AXI-2961-output-content-hash\.spec\.ts$/;
 
 /**
  * Root Playwright configuration (AXI-1261 scaffold).
@@ -340,7 +341,7 @@ export default defineConfig({
         storageState: storageStateFor('admin'),
       },
       dependencies: ['setup'],
-      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2608_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC, AXI_1305_SPEC, AXI_1149_SPEC, AXI_2833_SPEC, AXI_2834_SPEC, AXI_2835_SPEC, AXI_2843_SPEC, AXI_2829_SPEC, AXI_2827_SPEC, AXI_2828_SPEC, AXI_2830_SPEC, AXI_2831_SPEC, AXI_2289_SPEC, AXI_2607_SPEC, AXI_2600_E3_SPEC, AXI_2856_SPEC, AXI_2836_SPEC, AXI_2837_SPEC, AXI_2960_SPEC, AXI_2964_SPEC],
+      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2608_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC, AXI_1305_SPEC, AXI_1149_SPEC, AXI_2833_SPEC, AXI_2834_SPEC, AXI_2835_SPEC, AXI_2843_SPEC, AXI_2829_SPEC, AXI_2827_SPEC, AXI_2828_SPEC, AXI_2830_SPEC, AXI_2831_SPEC, AXI_2289_SPEC, AXI_2607_SPEC, AXI_2600_E3_SPEC, AXI_2856_SPEC, AXI_2836_SPEC, AXI_2837_SPEC, AXI_2960_SPEC, AXI_2964_SPEC, AXI_2961_SPEC],
     },
     // AXI-1831 — the shadow-run spec is API-only (admin token via
     // `apiRequest.newContext()`, never a `page`/browser `context`): it has no
@@ -404,6 +405,12 @@ export default defineConfig({
     {
       name: 'axi-2958-api',
       testMatch: AXI_2958_SPEC,
+    },
+    // AXI-2961 (epic AXI-2957, area B2) — offline shell-out spec, no browser/storageState
+    // dependency (see AXI_2961_SPEC above).
+    {
+      name: 'axi-2961-api',
+      testMatch: AXI_2961_SPEC,
     },
     // AXI-2601 (epic AXI-2598) — handover suite, rehearsal mode (see HANDOVER_SPEC above).
     {
