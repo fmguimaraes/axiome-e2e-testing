@@ -1,15 +1,14 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { adminApi, adminToken, type Api } from '../AXI-1400/harness/api';
 import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
 import { anchorDataset, type AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
 import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
 import { silenceTours } from '../AXI-1904/harness/tours';
-import { compileTemplate, ingestCsvFixture } from '../AXI-2308/harness/opening-templates';
-import { answered, askQuestion, choose, gotoSettled, seedScope, stubWizardRoutes } from '../AXI-2308/harness/new-analysis';
+import { compileTemplate, drainGoverned, ingestCsvFixture } from '../AXI-2308/harness/opening-templates';
 import { launchAndDrain, wizardBody } from '../AXI-2308/harness/result-page';
 
 /**
- * AXI-2942 (epic AXI-2913 — Rule Catalogue Completion, A21, FR105, FR108, FR125/FR126, D8).
+ * AXI-2942 (epic AXI-2913 — Rule Catalogue Completion, A21, FR105, FR108, D8).
  * T1/T2 gain a `method` choice (slotKinds-only — never `clarificationSlots`, matching the
  * pre-existing `alternative`/`familyScope`/T5-`method` precedent, `VERSION_GATED_CHOICE_SLOTS`
  * in `opening-templates.service.spec.ts`, because T1@0.3/T2@0.3's content hash is already
@@ -18,6 +17,20 @@ import { launchAndDrain, wizardBody } from '../AXI-2308/harness/result-page';
  * (`omitsOperations`), which is functionally required — not cosmetic — because
  * `compileChartPresets` refuses a plan outright when a declared preset's cited operation has
  * zero matching nodes, unless that operation is omitted.
+ *
+ * `method` is structurally NOT a wizard surface for T1/T2 (or T5): it is version-gated/
+ * slotKinds-only, never `clarificationSlots`, because re-keying would move the
+ * production-pinned T1@0.3/T2@0.3 content hash. It is declared via the API/SAP/
+ * saved-workflow-replay path ONLY — the same boundary `compare_paired`'s method choice
+ * already sits behind. AXI-2942.5/.6 below therefore exercise the FULL wizard-runs
+ * SUBMISSION flow (launch + drain, never a wizard decide-step interaction) to prove the
+ * declared method is actually respected by the executed operation, not just by the
+ * compiled-but-unsubmitted plan .1-.4 already cover.
+ *
+ * Review round 2 (bounce): round 1 asserted a `na-step-decide-method` wizard surface and a
+ * wizard-fired `analysis_method_declared` analytics event — both false on the delivered
+ * product (FR125/FR126's front half is out of scope for AXI-2942; see the epic traceability
+ * table, FR125/FR126 → AXI-2946/A25 only). Rewritten to the submission-level assertions above.
  *
  * Scenarios: `axiome-docs/manual-e2e/AXI-2942-Method-Choices-And-Declared-Boundary.md` §4.1,
  * §4.2, §5.1, §5.2. Out of scope here (no dedicated wizard surface, covered by back-end unit
@@ -31,10 +44,9 @@ import { launchAndDrain, wizardBody } from '../AXI-2308/harness/result-page';
  * already-approved preset, which the compiler skips (never refuses) when the alternate method
  * omits its cited operation.
  *
- * Run: `BASE_URL=<Vite serving the branch> API_BASE_URL=<its gateway> E2E_TEST_EMAIL=<platform
- * admin> npx playwright test tests/AXI-2913/AXI-2942-* --project=chromium` (the `setup` project
- * writes `.auth/`). Never against the shared demo gateway (:3000): it approves seeded carriers
- * (append-only).
+ * Run: `API_BASE_URL=<gateway serving the branch> npx playwright test tests/AXI-2913/AXI-2942-*`
+ * (API-level only since the round-2 rewrite — no browser/project needed). Never against the
+ * shared demo gateway (:3000): it approves seeded carriers (append-only).
  */
 
 const FIXTURE = 'opening-templates-paul-header.csv';
@@ -47,7 +59,6 @@ const KW = 'stats.kruskal_wallis';
 const ANOVA = 'stats.one_way_anova';
 const DUNN = 'stats.dunn_posthoc';
 const QUESTION = `Does ${OUTCOME} differ between ${GROUPING}?`;
-const UI_READ = answered(QUESTION, 'compare_groups', [['outcome', OUTCOME, 'IgG4'], ['groupingColumn', GROUPING, GROUPING]]);
 
 let api: Api;
 let t: Tenant;
@@ -70,32 +81,6 @@ const t2Parameters = (method?: string) => ({
   outcome: OUTCOME,
   ...(method ? { method } : {}),
 });
-
-interface TrackedEvent {
-  event: string;
-  props?: Record<string, unknown>;
-}
-
-/** Every analytics event the page POSTs from now on (FR125/FR126 — read off the wire, never mocked). */
-function captureEvents(page: Page): TrackedEvent[] {
-  const events: TrackedEvent[] = [];
-  page.on('request', (r) => {
-    if (r.method() !== 'POST' || !/\/api\/v1\/events(?:\?|$)/.test(r.url())) return;
-    const body = r.postDataJSON() as { events?: TrackedEvent[] } | null;
-    events.push(...(body?.events ?? []));
-  });
-  return events;
-}
-
-async function openWizardAtDecide(page: Page): Promise<void> {
-  await seedScope(page, t);
-  await stubWizardRoutes(page, { suggestion: { kind: 'answer', body: { ...UI_READ, callId: 'call-axi-2942' } } });
-  await gotoSettled(page, `/new-analysis?datasetId=${dataset.datasetId}`);
-  await askQuestion(page, QUESTION);
-  await choose(page, 'na-choice-compare_groups');
-  await choose(page, 'na-choice-T1');
-  await choose(page, 'na-read-confirm');
-}
 
 test.describe.serial('AXI-2942 T1/T2 method choice — parametric vs non-parametric @SI-045 @SI-017', () => {
   test.beforeAll(async () => {
@@ -166,50 +151,43 @@ test.describe.serial('AXI-2942 T1/T2 method choice — parametric vs non-paramet
     expect(parametricOps).toContain(DUNN);
   });
 
-  test('FR105 FR125 FR126 AXI-2942.5 — the wizard asks a Method question on T1, independent of the clarification-slot hash @SI-066', async ({ page }) => {
-    // Arrange
-    const events = captureEvents(page);
-    await openWizardAtDecide(page);
+  test('FR105 AXI-2942.5 — a T1 run submitted with NO declared method runs mann_whitney_u end to end (the API/SAP declaration path, default respected) @SI-066', async () => {
+    // Arrange — the full wizard-runs submission flow, mirroring .1's compile-level absent case,
+    // but through launch + drain so the ACTUAL executed operation (never just the compiled plan)
+    // is observed. `method` is never a wizard slot (it is not in T1's clarificationSlots), so
+    // there is no decide-step UI for it to fail here — the declaration is API/SAP/saved-workflow-
+    // replay-only (D8, same gate as `compare_paired`'s method choice).
+    const body = wizardBody(t, dataset, 'T1', QUESTION, 'compare_groups', [
+      { slot: 'groupingColumn', value: GROUPING },
+      { slot: 'groups', value: ['F', 'M'] },
+      { slot: 'outcome', value: OUTCOME },
+    ]);
 
-    // Act — the wizard-asked choice is slotKinds-only (never a clarificationSlots entry)
-    const decide = page.getByTestId('na-step-decide-method');
-    await expect(decide).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId('na-choice-0')).toBeVisible();
+    // Act
+    const runId = await launchAndDrain(api, t, body);
+    const status = await drainGoverned(api, t, runId);
 
-    // Assert §5.1 — re-selecting the already-default option fires nothing (FR126)
-    await choose(page, 'na-choice-0');
-    await page.waitForTimeout(1_000);
-    expect(events.some((e) => e.event === 'analysis_method_declared')).toBe(false);
+    // Assert — the executed operation is the default, read off the governed run's own status,
+    // never the compiled-but-unsubmitted plan.
+    expect(status.operationId).toBe(MWU);
   });
 
-  test('FR105 FR125 FR126 AXI-2942.6 — declaring the alternate method fires analysis_method_declared exactly once, with no question/column/data value @SI-066', async ({ page }) => {
-    // Arrange
-    const events = captureEvents(page);
-    await openWizardAtDecide(page);
-
-    // Act — choose the non-default (parametric) method option
-    const decide = page.getByTestId('na-step-decide-method');
-    await expect(decide).toBeVisible({ timeout: 30_000 });
-    await choose(page, 'na-choice-1');
-
-    // Assert — exactly one event, carrying only template id + method
-    await expect
-      .poll(() => events.filter((e) => e.event === 'analysis_method_declared').length, { timeout: 20_000 })
-      .toBe(1);
-    const fired = events.find((e) => e.event === 'analysis_method_declared')!;
-    expect(fired.props).toMatchObject({ method: 'unpaired_ttest', template_id: 'T1' });
-    expect(JSON.stringify(fired)).not.toContain(QUESTION);
-    expect(JSON.stringify(fired)).not.toContain(GROUPING);
-    expect(JSON.stringify(fired)).not.toContain(OUTCOME);
-
-    // Act — launch via the API directly (the server accepts the declared slot)
+  test('FR105 AXI-2942.6 — a T1 run submitted with method=unpaired_ttest declared runs unpaired_ttest end to end, never mann_whitney_u @SI-066', async () => {
+    // Arrange — same full submission flow as .5, but with the non-default method declared on
+    // the submitted slots (the only surface that can ever carry it for T1/T2 today).
     const body = wizardBody(t, dataset, 'T1', QUESTION, 'compare_groups', [
       { slot: 'groupingColumn', value: GROUPING },
       { slot: 'groups', value: ['F', 'M'] },
       { slot: 'outcome', value: OUTCOME },
       { slot: 'method', value: 'unpaired_ttest' },
     ]);
+
+    // Act
     const runId = await launchAndDrain(api, t, body);
-    expect(runId).toBeTruthy();
+    const status = await drainGoverned(api, t, runId);
+
+    // Assert — the declared method was respected: unpaired_ttest ran, mann_whitney_u did not.
+    expect(status.operationId).toBe(TTEST);
+    expect(status.operationId).not.toBe(MWU);
   });
 });
