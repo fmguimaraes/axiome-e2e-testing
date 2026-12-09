@@ -1,0 +1,18 @@
+{
+  "operationId": "ext.acme.row_count",
+  "version": "1.0.0",
+  "parameterScheme": [
+    { "key": "threshold", "type": "number", "required": false, "default": 0 }
+  ],
+  "tableInputScheme": [
+    { "role": "main", "requiredShape": "any", "cardinality": "one", "required": true, "affects": false }
+  ],
+  "outputScheme": {
+    "cardinality": "ONE",
+    "namingTemplate": "row_count",
+    "shape": { "grain": "summary", "columns": ["row_count", "above_threshold"] }
+  },
+  "preconditions": [],
+  "resources": { "cpu": 1, "memory": "512Mi", "gpu": 1, "timeout": "30s", "threads": 1 },
+  "determinism": { "mode": "exact" }
+}
