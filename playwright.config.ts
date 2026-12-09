@@ -31,6 +31,11 @@ const EVIDENCE_API_SPEC =
 // `page`/browser context at all — `request.newContext()` only).
 const AUTH_SUITE_SPEC = /AXI-2309\/AXI-2315-auth-suite\.spec\.ts$/;
 
+// AXI-2960 (epic AXI-2957) — same AXI-1831 shape again: own admin login over
+// the API (`adminToken()`), no `page`/browser `context`, no `setup`
+// storageState dependency.
+const AXI_2960_SPEC = /AXI-2957\/AXI-2960-job-token-key\.spec\.ts$/;
+
 // AXI-2410 (epic AXI-2414) — same AXI-1831 shape again: own admin login over the
 // API via `adminApi()`/`apiRequest.newContext()`, no `page`/browser `context`, so
 // it has no business depending on the fixture-org `setup` project's persisted
@@ -329,7 +334,7 @@ export default defineConfig({
         storageState: storageStateFor('admin'),
       },
       dependencies: ['setup'],
-      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2608_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC, AXI_1305_SPEC, AXI_1149_SPEC, AXI_2833_SPEC, AXI_2834_SPEC, AXI_2835_SPEC, AXI_2843_SPEC, AXI_2829_SPEC, AXI_2827_SPEC, AXI_2828_SPEC, AXI_2830_SPEC, AXI_2831_SPEC, AXI_2289_SPEC, AXI_2607_SPEC, AXI_2600_E3_SPEC, AXI_2856_SPEC, AXI_2836_SPEC, AXI_2837_SPEC],
+      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2608_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC, AXI_1305_SPEC, AXI_1149_SPEC, AXI_2833_SPEC, AXI_2834_SPEC, AXI_2835_SPEC, AXI_2843_SPEC, AXI_2829_SPEC, AXI_2827_SPEC, AXI_2828_SPEC, AXI_2830_SPEC, AXI_2831_SPEC, AXI_2289_SPEC, AXI_2607_SPEC, AXI_2600_E3_SPEC, AXI_2856_SPEC, AXI_2836_SPEC, AXI_2837_SPEC, AXI_2960_SPEC],
     },
     // AXI-1831 — the shadow-run spec is API-only (admin token via
     // `apiRequest.newContext()`, never a `page`/browser `context`): it has no
@@ -366,6 +371,12 @@ export default defineConfig({
       name: 'prod-suite-api',
       testMatch: PROD_SUITE_SPEC,
       use: { trace: 'off', video: 'off', screenshot: 'off' },
+    },
+    // AXI-2960 (epic AXI-2957) — API-only, own admin login, no browser/storageState
+    // dependency (see AXI_2960_SPEC above).
+    {
+      name: 'axi-2960-api',
+      testMatch: AXI_2960_SPEC,
     },
     // AXI-2410 (epic AXI-2414) — API-only, own admin login, no browser/storageState
     // dependency (see AXI_2410_SPEC above).

@@ -52,6 +52,13 @@ export const JOB_JWT_SECRET = fromEnv('JOB_JWT_SECRET', 'local-dev-jwt-secret-ch
 export const OBJECT_PUBLIC_URL = normalizeOrigin(fromEnv('OBJECT_PUBLIC_URL', 'http://localhost:9000'));
 
 /**
+ * BioCompute origin (AXI-2960). Only job-token-gated routes (`/v1/query`
+ * etc.) are reached directly here — everything else goes through the
+ * backend/gateway. Default: local `make local-up` stack's biocompute port.
+ */
+export const BIOCOMPUTE_BASE_URL = normalizeOrigin(fromEnv('BIOCOMPUTE_BASE_URL', 'http://localhost:8000'));
+
+/**
  * Metabase origin for the Behavior Tracking read layer (AXI-1048). Default: the
  * local `make analytics-up` overlay port. Metabase is an optional overlay, not
  * part of the base `make local-up` stack — read-layer specs probe it and skip
