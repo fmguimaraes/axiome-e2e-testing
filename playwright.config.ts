@@ -279,6 +279,9 @@ const AXI_2998_SPEC = /AXI-2957\/AXI-2998-streamed-transfers\.spec\.ts$/;
 // surface spec (bio-compute's /v1/vetting/*), same style as AXI_2966_SPEC
 // above. No browser/storageState dependency.
 const AXI_2972_SPEC = /AXI-2957\/AXI-2972-vetting-pipeline\.spec\.ts$/;
+// AXI-3003 (epic AXI-2957, area M1c) — API-only gateway streamed-transfer
+// tenancy/size-cap spec (see AXI_3003_SPEC below).
+const AXI_3003_SPEC = /AXI-2957\/AXI-3003-streamed-transfer-gateway\.spec\.ts$/;
 // AXI-2959 (epic AXI-2957, area A2) — offline shell-out spec (same AXI-1687
 // W5-step-3 pattern as AXI_2961_SPEC above), no browser/storageState dependency.
 const AXI_2959_SPEC = /AXI-2957\/AXI-2959-rule-run-cancel\.spec\.ts$/;
@@ -363,7 +366,7 @@ export default defineConfig({
         storageState: storageStateFor('admin'),
       },
       dependencies: ['setup'],
-      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2608_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC, AXI_1305_SPEC, AXI_1149_SPEC, AXI_2833_SPEC, AXI_2834_SPEC, AXI_2835_SPEC, AXI_2843_SPEC, AXI_2829_SPEC, AXI_2827_SPEC, AXI_2828_SPEC, AXI_2830_SPEC, AXI_2831_SPEC, AXI_2289_SPEC, AXI_2607_SPEC, AXI_2600_E3_SPEC, AXI_2856_SPEC, AXI_2836_SPEC, AXI_2837_SPEC, AXI_2960_SPEC, AXI_2964_SPEC, AXI_2961_SPEC, AXI_2963_SPEC, AXI_2977_SPEC, AXI_2981_SPEC, AXI_2959_SPEC, AXI_2966_SPEC, AXI_2967_SPEC, AXI_2998_SPEC, AXI_2972_SPEC, AXI_2969_SPEC, AXI_2970_SPEC],
+      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2608_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC, AXI_1305_SPEC, AXI_1149_SPEC, AXI_2833_SPEC, AXI_2834_SPEC, AXI_2835_SPEC, AXI_2843_SPEC, AXI_2829_SPEC, AXI_2827_SPEC, AXI_2828_SPEC, AXI_2830_SPEC, AXI_2831_SPEC, AXI_2289_SPEC, AXI_2607_SPEC, AXI_2600_E3_SPEC, AXI_2856_SPEC, AXI_2836_SPEC, AXI_2837_SPEC, AXI_2960_SPEC, AXI_2964_SPEC, AXI_2961_SPEC, AXI_2963_SPEC, AXI_2977_SPEC, AXI_2981_SPEC, AXI_2959_SPEC, AXI_2966_SPEC, AXI_2967_SPEC, AXI_2998_SPEC, AXI_2972_SPEC, AXI_2969_SPEC, AXI_2970_SPEC, AXI_3003_SPEC],
     },
     // AXI-1831 — the shadow-run spec is API-only (admin token via
     // `apiRequest.newContext()`, never a `page`/browser `context`): it has no
@@ -493,6 +496,14 @@ export default defineConfig({
     {
       name: 'axi-2969-api',
       testMatch: AXI_2969_SPEC,
+    },
+    // AXI-3003 (epic AXI-2957, area M1c) — API-only gateway streamed-transfer
+    // tenancy/size-cap spec (see AXI_3003_SPEC above). AUTHORED, NOT RUN: no
+    // reachable gateway in this session's environment; see the spec's file
+    // header and the story's handoff report.
+    {
+      name: 'axi-3003-api',
+      testMatch: AXI_3003_SPEC,
     },
     // AXI-2970 (epic AXI-2957, area K) — API-only usage-metering/quotas/export spec, no
     // browser/storageState dependency (see AXI_2970_SPEC above).
