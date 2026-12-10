@@ -45,6 +45,17 @@ export const BIO_COMPUTE_BASE_URL = normalizeOrigin(
 export const JOB_JWT_SECRET = fromEnv('JOB_JWT_SECRET', 'local-dev-jwt-secret-change-in-production');
 
 /**
+ * AXI-2977 (F3): the shared internal secret bio-compute's FR97 admin
+ * surface (`/v1/admin/workers*`) requires (`BIO_COMPUTE_ADMIN_INTERNAL_SECRET`
+ * — see `src/api/workers.py::_assert_internal_admin`). Empty by default,
+ * matching bio-compute's own "unset ⇒ always refuse" posture — the admin
+ * scenarios in `AXI-2977-job-protocol.spec.ts` that need a valid secret
+ * skip themselves when this is unset rather than asserting against a
+ * secret nobody configured.
+ */
+export const ADMIN_INTERNAL_SECRET = fromEnv('BIO_COMPUTE_ADMIN_INTERNAL_SECRET', '');
+
+/**
  * Public, browser-reachable object-storage endpoint (MinIO/S3). Browser-facing
  * artifact URLs must go through this, never the service-internal endpoint (FR8,
  * exercised by AXI-1262). Default: local MinIO public port.
