@@ -13,7 +13,7 @@ this doc only fixes the **default**.
 | Variable | Default | Purpose |
 |---|---|---|
 | `E2E_TEST_EMAIL` | `test@axiomebio.com` | The identity every e2e test authenticates as. Overridable per run/environment; the default already matches FR27. |
-| `E2E_TEST_PASSWORD` | *(none — required)* | That account's password. **Never has a default and is never committed** (NFR3) — the suite fails loudly (`login failed … is the seed applied?`) rather than silently trying a guessed value. |
+| `E2E_TEST_PASSWORD` | *(none — required)* | That account's password. **No default in code, and never committed for any environment but the local demo** (NFR3) — the suite fails loudly (`login failed … is the seed applied?`) rather than silently trying a guessed value. |
 
 The older `E2E_ADMIN_EMAIL` / `E2E_ADMIN_PASSWORD` names are still read as a
 fallback (`config/roles.ts`) so any script or CI secret already exporting them
@@ -23,14 +23,16 @@ forward.
 ## Where the password comes from
 
 On the local `make local-up` / `wt-up.sh` demo stack, `test@axiomebio.com`'s
-password is an **owner-provided value**, supplied at run time via
-`E2E_TEST_PASSWORD` — either exported in your shell or in a local, gitignored
-`.env` (copy `.env.example`, which carries only the variable *name*, never the
-value). Ask the owner for the value out of band (chat, password manager —
-never a committed file, a code comment, or a Jira/Confluence page). The same
-rule applies to any other environment this suite targets: the password is
-always supplied through the environment or the platform secret store, never
-written into this repository (NFR3).
+password is `test`. It is a local-only value that the owner chose to record here
+and in the README (2026-12-12). Supply it at run time:
+
+```
+E2E_TEST_PASSWORD=test npx playwright test tests/<EPIC-KEY>
+```
+
+Never reuse it for an account on a deployed environment. For any other
+environment the password is supplied through the environment or the platform
+secret store, never written into this repository (NFR3).
 
 ## Creating the account on a fresh stack
 

@@ -9,9 +9,7 @@ import { adminApi, asList, type Api } from '../../AXI-1400/harness/api';
  * Every scenario that WRITES uses a throwaway WORKSPACE-scope draft rule created here
  * (the Studio offers Edit only on non-system, non-in-review rules). All fixtures carry
  * the run id in their code and are archived/deleted in `dispose()` (best effort).
- *
- * AUTHORED, NOT RUN: payload shapes follow `axiome-front/src/lib/api/rules.ts`
- * (`CreateRuleData`, `UpdateRuleData`); the workspace lookup is a guess (see spec header).
+ * Payload shapes follow `axiome-front/src/lib/api/rules.ts` (`CreateRuleData`, `UpdateRuleData`).
  */
 
 export const RUN = Date.now().toString(36);
@@ -76,7 +74,7 @@ export class RuleStudioWorld {
     this.created.push(created.body.id);
     if (Object.keys(definition).length > 0) {
       const patched = await this.api.patch(`/api/v1/rules/${created.body.id}`, definition);
-      expect(patched.status, `patch ${code}`).toBeLessThan(300);
+      expect(patched.status, `patch ${code}: ${JSON.stringify(patched.body)}`).toBeLessThan(300);
     }
     return { id: created.body.id, code, title, protocolType: 'INTERPRET_RULE', status: 'draft' };
   }
@@ -89,13 +87,25 @@ export class RuleStudioWorld {
   }
 }
 
+/**
+ * Seeded, APPROVED numeric signals. The server refuses a condition that reads an unregistered signal
+ * (AXI-2103), so every condition in these fixtures reads one of these. No seeded rule outputs them.
+ */
+export const SIGNAL = {
+  a: 'containment_excess',
+  b: 'batch_variance_explained',
+  added: 'comparable_point_count',
+  upstream: 'parse_failure_count',
+  orphan: 'min_arm_subjects',
+} as const;
+
 /** Two numeric conditions over two standalone signals, AND root. */
-export function twoConditionDefinition(tag: string): Record<string, unknown> {
+export function twoConditionDefinition(): Record<string, unknown> {
   return {
-    signals: [`marker:e2e_a_${tag}`, `marker:e2e_b_${tag}`],
+    signals: [`summary_metric:${SIGNAL.a}`, `feature:${SIGNAL.b}`],
     attributeEvaluations: [
-      { id: 'c1', attributeKey: `e2e_a_${tag}`, operator: '>=', value: 1, valueType: 'number', label: 'A high' },
-      { id: 'c2', attributeKey: `e2e_b_${tag}`, operator: '>=', value: 2, valueType: 'number', label: 'B high' },
+      { id: 'c1', attributeKey: SIGNAL.a, operator: '>=', value: 1, valueType: 'number', label: 'A high' },
+      { id: 'c2', attributeKey: SIGNAL.b, operator: '>=', value: 2, valueType: 'number', label: 'B high' },
     ],
     expression: {
       type: 'AND',
@@ -105,6 +115,19 @@ export function twoConditionDefinition(tag: string): Record<string, unknown> {
       ],
     },
     outputFields: [{ key: 'e2e_verdict', type: 'boolean', description: 'E2E verdict' }],
+  };
+}
+
+/** The same logic with every output the Interpretation protocol requires, so the server marks the rule `checked`. */
+export function reviewableDefinition(): Record<string, unknown> {
+  return {
+    ...twoConditionDefinition(),
+    outputFields: [
+      { key: 'output_type', type: 'string', description: 'state_label' },
+      { key: 'confidence', type: 'number', description: 'Confidence (0-1)' },
+      { key: 'evidence_refs', type: 'string[]', description: 'Upstream references' },
+      { key: 'scoring_schema', type: 'string', description: 'Scoring schema' },
+    ],
   };
 }
 
