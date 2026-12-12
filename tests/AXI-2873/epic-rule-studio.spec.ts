@@ -1,6 +1,6 @@
 import { test, expect, request as apiRequest, type Page } from '@playwright/test';
 import { apiUrl } from '../../config/env';
-import { RuleStudioWorld, RUN, bareActor, canvasNode, seedSession, twoConditionDefinition } from './harness/world';
+import { RuleStudioWorld, RUN, bareActor, canvasNode, reviewableDefinition, seedSession, twoConditionDefinition } from './harness/world';
 
 /**
  * Epic AXI-2873 Rule Studio — epic-level E2E (W5 cross-story flows).
@@ -10,9 +10,8 @@ import { RuleStudioWorld, RUN, bareActor, canvasNode, seedSession, twoConditionD
  * on `rule-studio-page`), `/rules/:id/classic` = classic detail, `/rules/new` = Studio in create
  * mode (story AXI-2883, `create-rule-setup`), `/rules/new/classic` = classic create.
  *
- * AUTHORED, NOT RUN — token-saving mode defers live E2E. Selectors are read off axiome-front
- * `origin/main` (studio components) and `origin/AXI-2883-create` (create setup). Guesses are tagged
- * `GUESS:` inline and listed in the report; EC18 (browser back/forward leave-guard) is a known gap
+ * Selectors re-read off axiome-front main on 2026-12-12 (after the VR-gap fixes AXI-2886..2898,
+ * 2890, 2909 and the server-allocated code, AXI-2982). Remaining guesses are tagged `GUESS:`; EC18 (browser back/forward leave-guard) is a known gap
  * with no scenario.
  */
 
@@ -71,17 +70,16 @@ test.describe('AXI-2873 §2.1 view state', { tag: ['@SI-035', '@SI-030'] }, () =
   test('AC3 — exactly three tabs; Binding is absent for an Interpretation rule and present for a QC rule', async ({ page }) => {
     const interp = await seededOrSkip('IMM-ACT-01');
     await openStudio(page, interp.id);
-    for (const name of ['Definition', 'Lineage', 'History']) {
-      await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
-    }
+    const tabs = page.locator('[data-testid^="rule-studio-tab-"]');
+    await expect(tabs).toHaveText([/^Definition$/, /^Lineage · uses \d+ rules?$/, /^History · versions, approvals, audit$/]);
     await expect(page.getByRole('button', { name: /^(Overview|Logic|Binding|Versions|Audit Log)$/ })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Lineage', exact: true }).click();
+    await page.getByTestId('rule-studio-tab-lineage').click();
     await expect(page.getByTestId('rule-studio-lineage-tab')).toBeVisible();
     await expect(page.getByTestId('rule-studio-lineage-tab').getByText(/binding/i)).toHaveCount(0);
 
     const qc = await seededOrSkip('IMM-QC-01');
     await openStudio(page, qc.id);
-    await page.getByRole('button', { name: 'Lineage', exact: true }).click();
+    await page.getByTestId('rule-studio-tab-lineage').click();
     // GUESS: the embedded RuleBindingEditor carries the word "Binding" in a heading.
     await expect(page.getByTestId('rule-studio-lineage-tab').getByText(/binding/i).first()).toBeVisible();
   });
@@ -89,7 +87,7 @@ test.describe('AXI-2873 §2.1 view state', { tag: ['@SI-035', '@SI-030'] }, () =
   test('AC3 — History merges versions, approvals and audit events in time order', async ({ page }) => {
     const rule = await seededOrSkip('IMM-ACT-01');
     await openStudio(page, rule.id);
-    await page.getByRole('button', { name: 'History', exact: true }).click();
+    await page.getByTestId('rule-studio-tab-history').click();
     const rows = page.getByTestId('rule-history-entry');
     await expect(rows.first()).toBeVisible();
     // Newest-first or oldest-first, but monotone: the rendered timestamps never zig-zag.
@@ -100,6 +98,14 @@ test.describe('AXI-2873 §2.1 view state', { tag: ['@SI-035', '@SI-030'] }, () =
     const asc = [...valid].sort((a, b) => a - b);
     const desc = [...asc].reverse();
     expect([JSON.stringify(asc), JSON.stringify(desc)]).toContain(JSON.stringify(valid));
+  });
+
+  test('AC6 — a published system rule keeps its unread-input warning, in the quiet form (AXI-2890)', async ({ page }) => {
+    const rule = await seededOrSkip('IMM-ACT-01');
+    await openStudio(page, rule.id);
+    const soft = page.getByTestId('canvas-soft-warning-tag');
+    await expect(soft.first()).toBeVisible();
+    await expect(soft.first()).toHaveText('Not read by any condition');
   });
 
   test('AC17 — a QC rule opens its Definition in the classic form inside the new shell; classic page stays reachable', async ({ page }) => {
@@ -131,7 +137,7 @@ test.describe('AXI-2873 §2.2 canvas from the stored rule', { tag: ['@SI-035'] }
     const key = `e2e_up_${RUN}`;
     const upstream = await world.draftRule('up', { outputFields: [{ key, type: 'number', description: 'upstream' }] });
     const def = {
-      signals: [`summary_metric:${key}`, `marker:e2e_plain_${RUN}`, `marker:e2e_unused_${RUN}`],
+      signals: [`summary_metric:${key}`, `feature:e2e_plain_${RUN}`, `feature:e2e_unused_${RUN}`],
       attributeEvaluations: [
         { id: 'c1', attributeKey: key, operator: '>=', value: 1, valueType: 'number', label: 'Up high' },
         { id: 'orphan', attributeKey: 'nothing', operator: '>=', value: 1, valueType: 'number', label: 'Orphan eval' },
@@ -145,9 +151,10 @@ test.describe('AXI-2873 §2.2 canvas from the stored rule', { tag: ['@SI-035'] }
     await expect(canvasNode(page, 'input').filter({ hasText: `e2e_plain_${RUN}` })).toBeVisible();
     await expect(canvasNode(page, 'logic')).not.toHaveCount(0); // root shown even with ONE condition (EC4, FR18)
     await expect(canvasNode(page, 'outputs')).toBeVisible();
-    // GUESS: warning copy; asserted by shape (a node carrying a visible warning text) not wording.
-    await expect(canvasNode(page, 'condition').filter({ hasText: 'Orphan eval' })).toContainText(/unlinked|not used|unused|warning/i);
-    await expect(canvasNode(page, 'input').filter({ hasText: `e2e_unused_${RUN}` })).toContainText(/unlinked|not used|unused|warning/i);
+    await expect(canvasNode(page, 'condition').filter({ hasText: 'Orphan eval' })).toContainText('Not referenced by the expression');
+    const unused = canvasNode(page, 'input').filter({ hasText: `e2e_unused_${RUN}` });
+    await expect(unused).toContainText(/Not read by any condition|Source rule not recorded/);
+    await expect(unused.getByTestId('canvas-soft-warning-tag')).toHaveCount(0); // a draft keeps the loud warning (AXI-2890)
   });
 
   test('AC4 — the "reads as" sentence on the Definition tab is identical across loads, present in edit state, and never stored', async ({ page }) => {
@@ -167,9 +174,10 @@ test.describe('AXI-2873 §2.2 canvas from the stored rule', { tag: ['@SI-035'] }
 
 test.describe('AXI-2873 §2.3 review screen', { tag: ['@SI-035'] }, () => {
   test('AC13 AC14 — in-review rule shows the change list, checks and not-tested; approver sees actions, a bare caller sees none', async ({ page }) => {
-    const rule = await world.draftRule('review', twoConditionDefinition(`r${RUN}`));
+    const rule = await world.draftRule('review', reviewableDefinition(`r${RUN}`));
+    expect((await world.rule(rule.id)).status, 'fixture must pass the checked gate').toBe('checked');
     const submitted = await world.api.post(`/api/v1/rules/${rule.id}/submit-for-review`, {});
-    test.skip(submitted.status >= 300, `fixture cannot reach in_review (${submitted.status})`);
+    expect(submitted.status, JSON.stringify(submitted.body)).toBeLessThan(300);
     await openStudio(page, rule.id);
     await expect(page.getByTestId('rule-review-screen')).toBeVisible();
     await expect(page.getByTestId('rule-review-check-summary')).toBeVisible();
@@ -197,7 +205,11 @@ test.describe('AXI-2873 §2.4 edit state', { tag: ['@SI-035', '@SI-030'] }, () =
     await openStudio(page, rule.id);
     await startEdit(page);
     await expect(page.getByTestId('rule-studio-header')).toContainText(rule.code);
-    await expect(page.getByTestId('rule-studio-header').locator('input')).toHaveCount(0); // code is text, not a field
+    // Title and question are the only header fields; the code is text, not a field.
+    await expect(page.getByTestId('rule-studio-header').locator('input')).toHaveCount(2);
+    for (const id of ['rule-studio-title-input', 'rule-studio-question-input']) {
+      await expect(page.getByTestId(id)).not.toHaveValue(rule.code);
+    }
     const writes: string[] = [];
     page.on('request', (r) => {
       if (['PATCH', 'PUT', 'POST'].includes(r.method()) && r.url().includes(`/rules/${rule.id}`)) writes.push(r.method());
@@ -212,9 +224,9 @@ test.describe('AXI-2873 §2.4 edit state', { tag: ['@SI-035', '@SI-030'] }, () =
     const rule = await world.draftRule('author', twoConditionDefinition(`au${RUN}`));
     await openStudio(page, rule.id);
     await startEdit(page);
-    await page.getByTestId('rule-studio-lane-actions').getByRole('button', { name: '+ Standalone' }).click();
+    await page.getByTestId('rule-studio-add-standalone').click();
     const dialog = page.getByRole('dialog', { name: 'Add a standalone input' });
-    await dialog.getByRole('combobox').selectOption('marker'); // GUESS: option value is the bare prefix
+    await dialog.getByRole('combobox').selectOption('feature:');
     await dialog.getByPlaceholder('e.g. cd4_count').fill(`e2e_new_${RUN}`);
     await dialog.getByRole('button', { name: 'Add input' }).click();
     const newInput = canvasNode(page, 'input').filter({ hasText: `e2e_new_${RUN}` });
@@ -241,7 +253,7 @@ test.describe('AXI-2873 §2.4 edit state', { tag: ['@SI-035', '@SI-030'] }, () =
     await page.getByTestId('rule-studio-save-draft').click();
     await expect(page.getByTestId('rule-studio-save-error')).toHaveCount(0);
     const saved = await world.rule(rule.id);
-    expect(saved.signals).toContain(`marker:e2e_new_${RUN}`);
+    expect(saved.signals).toContain(`feature:e2e_new_${RUN}`);
     expect(saved.attributeEvaluations.some((e: any) => e.label === 'New cond')).toBe(true);
   });
 
@@ -251,7 +263,7 @@ test.describe('AXI-2873 §2.4 edit state', { tag: ['@SI-035', '@SI-030'] }, () =
     const rule = await world.draftRule('picker', twoConditionDefinition(`pk${RUN}`));
     await openStudio(page, rule.id);
     await startEdit(page);
-    await page.getByTestId('rule-studio-lane-actions').getByRole('button', { name: '+ From a rule' }).click();
+    await page.getByTestId('rule-studio-add-from-rule').click();
     const dialog = page.getByRole('dialog', { name: 'Add inputs from a rule' });
     await dialog.getByRole('textbox').fill(upstream.code); // GUESS: first textbox is the rule search
     await expect(dialog.getByTestId(`picker-rule-${upstream.id}`)).toBeVisible();
@@ -296,7 +308,7 @@ test.describe('AXI-2873 §2.4 edit state', { tag: ['@SI-035', '@SI-030'] }, () =
     const rule = await world.draftRule('leave', twoConditionDefinition(`lv${RUN}`));
     await openStudio(page, rule.id);
     await startEdit(page);
-    await page.getByTestId('rule-studio-lane-actions').getByRole('button', { name: '+ Standalone' }).click();
+    await page.getByTestId('rule-studio-add-standalone').click();
     await page.getByRole('dialog', { name: 'Add a standalone input' }).getByPlaceholder('e.g. cd4_count').fill(`e2e_dirty_${RUN}`);
     await page.getByRole('dialog', { name: 'Add a standalone input' }).getByRole('button', { name: 'Add input' }).click();
     let message = '';
@@ -396,7 +408,7 @@ test.describe('AXI-2873 §2.7 create state (story AXI-2883)', { tag: ['@SI-035',
     await pickInterpretationWithPrefix(page);
     await expect(page.getByTestId('rule-studio-page').locator('[aria-invalid="true"]')).toHaveCount(0);
     await expect(page.getByTestId('rule-studio-create-error')).toHaveCount(0);
-    await page.getByRole('button', { name: '+ Standalone' }).click();
+    await page.getByTestId('rule-studio-add-standalone').click();
     const dialog = page.getByRole('dialog', { name: 'Add a standalone input' });
     await dialog.getByPlaceholder('e.g. cd4_count').fill(`e2e_c_${RUN}`);
     await dialog.getByRole('button', { name: 'Add input' }).click();
@@ -411,7 +423,7 @@ test.describe('AXI-2873 §2.7 create state (story AXI-2883)', { tag: ['@SI-035',
     world.created.push(id); // cleaned up in afterAll
     await expect(page.getByTestId('rule-studio-page')).toHaveAttribute('data-mode', 'view');
     await expect(page.getByTestId('rule-studio-header')).toContainText(/ETW-INT-\d{2}/);
-    expect((await world.rule(id)).signals).toContain(`marker:e2e_c_${RUN}`);
+    expect((await world.rule(id)).signals).toContain(`summary_metric:e2e_c_${RUN}`);
   });
 
   test('AC17 — classic create stays reachable from the create page and at /rules/new/classic', async ({ page }) => {

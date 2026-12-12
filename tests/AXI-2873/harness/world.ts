@@ -92,7 +92,7 @@ export class RuleStudioWorld {
 /** Two numeric conditions over two standalone signals, AND root. */
 export function twoConditionDefinition(tag: string): Record<string, unknown> {
   return {
-    signals: [`marker:e2e_a_${tag}`, `marker:e2e_b_${tag}`],
+    signals: [`summary_metric:e2e_a_${tag}`, `feature:e2e_b_${tag}`],
     attributeEvaluations: [
       { id: 'c1', attributeKey: `e2e_a_${tag}`, operator: '>=', value: 1, valueType: 'number', label: 'A high' },
       { id: 'c2', attributeKey: `e2e_b_${tag}`, operator: '>=', value: 2, valueType: 'number', label: 'B high' },
@@ -105,6 +105,19 @@ export function twoConditionDefinition(tag: string): Record<string, unknown> {
       ],
     },
     outputFields: [{ key: 'e2e_verdict', type: 'boolean', description: 'E2E verdict' }],
+  };
+}
+
+/** The same logic with every output the Interpretation protocol requires, so the server marks the rule `checked`. */
+export function reviewableDefinition(tag: string): Record<string, unknown> {
+  return {
+    ...twoConditionDefinition(tag),
+    outputFields: [
+      { key: 'output_type', type: 'string', description: 'state_label' },
+      { key: 'confidence', type: 'number', description: 'Confidence (0-1)' },
+      { key: 'evidence_refs', type: 'string[]', description: 'Upstream references' },
+      { key: 'scoring_schema', type: 'string', description: 'Scoring schema' },
+    ],
   };
 }
 
