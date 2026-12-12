@@ -1,0 +1,34 @@
+import { setExternalOperationLookup } from '../rule-runs/kernel';
+import { resolveStatisticalRunType } from '../rule-runs/rule-runs.service';
+import { buildExternalOperationDefinition } from './external-operation-manifest';
+import { evaluateManifestStage } from '../vetting/manifest-stage.service';
+import { readFileSync } from 'node:fs';
+
+const imageDigest = 'localhost:15463/client/demo/group-count@sha256:' + 'a'.repeat(64);
+const base = { operationId: 'ext.demo.group_count', version: '1.0.0', imageDigest };
+
+describe('AXI-2957 local proof: backend seams', () => {
+  afterEach(() => setExternalOperationLookup(null));
+
+  it('dispatching an approved ext.* operation', () => {
+    const definition = buildExternalOperationDefinition({
+      ...base,
+      manifest: {
+        label: 'Group count',
+        description: 'Counts per group',
+        parameterScheme: [],
+        tableInputScheme: [],
+        outputScheme: { cardinality: 'ONE', namingTemplate: 'n', grain: 'group', columns: ['n'] },
+      },
+    });
+    setExternalOperationLookup((id) => (id === base.operationId ? definition : null));
+    let observed = '';
+    try { observed = resolveStatisticalRunType(base.operationId); } catch (e) { observed = (e as Error).message; }
+    console.log('DISPATCH:', observed);
+  });
+
+  it('the SDK manifest inside the image', () => {
+    const manifest = JSON.parse(readFileSync(process.env.PROOF_MANIFEST!, 'utf8'));
+    console.log('MANIFEST:', JSON.stringify(evaluateManifestStage({ ...base, manifest } as never)));
+  });
+});

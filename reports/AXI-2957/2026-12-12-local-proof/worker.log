@@ -1,0 +1,2 @@
+2026-12-12 10:11:44 [info     ] worker_starting
+2026-12-12 10:11:59 [warning  ] image_signature_refused        error='cosign verify failed for localhost:15463/client/demo/group-count@sha256:7a6759811b2c588b2d2c338d39169a68b71afc4cced4c0d2b7ba33c84352a785: WARNING: Skipping tlog verification is an insecure practice that lacks of transparency and auditability verification for the signature.\nError: no signatures found\nmain.go:69: error during command execution: no signatures found' job_id=proof-8e1cfe7f66cf

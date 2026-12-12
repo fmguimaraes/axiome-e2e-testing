@@ -1,0 +1,68 @@
+INFO:     Started server process [416071]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:15465 (Press CTRL+C to quit)
+INFO:     127.0.0.1:50648 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50660 - "POST /v1/admin/workers/enrolment-tokens HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50664 - "POST /v1/workers/register HTTP/1.1" 201 Created
+INFO:     127.0.0.1:50666 - "POST /v1/vetting/determinism-run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46182 - "POST /v1/vetting/determinism-run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46190 - "POST /v1/jobs HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:46196 - "POST /v1/jobs/proof-8e1cfe7f66cf/claim HTTP/1.1" 200 OK
+{"job_id": "proof-8e1cfe7f66cf", "url": "http://127.0.0.1:15466/result/proof-8e1cfe7f66cf", "status": 200, "event": "callback_sent", "level": "info", "timestamp": "2026-12-12T09:11:59.279733Z"}
+INFO:     127.0.0.1:46200 - "POST /v1/jobs/proof-8e1cfe7f66cf/report HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46212 - "POST /v1/vetting/sign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46218 - "POST /v1/jobs HTTP/1.1" 202 Accepted
+{"job_id": "proof-builtin-c1ef6ca1", "run_type": "describe_execution", "event": "job_started", "level": "info", "timestamp": "2026-12-12T09:11:59.920048Z"}
+{"filename": "describe_results.parquet", "status": 200, "event": "output_uploaded", "level": "info", "timestamp": "2026-12-12T09:12:00.025327Z"}
+{"job_id": "proof-builtin-c1ef6ca1", "url": "http://127.0.0.1:15466/result/proof-builtin-c1ef6ca1", "status": 200, "event": "callback_sent", "level": "info", "timestamp": "2026-12-12T09:12:00.033353Z"}
+{"job_id": "proof-builtin-c1ef6ca1", "run_type": "describe_execution", "event": "pipeline_completed", "level": "info", "timestamp": "2026-12-12T09:12:00.033745Z"}
+INFO:     127.0.0.1:46234 - "POST /v1/jobs HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:46246 - "POST /v1/jobs/proof-bf27411bbacd/claim HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36530 - "POST /v1/jobs/proof-bf27411bbacd/heartbeat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36542 - "POST /v1/jobs/proof-bf27411bbacd/heartbeat HTTP/1.1" 200 OK
+{"job_id": "proof-bf27411bbacd", "url": "http://127.0.0.1:15466/result/proof-bf27411bbacd", "status": 200, "event": "callback_sent", "level": "info", "timestamp": "2026-12-12T09:12:04.982470Z"}
+INFO:     127.0.0.1:36554 - "POST /v1/jobs/proof-bf27411bbacd/report HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36566 - "POST /v1/jobs HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:36582 - "POST /v1/jobs/proof-7e1287dad1cd/claim HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36588 - "POST /v1/jobs/proof-7e1287dad1cd/heartbeat HTTP/1.1" 200 OK
+{"job_id": "proof-7e1287dad1cd", "url": "http://127.0.0.1:15466/result/proof-7e1287dad1cd", "status": 200, "event": "callback_sent", "level": "info", "timestamp": "2026-12-12T09:12:08.457332Z"}
+INFO:     127.0.0.1:36604 - "POST /v1/jobs/proof-7e1287dad1cd/report HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36612 - "POST /v1/vetting/sign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36624 - "POST /v1/jobs HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:36630 - "POST /v1/jobs/proof-3749acfc89ac/claim HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53144 - "POST /v1/jobs/proof-3749acfc89ac/heartbeat HTTP/1.1" 200 OK
+{"job_id": "proof-3749acfc89ac", "url": "http://127.0.0.1:15466/result/proof-3749acfc89ac", "status": 200, "event": "callback_sent", "level": "info", "timestamp": "2026-12-12T09:12:13.273164Z"}
+INFO:     127.0.0.1:53158 - "POST /v1/jobs/proof-3749acfc89ac/report HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53166 - "POST /v1/jobs HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:53170 - "POST /v1/jobs/proof-1e1d082e7483/claim HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53178 - "POST /v1/jobs/proof-1e1d082e7483/heartbeat HTTP/1.1" 200 OK
+{"job_id": "proof-1e1d082e7483", "url": "http://127.0.0.1:15466/result/proof-1e1d082e7483", "status": 200, "event": "callback_sent", "level": "info", "timestamp": "2026-12-12T09:12:17.022762Z"}
+INFO:     127.0.0.1:53192 - "POST /v1/jobs/proof-1e1d082e7483/report HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53206 - "POST /v1/jobs HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:53214 - "POST /v1/jobs/proof-1dc6e93a0314/claim HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53226 - "POST /v1/jobs/proof-1dc6e93a0314/heartbeat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40812 - "POST /v1/jobs/proof-1dc6e93a0314/heartbeat HTTP/1.1" 200 OK
+{"job_id": "proof-1dc6e93a0314", "url": "http://127.0.0.1:15466/result/proof-1dc6e93a0314", "status": 200, "event": "callback_sent", "level": "info", "timestamp": "2026-12-12T09:12:22.646831Z"}
+INFO:     127.0.0.1:40828 - "POST /v1/jobs/proof-1dc6e93a0314/report HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/jobs HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:40834 - "POST /v1/jobs/proof-9895a42c8a63/claim HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40848 - "POST /v1/jobs/proof-9895a42c8a63/cancel HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40850 - "POST /v1/jobs/proof-9895a42c8a63/heartbeat HTTP/1.1" 200 OK
+{"job_id": "proof-9895a42c8a63", "url": "http://127.0.0.1:15466/result/proof-9895a42c8a63", "status": 200, "event": "callback_sent", "level": "info", "timestamp": "2026-12-12T09:12:25.143110Z"}
+INFO:     127.0.0.1:40854 - "POST /v1/jobs/proof-9895a42c8a63/report HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40868 - "POST /v1/jobs HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:40878 - "POST /v1/jobs/proof-4b541da23c36/claim HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40884 - "POST /v1/jobs/proof-4b541da23c36/heartbeat HTTP/1.1" 200 OK
+{"job_id": "proof-4b541da23c36", "url": "http://127.0.0.1:15466/result/proof-4b541da23c36", "status": 200, "event": "callback_sent", "level": "info", "timestamp": "2026-12-12T09:12:29.729107Z"}
+INFO:     127.0.0.1:40892 - "POST /v1/jobs/proof-4b541da23c36/report HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40906 - "POST /v1/vetting/determinism-run HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:40908 - "POST /v1/jobs HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:40914 - "POST /v1/jobs/proof-12f7bd923991/claim HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35586 - "POST /v1/jobs/proof-12f7bd923991/heartbeat HTTP/1.1" 200 OK
+{"job_id": "proof-12f7bd923991", "url": "http://127.0.0.1:15466/result/proof-12f7bd923991", "status": 200, "event": "callback_sent", "level": "info", "timestamp": "2026-12-12T09:12:33.752156Z"}
+INFO:     127.0.0.1:35598 - "POST /v1/jobs/proof-12f7bd923991/report HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [416071]

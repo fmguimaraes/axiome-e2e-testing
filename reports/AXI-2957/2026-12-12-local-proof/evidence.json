@@ -1,0 +1,256 @@
+{
+  "commit": "0382ac39ab6a399c19aa06fda7e4fe521e01d08f",
+  "docker": "29.1.3",
+  "images": {
+    "group-count": "localhost:15463/client/demo/group-count@sha256:7a6759811b2c588b2d2c338d39169a68b71afc4cced4c0d2b7ba33c84352a785",
+    "probe": "localhost:15463/client/demo/probe@sha256:7cd897b22673dd1702e2cf5c4ca69b2ca2fe335cc8260d6bc1b92f5d51716f61"
+  },
+  "lines": [
+    {
+      "kind": "PROOF",
+      "id": "P1",
+      "what": "vetting runs the image twice and the results match",
+      "expected": "exact_match",
+      "observed": "exact_match",
+      "ok": true
+    },
+    {
+      "kind": "PROOF",
+      "id": "P2",
+      "what": "vetting catches an image with random output",
+      "expected": "nondeterministic",
+      "observed": "nondeterministic",
+      "ok": true
+    },
+    {
+      "kind": "PROOF",
+      "id": "P3",
+      "what": "an unsigned image is refused and never started",
+      "expected": "FAILED/IMAGE_SIGNATURE_REFUSED",
+      "observed": "FAILED/IMAGE_SIGNATURE_REFUSED",
+      "ok": true
+    },
+    {
+      "kind": "PROOF",
+      "id": "P4",
+      "what": "the service signs the approved image",
+      "expected": "200",
+      "observed": "200",
+      "ok": true
+    },
+    {
+      "kind": "PROOF",
+      "id": "P5",
+      "what": "the signed image runs through queue and worker",
+      "expected": "SUCCEEDED",
+      "observed": "SUCCEEDED",
+      "ok": true
+    },
+    {
+      "kind": "PROOF",
+      "id": "P6",
+      "what": "container result equals the built-in describe.count",
+      "expected": "True",
+      "observed": "True",
+      "ok": true
+    },
+    {
+      "kind": "PROOF",
+      "id": "P7",
+      "what": "a rerun gives the same output hash",
+      "expected": "True",
+      "observed": "True",
+      "ok": true
+    },
+    {
+      "kind": "PROOF",
+      "id": "P8",
+      "what": "inside the container: no network, no secrets, read-only, not root",
+      "expected": "{'credential_env_names': [], 'docker_socket_present': False, 'input_writable': False, 'mode': 'isolation', 'network_reachable': False, 'root_writable': False, 'uid': 65534}",
+      "observed": "{'credential_env_names': [], 'docker_socket_present': False, 'input_writable': False, 'mode': 'isolation', 'network_reachable': False, 'root_writable': False, 'uid': 65534}",
+      "ok": true
+    },
+    {
+      "kind": "PROOF",
+      "id": "P9",
+      "what": "client code that fails is reported as such",
+      "expected": "FAILED/CLIENT_EXIT_NONZERO",
+      "observed": "FAILED/CLIENT_EXIT_NONZERO",
+      "ok": true
+    },
+    {
+      "kind": "PROOF",
+      "id": "P10",
+      "what": "a run past its time limit is stopped",
+      "expected": "FAILED/JOB_TIMED_OUT",
+      "observed": "FAILED/JOB_TIMED_OUT",
+      "ok": true
+    },
+    {
+      "kind": "PROOF",
+      "id": "P11",
+      "what": "cancel stops a running container",
+      "expected": "CANCELED",
+      "observed": "CANCELED",
+      "ok": true
+    },
+    {
+      "kind": "PROOF",
+      "id": "P12",
+      "what": "the cancelled container is gone",
+      "expected": "False",
+      "observed": "False",
+      "ok": true
+    },
+    {
+      "kind": "GAP",
+      "id": "G1",
+      "what": "running out of memory is reported as CLIENT_OOM",
+      "expected": "FAILED/CLIENT_OOM",
+      "observed": "FAILED/CLIENT_EXIT_NONZERO",
+      "ok": false
+    },
+    {
+      "kind": "GAP",
+      "id": "G2",
+      "what": "vetting accepts the manifest format the backend stores",
+      "expected": "accepted",
+      "observed": "422 MALFORMED_MANIFEST: manifest resources are missing or malformed (KeyError('resources'))",
+      "ok": false
+    },
+    {
+      "kind": "GAP",
+      "id": "G3",
+      "what": "the worker can run the job shape the backend builds",
+      "expected": "SUCCEEDED",
+      "observed": "FAILED/CLIENT_EXIT_NONZERO",
+      "ok": false
+    },
+    {
+      "kind": "GAP",
+      "id": "G4",
+      "what": "signing works when the key password is configured",
+      "expected": "signed",
+      "observed": "FileNotFoundError",
+      "ok": false
+    },
+    {
+      "kind": "PROOF",
+      "id": "P13",
+      "what": "the worker keeps no job files after its runs",
+      "expected": "[]",
+      "observed": "[]",
+      "ok": true
+    }
+  ],
+  "evidence": {
+    "vetting": {
+      "verdict": "exact_match",
+      "first_hash": "4a2a4b5cace345ba36dcc4658fc90a4e4e239cc8c88f3cf11f2aa239d56641e3",
+      "second_hash": "4a2a4b5cace345ba36dcc4658fc90a4e4e239cc8c88f3cf11f2aa239d56641e3"
+    },
+    "builtin_table": [
+      {
+        "response": "non_responder",
+        "prior_treatment": "naive",
+        "n": 4
+      },
+      {
+        "response": "non_responder",
+        "prior_treatment": "treated",
+        "n": 1
+      },
+      {
+        "response": "responder",
+        "prior_treatment": "naive",
+        "n": 3
+      },
+      {
+        "response": "responder",
+        "prior_treatment": "treated",
+        "n": 2
+      }
+    ],
+    "external_table": [
+      {
+        "response": "non_responder",
+        "prior_treatment": "naive",
+        "n": 4
+      },
+      {
+        "response": "non_responder",
+        "prior_treatment": "treated",
+        "n": 1
+      },
+      {
+        "response": "responder",
+        "prior_treatment": "naive",
+        "n": 3
+      },
+      {
+        "response": "responder",
+        "prior_treatment": "treated",
+        "n": 2
+      }
+    ],
+    "callbacks": [
+      {
+        "contentHash": "4a2a4b5cace345ba36dcc4658fc90a4e4e239cc8c88f3cf11f2aa239d56641e3",
+        "digest": "localhost:15463/client/demo/group-count@sha256:7a6759811b2c588b2d2c338d39169a68b71afc4cced4c0d2b7ba33c84352a785",
+        "inputHashes": {
+          "main": "f359db956be9912cf4e20358b53a364a92a94fd0f12378b7c62d640176aebc66"
+        },
+        "seed": 7,
+        "threadPins": 1,
+        "hostClasses": [
+          "local-proof-cpu"
+        ],
+        "hardwareFingerprint": "a2879d6c95ef1f49661f98de9e8bad03d085025c14d8fb15cd9309e93f4e15b1",
+        "usage": {
+          "hostClasses": [
+            "local-proof-cpu"
+          ],
+          "wallClockSeconds": 4.517,
+          "vcpuSeconds": 4.517,
+          "gpuSeconds": 0.0
+        },
+        "status": "SUCCEEDED"
+      },
+      {
+        "contentHash": "4a2a4b5cace345ba36dcc4658fc90a4e4e239cc8c88f3cf11f2aa239d56641e3",
+        "digest": "localhost:15463/client/demo/group-count@sha256:7a6759811b2c588b2d2c338d39169a68b71afc4cced4c0d2b7ba33c84352a785",
+        "inputHashes": {
+          "main": "f359db956be9912cf4e20358b53a364a92a94fd0f12378b7c62d640176aebc66"
+        },
+        "seed": 7,
+        "threadPins": 1,
+        "hostClasses": [
+          "local-proof-cpu"
+        ],
+        "hardwareFingerprint": "a2879d6c95ef1f49661f98de9e8bad03d085025c14d8fb15cd9309e93f4e15b1",
+        "usage": {
+          "hostClasses": [
+            "local-proof-cpu"
+          ],
+          "wallClockSeconds": 3.033,
+          "vcpuSeconds": 3.033,
+          "gpuSeconds": 0.0
+        },
+        "status": "SUCCEEDED"
+      }
+    ],
+    "job_ids": [
+      "proof-bf27411bbacd",
+      "proof-7e1287dad1cd"
+    ],
+    "isolation": {
+      "credential_env_names": [],
+      "docker_socket_present": false,
+      "input_writable": false,
+      "mode": "isolation",
+      "network_reachable": false,
+      "root_writable": false,
+      "uid": 65534
+    }
+  }
+}

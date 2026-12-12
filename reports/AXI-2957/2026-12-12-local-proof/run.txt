@@ -1,0 +1,30 @@
+PROOF P1   ok   vetting runs the image twice and the results match: exact_match
+PROOF P2   ok   vetting catches an image with random output: nondeterministic
+PROOF P3   ok   an unsigned image is refused and never started: FAILED/IMAGE_SIGNATURE_REFUSED
+PROOF P4   ok   the service signs the approved image: 200
+PROOF P5   ok   the signed image runs through queue and worker: SUCCEEDED
+shape: (4, 3)
+┌───────────────┬─────────────────┬─────┐
+│ response      ┆ prior_treatment ┆ n   │
+│ ---           ┆ ---             ┆ --- │
+│ str           ┆ str             ┆ i64 │
+╞═══════════════╪═════════════════╪═════╡
+│ non_responder ┆ naive           ┆ 4   │
+│ non_responder ┆ treated         ┆ 1   │
+│ responder     ┆ naive           ┆ 3   │
+│ responder     ┆ treated         ┆ 2   │
+└───────────────┴─────────────────┴─────┘
+PROOF P6   ok   container result equals the built-in describe.count: True
+PROOF P7   ok   a rerun gives the same output hash: True
+PROOF P8   ok   inside the container: no network, no secrets, read-only, not root: {'credential_env_names': [], 'docker_socket_present': False, 'input_writable': False, 'mode': 'isolation', 'network_reachable': False, 'root_writable': False, 'uid': 65534}
+PROOF P9   ok   client code that fails is reported as such: FAILED/CLIENT_EXIT_NONZERO
+PROOF P10  ok   a run past its time limit is stopped: FAILED/JOB_TIMED_OUT
+PROOF P11  ok   cancel stops a running container: CANCELED
+PROOF P12  ok   the cancelled container is gone: False
+GAP   G1   FAIL running out of memory is reported as CLIENT_OOM: FAILED/CLIENT_EXIT_NONZERO
+GAP   G2   FAIL vetting accepts the manifest format the backend stores: 422 MALFORMED_MANIFEST: manifest resources are missing or malformed (KeyError('resources'))
+GAP   G3   FAIL the worker can run the job shape the backend builds: FAILED/CLIENT_EXIT_NONZERO
+GAP   G4   FAIL signing works when the key password is configured: FileNotFoundError
+PROOF P13  ok   the worker keeps no job files after its runs: []
+
+proof checks failed: 0; open gaps confirmed: 4
