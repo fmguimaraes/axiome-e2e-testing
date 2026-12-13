@@ -1,0 +1,331 @@
+{
+  "ending": {
+    "exitCode": 1,
+    "verdict": "MISMATCH",
+    "message": "Stopped at image-1.ENT 059.IgG4-RD-vs-HD.adjusted-p: expected 0.0217 (platform), rounding to 0.022 (reference), actual absent from the result"
+  },
+  "steps": [
+    {
+      "step": "0 inputs",
+      "facts": {
+        "files": [
+          {
+            "key": "T1_LONG",
+            "sha256": "bc98a928ef3bce6a44b8bb2a180e16fb24f20bb72710697dd1ef3169e3f64b36",
+            "rows": 462
+          },
+          {
+            "key": "T2",
+            "sha256": "42fede8a595e05f09589910d5ba91f1602d4a5762c4f834de075d472743e3cbc",
+            "rows": 23
+          }
+        ]
+      }
+    },
+    {
+      "step": "1 project",
+      "facts": {
+        "projectId": "39c1a432-2450-4905-84a5-501a24932756",
+        "name": "AXI-2663 MAG4 reproduction 0be50890"
+      }
+    },
+    {
+      "step": "2 protocol",
+      "facts": {
+        "title": "MAG4 — IgG4 anti-microbiota references in IgG4-related disease"
+      }
+    },
+    {
+      "step": "3 questions",
+      "facts": {
+        "sapId": "727ca1bd-e6a5-4301-8cc2-11f2a0427559",
+        "questionIds": {
+          "image-1": "1a7768b0-e634-4085-9f5f-c35c1cb0456f",
+          "image-2": "ccf04349-bdd4-40c0-8852-15c9d2601164",
+          "image-3": "3b34294b-5e48-43cc-a8fd-b059e18b23e6",
+          "image-4": "8127743e-a10f-466e-bc0d-36d97736cd78"
+        }
+      }
+    },
+    {
+      "step": "4 variables",
+      "facts": {
+        "configVersion": "immune_mediated_microbiota@1.0.0+sha256:0306ffdcc2711485f549db9f281cfa119f0e55c4000d471d4ce2b01e714d7044",
+        "fieldIds": {
+          "group": "2a958387-c0c6-4624-83fc-034a5e1426f2",
+          "reference": "326cf433-aec1-458e-8c09-53b6e7fbf929",
+          "pct": "5369a3db-dfae-476c-9a80-75ccfb674d4d",
+          "atteinte_pancreatique": "4632ef81-12b3-4d85-9fa9-15856ea70e4f",
+          "cluster_selon_acr_eular_2019": "8b866343-db67-429a-bf6e-e83385c293f9",
+          "microbiote_igg4_ent_059": "56a86239-73c7-451d-9623-c67db3fc4d3f",
+          "microbiote_igg4_cer_228": "18b70b49-c77f-422f-8cf7-dc61b8465b6e",
+          "microbiote_igg4_mag4_27": "f761dd5b-9d28-4bf8-ab92-65fb3690c2e9",
+          "microbiote_igg4_mag4_22": "9ccddd78-d7b9-48c7-954a-447e042eba1a",
+          "microbiote_igg4_mag4_13": "55b36297-2f13-44a0-b900-f539255a3748",
+          "microbiote_igg4_cer_215_et_234": "d0440a66-2e3b-4dd0-9642-cd1f0a81ecc5",
+          "microbiote_igg4_cer_229": "b5c8ec16-3752-4d41-af0e-0f157a3e43e2",
+          "igg4_g_l": "5eec87ac-c67d-46b5-85e1-189973a1f491",
+          "igg4_rd_ri": "6045f175-281f-4abb-9976-8c0957414cc7",
+          "igg4_hpf": "5c26897e-e5d0-4c1f-b8ac-7da56927dfbe",
+          "eosinophils": "ad10d78e-6908-4ac9-960b-97314bdf1968",
+          "plasmablasts_cd19_cd38_cd27_mm3": "ba03badd-083c-4fbe-8489-082ae177c5da",
+          "tfh_cxcr5_pd1_cd4": "1f74f40c-bddd-4a9a-9210-74cd316bfa1b"
+        }
+      }
+    },
+    {
+      "step": "5 planning",
+      "facts": {
+        "revision": 10
+      }
+    },
+    {
+      "step": "6 finalise",
+      "facts": {
+        "sapVersionId": "d41eaf73-3484-451e-a9e5-48377778df0f"
+      }
+    },
+    {
+      "step": "7 declaration T2",
+      "facts": {
+        "datasetId": "6b91f9dc-30a2-4ab6-9b96-bfbf22373587",
+        "revision": 2,
+        "aliases": [
+          {
+            "term": "project.39c1a432-2450-4905-84a5-501a24932756.igg4_coating_ent_059",
+            "column": "microbiote_igg4_ent_059"
+          },
+          {
+            "term": "project.39c1a432-2450-4905-84a5-501a24932756.igg4_coating_cer_228",
+            "column": "microbiote_igg4_cer_228"
+          },
+          {
+            "term": "project.39c1a432-2450-4905-84a5-501a24932756.igg4_coating_mag4_27",
+            "column": "microbiote_igg4_mag4_27"
+          },
+          {
+            "term": "project.39c1a432-2450-4905-84a5-501a24932756.igg4_coating_mag4_22",
+            "column": "microbiote_igg4_mag4_22"
+          },
+          {
+            "term": "project.39c1a432-2450-4905-84a5-501a24932756.igg4_coating_mag4_13",
+            "column": "microbiote_igg4_mag4_13"
+          },
+          {
+            "term": "project.39c1a432-2450-4905-84a5-501a24932756.igg4_coating_cer_215_et_234",
+            "column": "microbiote_igg4_cer_215_et_234"
+          },
+          {
+            "term": "project.39c1a432-2450-4905-84a5-501a24932756.igg4_coating_cer_229",
+            "column": "microbiote_igg4_cer_229"
+          },
+          {
+            "term": "project.39c1a432-2450-4905-84a5-501a24932756.cell_count_eosinophils",
+            "column": "eosinophils"
+          },
+          {
+            "term": "project.39c1a432-2450-4905-84a5-501a24932756.cell_count_plasmablasts",
+            "column": "plasmablasts_cd19_cd38_cd27_mm3"
+          }
+        ]
+      }
+    },
+    {
+      "step": "7 data",
+      "facts": {
+        "datasetIds": {
+          "T1_LONG": "8b568747-e373-49fc-a4ca-2feccd9493b4",
+          "T2": "6b91f9dc-30a2-4ab6-9b96-bfbf22373587"
+        }
+      }
+    },
+    {
+      "step": "8 run",
+      "facts": {
+        "runIds": {
+          "image-1": "GR-182bec16",
+          "image-2": "GR-34f39bdc",
+          "image-3": "GR-71c73373",
+          "image-4": "GR-b25f6d30"
+        },
+        "verdicts": [
+          {
+            "questionId": "1a7768b0-e634-4085-9f5f-c35c1cb0456f",
+            "role": "primary",
+            "position": 1,
+            "alpha": 0.05,
+            "state": "finished",
+            "viewAnalysisId": "53f76139-6094-4731-b5ff-1b11bb619874",
+            "governedRunId": "GR-182bec16",
+            "mainPValue": 0.0004261194117090955,
+            "effectSign": null,
+            "rejected": true,
+            "verdict": "met",
+            "descriptiveOnly": false
+          },
+          {
+            "questionId": "ccf04349-bdd4-40c0-8852-15c9d2601164",
+            "role": "secondary",
+            "position": 2,
+            "alpha": 0.05,
+            "state": "finished",
+            "viewAnalysisId": "2d0d9c19-17c6-418a-b717-8a8b9354fa2a",
+            "governedRunId": "GR-34f39bdc",
+            "mainPValue": 0.18150483448969706,
+            "effectSign": null,
+            "rejected": false,
+            "verdict": "not_met",
+            "descriptiveOnly": false
+          },
+          {
+            "questionId": "3b34294b-5e48-43cc-a8fd-b059e18b23e6",
+            "role": "secondary",
+            "position": 3,
+            "alpha": 0.05,
+            "state": "finished",
+            "viewAnalysisId": "2e3627c2-88ec-499b-bce7-3f53d94630e9",
+            "governedRunId": "GR-71c73373",
+            "mainPValue": 0.37051184565070394,
+            "effectSign": "positive",
+            "rejected": false,
+            "verdict": "not_tested",
+            "descriptiveOnly": true
+          },
+          {
+            "questionId": "8127743e-a10f-466e-bc0d-36d97736cd78",
+            "role": "exploratory",
+            "position": 4,
+            "alpha": 0.05,
+            "state": "finished",
+            "viewAnalysisId": "0ee606a7-58fb-4984-8a80-474b046f2976",
+            "governedRunId": "GR-b25f6d30",
+            "mainPValue": null,
+            "effectSign": null,
+            "rejected": null,
+            "verdict": "not_tested",
+            "descriptiveOnly": true,
+            "withheldReason": "stratified_main_result"
+          }
+        ]
+      }
+    },
+    {
+      "step": "9 results image-1",
+      "facts": {
+        "verdictStates": [
+          "unbound"
+        ],
+        "results": [
+          {
+            "ruleRunId": "687e1526-0f68-4277-804b-d095373f2c90",
+            "operationId": "stats.kruskal_wallis",
+            "hasChart": true,
+            "method": "Kruskal-Wallis test",
+            "dataHash": "sha256:2da87eb48b126c770128ddd4db0929534bb915644abf18cdbcccfc3abe90f8d3",
+            "ruleVersion": "STAT-KRUSKAL-WALLIS v3"
+          },
+          {
+            "ruleRunId": "e5119ef8-2ecd-4c4b-8fd2-8b8050119b59",
+            "operationId": "stats.dunn_posthoc",
+            "hasChart": true,
+            "method": "Dunn's post-hoc test",
+            "dataHash": "sha256:2da87eb48b126c770128ddd4db0929534bb915644abf18cdbcccfc3abe90f8d3",
+            "ruleVersion": "STAT-DUNN-POSTHOC v2"
+          }
+        ]
+      }
+    },
+    {
+      "step": "9 results image-2",
+      "facts": {
+        "verdictStates": [
+          "unbound"
+        ],
+        "results": [
+          {
+            "ruleRunId": "8f7e869d-63ad-4935-80aa-c12ad16b8cf2",
+            "operationId": "stats.kruskal_wallis",
+            "hasChart": true,
+            "method": "Kruskal-Wallis test",
+            "dataHash": "sha256:1ced7aab84387f8f63ed31ae91ceab7354b857f49b8bd224dba2caab961bfe19",
+            "ruleVersion": "STAT-KRUSKAL-WALLIS v3"
+          },
+          {
+            "ruleRunId": "fe1f86da-8db7-4651-bc39-cedebc6e60f8",
+            "operationId": "stats.dunn_posthoc",
+            "hasChart": true,
+            "method": "Dunn's post-hoc test",
+            "dataHash": "sha256:1ced7aab84387f8f63ed31ae91ceab7354b857f49b8bd224dba2caab961bfe19",
+            "ruleVersion": "STAT-DUNN-POSTHOC v2"
+          }
+        ]
+      }
+    },
+    {
+      "step": "9 results image-3",
+      "facts": {
+        "verdictStates": [
+          "unbound"
+        ],
+        "results": [
+          {
+            "ruleRunId": "ad5efa9b-bed9-44e9-9f42-0e6da3c658dc",
+            "operationId": "stats.mann_whitney_u",
+            "hasChart": true,
+            "method": "Mann-Whitney U test",
+            "dataHash": "sha256:1ced7aab84387f8f63ed31ae91ceab7354b857f49b8bd224dba2caab961bfe19",
+            "ruleVersion": "STAT-MANN-WHITNEY-U v3"
+          }
+        ]
+      }
+    },
+    {
+      "step": "9 results image-4",
+      "facts": {
+        "verdictStates": [
+          "unbound"
+        ],
+        "results": [
+          {
+            "ruleRunId": "e10a4f74-8c39-403b-af18-83be7af5e0fd",
+            "operationId": "stats.correlation_matrix",
+            "hasChart": true,
+            "method": "Correlation matrix",
+            "dataHash": "sha256:1ced7aab84387f8f63ed31ae91ceab7354b857f49b8bd224dba2caab961bfe19",
+            "ruleVersion": "STAT-CORRELATION-MATRIX v2"
+          }
+        ]
+      }
+    }
+  ],
+  "comparison": {
+    "verdict": "mismatch",
+    "results": [
+      {
+        "id": "image-1.operation",
+        "expected": "stats.dunn_posthoc",
+        "actual": "stats.dunn_posthoc",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.figure",
+        "expected": "true",
+        "actual": "true",
+        "outcome": "match"
+      },
+      {
+        "id": "image-1.ENT 059.IgG4-RD-vs-HD.adjusted-p",
+        "expected": "0.0217 (platform), rounding to 0.022 (reference)",
+        "actual": "absent from the result",
+        "outcome": "mismatch"
+      }
+    ],
+    "firstMismatch": {
+      "id": "image-1.ENT 059.IgG4-RD-vs-HD.adjusted-p",
+      "expected": "0.0217 (platform), rounding to 0.022 (reference)",
+      "actual": "absent from the result",
+      "outcome": "mismatch"
+    },
+    "knownResiduals": []
+  }
+}
