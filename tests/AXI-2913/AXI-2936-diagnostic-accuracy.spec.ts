@@ -1,8 +1,16 @@
 import { test, expect } from '@playwright/test';
-import { adminApi, type Api } from '../AXI-1400/harness/api';
+import { apiUrl } from '../../config/env';
+import { adminApi, asList, type Api } from '../AXI-1400/harness/api';
 import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
 import { anchorDataset, type AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
 import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
+import {
+  ReviewWorld,
+  inReviewRule,
+  deleteFixtureRules,
+  send as fixtureSend,
+  type RuleResponse,
+} from '../AXI-1762/AXI-1765-rule-review-fixtures';
 import {
   OPENING_TEMPLATES_PATH,
   compileTemplate,
@@ -31,16 +39,16 @@ import {
  * scope for THIS spec, which exercises the opening-template compile/run surface only.
  *
  * EC28 (the "literature choice" — several published Feature rules for one marker
- * are all offered, none pre-picked) has NO running UI/endpoint yet either (manual-e2e
- * §A15, A15-4/A15-6, both marked `automation: manual` for this reason); the filter
- * function itself is unit-tested
- * (`rules/offering/diagnostic-accuracy-literature-rules.spec.ts`,
- * `UT-GUIDED-33103-001..007`). This spec cannot automate a surface that does not
- * exist, so no test below drives it — see Scenario A15-4/A15-6 in the manual-e2e doc
- * for why they stay `manual`.
+ * are all offered, none pre-picked) now HAS a running endpoint and UI (bounce 2):
+ * `GET /workspaces/:workspaceId/cutoff-choices/literature-rules` (organization-service
+ * `LiteratureCutoffListingService`) lists every published Feature rule with a cutoff
+ * for a B8 run's marker, and the front end's existing cutoff-capture panel
+ * (`CutoffStep.tsx`, "From a published rule") renders it. Tests `.6` and `.7` below
+ * drive that endpoint directly (API-harness level, same as every other test in this
+ * file — no browser `page` object anywhere in this spec).
  *
  * Scenario doc: `axiome-docs/manual-e2e/AXI-2913-Rule-Catalogue-Completion.md` §A15.
- * Covers A15-1, A15-2, A15-3, A15-5 (all `automation: playwright`).
+ * Covers A15-1, A15-2, A15-3, A15-4, A15-5, A15-6 (all `automation: playwright`).
  *
  * Fixture: reuses `tests/AXI-2308/fixtures/opening-templates-paul-header.csv` (the
  * same 24-row synthetic Paul-style header already anchored by AXI-2339). `sexe`
@@ -207,5 +215,132 @@ test.describe.serial('AXI-2936 B8 diagnostic accuracy — cutoff proposal + pair
     expect(res.status, JSON.stringify(res.body)).toBeLessThan(300);
     expect(res.body.ok).toBe(false);
     expect(res.body).not.toHaveProperty('plan');
+  });
+});
+
+/**
+ * A15-4 / A15-6 (FR84's literature half, EC28, AC2) — bounce 2. Self-contained
+ * (its own org/workspace/project/dataset), like AXI-2010's binding spec, because
+ * it needs a rule-review `world` to publish Feature rules and bind them to the
+ * project before the listing/capture endpoints have anything to offer.
+ */
+const LITERATURE_MARKER = 'igg4_g_l';
+const LITERATURE_UNIT = 'mg/dL';
+
+test.describe.serial('AXI-2936 B8 literature cutoff listing + capture (A15-4, A15-6, EC28, AC2) @SI-045 @SI-046 @SI-067', () => {
+  let world: ReviewWorld;
+  let api: Api;
+  let t: Tenant;
+  let datasetId: string;
+  let dataset: AnchoredDataset;
+  let ruleRunId: string;
+  let ruleMgDl135: RuleResponse;
+  let ruleMgDl140: RuleResponse;
+  let ruleGPerL: RuleResponse;
+
+  const literatureRulesPath = (runId: string) =>
+    `/api/v1/workspaces/${t.workspaceId}/cutoff-choices/literature-rules?ruleRunId=${runId}&marker=${LITERATURE_MARKER}`;
+
+  async function publishedCutoffRule(label: string, value: number, unit: string): Promise<RuleResponse> {
+    const submitted = await inReviewRule(world.admin, { scope: 'system' }, {
+      code: `AXI-2936-${label}-${Date.now()}`.toUpperCase().slice(0, 60),
+      title: `AXI-2936 literature cutoff fixture ${label}`,
+      tags: [],
+      featureDeclaration: {
+        outputScope: 'row',
+        outputName: 'igg4_level',
+        bindingTarget: { entity: 'IgG4', measure: 'concentration', unit, context: { assay: 'nephelometry' } },
+        output: {
+          shape: 'categorical',
+          groups: [
+            { level: 'elevated', min: value, minInclusive: true },
+            { level: 'normal', max: value, maxInclusive: false },
+          ],
+        },
+      },
+    });
+    const before = (await fixtureSend(world.admin, 'get', `/api/v1/rules/${submitted.id}`)) as RuleResponse;
+    const res = await world.admin.post(apiUrl(`/api/v1/rules/${submitted.id}/approve`), {
+      data: { note: 'AXI-2936 e2e fixture', expectedContentHash: before.review?.contentHash },
+    });
+    expect(res.status(), await res.text()).toBe(201);
+    return (await fixtureSend(world.admin, 'get', `/api/v1/rules/${submitted.id}`)) as RuleResponse;
+  }
+
+  async function bindToProject(rule: RuleResponse): Promise<void> {
+    const res = await api.post(
+      `/api/v1/workspaces/${t.workspaceId}/projects/${t.projectId}/feature-rule-bindings`,
+      { ruleId: rule.id, variable: LITERATURE_MARKER, rationale: `AXI-2936 e2e: ${rule.code} binds ${LITERATURE_MARKER}` },
+      t.headers,
+    );
+    expect(res.status, JSON.stringify(res.body)).toBe(201);
+  }
+
+  test.beforeAll(async () => {
+    test.setTimeout(300_000);
+    world = await ReviewWorld.create();
+    await world.grant(world.adminUserId, await world.role('AXI-2936 publisher', ['rule:read', 'rule:publish']));
+    api = await adminApi();
+    t = await ensureTenant(api);
+    datasetId = await ingestCsvFixture(api, t, FIXTURE);
+    const anchored = await anchorDataset(api, t.workspaceId, t.projectId, { datasetId });
+    if (!anchored) throw new Error('fixture dataset could not be anchored');
+    dataset = anchored;
+    await approveCarriersFor(['stats.cutoff_roc_youden']);
+
+    ruleMgDl135 = await publishedCutoffRule('mg-dl-135', 135, LITERATURE_UNIT);
+    ruleMgDl140 = await publishedCutoffRule('mg-dl-140', 140, LITERATURE_UNIT);
+    ruleGPerL = await publishedCutoffRule('g-per-l', 1.4, 'g/L');
+    await bindToProject(ruleMgDl135);
+    await bindToProject(ruleMgDl140);
+    await bindToProject(ruleGPerL);
+
+    // A B8 run on the marker gives the listing endpoint a real ruleRunId to resolve
+    // the project/dataset from server-side (never taken from the client).
+    const compiled = await compileTemplate(api, t, dataset, 'B8', {
+      datasetId, marker: LITERATURE_MARKER, groupingColumn: GROUPING, positiveGroup: ['F'],
+    });
+    expect(compiled.status, JSON.stringify(compiled.body)).toBeLessThan(300);
+    const runId = await submitGoverned(api, t, compiled.body.plan, datasetId);
+    await drainGoverned(api, t, runId);
+    const analyses = await api.get(`/api/v1/view-analyses?projectId=${t.projectId}`, t.headers);
+    const analysis = asList(analyses.body).find((a: any) => a.datasetId === datasetId && a.origin === 'auto_default');
+    if (!analysis) throw new Error('auto_default view analysis for the B8 run did not appear');
+    const snapshots = await api.get(`/api/v1/view-analyses/${analysis.id}/snapshots?page=1&limit=20`, t.headers);
+    const withRun = asList(snapshots.body?.data ?? snapshots.body).filter((s: any) => s.ruleRunId);
+    const latest = withRun[withRun.length - 1];
+    if (!latest) throw new Error('no snapshot with a ruleRunId after the B8 cutoff run');
+    ruleRunId = latest.ruleRunId;
+  });
+
+  test.afterAll(async () => {
+    if (world) await deleteFixtureRules(world.admin);
+    await api?.ctx.dispose();
+    await world?.dispose();
+  });
+
+  test('AXI-2936.6 (A15-4, EC28, AC2) — every published same-unit rule for the marker is offered, none preselected', async () => {
+    const res = await api.get(literatureRulesPath(ruleRunId), t.headers);
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    const listed = (res.body.entries as any[]).filter((e) => e.status === 'listed');
+    const ids = listed.map((e) => e.ruleId);
+    expect(ids).toEqual(expect.arrayContaining([ruleMgDl135.id, ruleMgDl140.id]));
+    for (const entry of listed) {
+      expect(entry).toHaveProperty('code');
+      expect(entry).toHaveProperty('version');
+      expect(entry).toHaveProperty('boundarySide');
+    }
+    // "None preselected" is a UI contract (CutoffStep.tsx sets no default radio); the
+    // listing response itself carries no "chosen" field for the caller to default from.
+    expect(res.body.entries.every((e: any) => !('chosen' in e))).toBe(true);
+  });
+
+  test('AXI-2936.7 (A15-6) — a rule in a different unit is listed but refused, by name, not applied', async () => {
+    const res = await api.get(literatureRulesPath(ruleRunId), t.headers);
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    const mismatch = (res.body.entries as any[]).find((e: any) => e.ruleId === ruleGPerL.id);
+    expect(mismatch, JSON.stringify(res.body.entries)).toBeTruthy();
+    expect(mismatch.status).toBe('unit_mismatch');
+    expect(mismatch.reason).toBeTruthy();
   });
 });
