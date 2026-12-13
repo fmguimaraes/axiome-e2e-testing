@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { adminApi, asList, type Api } from '../AXI-1435/harness/api';
 import {
-  ensureTenant, ingestFixture, assignProfileAndVerify, ensureAnalysis,
+  ensureTenant, ingestFixture, assignProfileAndVerify, ensureAnalysis, pollTerminal,
   type Tenant, type Analysis,
 } from '../AXI-1435/harness/seed';
 import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
@@ -9,6 +9,8 @@ import { join } from 'node:path';
 
 /**
  * AXI-2139 (epic AXI-2120 Clinical Model Fits — FR9, FR10, AC4, AC13, EC5, EC11; ruling O5).
+ * Software items: @SI-017 (operation registry, rule-runs), @SI-021 (mixed_model_execution
+ * pipeline), @SI-023 (statsmodels_mixed_lm adapter).
  *
  * REST-only, like AXI-2142's spec: `stats.multiple_imputation` has no UI of its own yet. The
  * surface this story adds is the governed rule-run API:
@@ -71,7 +73,13 @@ async function ingestAnalysis(fixture: string, name: string): Promise<{ datasetI
   return { datasetId, analysis };
 }
 
-/** Runs the operation to a materialised result and returns its per-term output rows. */
+/**
+ * Runs the operation to a materialised result and returns its per-term output rows.
+ * Mirrors AXI-2142's own `resultRow` exactly: poll for a TERMINAL status (never GET
+ * the table immediately — the job is still QUEUED/RUNNING at that point), accept
+ * either SUCCEEDED or DEDUPED, and on a DEDUPE follow `dedupedFromRunId` to the
+ * canonical run that actually carries the result table.
+ */
 async function resultRows(
   datasetId: string,
   analysis: Analysis,
@@ -83,9 +91,10 @@ async function resultRows(
     tenant.headers,
   );
   expect(submit.status, `submit -> ${submit.status}: ${JSON.stringify(submit.body)}`).toBeLessThan(300);
-  const run = await api.get(`/api/v1/rule-runs/${submit.body.ruleRunId}`, tenant.headers);
-  expect(run.status).toBe(200);
-  const resultRunId = submit.body.ruleRunId;
+  const run = await pollTerminal(api, tenant, submit.body.ruleRunId);
+  expect(['SUCCEEDED', 'DEDUPED'], `run ${run.id}: ${run.statusMessage ?? run.errorMessage ?? ''}`)
+    .toContain(run.status);
+  const resultRunId = run.status === 'DEDUPED' ? (submit.body.dedupedFromRunId ?? run.dedupedFromRunId) : run.id;
   const table = await api.get(`/api/v1/rule-runs/${resultRunId}/table`, tenant.headers);
   expect(table.status).toBe(200);
   const rows = asList(table.body?.rows ?? []);
@@ -93,7 +102,7 @@ async function resultRows(
   return rows;
 }
 
-test.describe('AXI-2139 — stats.multiple_imputation through the governed rule-run API', () => {
+test.describe('AXI-2139 — stats.multiple_imputation through the governed rule-run API @SI-017 @SI-021 @SI-023', () => {
   test('AC13/EC11 — a run with no seed is refused at execute, before any run exists', async () => {
     const { datasetId, analysis } = await ingestAnalysis(
       'axi2139-imputation-complete.csv',
@@ -150,17 +159,27 @@ test.describe('AXI-2139 — stats.multiple_imputation through the governed rule-
       'axi2139-imputation-complete.csv',
       'AXI-2139 threshold stamp',
     );
+    // Deliberately DIFFERENT operationParams from scenario 2 (above) even though this
+    // reuses the same fixture — a different `imputationCount` and `seed` keep this
+    // submission's fingerprint distinct, so a DEDUPE onto scenario 2's run can never
+    // mask what THIS scenario claims to test (the reviewer's round-2 finding).
     const rows = await resultRows(datasetId, analysis, {
       outcomeType: 'continuous',
-      seed: SEED,
-      imputationCount: IMPUTATION_COUNT,
+      seed: SEED + 1,
+      imputationCount: IMPUTATION_COUNT + 2,
     });
     for (const row of rows) {
       // Review bounce #1 finding B2: these two companion keys were silently stripped
       // before dispatch on every real run. This is the regression check for that fix.
+      // No workspace AnalysisPolicy entry was ever authored in this tenant, so the
+      // ONLY correct stamped shape is the registry default, with a NULL policy
+      // version (`AnalysisPolicyService.resolveForOperation`'s `policy?.version ??
+      // null` path) — asserted explicitly, never coerced through `?? null` first
+      // (that would pass whether the key existed or not).
       expect(Number(row.thresholdUsed)).toBe(0.03);
       expect(row.thresholdOrigin).toBe('registry_default');
-      expect(row.thresholdPolicyVersion ?? null).not.toBeUndefined();
+      expect(Object.prototype.hasOwnProperty.call(row, 'thresholdPolicyVersion')).toBe(true);
+      expect(row.thresholdPolicyVersion).toBeNull();
     }
   });
 });
