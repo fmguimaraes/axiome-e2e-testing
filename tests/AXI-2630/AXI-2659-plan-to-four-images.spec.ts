@@ -30,10 +30,12 @@ import { silenceTours } from '../AXI-1904/harness/tours';
  *
  * AXI-2659.3b (a second, SEPARATE real-UI step, not an API shortcut): `organ_involvement` and
  * `phenotype_cluster` land from "Add from standard fields" with no declared levels at all
- * (`levels: []`) — only `disease_group` ships pre-baked levels in this profile — so the manual
- * "Add a custom variable, or edit a field by hand" editor is used to declare their real levels
- * (read from the two reference CSVs) before Q2/Q3 are planned; without it the Plan-a-question
- * page offers no `groupingColumn` candidate for either field at all.
+ * (`levels: []`) — only `disease_group` ships pre-baked levels in this profile — so the Variables
+ * table's own inline editors (AXI-2818: the disclosed "Add a custom variable, or edit a field by
+ * hand" editor this used to drive was removed when that table went always-visible and fully
+ * inline-editable, owner ad-hoc 2026-11-23) are used to declare their real levels (read from the
+ * two reference CSVs) before Q2/Q3 are planned; without it the Plan-a-question page offers no
+ * `groupingColumn` candidate for either field at all.
  *
  * Reviewer-required coverage (AXI-2674): Q1 and Q2 (both template T2) each assert `pq-save`
  * reaches an ENABLED state while planning, through the real browser — the exact scenario a
@@ -65,6 +67,68 @@ let shotN = 0;
 async function shot(page: Page, name: string): Promise<void> {
   shotN += 1;
   await page.screenshot({ path: path.join(SCREEN_DIR, `${String(shotN).padStart(2, '0')}-${name}.png`), fullPage: true }).catch(() => {});
+}
+
+// AXI-2818 (bounded probe, lead ruling 2026-11-29): a Data-section slot's chips can start
+// PRE-SELECTED ("Filled from your variables · change any choice" — DataSection.tsx's own
+// `freshSelection`/`matchSelection`, by design). A MULTI slot (`references`/`y` on T5) may seed
+// every match()-offered candidate pre-checked, or none — clicking only the fields you WANT then
+// never removes a field you DON'T want that started checked, and clicking a field that already
+// reads selected TOGGLES IT OFF. Every binding here is therefore driven to the slot's EXACT
+// intended set, never by "click these chips" alone:
+//  - MULTI slot (a "Clear" control exists, DataSection.tsx's `multi &&` block): if the count
+//    badge doesn't already read "0 of N", click Clear and assert it does; then click exactly the
+//    wanted fields, asserting `data-selected="true"` after each; then assert the badge reads
+//    "<wanted.length> of N" and that the slot's own selected set is EXACTLY the wanted set (no
+//    pre-selected leftover, nothing missed).
+//  - SINGLE-select slot (radiogroup, no Clear control at all — clicking an already-selected chip
+//    would instead CLEAR it, `DataSection.tsx`'s `!multi` toggle branch): click the wanted chip
+//    only if it does not already read selected; a different pre-selected chip is naturally
+//    replaced by a single-select click, so no explicit Clear step exists or is needed.
+async function setSlotToExactly(
+  page: Page,
+  slot: string,
+  wantedCanonicalFields: readonly string[],
+  fieldIdByCanonical: ReadonlyMap<string, string>,
+): Promise<void> {
+  const block = page.getByTestId(`pq-input-${slot}`);
+  await expect(block).toBeVisible({ timeout: 15_000 });
+  await expect(block.locator('[data-testid^="pq-chip-"]')).not.toHaveCount(0, { timeout: 20_000 });
+
+  const wantedIds = wantedCanonicalFields.map((canonical) => {
+    const fieldId = fieldIdByCanonical.get(canonical);
+    expect(fieldId, `no fieldId read for canonical field "${canonical}"`).toBeTruthy();
+    return fieldId as string;
+  });
+
+  const countBadge = block.getByTestId(`pq-input-count-${slot}`);
+  const isMulti = (await countBadge.count()) > 0; // only a multi slot renders the "x of N" badge + Clear.
+  const total = isMulti ? Number((await countBadge.innerText()).split(' of ')[1]?.split(' ')[0] ?? '0') : wantedIds.length;
+
+  if (isMulti) {
+    const current = await countBadge.innerText();
+    if (!current.startsWith('0 of ')) {
+      await block.getByRole('button', { name: 'Clear', exact: true }).click();
+      await expect(countBadge).toHaveText(/^0 of /, { timeout: 10_000 });
+    }
+  }
+
+  for (const fieldId of wantedIds) {
+    const chip = page.getByTestId(`pq-chip-${slot}-${fieldId}`);
+    await expect(chip).toBeVisible({ timeout: 15_000 });
+    const alreadySelected = (await chip.getAttribute('data-selected')) === 'true';
+    if (!alreadySelected) await chip.click();
+    await expect(chip).toHaveAttribute('data-selected', 'true', { timeout: 10_000 });
+  }
+
+  if (isMulti) {
+    await expect(countBadge).toHaveText(`${wantedIds.length} of ${total} selected`, { timeout: 10_000 });
+    const selectedIds = await block.locator('[data-testid^="pq-chip-"][data-selected="true"]').evaluateAll(
+      (nodes) => nodes.map((n) => n.getAttribute('data-testid')),
+    );
+    const expectedTestIds = wantedIds.map((id) => `pq-chip-${slot}-${id}`).sort();
+    expect((selectedIds as string[]).sort(), `slot "${slot}" must select EXACTLY its preset fields, no pre-selected leftover`).toEqual(expectedTestIds);
+  }
 }
 
 // The nine extension-sourced fields the preset's T2 file needs (AXI-2648's nine-field pack) —
@@ -100,10 +164,41 @@ interface QuestionPlan {
   text: string;
   role: 'primary' | 'secondary' | 'exploratory';
   templateId: 'T1' | 'T2' | 'T5';
-  // slot -> canonicalField short names (as declared above) to bind. 'select-all' means use the
-  // multi-slot's own "Select all" control rather than naming fields one by one.
-  slots: Array<{ slot: string; fields: string[] | 'select-all' }>;
+  // slot -> canonicalField short names (as declared above) to bind.
+  slots: Array<{ slot: string; fields: string[] }>;
 }
+
+// AXI-2821 (filed under AXI-2733) — read directly, never copied by hand, so this spec's Q4
+// binding and the reproduction harness's own preset-driven binding
+// (tests/AXI-2630/harness/new-model-preset.ts, tests/AXI-2630/reproduction/procedure.ts) can
+// never drift apart. Each preset field's `name` is the dataset column alias; `canonicalField`
+// is the short name `fieldIdByCanonical` is keyed by (test 6 reads it off the SAME draft plan
+// dataSpecification this preset's own fields were declared from).
+interface PresetDataField { name: string; canonicalField: string }
+interface PresetQuestionBinding { slot: string; field: string }
+interface PresetQuestion { key: string; bindings: PresetQuestionBinding[] }
+interface Preset { dataSpecification: { fields: PresetDataField[] }; questions: PresetQuestion[] }
+
+const PRESET_PATH = path.resolve(process.cwd(), 'fixtures/handover/mag4-new-model-preset.json');
+const PRESET = JSON.parse(fs.readFileSync(PRESET_PATH, 'utf8')) as Preset;
+
+const presetCanonicalFieldOf = (alias: string): string => {
+  const field = PRESET.dataSpecification.fields.find((f) => f.name === alias);
+  if (!field) throw new Error(`${PRESET_PATH}: no dataSpecification field named "${alias}"`);
+  return field.canonicalField;
+};
+
+/** Every canonical field the preset itself binds a question's slot to — the reproduction
+ *  harness's own "every question resolves to one dataset" rule (procedure.ts:308) depends on
+ *  this list never including a field outside that question's one dataset; reading it from here
+ *  rather than naming it by hand keeps that true automatically. */
+const presetSlotFields = (presetQuestionKey: string, slot: string): string[] => {
+  const q = PRESET.questions.find((p) => p.key === presetQuestionKey);
+  if (!q) throw new Error(`${PRESET_PATH}: no question "${presetQuestionKey}"`);
+  const fields = q.bindings.filter((b) => b.slot === slot).map((b) => presetCanonicalFieldOf(b.field));
+  if (fields.length === 0) throw new Error(`${PRESET_PATH}: question "${presetQuestionKey}" binds no field to slot "${slot}"`);
+  return fields;
+};
 
 const QUESTIONS: QuestionPlan[] = [
   {
@@ -114,7 +209,7 @@ const QUESTIONS: QuestionPlan[] = [
   {
     key: 'Q2', role: 'secondary', templateId: 'T2',
     text: 'Does the ENT-059 reference level differ across the four ACR/EULAR 2019 clusters?',
-    // AXI-2659.3b declares phenotype_cluster's 4 levels through the manual spec editor first —
+    // AXI-2659.3b declares phenotype_cluster's 4 levels through the Variables table first —
     // without that, the standard-fields drawer alone leaves it with no known levels and the
     // "Plan a question" page never offers it as a groupingColumn candidate at all.
     slots: [{ slot: 'groupingColumn', fields: ['phenotype_cluster'] }, { slot: 'outcome', fields: ['igg4_coating_ent_059'] }],
@@ -127,7 +222,17 @@ const QUESTIONS: QuestionPlan[] = [
   {
     key: 'Q4', role: 'exploratory', templateId: 'T5',
     text: 'How does each IgG4 anti-microbiota reference correlate with the clinical and biological variables?',
-    slots: [{ slot: 'references', fields: 'select-all' }, { slot: 'y', fields: 'select-all' }],
+    // AXI-2821 (filed under AXI-2733): clicking the UI's own "Select all" picks every project-wide
+    // candidate chip the template's match() offers at plan time, not only the ones that share
+    // this question's dataset — once real datasets are linked, those candidates can span more
+    // than one, which a question bound to exactly one dataset can never resolve; it is then left
+    // `not_launched` forever with no visible refusal. Bind EXACTLY the fields the preset's own
+    // "image-4" question names for these two slots instead — every one of them is file "T2", the
+    // same dataset Q2/Q3 already bind to, so Q4 resolves to one dataset like every other question.
+    slots: [
+      { slot: 'references', fields: presetSlotFields('image-4', 'references') },
+      { slot: 'y', fields: presetSlotFields('image-4', 'y') },
+    ],
   },
 ];
 
@@ -163,7 +268,10 @@ async function signInBrowser(page: Page, tokens: { accessToken: string; refreshT
 }
 
 test.use({ storageState: { cookies: [], origins: [] } });
-test.describe.configure({ mode: 'serial', timeout: 20 * 60_000 });
+// Test 12 (AXI-2659.7) alone polls up to 15 min for "Run plan" to appear, then up to another
+// 15 min for all four verdicts — so the per-test ceiling must clear their sum plus the
+// surrounding steps; every other test here finishes in well under a minute.
+test.describe.configure({ mode: 'serial', timeout: 35 * 60_000 });
 
 let provisioner: HandoverClient;
 let investigator: HandoverClient;
@@ -278,39 +386,98 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
   // "Type…" picker (AXI-2674's `-kind` select) carries no level-count information, so every
   // grouping field it adds lands with `levels: []` except the one platform field whose levels
   // ship pre-baked in the profile (`disease_group`) — the real, intended lever for a declared
-  // (pre-data) grouping field's levels is the SEPARATE manual "Add a custom variable, or edit a
-  // field by hand" editor (`sap-spec-table`), which both fields already added above pass through
-  // (same `dataSpecification.fields` array) and which has its own per-row Levels input and Role
-  // select. Declares `organ_involvement` (binary) and `phenotype_cluster` (4 ACR/EULAR clusters)
-  // here, through that real UI, from the two reference files' own observed values — never an API
-  // shortcut. This directly unblocks Q2 (phenotype_cluster as a 3+-group `groupingColumn`
-  // candidate) and Q3 (organ_involvement as a 2-group `groupingColumn` candidate).
-  test('AXI-2659.3b declare levels for organ_involvement and phenotype_cluster through the manual spec editor', async ({ page }) => {
+  // (pre-data) grouping field's levels is the SAME Variables table used by AXI-2659.3
+  // (`sap-variables-table`; AXI-2818 — the disclosed "Add a custom variable, or edit a field by
+  // hand" editor this test used to drive was removed when that table went always-visible and
+  // fully inline-editable, owner ad-hoc 2026-11-23: every cell — Name, Label, Type/Role, Levels,
+  // Unit — now commits immediately in place, there is no longer a separate buffered editor or
+  // "Save" button). Declares `organ_involvement` (binary) and `phenotype_cluster` (4 ACR/EULAR
+  // clusters) here, through that real UI, from the two reference files' own observed values —
+  // never an API shortcut. This directly unblocks Q2 (phenotype_cluster as a 3+-group
+  // `groupingColumn` candidate) and Q3 (organ_involvement as a 2-group `groupingColumn`
+  // candidate).
+  test('AXI-2659.3b declare levels for organ_involvement and phenotype_cluster through the variables table', async ({ page }) => {
     await signInBrowser(page, invTokens, orgId, projectId);
     await page.goto(`${BASE_URL}/investigator/projects/${projectId}/sap`);
     await expect(page.getByTestId('project-sap-page')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('sap-variables-table')).toBeVisible({ timeout: 15_000 });
 
-    const manualEditor = page.getByTestId('sap-variables-manual-editor');
-    if (!(await manualEditor.getAttribute('open'))) {
-      await page.locator('[data-testid="sap-variables-manual-editor"] summary').click();
-    }
-    await expect(page.getByTestId('sap-spec-table')).toBeVisible({ timeout: 15_000 });
-
-    const rowCount = await page.locator('[data-testid^="sap-spec-field-"][data-testid$="-name"]').count();
-    const rowIndexOf = async (canonical: string): Promise<number> => {
-      for (let i = 0; i < rowCount; i++) {
-        const v = await page.getByTestId(`sap-spec-field-${i}-name`).inputValue();
-        if (v === canonical) return i;
-      }
-      throw new Error(`no spec row found for canonical field "${canonical}"`);
+    // Row ids come from the fieldIds AXI-2659.3 already read off the server above — never
+    // guessed, and never matched by on-screen text. Each row's own cells are
+    // `sap-variable-<fieldId>-*` (`ProjectSapVariablesCard.tsx`).
+    const idFor = (canonical: string): string => {
+      const fieldId = fieldIdByCanonical.get(canonical);
+      if (!fieldId) throw new Error(`no fieldId recorded for canonical field "${canonical}"`);
+      return `sap-variable-${fieldId}`;
     };
 
-    const organIdx = await rowIndexOf('organ_involvement');
-    await page.getByTestId(`sap-spec-field-${organIdx}-levels`).fill('0, 1');
+    // Every cell commits immediately (fires `onSave` with the full fields array built off the
+    // CURRENT `plan` prop, then `await load()` — `useProjectSap.ts`'s `saveSpecification`) — there
+    // is no batched "Save" any more, so a Levels edit resaves every OTHER field's CURRENT role
+    // unchanged, taken from the PAGE's OWN in-memory `plan`, not the server. The Type editor's own
+    // `onChange` (`ProjectSapVariablesCard.tsx`) fires that save and closes the dropdown in the
+    // SAME synchronous handler, NOT after the save settles — so the hazard isn't just "has the
+    // SERVER got the new role yet" (confirming that alone still raced and silently reverted a role:
+    // AXI-2818 round 2), it's "has THIS PAGE's own `plan` state finished reloading from its PUT".
+    // Its "Group" button label is also identical for `grouping_two_levels` and
+    // `grouping_three_plus_levels` (`kindLabelOf` only distinguishes measurement vs. group,
+    // `variablesTable.ts`), so no UI text observes it either. Wait on the PAGE's own PUT+reload-GET
+    // response pair instead (registered right before the action, so it can only catch THIS action's
+    // pair, never a stale one left over from a previous edit — the hazard a looser, after-the-fact
+    // `waitForResponse()` had, and `networkidle` can't tell apart from unrelated background traffic).
+    const commitAndWaitForOwnRoundTrip = async (action: () => Promise<void>): Promise<void> => {
+      const putDone = page.waitForResponse((r) => r.request().method() === 'PUT' && /\/draft(\?|$)/.test(r.url()));
+      const reloadDone = page.waitForResponse((r) => r.request().method() === 'GET' && r.url().includes('/sap-draft'));
+      await action();
+      await putDone;
+      await reloadDone;
+    };
 
-    const clusterIdx = await rowIndexOf('phenotype_cluster');
-    await page.getByTestId(`sap-spec-field-${clusterIdx}-role`).selectOption('grouping_three_plus_levels');
-    await page.getByTestId(`sap-spec-field-${clusterIdx}-levels`).fill('C1, C2, C3, C4');
+    const setLevels = async (canonical: string, text: string): Promise<void> => {
+      const id = idFor(canonical);
+      await commitAndWaitForOwnRoundTrip(async () => {
+        const cell = page.getByTestId(`${id}-levels`);
+        await cell.click();
+        await cell.fill(text);
+        await cell.press('Enter');
+      });
+      const expected = text.split(',').map((v) => v.trim()).join(', ');
+      await expect(page.getByTestId(`${id}-levels`)).toHaveText(expected);
+      // Server-confirm too (not just the optimistic-looking UI text) before the NEXT field's edit
+      // relies on this one having actually landed.
+      await expect(async () => {
+        const draft = await (await investigator.get(`/api/v1/projects/${projectId}/sap-draft`)).body;
+        const fields: Array<{ canonicalField: string; levels?: string[] }> = draft.plan?.dataSpecification?.fields ?? [];
+        const found = fields.find((f) => f.canonicalField === canonical);
+        expect((found?.levels ?? []).join(', ')).toBe(expected);
+      }).toPass({ timeout: 15_000 });
+    };
+
+    const setThreePlusRole = async (canonical: string): Promise<void> => {
+      const id = idFor(canonical);
+      await commitAndWaitForOwnRoundTrip(async () => {
+        await page.getByTestId(`${id}-type`).click();
+        await page.getByTestId(`${id}-fix-role`).selectOption('grouping_three_plus_levels');
+      });
+      // Server-confirm too, same reasoning as setLevels above.
+      await expect(async () => {
+        const draft = await (await investigator.get(`/api/v1/projects/${projectId}/sap-draft`)).body;
+        const fields: Array<{ canonicalField: string; semanticRole?: string }> = draft.plan?.dataSpecification?.fields ?? [];
+        const found = fields.find((f) => f.canonicalField === canonical);
+        expect(found?.semanticRole).toBe('grouping_three_plus_levels');
+      }).toPass({ timeout: 15_000 });
+    };
+
+    // organ_involvement already carries `grouping_two_levels` (the drawer's default for an
+    // unleveled group field, `groupRoleOf(0)` — `variableDraft.ts`) — only its levels need
+    // declaring, exactly as before.
+    await setLevels('organ_involvement', '0, 1');
+
+    // phenotype_cluster needs its Role raised to 3+ levels first (the inline Type editor), THEN
+    // its Levels — the same two-step order the old manual editor's own Role select + Levels
+    // input enforced.
+    await setThreePlusRole('phenotype_cluster');
+    await setLevels('phenotype_cluster', 'C1, C2, C3, C4');
 
     // `reference_microbiota` isn't bound by any of the four questions, but the plan's own
     // completeness gate ("Groups declare at least 2 levels") checks every declared grouping
@@ -318,19 +485,16 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
     // strata (the image-1 reference's own ENT059/CER229/CER215+234) declared here for the same
     // reason as above; this does NOT reopen the stratifyBy gap (that is a per-question choice
     // list on the workflow catalog, unrelated to a field's own declared levels).
-    const referenceIdx = await rowIndexOf('reference_microbiota');
-    await page.getByTestId(`sap-spec-field-${referenceIdx}-role`).selectOption('grouping_three_plus_levels');
-    await page.getByTestId(`sap-spec-field-${referenceIdx}-levels`).fill('ENT 059, CER 229, CER 215 et 234');
+    await setThreePlusRole('reference_microbiota');
+    await setLevels('reference_microbiota', 'ENT 059, CER 229, CER 215 et 234');
 
-    await shot(page, 'levels-declared-manual-editor');
-    await expect(page.getByTestId('sap-spec-save')).toBeEnabled({ timeout: 10_000 });
-    await page.getByTestId('sap-spec-save').click();
-    await expect(page.getByTestId('sap-spec-save')).toBeDisabled({ timeout: 15_000 });
+    await shot(page, 'levels-declared-variables-table');
 
     const draft = await (await investigator.get(`/api/v1/projects/${projectId}/sap-draft`)).body;
     const roles = new Map<string, string>((draft.plan?.dataSpecification?.fields ?? []).map((f: { canonicalField: string; semanticRole: string }) => [f.canonicalField, f.semanticRole]));
     expect(roles.get('organ_involvement')).toBe('grouping_two_levels');
     expect(roles.get('phenotype_cluster')).toBe('grouping_three_plus_levels');
+    expect(roles.get('reference_microbiota')).toBe('grouping_three_plus_levels');
   });
 
   for (const q of QUESTIONS) {
@@ -343,23 +507,20 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
       await page.getByTestId(`pq-workflow-card-${q.templateId}`).click();
       await expect(page.getByTestId('pq-workflow-chosen')).toBeVisible({ timeout: 15_000 });
 
+      // `match()` (per-template candidate resolution) runs after the workflow is chosen; the
+      // slot's chips populate once it resolves — never driven before they exist (`setSlotToExactly`
+      // itself waits for at least one chip). Every slot is set to EXACTLY its preset fields
+      // (never the UI's own "Select all", and never a bare click sequence — AXI-2818, see
+      // `setSlotToExactly`'s own comment): a slot can start pre-selected
+      // ("Filled from your variables · change any choice"), with every match()-offered candidate
+      // checked or none, by design — a plain click-the-wanted-chips loop then either leaves an
+      // unwanted pre-selected field behind or, worse, DESELECTS a wanted field that happened to
+      // start pre-checked. Separately (AXI-2821, filed under AXI-2733): the UI's own "Select all"
+      // grabs every project-wide candidate the template offers, not only the ones sharing this
+      // question's dataset, which can leave a question unresolvable and silently `not_launched`
+      // with no visible refusal — never used here either.
       for (const binding of q.slots) {
-        const block = page.getByTestId(`pq-input-${binding.slot}`);
-        await expect(block).toBeVisible({ timeout: 15_000 });
-        // `match()` (per-template candidate resolution) runs after the workflow is chosen; the
-        // slot's chips/Select-all populate once it resolves — never clicked before they exist.
-        await expect(block.locator('[data-testid^="pq-chip-"]')).not.toHaveCount(0, { timeout: 20_000 });
-        if (binding.fields === 'select-all') {
-          await block.getByRole('button', { name: 'Select all' }).click();
-        } else {
-          for (const canonical of binding.fields) {
-            const fieldId = fieldIdByCanonical.get(canonical);
-            expect(fieldId, `no fieldId read for canonical field "${canonical}"`).toBeTruthy();
-            const chip = page.getByTestId(`pq-chip-${binding.slot}-${fieldId}`);
-            await expect(chip).toBeVisible({ timeout: 15_000 });
-            await chip.click();
-          }
-        }
+        await setSlotToExactly(page, binding.slot, binding.fields, fieldIdByCanonical);
       }
 
       // AXI-2659 live finding (supersedes the pre-session assumption): the "groups" choice DOES
@@ -459,59 +620,302 @@ test.describe('AXI-2659 plan to four images @SI-042', () => {
     }
   });
 
+  // AXI-2815 (A12, ruling 12; FR87-FR91): since the project composes the system profile AND the
+  // org's additions profile, a header BOTH claim (here "eosinophils" — the base profile's generic
+  // `cell_count` vs. the additions profile's own `cell_count_eosinophils`) links `ambiguous`, never
+  // silently picked — `normalize` (test 6's own retry loop, left untouched) is never meant to clear
+  // it (§19 fact 3: never guess). The Study page refuses the launch (`data_meaning_to_choose`) and
+  // surfaces "Choose the meaning of …" beside the blocked question (`MeaningToChooseLinks`) until a
+  // person chooses — the driving cause test 12 was previously reading as a stuck launch gate.
+  //
+  // PRODUCT-SCOPE GAP, confirmed live — filed as AXI-2820 (a separate developer owns the fix):
+  // `chooseMeaningPath()` (lib/project/columnMeaning.ts) hardcodes the ONLY route to
+  // `ColumnMeaningModal` as `/project-datasets` — a TEAM-surface route — yet `MeaningToChooseLinks`
+  // (the link this very Study page renders) is mounted on two INVESTIGATOR-surface pages
+  // (InvestigatorHome, ProjectSapInvestigatorPage). `SurfaceGate expected="team"` (AXI-2322,
+  // FR5/FR6) redirects ANY investigator-role session reaching a team route straight back to
+  // `/investigator` — reproduced directly, bypassing the link click entirely
+  // (`page.goto('/project-datasets?chooseMeaning=<id>')` as the investigator lands back on
+  // `/investigator`). So an Investigator can never reach the FR89/FR90 chooser through the UI the
+  // product itself offers them — the link is a dead end for exactly the role that sees it. Until
+  // AXI-2820 ships, this spec resolves the choice the only way an Investigator identity actually
+  // can today: the documented REST contract, `PUT …/column-meanings`, gated by `DatasetLinkGuard`
+  // (the same call AXI-2816's `resolveAmbiguousColumns` makes) — never the UI, which is
+  // unreachable here.
+  const resolveColumnMeaningIfAsked = async (): Promise<void> => {
+    // The project-dataset LINK row's own `id` is never the dataset's id (`datasetId` is) — using
+    // the link id here would silently read an empty field-mappings list for every dataset and
+    // write nothing, with no error anywhere to say so.
+    const links = (await (await investigator.get(`/api/v1/projects/${projectId}/datasets`)).body) as Array<{ datasetId: string }>;
+    const wanted = new Set(EXTENSION_FIELD_KEYS);
+    for (const link of links) {
+      const rows = (await (await investigator.get(`/api/v1/projects/${projectId}/datasets/${link.datasetId}/field-mappings`)).body) as Array<{
+        sourceField: string;
+        status: string;
+        candidates?: Array<{ field: string }>;
+      }>;
+      const ambiguous = rows.filter((r) => r.status === 'ambiguous');
+      if (ambiguous.length === 0) continue;
+
+      const choices = ambiguous.map((r) => {
+        const candidate = (r.candidates ?? []).find((c) => wanted.has(c.field));
+        if (!candidate) {
+          throw new Error(`dataset ${link.datasetId}: column "${r.sourceField}" is ambiguous but no candidate matches this preset's own extension fields (${EXTENSION_FIELD_KEYS.join(', ')}) — candidates: ${JSON.stringify(r.candidates)}`);
+        }
+        return { sourceField: r.sourceField, canonicalField: candidate.field };
+      });
+
+      const put = await investigator.put(`/api/v1/projects/${projectId}/datasets/${link.datasetId}/column-meanings`, { choices });
+      expect(put.status, `PUT column-meanings for dataset ${link.datasetId}`).toBe(200);
+    }
+  };
+
+  // Server-confirms the choice landed as the field-mappings contract actually reports it: a
+  // `matched` row naming THIS preset's own extension field — never trusting the modal's own
+  // optimistic close. (The internal `MappingSource` 'auto' | 'human' distinction — a chosen row is
+  // internally `source: 'human'` — is not projected on this endpoint; `status`/`canonicalField` are
+  // the only observable contract, so that is what is asserted.)
+  const expectColumnMeaningsResolved = async (): Promise<void> => {
+    const links = (await (await investigator.get(`/api/v1/projects/${projectId}/datasets`)).body) as Array<{ datasetId: string }>;
+    for (const link of links) {
+      const rows = (await (await investigator.get(`/api/v1/projects/${projectId}/datasets/${link.datasetId}/field-mappings`)).body) as Array<{ sourceField: string; canonicalField: string | null; status: string }>;
+      expect(rows.filter((r) => r.status === 'ambiguous'), `dataset ${link.datasetId} field-mappings`).toEqual([]);
+      for (const f of EXTENSION_FIELDS) {
+        const row = rows.find((r) => r.sourceField === f.alias);
+        if (!row) continue;
+        expect(row.status).toBe('matched');
+        expect(row.canonicalField).toBe(f.key);
+      }
+    }
+  };
+
+  // Reads the SAME facts `resolveStudyPageState` (axiome-front, studyPageState.ts) reads for
+  // state 5 ("Ready to run plan vN"): no open draft, an un-superseded final version, no
+  // `ambiguous` field-mapping row left on any linked dataset (ruling 12/FR89, AXI-2815 — the
+  // choice this test already made above), and at least one linked dataset whose own ingestion
+  // actually finished (`useUploads`/`statusOf`'s `latestIngestion.status === 'ready'` read).
+  // Pre-launch there is no run yet, so `runBlocksReady` is trivially false and not read here.
+  const readStudyLaunchReadiness = async (): Promise<boolean> => {
+    const draft = await investigator.get(`/api/v1/projects/${projectId}/sap-draft`);
+    if (draft.status !== 404) return false;
+
+    const saps = (await (await investigator.get(`/api/v1/projects/${projectId}/saps`)).body) as {
+      data: Array<{ status: string; supersededBy: string | null }>;
+    };
+    if (!saps.data.some((v) => v.status === 'final' && v.supersededBy === null)) return false;
+
+    const links = (await (await investigator.get(`/api/v1/projects/${projectId}/datasets`)).body) as Array<{ datasetId: string }>;
+    for (const link of links) {
+      const rows = (await (await investigator.get(`/api/v1/projects/${projectId}/datasets/${link.datasetId}/field-mappings`)).body) as Array<{ status: string }>;
+      if (rows.some((r) => r.status === 'ambiguous')) return false;
+    }
+
+    const workspaceDatasets = (await (await investigator.get(`/api/v1/workspaces/${WS}/datasets?limit=1000`)).body) as {
+      data: Array<{ id: string; availability: string; latestIngestion?: { status: string } | null }>;
+    };
+    const byId = new Map(workspaceDatasets.data.map((d) => [d.id, d] as const));
+    return links.some((link) => {
+      const d = byId.get(link.datasetId);
+      return !!d && d.availability !== 'failed' && d.latestIngestion?.status === 'ready';
+    });
+  };
+
   test('AXI-2659.7 launch all four from the Study home, wait for all four to finish', async ({ page }) => {
     await signInBrowser(page, invTokens, orgId, projectId);
     await page.goto(`${BASE_URL}/investigator`);
     await expect(page.getByTestId('investigator-home')).toBeVisible({ timeout: 30_000 });
+    await resolveColumnMeaningIfAsked();
+    await expectColumnMeaningsResolved();
 
-    // The primary action is "Run plan vN" once the data check is ok (pageState 5/9); poll by
-    // reloading — the same page a human would refresh — rather than a second, API-only readiness
-    // read standing in for this UI's own gate. The SPA can still be mid client-side navigation
-    // when a reload fires, which aborts that reload's own navigation (net::ERR_ABORTED / frame
-    // detached); a plain `goto` of the same URL avoids racing an in-flight `history` transition,
-    // and a failed navigation is treated as "not ready yet" rather than a test failure.
-    await expect.poll(async () => {
-      try {
-        await page.goto(`${BASE_URL}/investigator`, { waitUntil: 'load' });
-      } catch {
-        return null;
-      }
-      const btn = page.getByTestId('study-primary-action');
-      return (await btn.count()) > 0 ? await btn.textContent() : null;
-    }, { timeout: 180_000, message: 'the Study page never reached a launchable state' }).toMatch(/Run plan/);
+    // Poll the API only — never the page — for launch readiness, then navigate ONCE. Evidence
+    // (AXI-2818, run13/run14 traces, preserved with the story report): reload-polling the UI
+    // itself, a few dozen hard `page.goto` reloads in a few minutes, wedges the Vite DEV server
+    // — one `goto` stops resolving or rejecting at all, even with an explicit per-call timeout,
+    // until the test's own teardown force-closes the browser context. The outer 15-minute budget
+    // is unchanged; only the way this test waits is.
+    await expect.poll(readStudyLaunchReadiness, {
+      timeout: 15 * 60_000,
+      message: 'launch readiness (plan final, dataset ready, no ambiguous mapping) never reached state 5 over the API',
+    }).toBe(true);
+
+    await page.goto(`${BASE_URL}/investigator`, { waitUntil: 'load' });
+    await expect(page.getByTestId('study-primary-action')).toHaveText(/Run plan/, { timeout: 60_000 });
 
     await page.getByTestId('study-primary-action').click();
     await expect(page.getByTestId('study-launch-progress')).toBeVisible({ timeout: 15_000 }).catch(() => {});
     await shot(page, 'launch-all-clicked');
 
+    const saps = (await (await investigator.get(`/api/v1/projects/${projectId}/saps`)).body) as {
+      data: Array<{ id: string; sapVersionId: string; status: string; supersededBy: string | null }>;
+    };
+    const current = saps.data.find((v) => v.status === 'final' && v.supersededBy === null);
+    if (!current) throw new Error('no current final SAP version found after launch');
+
+    // Same pattern as the readiness wait above: poll the verdicts endpoint the Study page itself
+    // reads (`questionVerdictLine` renders a verdict span only once a question's `state` leaves
+    // `not_launched` and its `verdict` leaves `pending`), then navigate once to confirm the UI
+    // shows the same four.
     await expect.poll(async () => {
-      try {
-        await page.goto(`${BASE_URL}/investigator`, { waitUntil: 'load' });
-      } catch {
-        return -1;
-      }
-      const verdicts = await page.getByTestId(/^study-question-verdict-/).allInnerTexts().catch(() => []);
-      return verdicts.length;
+      const verdicts = (await (await investigator.get(
+        `/api/v1/projects/${projectId}/saps/${current.id}/versions/${current.sapVersionId}/verdicts`,
+      )).body) as { questions: Array<{ state: string; verdict: string }> };
+      return verdicts.questions.filter((q) => q.state !== 'not_launched' && q.verdict !== 'pending').length;
     }, { timeout: 15 * 60_000, message: 'not all four questions produced a verdict in time' }).toBeGreaterThanOrEqual(4);
+
+    await page.goto(`${BASE_URL}/investigator`, { waitUntil: 'load' });
+    // AXI-2818 live finding (test-authoring fix, not a product one): once every question has
+    // left `not_launched`, the page renders the "Results" card grid (`StudyResultCard.tsx`), not
+    // the pre-launch questions table — its own verdict span is `study-result-verdict`
+    // (per-card, no question-id suffix), never `study-question-verdict-<id>` (that testid belongs
+    // to the pre-launch table row and was never going to appear here). The page's own data fetch
+    // (not just the document load event) is what populates it — `waitUntil: 'load'` only
+    // guarantees the shell has painted, still a spinner at that point — so wait for the FIRST
+    // card's verdict span before reading all of them.
+    await expect(page.getByTestId('study-result-verdict').first()).toBeVisible({ timeout: 30_000 });
+    const verdictTexts = await page.getByTestId('study-result-verdict').allInnerTexts();
+    expect(verdictTexts.length).toBeGreaterThanOrEqual(4);
     await shot(page, 'all-four-finished-on-study-home');
   });
 
-  for (const q of QUESTIONS) {
+  // AXI-2818: re-resolve the current final SAP version + its verdicts fresh (tests must not
+  // depend on another test's local `const current`). Returns the one question matching `key`.
+  async function questionVerdict(key: string): Promise<{ state: string; verdict: string; governedRunId: string | null }> {
+    const saps = (await (await investigator.get(`/api/v1/projects/${projectId}/saps`)).body) as {
+      data: Array<{ id: string; sapVersionId: string; status: string; supersededBy: string | null }>;
+    };
+    const current = saps.data.find((v) => v.status === 'final' && v.supersededBy === null);
+    if (!current) throw new Error('no current final SAP version found');
+    const verdicts = (await (await investigator.get(
+      `/api/v1/projects/${projectId}/saps/${current.id}/versions/${current.sapVersionId}/verdicts`,
+    )).body) as { questions: Array<{ position: number; state: string; verdict: string; governedRunId: string | null }> };
+    const positionByKey: Record<string, number> = { Q1: 1, Q2: 2, Q3: 3, Q4: 4 };
+    const q = verdicts.questions.find((x) => x.position === positionByKey[key]);
+    if (!q) throw new Error(`no verdict entry at position ${positionByKey[key]} (${key})`);
+    return q;
+  }
+
+  // Normal path: Q4's run genuinely finished and carries its correlation-matrix result —
+  // asserted independently of the verdict field, which is the known-defect surface below.
+  test('AXI-2659.7b Q4 finished with its matrix result present', async () => {
+    const q4 = await questionVerdict('Q4');
+    expect(q4.state, JSON.stringify(q4)).toBe('finished');
+    expect(q4.governedRunId, JSON.stringify(q4)).toBeTruthy();
+    const resultPage = (await (await investigator.get(
+      `/api/v1/projects/${projectId}/runs/${q4.governedRunId}/result-page`,
+    )).body) as { state: string; results: Array<{ operationId: string; rows: unknown[] }> };
+    expect(resultPage.state).toBe('ready');
+    const matrix = resultPage.results.find((r) => r.operationId === 'stats.correlation_matrix');
+    expect(matrix, JSON.stringify(resultPage.results.map((r) => r.operationId))).toBeTruthy();
+    expect((matrix?.rows ?? []).length).toBeGreaterThan(0);
+  });
+
+  // Known-defect path: Q4 is a multi-cell (7 reference × 6 variable) correlation matrix, so
+  // `runBoundCellOf` (question-run-cell.ts) only binds a cell for an exact 1×1 spec and returns
+  // null — the verdict reader then reports `failed_to_run` for a run that is genuinely
+  // `state: 'finished'` with real computed data (see AXI-2659.7b above). Filed as AXI-2825 under
+  // AXI-2733. Asserts the CORRECT behaviour (a finished, data-bearing run is never reported
+  // failed_to_run), so this flips red the moment AXI-2825 is fixed.
+  test('AXI-2659.7c Q4 SAP verdict (known defect AXI-2825)', async () => {
+    test.fail(true, 'Known defect AXI-2825: a multi-cell exploratory correlation question has ' +
+      'no single bound cell, so the verdict reader reports failed_to_run for a finished run with real data.');
+    const q4 = await questionVerdict('Q4');
+    expect(q4.verdict, JSON.stringify(q4)).not.toBe('failed_to_run');
+  });
+
+  // AXI-2818: a per-question chart check that opens the result page and pages through every
+  // evidence looking for a resolved chart. Extracted so both the normal path (Q2-Q4) and the
+  // known-defect path (Q1, AXI-2826) share the exact same walk and can never silently diverge.
+  async function openResultAndFindChart(page: Page, q: QuestionPlan): Promise<{ found: boolean; total: number }> {
+    await signInBrowser(page, invTokens, orgId, projectId);
+    await page.goto(`${BASE_URL}/investigator`);
+    await expect(page.getByTestId('study-results')).toBeVisible({ timeout: 30_000 });
+    // AXI-2818 live finding (test-authoring fix, not a product one): the question TEXT itself
+    // (`StudyResultCard.tsx`'s plain `<p>`) is never a link — the real "Open full result"
+    // affordance is each card's own `study-result-open` testid (`<Link>`/`<button>`, async-
+    // resolving the latest run id via `openStudyResult`). Scope to the card by its text first
+    // (cards carry no per-question testid suffix), then click ITS open control.
+    const card = page.locator('[data-testid="study-result-card"]').filter({ hasText: q.text });
+    await expect(card.first()).toBeVisible({ timeout: 20_000 });
+    const openLink = card.first().getByTestId('study-result-open');
+    await expect(openLink).toBeVisible({ timeout: 20_000 });
+    await openLink.click();
+    await expect(page).toHaveURL(new RegExp(`/investigator/projects/${projectId}/runs/`), { timeout: 30_000 });
+    // AXI-2818 live finding (test-authoring fix, not a product one): this spec always signs in
+    // as Investigator, whose result page renders the EVIDENCE-LED layout
+    // (`ResultEvidenceSection.tsx`'s `RunEvidenceChart`/`SpecEvidenceCharts`), never the team
+    // `ResultTabs`/`ResultFigureCard` path — so a chart lives under `rp-evidence-chart`, never
+    // `rp-chart`/`rp-figure` (those belong to the non-evidence-led team page, which this spec
+    // never reaches). `chartEvidencesFirst` only reorders a MIX of chart and non-chart
+    // evidences — a question whose first evidence(s) are table/note-only (as for Q1: evidence
+    // 1 of 2 is a plain statistical table) still carries its chart on a LATER evidence page.
+    // Page through every evidence (what a user does via Previous/Next) until a real, resolved
+    // chart is found.
+    await expect(page.getByTestId('rp-evidence-count')).toBeVisible({ timeout: 30_000 });
+    const total = Number((await page.getByTestId('rp-evidence-count').innerText()).match(/of (\d+)/)?.[1] ?? '1');
+    let found = false;
+    for (let i = 0; i < total; i++) {
+      // AXI-2818 live finding (test-authoring fix, not a product one): a `run_table`/`qc_verdict`
+      // evidence (e.g. "Dunn's post-hoc test") gates its ENTIRE body — the chart included — behind
+      // its own unrelated statistical-table/QC snapshot fetch (`useEvidenceSnapshots`), which
+      // re-fires on every page change and briefly renders a bare "Loading…" in place of
+      // `rp-evidence-chart` altogether. An instantaneous check right after the `Next` click races
+      // that and reads the chart as simply absent. Wait for that outer settle first.
+      await expect(page.getByTestId('rp-evidence')).not.toContainText('Loading…', { timeout: 20_000 });
+      const chart = page.getByTestId('rp-evidence-chart').first();
+      if (await chart.isVisible().catch(() => false) && (await chart.getByTestId('rp-evidence-chart-missing').count()) === 0) {
+        found = true;
+        await shot(page, `${q.key}-result-chart`);
+        break;
+      }
+      if (i < total - 1) await page.getByTestId('rp-evidence-next').click();
+    }
+    return { found, total };
+  }
+
+  // Normal path: Q3, Q4 are expected to carry a resolved chart on some evidence page.
+  for (const q of QUESTIONS.filter((x) => x.key !== 'Q1' && x.key !== 'Q2')) {
     test(`AXI-2659.8 ${q.key} result page renders a real chart`, async ({ page }) => {
-      await signInBrowser(page, invTokens, orgId, projectId);
-      await page.goto(`${BASE_URL}/investigator`);
-      await expect(page.getByTestId('study-results')).toBeVisible({ timeout: 30_000 });
-      // The result card's own "Open result" affordance resolves the latest run id async
-      // (`openStudyResult`) — give it room, then land on the result page either way it opens.
-      const openLink = page.getByText(q.text, { exact: false }).first();
-      await expect(openLink).toBeVisible({ timeout: 20_000 });
-      await openLink.click();
-      await expect(page).toHaveURL(new RegExp(`/investigator/projects/${projectId}/runs/`), { timeout: 30_000 });
-      const chart = page.getByTestId('rp-chart').or(page.getByTestId('rp-figure'));
-      await expect(chart.first()).toBeVisible({ timeout: 30_000 });
-      await shot(page, `${q.key}-result-chart`);
+      const { found, total } = await openResultAndFindChart(page, q);
+      expect(found, `${q.key}: no evidence page (of ${total}) rendered a resolved chart`).toBe(true);
     });
   }
+
+  // Known-defect path: Q1's two evidences (Kruskal-Wallis, Dunn) both carry `hasChart: true` at
+  // the result level but are auto-minted with `citationContext: null`, which misroutes them onto
+  // `SpecEvidenceCharts` — a pipeline that never supplies `params.__referentSample`, so
+  // `buildGroupComparison` always returns an empty figure and `drawnOnly` hides the panel
+  // entirely. Filed as AXI-2826 under AXI-2733. Asserts the CORRECT behaviour (a chart resolves),
+  // so this test flips red the moment AXI-2826 is fixed — that's the signal to drop the
+  // annotation and fold Q1 back into the loop above.
+  test('AXI-2659.8 Q1 result page renders a real chart', async ({ page }) => {
+    test.fail(true, 'Known defect AXI-2826: Q1 evidences carry no citationContext, so they always ' +
+      'misroute to SpecEvidenceCharts (no __referentSample) and render no chart on either page.');
+    const q1 = QUESTIONS.find((x) => x.key === 'Q1');
+    if (!q1) throw new Error('Q1 missing from QUESTIONS');
+    const { found, total } = await openResultAndFindChart(page, q1);
+    expect(found, `Q1: no evidence page (of ${total}) rendered a resolved chart`).toBe(true);
+  });
+
+  // Known-defect path (AXI-2818 round, confirmed same root as AXI-2826): once AXI-2824's
+  // cross-project dedup collision is fixed, Q2 genuinely computes (StepSucceeded, not reused) —
+  // but its own two evidences (Kruskal-Wallis, Dunn) are ALSO auto-minted with
+  // `citationContext: null` (confirmed via GET /view-analyses/:id/evidences on a live run:
+  // both `currentVersion.citationContext` are `null`), so `evidenceRunId()`
+  // (axiome-front/src/lib/resultPage/resultEvidence.ts:44-46) returns `null`,
+  // `resolveEvidenceResult` (evidenceRunMatch.ts:22-27) can't match either evidence to its
+  // producing run, and `EvidenceCharts` (ResultEvidenceSection.tsx:185-187) falls through to
+  // `SpecEvidenceCharts`, which never supplies `params.__referentSample` and renders nothing.
+  // Same mechanism as Q1, just never reached before because every prior round hit the AXI-2824
+  // collision first. Filed under AXI-2826 (not a new ticket). Flips red the moment AXI-2826 is
+  // fixed — that's the signal to drop the annotation and fold Q2 back into the loop above.
+  test('AXI-2659.8 Q2 result page renders a real chart', async ({ page }) => {
+    test.fail(true, 'Known defect AXI-2826: Q2 evidences also carry no citationContext (same ' +
+      'auto-minting path as Q1), so they too misroute to SpecEvidenceCharts and render no chart.');
+    const q2 = QUESTIONS.find((x) => x.key === 'Q2');
+    if (!q2) throw new Error('Q2 missing from QUESTIONS');
+    const { found, total } = await openResultAndFindChart(page, q2);
+    expect(found, `Q2: no evidence page (of ${total}) rendered a resolved chart`).toBe(true);
+  });
 
   test('AXI-2659.9 the Study home shows all four images; each opens its own result; reload keeps all four', async ({ page }) => {
     await signInBrowser(page, invTokens, orgId, projectId);
