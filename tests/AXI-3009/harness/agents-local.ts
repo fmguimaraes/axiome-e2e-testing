@@ -9,14 +9,14 @@ import { API_BASE_URL } from '../../../config/env';
 export const PASSWORD = process.env.AGENTS_LOCAL_PASSWORD?.trim() ?? '';
 export const NO_STACK = 'needs the local agents stack: set AGENTS_LOCAL_PASSWORD, and BASE_URL and API_BASE_URL to its address';
 
-const HOME = { organization: 'Harbour Test Institute', workspace: 'Harbour workspace', project: 'Arm comparison study' };
-const ELSEWHERE = { organization: 'Second Test Company', workspace: 'Second workspace', project: 'Private project of the second company' };
+export const HOME = { organization: 'Harbour Test Institute', workspace: 'Harbour workspace', project: 'Arm comparison study' };
+export const ELSEWHERE = { organization: 'Second Test Company', workspace: 'Second workspace', project: 'Private project of the second company' };
 
 interface Named { id: string; name: string }
 interface Place { organizationId: string; workspaceId: string; projectId: string }
 export interface Hit { layer: string; type: string; id: string; excerpt: string }
 
-async function signIn(who: string, headers: Record<string, string> = {}): Promise<APIRequestContext> {
+export async function signIn(who: string, headers: Record<string, string> = {}): Promise<APIRequestContext> {
   const door = await request.newContext({ baseURL: API_BASE_URL });
   const answer = await door.post('/api/v1/auth/login', { data: { email: `${who}@agents.local`, password: PASSWORD } });
   expect(answer.ok(), `sign-in of ${who}: ${answer.status()}`).toBe(true);
@@ -34,7 +34,7 @@ async function findIn(api: APIRequestContext, path: string, name: string): Promi
   return found!.id;
 }
 
-const inside = (organizationId: string, workspaceId: string) => ({ 'X-Organization-Id': organizationId, 'X-Workspace-Id': workspaceId });
+export const inside = (organizationId: string, workspaceId: string) => ({ 'X-Organization-Id': organizationId, 'X-Workspace-Id': workspaceId });
 
 /** One person at work in one project, through the public API. */
 export class Person {
@@ -91,13 +91,16 @@ export class Person {
 /** A word no earlier run has written, so that a search finds what this test made and nothing else. */
 export const newWord = (): string => `q${randomUUID().replaceAll('-', '')}`;
 
+/** The address as the application writes it. Without the workspace in it, a new session cannot open a project. */
+const inHome = (path: string) => (path.startsWith('/projects/') ? `/harbour-test-institute/harbour-workspace/arm-comparison-study${path}` : path);
+
 export async function openAs(page: Page, who: string, path: string): Promise<void> {
   await page.goto('/login');
   await page.locator('input[type="email"]').fill(`${who}@agents.local`);
   await page.locator('input[type="password"]').fill(PASSWORD);
   await page.locator('button[type="submit"]').click();
   await page.waitForURL((url) => !url.pathname.startsWith('/login'));
-  await page.goto(path);
+  await page.goto(inHome(path));
 }
 
 export async function searchOnPage(page: Page, text: string): Promise<void> {

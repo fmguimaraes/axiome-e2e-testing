@@ -1,7 +1,7 @@
 # E2E scenarios: Project Memory (AXI-3009)
 
 Requirements: `axiome-docs/05 - product/features/BACKLOG-Project-Memory.md`. Story: AXI-3117.
-Spec: `AXI-3117-project-memory.spec.ts`. **Authored on 2026-12-23, not run yet.**
+Spec: `AXI-3117-project-memory.spec.ts`. **S1 to S6 passed on 2026-12-23 on the local agents stack.**
 
 ## Run
 

@@ -5,7 +5,7 @@ import { newWord, NO_STACK, openAs, PASSWORD, Person, searchOnPage } from './har
  * AXI-3117 (epic AXI-3009, project memory). The scenarios are in `tests/AXI-3009/SCENARIOS.md`, which also
  * says how to run them. They need the local agents stack, and are skipped without it.
  *
- * AUTHORED, NOT RUN on 2026-12-23: story developers have no running stack.
+ * S1 to S6 passed on 2026-12-23 on that stack (AXI-3105).
  */
 test.describe('Project memory', { tag: ['@SI-084', '@SI-089'] }, () => {
   test.skip(!PASSWORD, NO_STACK);
@@ -39,7 +39,10 @@ test.describe('Project memory', { tag: ['@SI-084', '@SI-089'] }, () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Delete the note' }).click();
     await expect(note).toHaveCount(0);
     await searchOnPage(page, word);
-    await expect(page.getByText('Nothing matches')).toBeVisible();
+    // A paper that is only close in meaning may still be shown; the deleted note may not.
+    await expect(page.getByTestId('memory-search-results').getByRole('status')).toBeVisible();
+    await expect(page.getByTestId('memory-hit').filter({ hasText: word })).toHaveCount(0);
+    await expect(page.getByTestId('memory-hit').filter({ hasText: 'Percentages have' })).toHaveCount(0);
     expect((await scientist.hits(word)).filter(({ layer }) => layer === 'note')).toEqual([]);
   });
 
@@ -93,7 +96,10 @@ test.describe('Project memory', { tag: ['@SI-084', '@SI-089'] }, () => {
       expect((await scientist.hits(word)).map(({ id }) => id)).toContain(noteId);
       const byAddress = await outsider.search(word, scientist.place.projectId);
       expect(byAddress.status()).toBe(404);
-      expect(await byAddress.text()).not.toContain(word);
+      // The refusal repeats the address that was asked, and so the word in it: nothing else may carry it.
+      const { path, ...refusal } = (await byAddress.json()) as { path: string };
+      expect(path).toContain(word);
+      expect(JSON.stringify(refusal)).not.toContain(word);
       expect(JSON.stringify(await outsider.hits(word))).not.toContain(word);
     } finally {
       await outsider.api.dispose();
