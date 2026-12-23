@@ -81,10 +81,13 @@ test.describe('AXI-2945 — question coverage report (FR119)', () => {
     expect(report.missing.length).toBe(0);
   });
 
-  test('FR119 AC5 — the real AXI-2913 spec directory covers all 56 questions, 23 real + 33 fixme, 0 missing', () => {
+  test('FR119 AC5 — the real AXI-2913 spec directory covers all 56 questions, 42 real + 14 fixme, 0 missing', () => {
+    // AXI-2945 finishing slice: 19 formerly-fixme questions gained a real scenario in
+    // AXI-2945-route-questions.spec.ts, so the directory now resolves to 42 real + 14 fixme
+    // (the per-scenario map in axiome-docs/manual-e2e/AXI-2945-Rule-Catalogue-Acceptance-Suite.md).
     const report = buildQuestionCoverage(ALL_56_QUESTION_IDS, readSpecsUnder(path.resolve(__dirname)));
     expect(report.missing).toEqual([]);
-    expect(report.real.length).toBe(23);
-    expect(report.fixme.length).toBe(33);
+    expect(report.real.length).toBe(42);
+    expect(report.fixme.length).toBe(14);
   });
 });

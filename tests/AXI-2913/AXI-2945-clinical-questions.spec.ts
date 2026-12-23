@@ -80,13 +80,13 @@ test.describe('AXI-2945 — clinical acceptance scenarios', () => {
     expect(withinTolerance(actual, expected, tolerance)).toBe(true);
   });
 
-  // BLOCKED on AXI-2937 (Two-categorical route): No rule classifies serum IgG4 against a cited cutoff (the Feature executor exists but no rule is authored); no operation returns a proportion with its CI
+  // BLOCKED on AC3/FR122 (corpus load): the cited 135 mg/dL classification is corpus Feature rule IMM-SAFE-06 (igg4-cutoffs-01), refused because 'serum_igg4_concentration' is unregistered; the corpus is not loaded: on a clean instance all 114 entries are refused signal_not_approved (FR52, AXI-2945 FR122 check 0/114) until the AXI-2932 signal proposals are approved by a human (AC3). Also B10 takes no plan step (PLAN_STEP_ROUTES.B10 = NONE), so the proportion route cannot classify first.
   test.fixme('AC5 FR116 FR117 — C05 — What proportion of patients have serum IgG4 above the laboratory upper limit (135 mg/dL), with a 95% CI?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'What proportion of patients have serum IgG4 above the laboratory upper limit (135 mg/dL), with a 95% CI?', datasetId);
     expect(result.status).toBe('completed');
   });
 
-  // BLOCKED on AXI-2937 (Two-categorical route): No step derives a per-subject count of involved-organ flags; no cited-cutoff classification rule; Fisher reachable only via its carrier
+  // BLOCKED on AC3/FR122 (corpus load): the elevated-IgG4 classification (IMM-SAFE-06) is not a loaded rule; the corpus is not loaded: on a clean instance all 114 entries are refused signal_not_approved (FR52, AXI-2945 FR122 check 0/114) until the AXI-2932 signal proposals are approved by a human (AC3). The count_true derive step exists (AXI-2943) but B10 takes no plan step (PLAN_STEP_ROUTES.B10 = NONE).
   test.fixme('AC5 FR116 FR117 — C06 — Is elevated serum IgG4 associated with involvement of two or more organs?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Is elevated serum IgG4 associated with involvement of two or more organs?', datasetId);
     expect(result.status).toBe('completed');
@@ -102,45 +102,27 @@ test.describe('AXI-2945 — clinical acceptance scenarios', () => {
     expect(withinTolerance(actual, expected, tolerance)).toBe(true);
   });
 
-  // BLOCKED on AXI-2937 (Two-categorical route): No rule classifies a within-subject change against a cited response threshold; no proportion-with-CI operation
+  // BLOCKED on AC3/FR122 (corpus load): B14's classify-after-change step exists (AXI-2940 FR98) but needs a published responder rule; corpus IMM-SAFE-41 is refused ('igg4_rd_ri_decline_from_baseline' unregistered); the corpus is not loaded: on a clean instance all 114 entries are refused signal_not_approved (FR52, AXI-2945 FR122 check 0/114) until the AXI-2932 signal proposals are approved by a human (AC3).
   test.fixme('AC5 FR116 FR117 — C08 — What fraction of patients reached a Responder Index response (decline of ≥2 points) at month 6?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'What fraction of patients reached a Responder Index response (decline of ≥2 points) at month 6?', datasetId);
     expect(result.status).toBe('completed');
   });
 
-  // BLOCKED on AXI-2935 (Survival route): No cited-cutoff classification rule; the survival_km shape stops at the curves and does not chain stats.log_rank
+  // BLOCKED on AC3/FR122 (corpus load): B6 takes a classify step for its grouping, but the elevated-baseline-IgG4 rule (IMM-SAFE-06) is not loaded; the corpus is not loaded: on a clean instance all 114 entries are refused signal_not_approved (FR52, AXI-2945 FR122 check 0/114) until the AXI-2932 signal proposals are approved by a human (AC3).
   test.fixme('AC5 FR116 FR117 — C09 — Is time to first relapse shorter in patients with elevated baseline serum IgG4?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Is time to first relapse shorter in patients with elevated baseline serum IgG4?', datasetId);
     expect(result.status).toBe('completed');
   });
 
-  // BLOCKED on AXI-2935 (Survival route): Cox exists only as a carrier rule; no template or planner shape reaches it
-  test.fixme('AC5 FR116 FR117 — C10 — Is baseline serum IgG4 a predictor of relapse adjusted for age, sex and number of organs involved?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'Is baseline serum IgG4 a predictor of relapse adjusted for age, sex and number of organs involved?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
-  // BLOCKED on AXI-2937 (Two-categorical route): No logistic regression operation
+  // BLOCKED (no route fits): B10's logistic model needs a categorical exposure (its grouping column) and takes continuous predictors only as covariates; the question has two continuous predictors and no exposure group, and no other route fits a binary outcome on continuous predictors. Needs a route decision (owner), not a fixture.
   test.fixme('AC5 FR116 FR117 — C11 — Do baseline eosinophil count and serum IgE predict relapse (odds ratio)?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Do baseline eosinophil count and serum IgE predict relapse (odds ratio)?', datasetId);
     expect(result.status).toBe('completed');
   });
 
-  // BLOCKED on AXI-2936 (Diagnostic-accuracy route): Operation exists only as a carrier; no template or rule offers cutoff derivation
-  test.fixme('AC5 FR116 FR117 — C12 — Which serum IgG4 cutoff best separates IgG4-RD from mimickers?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'Which serum IgG4 cutoff best separates IgG4-RD from mimickers?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
-  // BLOCKED on AXI-2936 (Diagnostic-accuracy route): Operation exists only as a carrier; the cited 135 mg/dL cutoff is in the corpus but not wired as a rule
+  // BLOCKED on FR84 by owner ruling (AXI-2936): sensitivity/specificity at a chosen cutoff come from stats.cutoff_tally, run only after a human captures a CutoffChoice — never compiled into a plan — and the cited 135 mg/dL literature cutoff (corpus IMM-SAFE-06, EC28) is not loaded; the corpus is not loaded: on a clean instance all 114 entries are refused signal_not_approved (FR52, AXI-2945 FR122 check 0/114) until the AXI-2932 signal proposals are approved by a human (AC3).
   test.fixme('AC5 FR116 FR117 — C13 — What are the sensitivity and specificity of serum IgG4 >135 mg/dL against the ACR/EULAR 2019 classification?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'What are the sensitivity and specificity of serum IgG4 >135 mg/dL against the ACR/EULAR 2019 classification?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
-  // BLOCKED on AXI-2936 (Diagnostic-accuracy route): No paired AUC comparison operation
-  test.fixme('AC5 FR116 FR117 — C14 — Is the AUC of plasmablast count higher than the AUC of serum IgG4 for diagnosis?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'Is the AUC of plasmablast count higher than the AUC of serum IgG4 for diagnosis?', datasetId);
     expect(result.status).toBe('completed');
   });
 
@@ -154,21 +136,9 @@ test.describe('AXI-2945 — clinical acceptance scenarios', () => {
     expect(withinTolerance(actual, expected, tolerance)).toBe(true);
   });
 
-  // BLOCKED on AXI-2937 (Two-categorical route): Fisher exists only as a carrier; no template or shape compares two categorical variables
+  // BLOCKED (no rule, no step): B10 needs hypocomplementemia as a categorical column, B10 takes no plan step (PLAN_STEP_ROUTES.B10 = NONE), and no seeded or corpus rule classifies complement C3.
   test.fixme('AC5 FR116 FR117 — C16 — Is hypocomplementemia more frequent in patients with kidney involvement?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Is hypocomplementemia more frequent in patients with kidney involvement?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
-  // BLOCKED on AXI-2940 (Change-then-compare and join-then-compare routes): No linear model or ANCOVA operation
-  test.fixme('AC5 FR116 FR117 — C17 — Does month-6 Responder Index differ between arms after adjusting for baseline RI?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'Does month-6 Responder Index differ between arms after adjusting for baseline RI?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
-  // BLOCKED on AXI-2930 (Latent class analysis): No clustering operation
-  test.fixme('AC5 FR116 FR117 — C18 — Do patients fall into distinct phenotype clusters by organ-involvement pattern?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'Do patients fall into distinct phenotype clusters by organ-involvement pattern?', datasetId);
     expect(result.status).toBe('completed');
   });
 
@@ -192,33 +162,9 @@ test.describe('AXI-2945 — clinical acceptance scenarios', () => {
     expect(withinTolerance(actual, expected, tolerance)).toBe(true);
   });
 
-  // BLOCKED on AXI-2937 (Two-categorical route): No row-level derivation from two columns; no classification rule
+  // BLOCKED on AC3/FR122 (corpus load): the ratio derive step exists (AXI-2943) but the 10% IgG4/IgG cutoff is corpus rule IMM-SAFE-04/05, refused ('serum_igg4_igg_ratio' unregistered); the corpus is not loaded: on a clean instance all 114 entries are refused signal_not_approved (FR52, AXI-2945 FR122 check 0/114) until the AXI-2932 signal proposals are approved by a human (AC3).
   test.fixme('AC5 FR116 FR117 — C21 — Is a serum IgG4/IgG ratio above 10% associated with an IgG4-RD diagnosis?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Is a serum IgG4/IgG ratio above 10% associated with an IgG4-RD diagnosis?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
-  // BLOCKED on AXI-2940 (Change-then-compare and join-then-compare routes): LMM is reached only as a carrier (the variance-components shape uses it for site/batch, not trajectories)
-  test.fixme('AC5 FR116 FR117 — C22 — Does the serum IgG4 trajectory over visits differ between treatment arms?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'Does the serum IgG4 trajectory over visits differ between treatment arms?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
-  // BLOCKED on AXI-2940 (Change-then-compare and join-then-compare routes): Both operations exist; no template chains a delta table into a between-group test
-  test.fixme('AC5 FR116 FR117 — C23 — Is the change in Responder Index from baseline larger under rituximab than under glucocorticoids?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'Is the change in Responder Index from baseline larger under rituximab than under glucocorticoids?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
-  // BLOCKED on AXI-2937 (Two-categorical route): Fisher gives an odds ratio only; no risk difference or risk ratio with CI
-  test.fixme('AC5 FR116 FR117 — C24 — Is the 52-week flare rate lower on the active arm (risk difference or ratio with 95% CI)?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'Is the 52-week flare rate lower on the active arm (risk difference or ratio with 95% CI)?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
-  // BLOCKED on AXI-2935 (Survival route): Cox exists only as a carrier
-  test.fixme('AC5 FR116 FR117 — C25 — Is time to first treated flare longer on the active arm (hazard ratio)?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'Is time to first treated flare longer on the active arm (hazard ratio)?', datasetId);
     expect(result.status).toBe('completed');
   });
 
@@ -232,13 +178,13 @@ test.describe('AXI-2945 — clinical acceptance scenarios', () => {
     expect(mismatches).toEqual([]);
   });
 
-  // BLOCKED on AXI-2932 (Corpus QC and Feature rules, signals): Corpus rule IMM-SAFE-03 (prozone guard) is not loaded; its signal is not registered
+  // BLOCKED on AC3/FR122 (corpus load): the prozone guard is corpus QC rule IMM-SAFE-03 / IMM-SAFE-42, refused ('serum_igg4_assay_dilution_checked' unregistered); the corpus is not loaded: on a clean instance all 114 entries are refused signal_not_approved (FR52, AXI-2945 FR122 check 0/114) until the AXI-2932 signal proposals are approved by a human (AC3).
   test.fixme('AC5 FR116 FR117 — C27 — Are serum IgG4 values interpretable, i.e. was the prozone effect excluded by dilution?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Are serum IgG4 values interpretable, i.e. was the prozone effect excluded by dilution?', datasetId);
     expect(result.status).toBe('completed');
   });
 
-  // BLOCKED on AXI-2933 (Corpus replication rules): No Interpretation rule declares branches; no production code writes the statistical result as stat_result_* attributes
+  // BLOCKED (no template binds an interpretation): result-page-verdict.ts reads OpeningTemplateDescriptor.interpretationRule and no opening template declares one, so every verdict is 'unbound'; the corpus interpretation rules (AXI-2933) are also not loaded (the corpus is not loaded: on a clean instance all 114 entries are refused signal_not_approved (FR52, AXI-2945 FR122 check 0/114) until the AXI-2932 signal proposals are approved by a human (AC3)).
   test.fixme('AC5 FR116 FR117 — C28 — Is the difference in serum IgG4 between groups significant AND large enough to matter, stated as a governed sentence?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Is the difference in serum IgG4 between groups significant AND large enough to matter, stated as a governed sentence?', datasetId);
     expect(result.status).toBe('completed');

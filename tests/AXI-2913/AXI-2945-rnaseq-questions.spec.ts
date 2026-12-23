@@ -60,12 +60,6 @@ test.describe('AXI-2945 — rnaseq acceptance scenarios', () => {
     expect(mismatches).toEqual([]);
   });
 
-  // BLOCKED on AXI-2929 (Gene-set over-representation): No enrichment operation
-  test.fixme('AC5 FR116 FR117 — R03 — Is an interferon gene set over-represented among significant genes?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'Is an interferon gene set over-represented among significant genes?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
   test('AC5 FR116 FR117 — R04 — Is the DE table well-formed (padj in [0,1], no duplicate genes)?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Is the DE table well-formed (padj in [0,1], no duplicate genes)?', datasetId);
     expect(result.status).toBe('completed');
@@ -76,13 +70,7 @@ test.describe('AXI-2945 — rnaseq acceptance scenarios', () => {
     expect(withinTolerance(actual, expected, tolerance)).toBe(true);
   });
 
-  // BLOCKED on AXI-2940 (Change-then-compare and join-then-compare routes): join.attach exists only as a carrier; no template chains join → cross-count → test
-  test.fixme('AC5 FR116 FR117 — R05 — Do two contrasts agree in direction for shared genes?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'Do two contrasts agree in direction for shared genes?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
-  // BLOCKED on AXI-2923 (Row derivation): A Feature declaration binds one measure; a two-column classification cannot be declared
+  // BLOCKED (no route returns a derived classification): the two_column_classification derive step exists (AXI-2943) but a derived column fills only measure slots (PLAN_STEP_ROUTES: grouping roles take classify/latent_class only), and no route answers with the derived table alone.
   test.fixme('AC5 FR116 FR117 — R06 — Which genes are up, down or not significant by padj and log2FC together?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Which genes are up, down or not significant by padj and log2FC together?', datasetId);
     expect(result.status).toBe('completed');

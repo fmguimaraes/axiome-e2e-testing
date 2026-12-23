@@ -100,21 +100,15 @@ test.describe('AXI-2945 — flow acceptance scenarios', () => {
     expect(withinTolerance(actual, expected, tolerance)).toBe(true);
   });
 
-  // BLOCKED on AXI-2932 (Corpus QC and Feature rules, signals): No classification rule authored for plasmablast count
+  // BLOCKED on AC3/FR122 (corpus load): the cited plasmablast cutoff is corpus rule IMM-SAFE-15/16, refused ('circulating_igg4_plasmablast_count' / 'circulating_total_plasmablast_count' unregistered); the corpus is not loaded: on a clean instance all 114 entries are refused signal_not_approved (FR52, AXI-2945 FR122 check 0/114) until the AXI-2932 signal proposals are approved by a human (AC3).
   test.fixme('AC5 FR116 FR117 — F07 — Which patients exceed a cited plasmablast-count cutoff?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Which patients exceed a cited plasmablast-count cutoff?', datasetId);
     expect(result.status).toBe('completed');
   });
 
-  // BLOCKED on AXI-2938 (Multi-outcome screen route): screen_shortlist exists only as a carrier; T1/T2 adjust within one measure, never across measures
+  // BLOCKED (route limit): B7 'Screen many outcomes' caps its outcomes slot at OPENING_TEMPLATE_MULTI_COLUMN_MAX = 24 (libs/contracts guided-analysis/opening-templates.ts); the question screens 30 populations.
   test.fixme('AC5 FR116 FR117 — F08 — Which of 30 populations differ between groups, controlling FDR across populations?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Which of 30 populations differ between groups, controlling FDR across populations?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
-  // BLOCKED on AXI-2923 (Row derivation): No row-level derivation operation
-  test.fixme('AC5 FR116 FR117 — F09 — What are the absolute counts per µL, from frequency × lymphocyte count?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'What are the absolute counts per µL, from frequency × lymphocyte count?', datasetId);
     expect(result.status).toBe('completed');
   });
 

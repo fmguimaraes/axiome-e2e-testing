@@ -40,24 +40,6 @@ test.describe('AXI-2945 — microbiome acceptance scenarios', () => {
     await api.ctx.dispose();
   });
 
-  // BLOCKED on AXI-2939 (Microbiome community route): alpha_diversity exists only as a carrier; no template or shape offers it
-  test.fixme('AC5 FR116 FR117 — M01 — Is alpha diversity (Shannon) lower in IgG4-RD than in controls?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'Is alpha diversity (Shannon) lower in IgG4-RD than in controls?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
-  // BLOCKED on AXI-2939 (Microbiome community route): Both exist only as carriers; nothing chains PERMDISP as a guard on PERMANOVA
-  test.fixme('AC5 FR116 FR117 — M02 — Does community composition differ by disease group, and is that a location effect rather than a dispersion effect?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'Does community composition differ by disease group, and is that a location effect rather than a dispersion effect?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
-  // BLOCKED on AXI-2939 (Microbiome community route): Exists only as a carrier
-  test.fixme('AC5 FR116 FR117 — M03 — Which taxa are differentially abundant between IgG4-RD and controls?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'Which taxa are differentially abundant between IgG4-RD and controls?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
   test('AC5 FR116 FR117 — M04 — Is the fraction of IgG4-coated bacteria higher in IgG4-RD?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Is the fraction of IgG4-coated bacteria higher in IgG4-RD?', datasetId);
     expect(result.status).toBe('completed');
@@ -88,33 +70,9 @@ test.describe('AXI-2945 — microbiome acceptance scenarios', () => {
     expect(mismatches).toEqual([]);
   });
 
-  // BLOCKED on AXI-2923 (Row derivation): No row-level derivation; corpus method iga-coating-index-palm-2014 is not wired
-  test.fixme('AC5 FR116 FR117 — M07 — What is the IgG4 coating index per taxon (abundance in IgG4+ over IgG4− fraction)?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'What is the IgG4 coating index per taxon (abundance in IgG4+ over IgG4− fraction)?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
-  // BLOCKED on AXI-2939 (Microbiome community route): No prevalence filter; stats.differential_abundance takes no prevalence parameter
-  test.fixme('AC5 FR116 FR117 — M08 — Which taxa differ after removing taxa present in fewer than 10% of samples?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'Which taxa differ after removing taxa present in fewer than 10% of samples?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
-  // BLOCKED on AXI-2939 (Microbiome community route): alpha_diversity returns one row per group, not per sample, so no per-sample diversity column can feed T4
-  test.fixme('AC5 FR116 FR117 — M09 — Is alpha diversity associated with glucocorticoid dose after adjusting for age?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'Is alpha diversity associated with glucocorticoid dose after adjusting for age?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
-  // BLOCKED on AXI-2939 (Microbiome community route): No QC rule declares a read-depth floor
+  // BLOCKED on AC3/FR122 (corpus load): the read-depth floor is a microbiota-coating-methods-01 QC rule, refused like every corpus entry; the corpus is not loaded: on a clean instance all 114 entries are refused signal_not_approved (FR52, AXI-2945 FR122 check 0/114) until the AXI-2932 signal proposals are approved by a human (AC3).
   test.fixme('AC5 FR116 FR117 — M10 — Do all samples meet a minimum sequencing depth?', TAGS, async () => {
     const result = await runGuidedQuestion(api, tenant, 'Do all samples meet a minimum sequencing depth?', datasetId);
-    expect(result.status).toBe('completed');
-  });
-
-  // BLOCKED on AXI-2939 (Microbiome community route): stats.permanova takes no strata (subject) role
-  test.fixme('AC5 FR116 FR117 — M11 — Does composition change from baseline to post-treatment within subjects?', TAGS, async () => {
-    const result = await runGuidedQuestion(api, tenant, 'Does composition change from baseline to post-treatment within subjects?', datasetId);
     expect(result.status).toBe('completed');
   });
 

@@ -16,6 +16,14 @@ import type { Tenant } from './tenant';
  *   POST /api/v1/guided-analysis/plan
  *   POST /api/v1/guided-analysis/execute
  *   GET  /api/v1/guided-analysis/plans/:id (poll for completion)
+ *
+ * KNOWN DEFECT (found by the AXI-2945 finishing slice, 2026-12-23; NOT fixed here):
+ * this harness does not match the shipped API. POST /guided-analysis/plan requires an
+ * `envelope` (not `{ reading, datasetId }`), GET /guided-analysis/plans/:id does not
+ * exist, and upload finalize is PATCH, not POST. The scenarios that import
+ * `runGuidedQuestion`/`uploadCsvAndLink` will therefore fail when run. New scenarios
+ * use `./template-question.ts` (read → match → compile → governed submit → result
+ * page), the real path. Porting the older scenarios to it is a declared follow-up.
  */
 
 /** Upload a synthetic fixture's CSV content directly (no file on disk) and link it to the project. */
