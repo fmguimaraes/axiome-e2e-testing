@@ -30,9 +30,9 @@ Do not commit `test-results/`: a failure report may hold a sign-in token.
 | AC6 | The service is killed twice: the approved change is made once | foundation | passed |
 | AC7, NFR4 | Service stopped: every project page opens, a change is saved, a report is verified; afterwards the assistant answers again | outage | passed |
 | AC8 | An order in the question proposes and changes nothing | foundation | passed, **in part**: a script cannot be misled, so a real model has to be tried by hand |
-| NFR2 | First event in the browser, 40 runs | first-event | passed: median 166 ms, p95 229 ms, longest 236 ms, on one machine without network distance |
+| NFR2 | First event in the browser, 40 runs | first-event | passed: median 144 ms, p95 171 ms, longest 201 ms, on one machine without network distance |
 
-Last full run: 2026-12-23, 21:56 UTC, back `5298615a`, front `26b0c95d`, agents `e34cfd5`, infra `2b8c781`: 23 passed, 1 skipped (AC5),
+Last full run: 2026-12-23, 22:21 UTC, back `5298615a`, front `26b0c95d`, agents `d415086`, infra `e32b17f`: 23 passed, 1 skipped (AC5),
 memory scenarios included.
 
 **AC7, "the platform E2E suite passes unchanged".** The full suite needs the fixtures of the shared stack and
