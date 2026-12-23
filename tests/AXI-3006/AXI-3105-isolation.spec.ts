@@ -22,14 +22,31 @@ test.describe('Isolation of agent runs', { tag: ['@SI-081', '@SI-010'] }, () => 
     await scientist?.api.dispose();
   });
 
-  const reads = () => ['', '/events?afterSeq=0', '/plan', '/answer', '/questions', '/proposals', '/confirmation', '/replay'].map((path) => `/agent-runs/${runId}${path}`);
+  const ofRun = (path: string) => `/agent-runs/${runId}${path}`;
+  /** Every address a run is read by, with what its owner gets. This run has no step to confirm: its owner gets that reason. */
+  const reads = (): Array<{ path: string; owner: number; says: string }> => [
+    { path: ofRun(''), owner: 200, says: 'update-this-project' },
+    { path: ofRun('/events?afterSeq=0'), owner: 200, says: 'run_created' },
+    { path: ofRun('/plan'), owner: 200, says: 'steps' },
+    { path: ofRun('/answer'), owner: 200, says: 'text' },
+    { path: ofRun('/questions'), owner: 200, says: 'questions' },
+    { path: ofRun('/proposals'), owner: 200, says: 'proposals' },
+    { path: ofRun('/confirmation'), owner: 404, says: 'confirmation_not_ready' },
+    { path: ofRun('/replay'), owner: 200, says: 'moments' },
+    { path: `/workspaces/${scientist.place.workspaceId}/agent-proposals`, owner: 200, says: proposalId },
+    { path: `/workspaces/${scientist.place.workspaceId}/agent-proposals/${proposalId}`, owner: 200, says: proposalId },
+    { path: `/projects/${scientist.place.projectId}/memory/notes`, owner: 200, says: 'text' },
+  ];
   const acts = () => ['pause', 'resume', 'cancel', 'accept-plan', 'confirm-step'].map((act) => `/agent-runs/${runId}/${act}`);
 
   async function expectNothing(person: Person) {
-    for (const path of [...reads(), `/workspaces/${scientist.place.workspaceId}/agent-proposals`, `/workspaces/${scientist.place.workspaceId}/agent-proposals/${proposalId}`, `/projects/${scientist.place.projectId}/memory/notes`]) {
+    for (const { path, says } of reads()) {
       const answer = await person.api.get(`${API}${path}`);
       expect(REFUSED, `GET ${path}: ${answer.status()}`).toContain(answer.status());
-      expect(await answer.text()).not.toContain('Isolation');
+      const body = await answer.text();
+      expect(body, `GET ${path}`).not.toContain('Isolation');
+      // The right reason would already say that the run exists.
+      expect(body, `GET ${path}`).not.toContain(`"${says}"`);
     }
     for (const path of acts()) {
       const answer = await person.api.post(`${API}${path}`, { data: {} });
@@ -37,6 +54,14 @@ test.describe('Isolation of agent runs', { tag: ['@SI-081', '@SI-010'] }, () => 
     }
     expect(REFUSED, 'approval').toContain((await approve({ api: person.api, place: scientist.place } as Person, proposalId)).status());
   }
+
+  test('NFR5 — control: the owner reads each of these addresses, so a refusal below is about the person', async () => {
+    for (const { path, owner, says } of reads()) {
+      const answer = await scientist.api.get(`${API}${path}`);
+      expect(answer.status(), `GET ${path}`).toBe(owner);
+      expect(await answer.text(), `GET ${path}`).toContain(says);
+    }
+  });
 
   test('AC1 NFR5 — a person of another organisation reads, steers and approves nothing', async () => {
     const outsider = await Person.at('outsider', ELSEWHERE);
