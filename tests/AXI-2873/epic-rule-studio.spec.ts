@@ -10,8 +10,8 @@ import { RuleStudioWorld, RUN, SIGNAL, bareActor, canvasNode, reviewableDefiniti
  * mode (story AXI-2883, `create-rule-setup`), `/rules/new/classic` = classic create.
  *
  * Selectors re-read off axiome-front main on 2026-12-12 (after the VR-gap fixes AXI-2886..2898,
- * 2890, 2909 and the server-allocated code, AXI-2982). Remaining guesses are tagged `GUESS:`; EC18 (browser back/forward leave-guard) is a known gap
- * with no scenario.
+ * 2890, 2909 and the server-allocated code, AXI-2982). Remaining guesses are tagged `GUESS:`; EC18 (browser Back / reload leave-guard) is
+ * covered by `AXI-3186-leave-guard-back.spec.ts`.
  */
 
 let world: RuleStudioWorld;
