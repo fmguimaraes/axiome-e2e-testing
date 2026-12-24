@@ -80,6 +80,7 @@ export function fakeOffice(): void {
     };
     return {
       getSelection: () => ({
+        getRange: () => ({ parentContentControlOrNullObject: { load: loadAround } }),
         parentContentControlOrNullObject: { load: loadAround },
         contentControls: { load: () => ({ items: [] }) },
         insertText: (line: string) => {
