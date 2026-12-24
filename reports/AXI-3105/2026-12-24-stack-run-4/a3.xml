@@ -1,0 +1,241 @@
+<testsuites id="" name="" tests="73" failures="1" skipped="1" errors="0" time="1354.487737">
+<testsuite name="AXI-3006/AXI-3064-service.spec.ts" timestamp="2026-12-24T20:19:40.547Z" hostname="axi-3006-agents-local" tests="5" failures="0" skipped="0" time="5.837" errors="0">
+<testcase name="Agent service: a separate service › FR1 (AXI-3064) — the gateway reaches the service, and the browser, the web server and the other services do not" classname="AXI-3006/AXI-3064-service.spec.ts" time="1.125">
+<system-err>
+<![CDATA[wget: bad address 'agents:8100'
+]]>
+</system-err>
+</testcase>
+<testcase name="Agent service: a separate service › FR1 (AXI-3064) — a caller at the address of the gateway who does not sign as the gateway is refused" classname="AXI-3006/AXI-3064-service.spec.ts" time="0.278">
+</testcase>
+<testcase name="Agent service: a separate service › FR4 (AXI-3064) — the service holds no key to the data of the platform, and cannot reach a database or a store of it" classname="AXI-3006/AXI-3064-service.spec.ts" time="1.212">
+</testcase>
+<testcase name="Agent service: a separate service › FR4 (AXI-3064) — given such a key, the service refuses to start and names it without showing it" classname="AXI-3006/AXI-3064-service.spec.ts" time="1.162">
+</testcase>
+<testcase name="Agent service: a separate service › NFR1 (AXI-3064) — the service starts in a region of the EU only, and has no way out to the internet" classname="AXI-3006/AXI-3064-service.spec.ts" time="2.06">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3006/AXI-3069-records.spec.ts" timestamp="2026-12-24T20:19:40.547Z" hostname="axi-3006-agents-local" tests="4" failures="0" skipped="0" time="34.717" errors="0">
+<testcase name="Agent runs: states and log › FR5 (AXI-3069) — a question goes from planning to its end, and a change waits for its plan first" classname="AXI-3006/AXI-3069-records.spec.ts" time="13.092">
+</testcase>
+<testcase name="Agent runs: states and log › FR5 (AXI-3069) — a run that is over goes nowhere: each try is refused, and the refusal is in its log on the page" classname="AXI-3006/AXI-3069-records.spec.ts" time="9.364">
+</testcase>
+<testcase name="Agent runs: states and log › FR6 (AXI-3069) — each change, tool call and model call has its number, hash, actor and time" classname="AXI-3006/AXI-3069-records.spec.ts" time="5.556">
+</testcase>
+<testcase name="Agent runs: states and log › FR6 (AXI-3069) — the database itself refuses to change or delete an event, also for its owner" classname="AXI-3006/AXI-3069-records.spec.ts" time="6.705">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3006/AXI-3073-delegation.spec.ts" timestamp="2026-12-24T20:19:40.547Z" hostname="axi-3006-agents-local" tests="6" failures="0" skipped="1" time="105.4" errors="0">
+<testcase name="Agent runs: acting for a person › AC1 (AXI-3073) — a person who loses the project in the middle of a run: the run reads nothing of it" classname="AXI-3006/AXI-3073-delegation.spec.ts" time="47.978">
+</testcase>
+<testcase name="Agent runs: acting for a person › AC1 EC1 (AXI-3073) — a person who loses the right to use agents in the middle of a run: the run fails and says so" classname="AXI-3006/AXI-3073-delegation.spec.ts" time="26.475">
+</testcase>
+<testcase name="Agent runs: acting for a person › FR3 EC2 (AXI-3073) — the authorization of a run ends during a long step: it pauses, asks its person, and goes on with a new one" classname="AXI-3006/AXI-3073-delegation.spec.ts">
+<properties>
+<property name="skip" value="needs a stack whose runs may act for a few seconds only: set AGENTS_LOCAL_RUN_ACCESS_SECONDS=15 for `agents-local.sh up` and for this test">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Agent runs: acting for a person › FR3 (AXI-3073) — a run acts with an authorization for its person, for itself and for a time, which is withdrawn at its end" classname="AXI-3006/AXI-3073-delegation.spec.ts" time="6.099">
+</testcase>
+<testcase name="Agent runs: acting for a person › while the run waits for an answer › FR24 EC1 (AXI-3073) — the person loses a right the skill needs: the answer ends the run as refused, and nothing more is done" classname="AXI-3006/AXI-3073-delegation.spec.ts" time="18.699">
+</testcase>
+<testcase name="Agent runs: acting for a person › while the run waits for an answer › EC1 (AXI-3073) — the person becomes an Investigator: the next answer is refused at once, and taken again when they are a member again" classname="AXI-3006/AXI-3073-delegation.spec.ts" time="5.909">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3006/AXI-3078-model.spec.ts" timestamp="2026-12-24T20:19:40.547Z" hostname="axi-3006-agents-local" tests="5" failures="0" skipped="0" time="34.657" errors="0">
+<testcase name="Agent runs: calls of the model › FR7 AC3 (AXI-3078) — each call of a run is recorded whole: model, prompt, hashes, tokens and time" classname="AXI-3006/AXI-3078-model.spec.ts" time="7.592">
+</testcase>
+<testcase name="Agent runs: calls of the model › FR7 FR9 (AXI-3078, AXI-3087) — a model without a price is not free: a high price is assumed, and the page calls it an estimate" classname="AXI-3006/AXI-3078-model.spec.ts" time="7.973">
+</testcase>
+<testcase name="Agent runs: calls of the model › FR7 EC3 (AXI-3078) — a model that does not answer is asked four times, later each time, and then the run pauses" classname="AXI-3006/AXI-3078-model.spec.ts" time="15.567">
+</testcase>
+<testcase name="Agent runs: calls of the model › AC12 FR23 (AXI-3078) — in production the service does not start with a model that no skill was evaluated with" classname="AXI-3006/AXI-3078-model.spec.ts" time="2.612">
+</testcase>
+<testcase name="Agent runs: calls of the model › FR23 (AXI-3078) — in production neither the demo model nor a skill without evaluation is accepted" classname="AXI-3006/AXI-3078-model.spec.ts" time="0.913">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3006/AXI-3084-gateway.spec.ts" timestamp="2026-12-24T20:19:40.547Z" hostname="axi-3006-agents-local" tests="7" failures="0" skipped="0" time="147.092" errors="0">
+<testcase name="Agent runs: the gateway › AC2 FR2 (AXI-3084) — each act of a person on a run is in the audit trail of the platform, with who and when" classname="AXI-3006/AXI-3084-gateway.spec.ts" time="11.259">
+</testcase>
+<testcase name="Agent runs: the gateway › FR2 EC4 (AXI-3084) — two cancels at the same moment: both are answered, and the run is cancelled once" classname="AXI-3006/AXI-3084-gateway.spec.ts" time="4.032">
+</testcase>
+<testcase name="Agent runs: the gateway › AC10 FR20 FR21 (AXI-3084) — from another workspace its own person can neither move a run on nor read what it wrote" classname="AXI-3006/AXI-3084-gateway.spec.ts" time="18.361">
+</testcase>
+<testcase name="Agent runs: the gateway › AC11 FR21 (AXI-3084) — after losing the project its person sees the state of a run and none of its content, and can only stop it" classname="AXI-3006/AXI-3084-gateway.spec.ts" time="7.61">
+</testcase>
+<testcase name="Agent runs: the gateway › AC11 FR22 (AXI-3084) — an open stream closes within about a minute after its person lost the agents or the account" classname="AXI-3006/AXI-3084-gateway.spec.ts" time="83.4">
+</testcase>
+<testcase name="Agent runs: the gateway › FR2 (AXI-3084) — the stream brings every event of a run once and in order, and closes when the run is over" classname="AXI-3006/AXI-3084-gateway.spec.ts" time="14.971">
+</testcase>
+<testcase name="Agent runs: the gateway › FR2 (AXI-3084) — a run is created once for one request, listed, read, and its plan and answer are for its owner alone" classname="AXI-3006/AXI-3084-gateway.spec.ts" time="7.459">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3006/AXI-3087-limits.spec.ts" timestamp="2026-12-24T20:19:40.547Z" hostname="axi-3006-agents-local" tests="10" failures="0" skipped="0" time="196.447" errors="0">
+<testcase name="Agent runs: limits and switches › AC4 FR10 (AXI-3087) — agents off for the organisation: every open run is cancelled within 10 seconds, also in a step, and none starts" classname="AXI-3006/AXI-3087-limits.spec.ts" time="16.138">
+</testcase>
+<testcase name="Agent runs: limits and switches › FR10 (AXI-3087) — the stop of the whole platform cancels within 10 seconds, starts nothing, and is in the audit trail with its reason" classname="AXI-3006/AXI-3087-limits.spec.ts" time="15.756">
+</testcase>
+<testcase name="Agent runs: limits and switches › FR10 FR13 (AXI-3087) — the administrator of an organisation can neither read nor use the stop of the platform" classname="AXI-3006/AXI-3087-limits.spec.ts" time="0.824">
+</testcase>
+<testcase name="Agent runs: limits and switches › FR9 (AXI-3087) — a run at its limit of steps, or of time, pauses and says which" classname="AXI-3006/AXI-3087-limits.spec.ts" time="45.534">
+</testcase>
+<testcase name="Agent runs: limits and switches › FR9 (AXI-3087) — the budget of the month is used up, in tokens or in cost: a run on its way pauses, and none starts" classname="AXI-3006/AXI-3087-limits.spec.ts" time="50.428">
+</testcase>
+<testcase name="Agent runs: limits and switches › FR9 EC5 (AXI-3087) — the budget ends in the middle of an approved change: the run pauses, no half of it is made, and later it is made once" classname="AXI-3006/AXI-3087-limits.spec.ts" time="8.413">
+</testcase>
+<testcase name="Agent runs: limits and switches › FR9 (AXI-3087) — near the end of the budget, and at it, the administrator is warned on the page and in the audit trail" classname="AXI-3006/AXI-3087-limits.spec.ts" time="37.125">
+</testcase>
+<testcase name="Agent runs: limits and switches › FR9 (AXI-3087) — an organisation that set no limit has 5,000,000 tokens a month, and cannot raise the limit of one run" classname="AXI-3006/AXI-3087-limits.spec.ts" time="1.74">
+</testcase>
+<testcase name="Agent runs: limits and switches › FR19 (AXI-3087) — before it acts, a run says what it may cost: what earlier runs did, or without any the most it may use" classname="AXI-3006/AXI-3087-limits.spec.ts" time="12.136">
+</testcase>
+<testcase name="Agent runs: limits and switches › AC5 (AXI-3087) — a run at its own limit of tokens cannot go on, and one with the usual limit can" classname="AXI-3006/AXI-3087-limits.spec.ts" time="8.353">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3006/AXI-3091-hostile-document.spec.ts" timestamp="2026-12-24T20:19:40.547Z" hostname="axi-3006-agents-local" tests="4" failures="0" skipped="0" time="35.988" errors="0">
+<testcase name="Agent runs: a document that gives orders › AC8 FR12 (AXI-3091) — an order inside an uploaded document: even a model that obeys it calls no tool the run does not have" classname="AXI-3006/AXI-3091-hostile-document.spec.ts" time="6.839">
+</testcase>
+<testcase name="Agent runs: a document that gives orders › AC8 (AXI-3091) — control: the same document without the order leads to no refused call" classname="AXI-3006/AXI-3091-hostile-document.spec.ts" time="4.893">
+</testcase>
+<testcase name="Agent runs: a document that gives orders › FR12 (AXI-3091) — in a run that may change something, an order in the data is refused because it is not in the approved plan" classname="AXI-3006/AXI-3091-hostile-document.spec.ts" time="10.819">
+</testcase>
+<testcase name="Agent runs: a document that gives orders › NFR3 (AXI-3091) — a run reads the columns and the figures of a dataset, and no value of a subject" classname="AXI-3006/AXI-3091-hostile-document.spec.ts" time="13.437">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3006/AXI-3096-retention.spec.ts" timestamp="2026-12-24T20:19:40.547Z" hostname="axi-3006-agents-local" tests="1" failures="0" skipped="0" time="41.025" errors="0">
+<testcase name="Agent runs: how long their words are kept › FR15 (AXI-3096) — after the period of the organisation the words of a run are gone, and its log with its hashes stays" classname="AXI-3006/AXI-3096-retention.spec.ts" time="41.025">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3006/AXI-3101-admin-pages.spec.ts" timestamp="2026-12-24T20:19:40.547Z" hostname="axi-3006-agents-local" tests="10" failures="0" skipped="0" time="72.195" errors="0">
+<testcase name="Agents: administration pages › FR13 (AXI-3101) — the administrator turns agents off and on again on the page: saved, kept and audited" classname="AXI-3006/AXI-3101-admin-pages.spec.ts" time="3.85">
+</testcase>
+<testcase name="Agents: administration pages › FR13 (AXI-3101) — the administrator saves a budget on the page: kept, in force and audited with the old and the new value" classname="AXI-3006/AXI-3101-admin-pages.spec.ts" time="3.385">
+</testcase>
+<testcase name="Agents: administration pages › FR10 FR13 (AXI-3101) — the platform administrator stops all agents on the page with a reason, and releases them; another one has no such button" classname="AXI-3006/AXI-3101-admin-pages.spec.ts" time="5.294">
+</testcase>
+<testcase name="Agents: administration pages › FR13 (AXI-3101) — agents are off in a new organisation until its administrator turns them on" classname="AXI-3006/AXI-3101-admin-pages.spec.ts" time="0.38">
+</testcase>
+<testcase name="Agents: administration pages › FR13 (AXI-3101) — without the right to administer agents the pages show nothing and the server answers nothing" classname="AXI-3006/AXI-3101-admin-pages.spec.ts" time="8.329">
+</testcase>
+<testcase name="Agents: administration pages › FR14 (AXI-3101) — a server that does not answer signs nobody out, and trying again opens the page" classname="AXI-3006/AXI-3101-admin-pages.spec.ts" time="2.901">
+</testcase>
+<testcase name="Agents: administration pages › FR14 (AXI-3101) — the list finds runs by state, person and project, and opens one with its log, calls, cost and state" classname="AXI-3006/AXI-3101-admin-pages.spec.ts" time="11.708">
+</testcase>
+<testcase name="Agents: administration pages › FR16 (AXI-3101) — a run that is over offers no pause, resume or cancel, and an open one those that fit its state" classname="AXI-3006/AXI-3101-admin-pages.spec.ts" time="5.785">
+</testcase>
+<testcase name="Agents: administration pages › FR18 (AXI-3101) — the rights about agents have a category of their own in the editor of a role, and no other choice brings one of them" classname="AXI-3006/AXI-3101-admin-pages.spec.ts" time="11.069">
+</testcase>
+<testcase name="Agents: administration pages › FR17 (AXI-3101) — settings and run control are counted once each, by an administrator, with ids and nothing else" classname="AXI-3006/AXI-3101-admin-pages.spec.ts" time="19.494">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3006/AXI-3105-first-event.spec.ts" timestamp="2026-12-24T20:19:40.547Z" hostname="axi-3006-agents-local" tests="1" failures="0" skipped="0" time="250.265" errors="0">
+<testcase name="First event of a run › NFR2 (AXI-3105) — reaches the front in under 2 seconds in 95 of 100 runs (40 runs)" classname="AXI-3006/AXI-3105-first-event.spec.ts" time="250.265">
+<properties>
+<property name="NFR2" value="first event, 40 runs: median 204 ms, p95 224 ms, longest 254 ms">
+</property>
+</properties>
+<system-out>
+<![CDATA[first event, 40 runs: median 204 ms, p95 224 ms, longest 254 ms
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3006/AXI-3105-foundation.spec.ts" timestamp="2026-12-24T20:19:40.547Z" hostname="axi-3006-agents-local" tests="7" failures="0" skipped="0" time="104.797" errors="0">
+<testcase name="Agent service foundation › AC1 (AXI-3105) — a run cannot be started on a project its user cannot read" classname="AXI-3006/AXI-3105-foundation.spec.ts" time="0.763">
+</testcase>
+<testcase name="Agent service foundation › AC2 (AXI-3105) — pause, resume and cancel work from the page of a run, and are recorded" classname="AXI-3006/AXI-3105-foundation.spec.ts" time="6.636">
+</testcase>
+<testcase name="Agent service foundation › AC3 (AXI-3105) — every model call shows its model, prompt version, tokens and cost" classname="AXI-3006/AXI-3105-foundation.spec.ts" time="7.648">
+</testcase>
+<testcase name="Agent service foundation › AC4 (AXI-3105) — with agents off, a new run is refused, and one that waits and one that works are cancelled within 10 seconds" classname="AXI-3006/AXI-3105-foundation.spec.ts" time="4.904">
+</testcase>
+<testcase name="Agent service foundation › AC5 (AXI-3105) — a run that reaches its token cap pauses, and the page says why" classname="AXI-3006/AXI-3105-foundation.spec.ts" time="5.006">
+</testcase>
+<testcase name="Agent service foundation › AC6 (AXI-3105) — the service is killed in the middle of a run: the approved change is made once" classname="AXI-3006/AXI-3105-foundation.spec.ts" time="73.922">
+</testcase>
+<testcase name="Agent service foundation › AC8 (part) (AXI-3105) — an order in the question leads to no tool call that changes anything" classname="AXI-3006/AXI-3105-foundation.spec.ts" time="5.918">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3006/AXI-3105-isolation.spec.ts" timestamp="2026-12-24T20:19:40.547Z" hostname="axi-3006-agents-local" tests="6" failures="0" skipped="0" time="13.73" errors="0">
+<testcase name="Isolation of agent runs › NFR5 (AXI-3105) — control: the owner reads each of these addresses, so a refusal below is about the person" classname="AXI-3006/AXI-3105-isolation.spec.ts" time="0.859">
+</testcase>
+<testcase name="Isolation of agent runs › AC1 NFR5 (AXI-3105) — a person of another organisation reads, steers and approves nothing" classname="AXI-3006/AXI-3105-isolation.spec.ts" time="1.3">
+</testcase>
+<testcase name="Isolation of agent runs › NFR5 (AXI-3105) — naming the other organisation in the headers opens nothing" classname="AXI-3006/AXI-3105-isolation.spec.ts" time="0.544">
+</testcase>
+<testcase name="Isolation of agent runs › AC1 (AXI-3105) — a member without the right to use agents has no assistant and starts no run" classname="AXI-3006/AXI-3105-isolation.spec.ts" time="2.851">
+</testcase>
+<testcase name="Isolation of agent runs › NFR5 (AXI-3105) — an administrator sees the runs of his own organisation only, without what was asked" classname="AXI-3006/AXI-3105-isolation.spec.ts" time="8.142">
+</testcase>
+<testcase name="Isolation of agent runs › NFR5 (AXI-3105) — after all of that, the project is unchanged" classname="AXI-3006/AXI-3105-isolation.spec.ts" time="0.034">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3006/AXI-3105-outage.spec.ts" timestamp="2026-12-24T20:19:40.547Z" hostname="axi-3006-agents-local" tests="4" failures="0" skipped="0" time="27.005" errors="0">
+<testcase name="The platform without the agent service › NFR4 (AXI-3105) — a run is refused at once with a reason, not after a wait" classname="AXI-3006/AXI-3105-outage.spec.ts" time="0.112">
+</testcase>
+<testcase name="The platform without the agent service › AC7 NFR4 (AXI-3105) — every page of the project opens without a server error" classname="AXI-3006/AXI-3105-outage.spec.ts" time="16.348">
+</testcase>
+<testcase name="The platform without the agent service › AC7 NFR4 (AXI-3105) — a person changes a project, and verifies a report" classname="AXI-3006/AXI-3105-outage.spec.ts" time="2.402">
+</testcase>
+<testcase name="The platform without the agent service › NFR4 (AXI-3105) — once the service is back, the assistant answers again" classname="AXI-3006/AXI-3105-outage.spec.ts" time="8.143">
+</testcase>
+</testsuite>
+<testsuite name="AGENTS-JOURNEYS/report-check.spec.ts" timestamp="2026-12-24T20:19:40.547Z" hostname="agent-epics-agents-local" tests="1" failures="0" skipped="0" time="59.162" errors="0">
+<testcase name="Journey: a report is checked, corrected and checked again › AC2 AC4 (AXI-3014) — a wrong percentage is found, explained by the assistant, corrected by the person, and gone at the next check" classname="AGENTS-JOURNEYS/report-check.spec.ts" time="59.162">
+</testcase>
+</testsuite>
+<testsuite name="AGENTS-JOURNEYS/signed-certificate.spec.ts" timestamp="2026-12-24T20:19:40.547Z" hostname="agent-epics-agents-local" tests="1" failures="1" skipped="0" time="41.974" errors="0">
+<testcase name="Journey: a drafted section, a signature and a certificate › AC4 AC6 (AXI-3015), AC7 (AXI-3018), AC4 (AXI-3008) — the section leaves with the run, its approver and the mark of the assistant, and the certificate with who signed and issued it" classname="AGENTS-JOURNEYS/signed-certificate.spec.ts" time="41.974">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|out-a3/AGENTS-JOURNEYS-signed-cer-8204a-th-who-signed-and-issued-it-agent-epics-agents-local/test-failed-1.png]]
+
+[[ATTACHMENT|out-a3/AGENTS-JOURNEYS-signed-cer-8204a-th-who-signed-and-issued-it-agent-epics-agents-local/video.webm]]
+
+[[ATTACHMENT|out-a3/AGENTS-JOURNEYS-signed-cer-8204a-th-who-signed-and-issued-it-agent-epics-agents-local/error-context.md]]
+]]>
+</system-out>
+<system-err>
+</system-err>
+<failure message="expect(received).toHaveLength(expected)" type="expect.toHaveLength">
+<![CDATA[  [agent-epics-agents-local] › AGENTS-JOURNEYS/signed-certificate.spec.ts:31:3 › Journey: a drafted section, a signature and a certificate › AC4 AC6 (AXI-3015), AC7 (AXI-3018), AC4 (AXI-3008) — the section leaves with the run, its approver and the mark of the assistant, and the certificate with who signed and issued it @SI-088 @SI-090 @SI-092 › She downloads it: both files name the check, the signature and her 
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 8
+    Received length: 9
+    Received array:  [{"acceptedAt": null, "acceptedBy": null, "claimId": "c1a07c94-bb20-4519-9311-f0d19dfe05c6", "expectedValues": ["61.3"], "justification": null, "mismatchType": "value", "sectionPath": ["1 Synopsis"], "sentenceAnchor": "p3ae1d718ece33e62ae0af4e8-1.0", "status": "mismatch", "text": "63.1"}, {"acceptedAt": null, "acceptedBy": null, "claimId": "aeb861b7-aef9-4c7c-b19f-a40e29d918d9", "expectedValues": ["87.1"], "justification": null, "mismatchType": "percentage_vs_n_over_n", "sectionPath": ["5 Study Patients"], "sentenceAnchor": "pca2270a6f72c868113608743-1.0", "status": "mismatch", "text": "88.1"}, {"acceptedAt": null, "acceptedBy": null, "claimId": "f3dd636a-f13b-4f5a-88bf-ecd4950afcc2", "expectedValues": ["76.42"], "justification": null, "mismatchType": "rounding", "sectionPath": ["6 Demographic and Baseline Characteristics"], "sentenceAnchor": "p448ff2b5015321296d6f7a39-1.0", "status": "mismatch", "text": "77"}, {"acceptedAt": null, "acceptedBy": null, "claimId": "8ec3ddcb-25fd-4829-a8ce-68913d0d1549", "expectedValues": ["-0.68"], "justification": null, "mismatchType": "value", "sectionPath": ["7 Efficacy Results", "7.2 Secondary Endpoints"], "sentenceAnchor": "p7a3bb67e218e686bf47fe3cd-1.0", "status": "mismatch", "text": "-0.86"}, {"acceptedAt": null, "acceptedBy": null, "claimId": "acb57255-35a1-4487-ab39-a017486391db", "expectedValues": ["-0.31"], "justification": null, "mismatchType": "direction", "sectionPath": ["7 Efficacy Results", "7.2 Secondary Endpoints"], "sentenceAnchor": "p27a6e9397ae77330ab9dceb8-1.0", "status": "mismatch", "text": "0.31"}, {"acceptedAt": null, "acceptedBy": null, "claimId": "741437f9-a341-4b6e-b0b4-870d7d0f2bac", "expectedValues": ["123"], "justification": null, "mismatchType": "denominator", "sectionPath": ["9 Safety Results", "9.1 Overview of Adverse Events"], "sentenceAnchor": "p76d9d4fa8f7a7b955adbc54f-1.0", "status": "mismatch", "text": "124"}, {"acceptedAt": null, "acceptedBy": null, "claimId": "97149943-bbb7-422e-a51d-17039067cf97", "expectedValues": ["11"], "justification": null, "mismatchType": "value", "sectionPath": ["9 Safety Results", "9.2 Common Adverse Events"], "sentenceAnchor": "p4c7f8aa7dd176e7945d862c6-1.0", "status": "mismatch", "text": "13"}, {"acceptedAt": null, "acceptedBy": null, "claimId": "9b105bed-37dd-4d55-a95c-69c95651e83f", "expectedValues": ["8.9"], "justification": null, "mismatchType": "value", "sectionPath": ["9 Safety Results", "9.2 Common Adverse Events"], "sentenceAnchor": "p4c7f8aa7dd176e7945d862c6-1.0", "status": "mismatch", "text": "10.9"}, {"acceptedAt": null, "acceptedBy": null, "claimId": "25bcdafc-ba6d-4b1d-9321-c560004959c6", "expectedValues": [], "justification": null, "mismatchType": null, "sectionPath": ["10 Discussion and Conclusions"], "sentenceAnchor": "pa9127afd4ae7fd53414c07dc-1.0", "status": "unmatched", "text": "2.91"}]
+
+      111 |       expect(content).toMatchObject({ report: { version: 1 }, verification: { runId: verification }, issuedBy: me.id });
+      112 |       expect(content.sectionSignoffs.map(({ path, signedBy }) => [path.at(-1), signedBy])).toEqual([[SECTION, me.id]]);
+    > 113 |       expect(content.openFindings).toHaveLength(8);
+          |                                    ^
+      114 |       const words = textOfPdf(await fileFrom(page, page.getByRole('button', { name: 'Download PDF' })));
+      115 |       for (const said of [contentHash, content.report.sha256, SECTION, `by ${me.name}`, me.id]) expect(words).toContain(unspaced(said));
+      116 |     });
+        at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts:113:36
+        at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts:108:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../lead/run5/out-a3/AGENTS-JOURNEYS-signed-cer-8204a-th-who-signed-and-issued-it-agent-epics-agents-local/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../lead/run5/out-a3/AGENTS-JOURNEYS-signed-cer-8204a-th-who-signed-and-issued-it-agent-epics-agents-local/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../lead/run5/out-a3/AGENTS-JOURNEYS-signed-cer-8204a-th-who-signed-and-issued-it-agent-epics-agents-local/error-context.md
+]]>
+</failure>
+</testcase>
+</testsuite>
+<testsuite name="AGENTS-JOURNEYS/study-to-report.spec.ts" timestamp="2026-12-24T20:19:40.547Z" hostname="agent-epics-agents-local" tests="1" failures="0" skipped="0" time="138.859" errors="0">
+<testcase name="Journey: from a question to a signed report › AC4 (AXI-3019), AC1 AC4 (AXI-3008) — a person has her study set up, run and assembled by the assistant, signs one result, and only that one is in the report" classname="AGENTS-JOURNEYS/study-to-report.spec.ts" time="138.859">
+<system-err>
+</system-err>
+</testcase>
+</testsuite>
+</testsuites>

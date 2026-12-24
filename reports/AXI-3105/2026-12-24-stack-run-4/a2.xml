@@ -1,0 +1,230 @@
+<testsuites id="" name="" tests="97" failures="0" skipped="0" errors="0" time="807.239917">
+<testsuite name="AXI-3007/AXI-3036-api-definition.spec.ts" timestamp="2026-12-24T20:04:03.986Z" hostname="agent-epics-agents-local" tests="5" failures="0" skipped="0" time="72.649" errors="0">
+<testcase name="The API definition of the gateway › AXI-3036 AXI-3038: the running gateway serves every operation the tools were generated from" classname="AXI-3007/AXI-3036-api-definition.spec.ts" time="2.283">
+</testcase>
+<testcase name="The API definition of the gateway › AXI-3036 AXI-3049: what the gateway answers to each read tool is what its definition says" classname="AXI-3007/AXI-3036-api-definition.spec.ts" time="7.947">
+</testcase>
+<testcase name="The API definition of the gateway › AXI-3036: a field the definition does not describe is refused" classname="AXI-3007/AXI-3036-api-definition.spec.ts" time="0.855">
+</testcase>
+<testcase name="The API definition and the source of the gateway › AXI-3036 AXI-3038: the committed definition is what the source gives, byte for byte, and the tools were made from it" classname="AXI-3007/AXI-3036-api-definition.spec.ts" time="14.408">
+</testcase>
+<testcase name="The API definition and the source of the gateway › AXI-3036 AXI-3038: once a field is added to the source, the CI of the gateway refuses it, and then that of the agents" classname="AXI-3007/AXI-3036-api-definition.spec.ts" time="47.156">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3007/AXI-3038-tool-catalogue.spec.ts" timestamp="2026-12-24T20:04:03.986Z" hostname="agent-epics-agents-local" tests="6" failures="0" skipped="0" time="30.432" errors="0">
+<testcase name="The catalogue of agent tools › AXI-3038: the served catalogue is the one its manifests give, and nothing in it signs, publishes, deletes or manages people" classname="AXI-3007/AXI-3038-tool-catalogue.spec.ts" time="5.203">
+</testcase>
+<testcase name="The catalogue of agent tools › AXI-3038: a closed tool, and one that does not exist, cannot be opened by an administrator" classname="AXI-3007/AXI-3038-tool-catalogue.spec.ts" time="0.858">
+</testcase>
+<testcase name="The catalogue of agent tools › AXI-3038: the build refuses a tool without a tier, with a wrong schema or with internal words, and names it" classname="AXI-3007/AXI-3038-tool-catalogue.spec.ts" time="8.893">
+</testcase>
+<testcase name="The catalogue of agent tools › AXI-3038 AXI-3042: the build refuses a tool that deletes, and one that changes data without a dry-run" classname="AXI-3007/AXI-3038-tool-catalogue.spec.ts" time="5.201">
+</testcase>
+<testcase name="The catalogue of agent tools › AXI-3038: an operation that changes gives its tool the next version, and the difference names it" classname="AXI-3007/AXI-3038-tool-catalogue.spec.ts" time="5.538">
+</testcase>
+<testcase name="The catalogue of agent tools › AXI-3038: one more manifest is one more tool the service can call, with no code changed" classname="AXI-3007/AXI-3038-tool-catalogue.spec.ts" time="4.739">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3007/AXI-3040-page-reach.spec.ts" timestamp="2026-12-24T20:04:03.986Z" hostname="agent-epics-agents-local" tests="3" failures="0" skipped="0" time="84.789" errors="0">
+<testcase name="A skill that keeps to the page › AXI-3040: a study the user may open but did not have on the page is refused, unless the skill may leave the page" classname="AXI-3007/AXI-3040-page-reach.spec.ts" time="20.453">
+</testcase>
+<testcase name="A skill that keeps to the page › AXI-3044: a tool the page does not name is withheld, unless the skill declares a wider set" classname="AXI-3007/AXI-3040-page-reach.spec.ts" time="19.691">
+</testcase>
+<testcase name="A skill that keeps to the page › AXI-3040: the checks of a call take less than 50 ms in 95 of 100 calls" classname="AXI-3007/AXI-3040-page-reach.spec.ts" time="44.645">
+<properties>
+<property name="time of the checks" value="median 1 ms, 95th percentile 3 ms">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3007/AXI-3040-tool-calls.spec.ts" timestamp="2026-12-24T20:04:03.986Z" hostname="agent-epics-agents-local" tests="9" failures="0" skipped="0" time="61.33" errors="0">
+<testcase name="Checking and recording tool calls › AXI-3040: each call leaves one record with its tool, version, input digest, result and duration, and no content" classname="AXI-3007/AXI-3040-tool-calls.spec.ts" time="9.03">
+</testcase>
+<testcase name="Checking and recording tool calls › AXI-3040 AXI-3044: a tool taken away while a run works is refused before anything is sent to the platform" classname="AXI-3007/AXI-3040-tool-calls.spec.ts" time="12.574">
+</testcase>
+<testcase name="Checking and recording tool calls › AXI-3040: a tool outside the skill is refused at the call, and its record names it, its version and the reason" classname="AXI-3007/AXI-3040-tool-calls.spec.ts" time="4.093">
+</testcase>
+<testcase name="Checking and recording tool calls › AXI-3040: a tool nobody has is refused, and the invented name is not kept" classname="AXI-3007/AXI-3040-tool-calls.spec.ts" time="3.562">
+</testcase>
+<testcase name="Checking and recording tool calls › AXI-3040: the length of the kept part of a list is never shown as the length of the list" classname="AXI-3007/AXI-3040-tool-calls.spec.ts" time="11.075">
+</testcase>
+<testcase name="Checking and recording tool calls › AXI-3040: inputs that do not fit the schema of the tool are refused with their reason, and nothing is proposed" classname="AXI-3007/AXI-3040-tool-calls.spec.ts" time="9.114">
+</testcase>
+<testcase name="Checking and recording tool calls › AXI-3040: in the mode “ask” no tool that changes something is called, whatever is allowed" classname="AXI-3007/AXI-3040-tool-calls.spec.ts" time="2.182">
+</testcase>
+<testcase name="Checking and recording tool calls › AXI-3040: in the mode “show_me” no tool that changes something is called, whatever is allowed" classname="AXI-3007/AXI-3040-tool-calls.spec.ts" time="2.166">
+</testcase>
+<testcase name="Checking and recording tool calls › AXI-3040: control for the modes: in “do it” the same request calls the tool, once" classname="AXI-3007/AXI-3040-tool-calls.spec.ts" time="7.534">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3007/AXI-3042-tier-routing.spec.ts" timestamp="2026-12-24T20:04:03.986Z" hostname="agent-epics-agents-local" tests="4" failures="0" skipped="0" time="41.886" errors="0">
+<testcase name="Tools that change something make a proposal › AXI-3042: a write tool stores a proposal with the state before and after, and the project stays as it is until a person approves" classname="AXI-3007/AXI-3042-tier-routing.spec.ts" time="7.862">
+</testcase>
+<testcase name="Tools that change something make a proposal › AXI-3042: a proposal that is rejected changes nothing" classname="AXI-3007/AXI-3042-tier-routing.spec.ts" time="7.527">
+</testcase>
+<testcase name="Tools that change something make a proposal › AXI-3042: a tool that only proposes also waits for a person, and says what approving would do" classname="AXI-3007/AXI-3042-tier-routing.spec.ts" time="15.943">
+</testcase>
+<testcase name="Tools that change something make a proposal › AXI-3042: in the browser, the person sees before and after, and the project page is unchanged until then" classname="AXI-3007/AXI-3042-tier-routing.spec.ts" time="10.554">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3007/AXI-3044-allowlists.spec.ts" timestamp="2026-12-24T20:04:03.986Z" hostname="agent-epics-agents-local" tests="6" failures="0" skipped="0" time="46.027" errors="0">
+<testcase name="Which tools a role may use › AXI-3044: a tool taken from a role is gone from the runs of its people, and comes back when given back" classname="AXI-3007/AXI-3044-allowlists.spec.ts" time="17.693">
+</testcase>
+<testcase name="Which tools a role may use › AXI-3044: another organisation keeps the tool that this one took away from the same role" classname="AXI-3007/AXI-3044-allowlists.spec.ts" time="6.634">
+</testcase>
+<testcase name="Which tools a role may use › AXI-3044: a tool the page and the skill both name is not offered when the role may not use it" classname="AXI-3007/AXI-3044-allowlists.spec.ts" time="12.091">
+</testcase>
+<testcase name="Which tools a role may use › AXI-3044: a skill that cannot do without the tool is refused before a run exists" classname="AXI-3007/AXI-3044-allowlists.spec.ts" time="4.326">
+</testcase>
+<testcase name="Which tools a role may use › AXI-3044: an accepted plan does not outlive the right to its tool" classname="AXI-3007/AXI-3044-allowlists.spec.ts" time="4.499">
+</testcase>
+<testcase name="Which tools a role may use › AXI-3044: nobody sets the tier of a tool, and only an administrator changes who may use it" classname="AXI-3007/AXI-3044-allowlists.spec.ts" time="0.784">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3007/AXI-3046-page-context.spec.ts" timestamp="2026-12-24T20:04:03.986Z" hostname="agent-epics-agents-local" tests="10" failures="0" skipped="0" time="36.292" errors="0">
+<testcase name="What a page tells the assistant › AXI-3046: the project page sends what it is about, by identifier only" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="3.202">
+</testcase>
+<testcase name="What a page tells the assistant › AXI-3046: the study page sends what it is about, by identifier only" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="3.079">
+</testcase>
+<testcase name="What a page tells the assistant › AXI-3046: the dataset page sends what it is about, by identifier only" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="3.036">
+</testcase>
+<testcase name="What a page tells the assistant › AXI-3046: the analysis page sends what it is about, by identifier only" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="3.964">
+</testcase>
+<testcase name="What a page tells the assistant › AXI-3046: the workflow page sends what it is about, by identifier only" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="3.145">
+</testcase>
+<testcase name="What a page tells the assistant › AXI-3046: the data dictionary page sends what it is about, by identifier only" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="2.887">
+</testcase>
+<testcase name="What a page tells the assistant › AXI-3046: the published report page sends what it is about, by identifier only" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="3.404">
+</testcase>
+<testcase name="What a page tells the assistant › AXI-3046: the context follows the selection on the page, and the next page forgets it" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="7.237">
+</testcase>
+<testcase name="What a page tells the assistant › AXI-3046: a kind of page the agent service has never seen works with its context alone" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="5.947">
+</testcase>
+<testcase name="What a page tells the assistant › AXI-3046: a context that carries more than identifiers starts nothing" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="0.391">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3007/AXI-3049-read-tools.spec.ts" timestamp="2026-12-24T20:04:03.986Z" hostname="agent-epics-agents-local" tests="7" failures="0" skipped="0" time="68.16" errors="0">
+<testcase name="The read tools of agents › AXI-3049: a run reads projects, studies, datasets, analyses, reports through their tools, and changes nothing" classname="AXI-3007/AXI-3049-read-tools.spec.ts" time="5.768">
+</testcase>
+<testcase name="The read tools of agents › AXI-3049: a run reads templates through their tools, and changes nothing" classname="AXI-3007/AXI-3049-read-tools.spec.ts" time="18.61">
+</testcase>
+<testcase name="The read tools of agents › AXI-3049: a run reads semantic profile through their tools, and changes nothing" classname="AXI-3007/AXI-3049-read-tools.spec.ts" time="14.544">
+</testcase>
+<testcase name="The read tools of agents › AXI-3049: a run reads results through their tools, and changes nothing" classname="AXI-3007/AXI-3049-read-tools.spec.ts" time="15.631">
+</testcase>
+<testcase name="The read tools of agents › AXI-3049: each read tool gives a person of another organisation nothing of this one" classname="AXI-3007/AXI-3049-read-tools.spec.ts" time="5.317">
+</testcase>
+<testcase name="The read tools of agents › AXI-3049: what its user can no longer open, the agent cannot either" classname="AXI-3007/AXI-3049-read-tools.spec.ts" time="7.622">
+</testcase>
+<testcase name="The read tools of agents › AXI-3049: a member without agents reads the project himself, and starts no run on it" classname="AXI-3007/AXI-3049-read-tools.spec.ts" time="0.668">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3007/AXI-3052-tools-page.spec.ts" timestamp="2026-12-24T20:04:03.986Z" hostname="agent-epics-agents-local" tests="8" failures="0" skipped="0" time="22.692" errors="0">
+<testcase name="Agents &gt; Tools › AXI-3052: a tool is said to be used by every skill that uses it, also those not suggested to the administrator" classname="AXI-3007/AXI-3052-tools-page.spec.ts" time="1.826">
+</testcase>
+<testcase name="Agents &gt; Tools › AXI-3052: a role that may use agents but holds none of the rights a tool asks one of is shown without it, and why" classname="AXI-3007/AXI-3052-tools-page.spec.ts" time="1.955">
+</testcase>
+<testcase name="Agents &gt; Tools › AXI-3052: opening, taking away, giving back and exporting are each counted once, with identifiers only" classname="AXI-3007/AXI-3052-tools-page.spec.ts" time="8.089">
+</testcase>
+<testcase name="Agents &gt; Tools › AXI-3052: the page lists every tool with its version, what it may do, its roles and its skills, and filters them" classname="AXI-3007/AXI-3052-tools-page.spec.ts" time="1.899">
+</testcase>
+<testcase name="Agents &gt; Tools › AXI-3052 AXI-3044: an administrator takes a tool from a role on the page, and gives it back; the tier cannot be changed" classname="AXI-3007/AXI-3052-tools-page.spec.ts" time="2.562">
+</testcase>
+<testcase name="Agents &gt; Tools › AXI-3052: the export is a document with every tool, its version and what it may do, for this organisation" classname="AXI-3007/AXI-3052-tools-page.spec.ts" time="1.61">
+</testcase>
+<testcase name="Agents &gt; Tools › AXI-3052: for a person who does not administer agents the page does not exist" classname="AXI-3007/AXI-3052-tools-page.spec.ts" time="2.052">
+</testcase>
+<testcase name="Agents &gt; Tools › AXI-3052: control: the administrator has the page in his menu" classname="AXI-3007/AXI-3052-tools-page.spec.ts" time="2.699">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3011/AXI-3028-skill-api.spec.ts" timestamp="2026-12-24T20:04:03.986Z" hostname="agent-epics-agents-local" tests="5" failures="0" skipped="0" time="1.606" errors="0">
+<testcase name="Skills through the public API › AXI-3028: a skill is read with its version, steps, tools, inputs, memory and state, and one that does not exist is not found" classname="AXI-3011/AXI-3028-skill-api.spec.ts" time="0.093">
+</testcase>
+<testcase name="Skills through the public API › AXI-3028: every version of a skill stays readable by its number and is exported with its manifest and its scorecard reference" classname="AXI-3011/AXI-3028-skill-api.spec.ts" time="0.138">
+</testcase>
+<testcase name="Skills through the public API › AXI-3028 AXI-3030: not even an administrator of agents can create, change, publish, promote or retire a skill, which stays as it was" classname="AXI-3011/AXI-3028-skill-api.spec.ts" time="0.329">
+</testcase>
+<testcase name="Skills through the public API › AXI-3030: two organisations are offered the same skills, all of the system and shipped by Axiome" classname="AXI-3011/AXI-3028-skill-api.spec.ts" time="0.741">
+</testcase>
+<testcase name="Skills through the public API › AXI-3028: a run with a skill nobody published is refused, and the same request with a published one starts" classname="AXI-3011/AXI-3028-skill-api.spec.ts" time="0.305">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3011/AXI-3031-skill-lifecycle.spec.ts" timestamp="2026-12-24T20:04:03.986Z" hostname="agent-epics-agents-local" tests="7" failures="0" skipped="0" time="116.445" errors="0">
+<testcase name="The life of a skill › AXI-3028 AXI-3030: a manifest is refused with what is wrong named: a missing field, a tool unknown or closed to agents, a scope" classname="AXI-3011/AXI-3031-skill-lifecycle.spec.ts" time="15.345">
+</testcase>
+<testcase name="The life of a skill › AXI-3028: a published version cannot be changed, nor started on: a change is the next version, a draft nobody sees" classname="AXI-3011/AXI-3031-skill-lifecycle.spec.ts" time="13.454">
+</testcase>
+<testcase name="The life of a skill › AXI-3028: a new skill file is offered after a restart, and once retired it is offered to nobody but still read" classname="AXI-3011/AXI-3031-skill-lifecycle.spec.ts" time="16.44">
+</testcase>
+<testcase name="The life of a skill › AXI-3031: a version is published only on a scorecard of its own that passes, from live runs, and is linked to it" classname="AXI-3011/AXI-3031-skill-lifecycle.spec.ts" time="23.033">
+</testcase>
+<testcase name="The life of a skill › AXI-3028 AXI-3034: staging and production refuse the setting that offers skills nobody evaluated, and offer none without it" classname="AXI-3011/AXI-3031-skill-lifecycle.spec.ts" time="20.425">
+</testcase>
+<testcase name="The life of a skill › AXI-3031: when a tool of a published skill changes, the skill is marked for another evaluation, and still runs" classname="AXI-3011/AXI-3031-skill-lifecycle.spec.ts" time="16.853">
+</testcase>
+<testcase name="The life of a skill › AXI-3033: a run of an ordinary skill stops after a step to confirm, refuses another step, and goes on once confirmed" classname="AXI-3011/AXI-3031-skill-lifecycle.spec.ts" time="10.895">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3011/AXI-3032-role-packs.spec.ts" timestamp="2026-12-24T20:04:03.986Z" hostname="agent-epics-agents-local" tests="6" failures="0" skipped="0" time="30.237" errors="0">
+<testcase name="Role packs › AXI-3032: an administrator gives a pack to a role on the page, and only then the people of that role are offered its skills" classname="AXI-3011/AXI-3032-role-packs.spec.ts" time="4.721">
+</testcase>
+<testcase name="Role packs › AXI-3032: a pack that is turned off offers its skills to nobody and starts no run, and keeps its roles for when it is on again" classname="AXI-3011/AXI-3032-role-packs.spec.ts" time="4.965">
+</testcase>
+<testcase name="Role packs › AXI-3032: saving the roles of a pack, turning it off and on are counted once each, with a count of roles and never which" classname="AXI-3011/AXI-3032-role-packs.spec.ts" time="9.398">
+</testcase>
+<testcase name="Role packs › AXI-3032: a pack can still be turned off after one of its roles was deleted" classname="AXI-3011/AXI-3032-role-packs.spec.ts" time="5.002">
+</testcase>
+<testcase name="Role packs › AXI-3032: the pack for everyone needs no role and takes none, and an unknown pack or role is refused" classname="AXI-3011/AXI-3032-role-packs.spec.ts" time="1.824">
+</testcase>
+<testcase name="Role packs › AXI-3032: a person who uses agents and does not administer them neither reads nor sets the packs" classname="AXI-3011/AXI-3032-role-packs.spec.ts" time="4.327">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3011/AXI-3033-skill-runs.spec.ts" timestamp="2026-12-24T20:04:03.986Z" hostname="agent-epics-agents-local" tests="7" failures="0" skipped="0" time="57.98" errors="0">
+<testcase name="Runs with a skill › AXI-3033: the same question uses the tools of the chosen skill and no other, and the run records the skill and its version" classname="AXI-3011/AXI-3033-skill-runs.spec.ts" time="15.378">
+</testcase>
+<testcase name="Runs with a skill › AXI-3033: a tool the person may use and her skill does not have is refused when the model asks for it" classname="AXI-3011/AXI-3033-skill-runs.spec.ts" time="4.227">
+</testcase>
+<testcase name="Runs with a skill › AXI-3033: a tool taken from the role closes the skill that needs it, with the reason, and is left out of a run without a skill" classname="AXI-3011/AXI-3033-skill-runs.spec.ts" time="11.912">
+</testcase>
+<testcase name="Runs with a skill › AXI-3033: a run stops where its skill wants a person, reads nothing more until she approves, and nobody else can approve" classname="AXI-3011/AXI-3033-skill-runs.spec.ts" time="10.177">
+</testcase>
+<testcase name="Runs with a skill › AXI-3033: a run that is not approved ends there, without the step that would have followed" classname="AXI-3011/AXI-3033-skill-runs.spec.ts" time="5.696">
+</testcase>
+<testcase name="Runs with a skill › AXI-3033: a skill that works on a page does not start without one, nor with an input it does not have" classname="AXI-3011/AXI-3033-skill-runs.spec.ts" time="0.418">
+</testcase>
+<testcase name="Runs with a skill › AXI-3033: when its pack is turned off, a run in progress finishes and a new one is refused" classname="AXI-3011/AXI-3033-skill-runs.spec.ts" time="10.172">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3011/AXI-3034-skill-picker.spec.ts" timestamp="2026-12-24T20:04:03.986Z" hostname="agent-epics-agents-local" tests="8" failures="0" skipped="0" time="44.048" errors="0">
+<testcase name="Skill picker and skill page › AXI-3034: the picker lists the skills of the person, each with what it does and needs, and nothing of a pack her role does not have" classname="AXI-3011/AXI-3034-skill-picker.spec.ts" time="5.842">
+</testcase>
+<testcase name="Skill picker and skill page › AXI-3034: a skill whose tool was taken from her role says so and cannot be chosen, and can again when it is given back" classname="AXI-3011/AXI-3034-skill-picker.spec.ts" time="4.218">
+</testcase>
+<testcase name="Skill picker and skill page › AXI-3034 AXI-3033: the chosen skill runs, the drawer says which version it used, and leads to its page" classname="AXI-3011/AXI-3034-skill-picker.spec.ts" time="6.904">
+</testcase>
+<testcase name="Skill picker and skill page › AXI-3034 AXI-3033: opening the picker, choosing, running and reading a skill are counted once each, without a word of the request" classname="AXI-3011/AXI-3034-skill-picker.spec.ts" time="8.054">
+</testcase>
+<testcase name="Skill picker and skill page › AXI-3034: the page of a skill gives its inputs, steps, tools, evaluation and versions, and opens an older version" classname="AXI-3011/AXI-3034-skill-picker.spec.ts" time="1.863">
+</testcase>
+<testcase name="Skill picker and skill page › AXI-3034: a past run stays readable, with its skill, when that skill is no longer offered" classname="AXI-3011/AXI-3034-skill-picker.spec.ts" time="11.893">
+</testcase>
+<testcase name="Skill picker and skill page › AXI-3034: the drawer with its picker open pushes the application left and covers none of it, 1440 pixels wide" classname="AXI-3011/AXI-3034-skill-picker.spec.ts" time="2.592">
+</testcase>
+<testcase name="Skill picker and skill page › AXI-3034: the drawer with its picker open pushes the application left and covers none of it, 1024 pixels wide" classname="AXI-3011/AXI-3034-skill-picker.spec.ts" time="2.682">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3011/AXI-3037-medical-writer.spec.ts" timestamp="2026-12-24T20:04:03.986Z" hostname="agent-epics-agents-local" tests="6" failures="0" skipped="0" time="66.231" errors="0">
+<testcase name="The skills of a medical writer › AXI-3037: “Verify a report” asks before it uses a verification, and then gives the counts of that verification" classname="AXI-3011/AXI-3037-medical-writer.spec.ts" time="13.305">
+</testcase>
+<testcase name="The skills of a medical writer › AXI-3037: “Explain a finding” answers from the verification, and changes nothing in it" classname="AXI-3011/AXI-3037-medical-writer.spec.ts" time="12.381">
+</testcase>
+<testcase name="The skills of a medical writer › AXI-3037: “Prepare the QC report” asks before it uses a verification, and then gives its findings" classname="AXI-3011/AXI-3037-medical-writer.spec.ts" time="12.871">
+</testcase>
+<testcase name="The skills of a medical writer › AXI-3037 AXI-3034: the three skills are read in the picker and on their pages in the language of the browser, en" classname="AXI-3011/AXI-3037-medical-writer.spec.ts" time="6.709">
+</testcase>
+<testcase name="The skills of a medical writer › AXI-3037 AXI-3034: the three skills are read in the picker and on their pages in the language of the browser, fr" classname="AXI-3011/AXI-3037-medical-writer.spec.ts" time="5.958">
+</testcase>
+<testcase name="The skills of a medical writer › AXI-3037 AXI-3034: in French, the drawer names the skill a request used in French" classname="AXI-3011/AXI-3037-medical-writer.spec.ts" time="15.007">
+</testcase>
+</testsuite>
+</testsuites>
