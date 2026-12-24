@@ -11,6 +11,10 @@ import { unzip, zipOf } from '../AXI-3013/harness/zip';
 /** AXI-3107 (AC10): the requirements of epic AXI-3014 that no scenario of `number-verifier.spec.ts` reaches. */
 const DOCUMENT = 'word/document.xml';
 type Judged = Claim & { reason: string | null; ambiguous: boolean };
+interface LikelySource {
+  agreement: string; unexplained: string[]; beside: string[]; cells: Array<{ value: string; agreement: string; number: string | null }>;
+}
+type Likely = Claim & { likelySource?: LikelySource | null };
 
 /** The first draft with some of its text worded differently. */
 function reportWith(...changes: Array<[before: string, after: string]>): Buffer {
@@ -118,6 +122,41 @@ test.describe('What the check must also hold to', { tag: ['@SI-088', '@SI-090', 
     const cells = Object.entries(unzip(sheet.data)).filter(([name]) => /sharedStrings|sheet\d+\.xml$/.test(name)).map(([, data]) => data.toString()).join('');
     for (const content of [text, cells]) for (const said of ['Decided by', me.firstName, me.lastName]) expect(content).toContain(said);
     expect(cells).toContain(me.id);
+  });
+
+  test('AXI-3308 — an open number asks about its likely cell, the differing one first, and still counts as open', async ({ page }) => {
+    const space = await ReportSpace.open(person, 'Likely source');
+    const { id } = await space.addReport(reportWith(['Nasopharyngitis was reported in 17 patients', 'Among smokers, nasopharyngitis was reported in 19 patients']));
+    const run = await space.verify(id, (await space.addTables('tables-delivery-1.zip')).id);
+    const claims = await claimsIn(space, id, run.id, 'Among smokers, nasopharyngitis') as Likely[];
+    const likelyOf = (text: string) => claims.find((claim) => claim.text === text);
+    expect(likelyOf('19'), 'open, never called wrong').toMatchObject({ status: 'unmatched', source: null, expectedValues: [],
+      likelySource: { agreement: 'differs', cells: [{ value: '17', agreement: 'differs', number: '14.3.2' }] } });
+    expect(likelyOf('19')!.likelySource!.unexplained).toContain('smokers');
+    expect(likelyOf('13.8'), 'the right value is not confirmed either').toMatchObject({ status: 'unmatched', likelySource: { agreement: 'agrees' } });
+
+    const all = await space.claims(run.id) as Likely[];
+    const open = all.filter(({ status }) => status === 'unmatched');
+    expect(all.filter(({ status, likelySource }) => likelySource && status !== 'unmatched'), 'only open numbers carry one').toEqual([]);
+    expect(run.counts.unmatched).toBe(open.length);
+    expect(run.coverage.verified).toBe(all.filter(({ status }) => status === 'verified').length);
+
+    await space.open(page, 'scientist', `/proof-map/${run.id}`);
+    await page.getByRole('button', { name: /^Likely sources/ }).click();
+    const asked = page.getByTestId('likely-item');
+    await expect(asked.first()).toContainText('Table 14.3.2 says 17. Is this the cell you mean?');
+    await expect(asked.first()).toContainText('19');
+    await asked.first().getByRole('button', { name: 'See the likely source of 19' }).click();
+    const pane = page.getByTestId('claim-pane');
+    await expect(pane.getByTestId('likely-source')).toContainText('this is a suggestion of the rules, not a check');
+    await expect(pane.getByTestId('likely-unexplained')).toContainText('"smokers"');
+    await expect(pane.getByTestId('likely-cell')).toHaveCount(1);
+    expect(((await space.claims(run.id)) as Likely[]).filter(({ status }) => status === 'unmatched'), 'looking changes nothing').toHaveLength(open.length);
+
+    await pane.getByRole('button', { name: 'Yes, check against this cell' }).click();
+    await expect(page.getByTestId('claim-decision')).toBeVisible();
+    const answered = (await claimsIn(space, id, run.id, 'Among smokers, nasopharyngitis')).find(({ text }) => text === '19');
+    expect(answered?.decision?.kind, 'the person decided, not the rules').toBe('reassign');
   });
 
   test('FR8 — a number that two tables give differently is flagged as ambiguous, and no table is picked', async () => {

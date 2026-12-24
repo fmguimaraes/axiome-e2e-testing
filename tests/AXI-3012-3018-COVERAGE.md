@@ -16,6 +16,7 @@ Scenario 11 of AXI-3017 (AXI-3118) waits for the join with axiome-back branch `c
 | AXI-3014 | AXI-3056 | "twelve patients" is one number; a report written with another tool (AC8) |
 | AXI-3014 | AXI-3062 | A right number that cites the wrong table (EC6) |
 | AXI-3014 | AXI-3086, AXI-3099 | The events `finding_accepted`, `finding_reassigned`, `qc_report_exported`; the QC report names who decided |
+| AXI-3014 | AXI-3308 | An open number asks about its likely cell; coverage and certificate count it as open (FR28, AC14) |
 | AXI-3015 | AXI-3020 | Added, removed and moved rows; two deliveries of 300 tables compared in under 2 minutes with the same hash twice |
 | AXI-3015 | AXI-3022, AXI-3029 | The events `recut_impact_opened`, `table_pairing_confirmed`, `section_signed_off`, `verification_certificate_issued` |
 | AXI-3015 | AXI-3023 | The refusal of an agent is in the audit log |

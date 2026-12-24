@@ -1,7 +1,7 @@
 # AXI-3014 — Number verifier and Proof Map
 
 Requirements: the feature doc of epic AXI-3014 in `axiome-docs`. All data is invented. Passed on the local agents stack on 2026-12-24.
-Scenarios 17 to 23 are written and not run yet.
+Scenarios 17 to 24 are written and not run yet.
 
 ## Run
 
@@ -36,3 +36,4 @@ production build: the development server is slower than what a customer gets.
 | 21 | A synopsis is compared with the report on the pages; the report, its sign-off and its certificate stay as they were | AXI-3072 (Report Document Ingestion FR20, EC8, AC10) | SI-088, SI-090, SI-093 | `across-documents.spec.ts` |
 | 22 | A second synopsis is a version of the first, and leaves the numbering of the report alone | AXI-3072 (Report Document Ingestion FR20, EC8) | SI-088, SI-090, SI-093 | `across-documents.spec.ts` |
 | 23 | A study document that could not be read is named with the reason, alone and beside one that was compared | AXI-3072 (FR9) | SI-088, SI-090, SI-093 | `across-documents.spec.ts` |
+| 24 | An open number asks about its likely cell, the differing one first; it still counts as open until a person answers | AXI-3308 (FR28, AC14) | SI-088, SI-010, SI-090, SI-093 | `requirements.spec.ts` |
