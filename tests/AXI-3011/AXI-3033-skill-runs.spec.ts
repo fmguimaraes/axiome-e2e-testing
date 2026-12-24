@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
-import { API, eventsOf, QUESTION, reach, read, runBody, runOf } from '../AXI-3006/harness/runs';
+import { administrator, API, eventsOf, QUESTION, reach, read, runBody, runOf } from '../AXI-3006/harness/runs';
+import { callsOf, refusalsOf, servedTools } from '../AXI-3007/harness/tools';
 import { done, keepingPacks, PACK, questionsOf, setPack, skillOf, withoutTool, Writer } from './harness/writer';
 
 /** AXI-3033 (epic AXI-3011). Scenarios and how to run them: `tests/AXI-3011/SCENARIOS.md`. */
@@ -41,6 +42,27 @@ test.describe('Runs with a skill', { tag: ['@SI-081', '@SI-083', '@SI-085'] }, (
       expect(await read<SkillRun>(writer.person.api.get(`${API}/agent-runs/${runs[at]}`))).toMatchObject({ skillId, skillVersion });
       expect((await eventsOf(writer.person, runs[at]))[0]).toMatchObject({ type: 'run_created', detail: { skill_id: skillId, skill_version: skillVersion } });
     }
+  });
+
+  test('AXI-3033: a tool the person may use and her skill does not have is refused when the model asks for it', async () => {
+    const skill = await skillOf(writer.person, 'update-this-project');
+    const { id } = await writer.start(skill.id, 'Please rehearse a tool outside the skill');
+    expect((await reach(writer.person, id)).state).toBe('completed');
+    const events = await eventsOf(writer.person, id);
+    const [refusal, ...others] = refusalsOf(events);
+    expect(others).toEqual([]);
+    expect(refusal).toMatchObject({ code: 'tool_not_offered', tool: expect.any(String) });
+    expect(skill.tools.map((tool) => tool.id)).not.toContain(refusal.tool);
+    expect(callsOf(events), 'nothing reached the platform').toEqual([]);
+    const { text } = await read<{ text: string }>(writer.person.api.get(`${API}/agent-runs/${id}/answer`));
+    expect(text).toContain('The platform refused it, and nothing was changed.');
+
+    // It is the skill that refuses: the organisation leaves this tool open, and to her role.
+    const admin = await administrator();
+    const tool = (await servedTools(admin)).tools.find((each) => each.id === refusal.tool)!;
+    await admin.api.dispose();
+    expect(tool.closedBecause).toBeNull();
+    expect(tool.removedFrom.map(({ roleId }) => roleId)).not.toContain(writer.roleId);
   });
 
   test('AXI-3033: a tool taken from the role closes the skill that needs it, with the reason, and is left out of a run without a skill', async () => {

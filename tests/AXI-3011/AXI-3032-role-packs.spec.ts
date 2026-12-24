@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NO_STACK, openAs, PASSWORD } from '../AXI-3009/harness/agents-local';
 import { administrator, API, runBody } from '../AXI-3006/harness/runs';
+import { NO_EVENTS, serveWithEvents, trackedOn, WITH_EVENTS } from '../AXI-3019/harness/drawer';
 import { deletedRoleInPack, keepingPacks, PACK, packsOf, setPack, Writer, WRITER_SKILLS } from './harness/writer';
 
 /** AXI-3032 (epic AXI-3011). Scenarios and how to run them: `tests/AXI-3011/SCENARIOS.md`. */
@@ -71,6 +72,35 @@ test.describe('Role packs', { tag: ['@SI-085', '@SI-010', '@SI-011', '@SI-031'] 
       expect((await saysPack()).roleIds.sort()).toEqual(roleIds.sort());
       expect((await ask()).status()).toBe(201);
       await writer.endRuns();
+    });
+  });
+
+  test('AXI-3032: saving the roles of a pack, turning it off and on are counted once each, with a count of roles and never which', async ({ page }) => {
+    test.skip(!WITH_EVENTS, NO_EVENTS);
+    await serveWithEvents(page);
+    const tracked = trackedOn(page, 'role_pack_');
+    await keepingPacks(async (admin, before) => {
+      const pack = before.find(({ id }) => id === PACK)!;
+      await setPack(admin, { ...pack, enabled: true });
+      await openAs(page, 'admin', '/agents/role-packs');
+      await packOnPage(page).getByRole('checkbox', { name: writer.roleName }).check();
+      await packOnPage(page).getByRole('button', { name: 'Save roles' }).click();
+      await expect(page.getByText('The roles are saved')).toBeVisible();
+      await packOnPage(page).getByRole('button', { name: 'Turn off Medical writer' }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Turn off', exact: true }).click();
+      await expect(packOnPage(page).getByText('Off', { exact: true })).toBeVisible();
+      await packOnPage(page).getByRole('button', { name: 'Turn on Medical writer' }).click();
+      await expect(packOnPage(page).getByText('On', { exact: true })).toBeVisible();
+      await expect.poll(() => tracked.map(({ event }) => event), { timeout: 30_000 }).toContain('role_pack_enabled');
+
+      const props = { org_id: admin.place.organizationId, pack_id: PACK };
+      expect(tracked.map(({ event, actor_role: role, props: said }) => ({ event, role, said }))).toEqual([
+        { event: 'role_pack_roles_mapped', role: 'admin', said: { ...props, role_count: pack.roleIds.length + 1 } },
+        { event: 'role_pack_disabled', role: 'admin', said: props },
+        { event: 'role_pack_enabled', role: 'admin', said: props },
+      ]);
+      const sent = JSON.stringify(tracked);
+      for (const secret of [writer.roleId, writer.roleName, ...pack.roleIds]) expect(sent).not.toContain(secret);
     });
   });
 
