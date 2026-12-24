@@ -311,7 +311,7 @@ const AXI_3009_SPEC = /AXI-3009\/.+\.spec\.ts$/;
 const AXI_3006_SPEC = /AXI-3006\/.+\.spec\.ts$/;
 
 // AXI-3012 to AXI-3018 — report verification and its evaluation on the same stack, with the same sign-in.
-const REPORTS_SPEC = /AXI-301[2-8]\/.+\.spec\.ts$/;
+const REPORTS_SPEC = /AXI-(301[2-8]|3223)\/.+\.spec\.ts$/;
 
 /**
  * Root Playwright configuration (AXI-1261 scaffold).
