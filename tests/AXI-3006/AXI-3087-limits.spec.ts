@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { NO_STACK, newWord, PASSWORD, type Person } from '../AXI-3009/harness/agents-local';
+import { NO_STACK, newWord, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { NO_RECORDS, sql } from '../AXI-3008/harness/records';
 import { refused, startOn } from '../AXI-3008/harness/proposals';
 import { makeWorld, type World } from '../AXI-3010/harness/world';
@@ -205,11 +205,12 @@ test.describe('Agent runs: limits and switches', { tag: ['@SI-081', '@SI-010'] }
     const admin = await administrator();
     const { effectiveRunTokenCap } = (await settingsOf(admin)) as unknown as { effectiveRunTokenCap: number };
     await admin.api.dispose();
-    // No test runs this skill, so it has no past in this organisation. It allows itself 200,000 tokens.
-    const never = await estimateOf(person, 'prepare-qc-report');
-    const most = Math.min(200_000, effectiveRunTokenCap);
-    expect(never).toMatchObject({ basis: 'cap', tokens: most, sampleSize: 0, isEstimatedPrice: true });
-    expect(Number(never.costUsd)).toBeCloseTo(most / 10_000, 6);
+    // Nobody of the second organisation runs this skill. It allows itself 60,000 tokens, less than the service does.
+    const outsider = await Person.outsider();
+    const never = await estimateOf(outsider, 'update-this-project');
+    await outsider.api.dispose();
+    expect(never).toMatchObject({ basis: 'cap', tokens: 60_000, sampleSize: 0, isEstimatedPrice: true });
+    expect(Number(never.costUsd)).toBeCloseTo(6, 6);
     const first = await waiting();
     await read(steer(person, first, 'accept-plan'));
     expect((await reach(person, first)).state).toBe('completed');
