@@ -99,13 +99,13 @@ export async function serveWithEvents(page: Page): Promise<void> {
 
 export interface Tracked { event: string; actor_role: string; props: Record<string, unknown> }
 
-/** The events of the operator, as the platform took them. */
-export function trackedOn(page: Page): Tracked[] {
+/** The events whose name begins so, as the platform took them. */
+export function trackedOn(page: Page, prefix = 'operator_'): Tracked[] {
   const taken: Tracked[] = [];
   page.on('response', (answer) => {
     if (!answer.url().endsWith(`${API}/events`) || !answer.ok()) return;
     const { events } = answer.request().postDataJSON() as { events: Tracked[] };
-    taken.push(...events.filter(({ event }) => event.startsWith('operator_')));
+    taken.push(...events.filter(({ event }) => event.startsWith(prefix)));
   });
   return taken;
 }

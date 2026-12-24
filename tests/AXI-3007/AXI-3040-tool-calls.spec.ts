@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { HOME, NO_STACK, openAs, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
-import { administrator, API, eventsOf, proposalsOf, reach, read, start } from '../AXI-3006/harness/runs';
-import { callsOf, namesOf, refusalsOf, reject, RENAME, seen, servedTools, takingAway } from './harness/tools';
+import { administrator, API, eventsOf, proposalsOf, reach, read, runBody, start, type Run } from '../AXI-3006/harness/runs';
+import { addAnalyses, callsOf, namesOf, refusalsOf, reject, RENAME, seen, servedTools, takingAway, withProject } from './harness/tools';
 
 /** AXI-3040 (epic AXI-3007). Scenarios and how to run them: `tests/AXI-3007/SCENARIOS.md`. */
 test.describe('Checking and recording tool calls', { tag: ['@SI-083'] }, () => {
@@ -15,10 +15,15 @@ test.describe('Checking and recording tool calls', { tag: ['@SI-083'] }, () => {
   });
   test.afterAll(() => scientist?.api.dispose());
 
-  test('AXI-3040: each call leaves one record with its tool, version, input digest, result and duration, and no content', async ({ page }) => {
+  async function versionsServed(): Promise<Map<string, number>> {
     const admin = await administrator();
-    const versions = new Map((await servedTools(admin)).tools.map(({ id, version }) => [id, version]));
+    const { tools } = await servedTools(admin);
     await admin.api.dispose();
+    return new Map(tools.map(({ id, version }) => [id, version]));
+  }
+
+  test('AXI-3040: each call leaves one record with its tool, version, input digest, result and duration, and no content', async ({ page }) => {
+    const versions = await versionsServed();
     const { id } = await start(scientist);
     expect((await reach(scientist, id)).state).toBe('completed');
     const events = await eventsOf(scientist, id);
@@ -40,6 +45,7 @@ test.describe('Checking and recording tool calls', { tag: ['@SI-083'] }, () => {
   });
 
   test('AXI-3040 AXI-3044: a tool taken away while a run works is refused before anything is sent to the platform', async () => {
+    const versions = await versionsServed();
     const control = await start(scientist);
     await reach(scientist, control.id);
     expect(namesOf(await eventsOf(scientist, control.id)), 'control: allowed, it is called').toContain('datasets.get');
@@ -55,7 +61,54 @@ test.describe('Checking and recording tool calls', { tag: ['@SI-083'] }, () => {
       expect(namesOf(events), 'no call reached the platform').not.toContain('datasets.get');
       const refusals = refusalsOf(events);
       expect(refusals.length).toBeGreaterThan(0);
-      for (const refusal of refusals) expect(refusal.code).toBe('tool_not_offered');
+      const version = versions.get('datasets.get');
+      for (const refusal of refusals) expect(refusal).toMatchObject({ tool: 'datasets.get', tool_version: version, code: 'tool_not_offered', duration_ms: expect.any(Number) });
+    });
+  });
+
+  /** Tools a run of a skill without them asks for: what the platform never hears of. */
+  const OUTSIDE = ['templates.match_dataset', 'decisions.list'];
+
+  test('AXI-3040: a tool outside the skill is refused at the call, and its record names it, its version and the reason', async () => {
+    const versions = await versionsServed();
+    const { id } = await start(scientist, 'ask', 'none', 'Rehearse a tool outside the skill');
+    expect((await reach(scientist, id)).state).toBe('completed');
+    const events = await eventsOf(scientist, id);
+    const [refusal, ...others] = refusalsOf(events);
+    expect(others).toEqual([]);
+    expect(OUTSIDE).toContain(refusal.tool);
+    expect(refusal).toMatchObject({ tool_version: versions.get(String(refusal.tool)), code: 'tool_not_offered', duration_ms: expect.any(Number) });
+    expect(callsOf(events), 'nothing reached the platform').toEqual([]);
+  });
+
+  test('AXI-3040: a tool nobody has is refused, and the invented name is not kept', async () => {
+    const { id } = await start(scientist, 'ask', 'none', 'Rehearse a tool that does not exist');
+    expect((await reach(scientist, id)).state).toBe('completed');
+    const events = await eventsOf(scientist, id);
+    expect(refusalsOf(events)).toEqual([expect.objectContaining({ tool: null, tool_version: null, code: 'tool_not_offered' })]);
+    expect(JSON.stringify(events)).not.toContain('erase');
+    expect(callsOf(events)).toEqual([]);
+  });
+
+  test('AXI-3040: the length of the kept part of a list is never shown as the length of the list', async () => {
+    const answerOf = async (id: string) => (await read<{ text: string }>(scientist.api.get(`${API}/agent-runs/${id}/answer`))).text;
+    await withProject(scientist, async (projectId) => {
+      const count = async () => {
+        const body = runBody(projectId, 'ask', 'none', 'Rehearse the length of a part');
+        const { id } = await read<Run>(scientist.api.post(`${API}/agent-runs`, { data: body }));
+        return reach(scientist, id);
+      };
+      await addAnalyses(scientist, projectId, ['one', 'two']);
+      const whole = await count();
+      expect([whole.stateReason, await answerOf(whole.id)], 'control: a whole list').toEqual(['answered', expect.stringContaining('There are 2 analyses')]);
+      // With their descriptions they are longer than an agent is given at once.
+      const more = Array.from({ length: 13 }, (_, at) => `more ${String.fromCharCode(97 + at)}`);
+      await addAnalyses(scientist, projectId, more);
+      const part = await count();
+      expect([part.state, part.stateReason]).toEqual(['completed', 'answer_withheld']);
+      expect(await answerOf(part.id)).not.toMatch(/There are \d+ analyses/);
+      const refused = (await eventsOf(scientist, part.id)).filter(({ type }) => type === 'answer_refused');
+      expect(refused.map(({ detail }) => detail.code)).toEqual(['partial_count', 'partial_count']);
     });
   });
 

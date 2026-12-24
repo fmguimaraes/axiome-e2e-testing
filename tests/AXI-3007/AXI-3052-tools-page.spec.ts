@@ -1,8 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { HOME, NO_STACK, openAs, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
-import { administrator, API, read } from '../AXI-3006/harness/runs';
-import { AGENT_ROLE, allow, roleId, servedTools, type ServedCatalogue } from './harness/tools';
+import { administrator, API, listOf, read } from '../AXI-3006/harness/runs';
+import { NO_EVENTS, serveWithEvents, trackedOn, WITH_EVENTS } from '../AXI-3019/harness/drawer';
+import { AGENT_ROLE, allow, HAS_MANIFESTS, NO_MANIFESTS, roleId, servedTools, skillsWith, type ServedCatalogue } from './harness/tools';
 
 const LABELS: Record<string, string> = { read: 'Reads', propose: 'Proposes', write: 'Changes', forbidden: 'Closed' };
 const MEANINGS: Record<string, string> = { read: 'Reads only', propose: 'Makes a proposal a person decides on', write: 'Changes data once a person has approved it', forbidden: 'Closed to agents' };
@@ -23,20 +24,75 @@ test.describe('Agents > Tools', { tag: ['@SI-031', '@SI-010', '@SI-083'] }, () =
 
   const rowOf = (page: Page, toolId: string) => page.getByTestId('agent-tool-row').filter({ has: page.getByText(toolId, { exact: true }) });
 
-  /** Skill titles by the tool they use, as the platform lists skills to the administrator. */
-  async function skillsOf(toolId: string): Promise<string[]> {
-    const skills = await read<Array<{ id: string }>>(admin.api.get(`${API}/agents/skills`));
-    const details = await Promise.all(skills.map(({ id }) => read<{ title: { en: string }; tools: Array<{ id: string }> }>(admin.api.get(`${API}/agents/skills/${id}`))));
-    return details.filter(({ tools }) => tools.some(({ id }) => id === toolId)).map(({ title }) => title.en);
-  }
+  const titlesWith = (toolId: string) => skillsWith(toolId).map(({ title }) => title.en);
+
+  test('AXI-3052: a tool is said to be used by every skill that uses it, also those not suggested to the administrator', async ({ page }) => {
+    test.skip(!HAS_MANIFESTS, NO_MANIFESTS);
+    const using = (toolId: string) => skillsWith(toolId).map(({ id }) => id).sort();
+    for (const { id, skills } of served.tools) expect(skills.map((skill) => skill.id).sort(), id).toEqual(using(id));
+    const suggested = (await read<Array<{ id: string }>>(admin.api.get(`${API}/agents/skills`))).map(({ id }) => id);
+    const hidden = served.tools.find(({ skills }) => skills.some(({ id }) => !suggested.includes(id)));
+    expect(hidden, 'control: a skill the administrator is not offered').toBeTruthy();
+    await openAs(page, 'admin', '/agents/tools');
+    const [first] = titlesWith(hidden!.id);
+    await expect(rowOf(page, hidden!.id).getByRole('cell').nth(4)).toContainText(first);
+  });
+
+  test('AXI-3052: a role that may use agents but holds none of the rights a tool asks one of is shown without it, and why', async ({ page }) => {
+    const update = served.tools.find(({ id }) => id === 'projects.update')!;
+    expect(update.permissionsAny.length).toBeGreaterThan(1);
+    const roles = listOf(await read<Array<{ name: string; permissions: string[] }>>(admin.api.get(`${API}/roles?limit=100`)));
+    const lacking = roles.find(({ permissions }) => permissions.includes('agents:use') && !update.permissionsAny.some((each) => permissions.includes(each)));
+    expect(lacking, 'a role with agents alone').toBeTruthy();
+    await openAs(page, 'admin', '/agents/tools');
+    const cells = rowOf(page, 'projects.update').getByRole('cell');
+    await expect(cells.nth(3)).toContainText(AGENT_ROLE);
+    await expect(cells.nth(3)).not.toContainText(lacking!.name);
+    await expect(rowOf(page, 'projects.get').getByRole('cell').nth(3), 'control: a tool without such rights').toContainText(lacking!.name);
+    await rowOf(page, 'projects.update').click();
+    const details = page.getByTestId('agent-tool-details-projects.update');
+    await expect(details).toContainText('needs at least one of');
+    await expect(details).toContainText('Cannot use it: the role has none of');
+  });
+
+  test('AXI-3052: opening, taking away, giving back and exporting are each counted once, with identifiers only', async ({ page }) => {
+    test.skip(!WITH_EVENTS, NO_EVENTS);
+    await serveWithEvents(page);
+    const tracked = trackedOn(page, 'agent_tool_');
+    const role = await roleId(admin);
+    const organisation = admin.place.organizationId;
+    try {
+      await openAs(page, 'admin', '/agents/tools');
+      await rowOf(page, 'memory.search').click();
+      const details = page.getByTestId('agent-tool-details-memory.search');
+      await details.getByRole('button', { name: `Take away from ${AGENT_ROLE}` }).click();
+      await details.getByRole('button', { name: `Give back to ${AGENT_ROLE}` }).click();
+      await expect(details.getByRole('button', { name: `Take away from ${AGENT_ROLE}` })).toBeVisible();
+      const downloading = page.waitForEvent('download');
+      await page.getByRole('button', { name: 'Export catalogue' }).click();
+      await downloading;
+      await expect.poll(() => tracked.length, { timeout: 30_000 }).toBeGreaterThanOrEqual(4);
+      const change = { org_id: organisation, tool_id: 'memory.search', role_id: role };
+      expect(tracked.map(({ event, props }) => [event, props])).toEqual([
+        ['agent_tool_catalogue_opened', { org_id: organisation }],
+        ['agent_tool_allowlist_changed', { ...change, direction: 'removed' }],
+        ['agent_tool_allowlist_changed', { ...change, direction: 'restored' }],
+        ['agent_tool_catalogue_exported', { org_id: organisation, tool_count: served.tools.length }],
+      ]);
+      expect(new Set(tracked.map(({ actor_role: by }) => by))).toEqual(new Set(['admin']));
+    } finally {
+      await read(allow(admin, 'memory.search', role, { allowed: true }));
+    }
+  });
 
   test('AXI-3052: the page lists every tool with its version, what it may do, its roles and its skills, and filters them', async ({ page }) => {
+    test.skip(!HAS_MANIFESTS, NO_MANIFESTS);
     await openAs(page, 'admin', '/agents/tools');
     const rows = page.getByTestId('agent-tool-row');
     await expect(rows).toHaveCount(served.tools.length);
     const shown = await rows.evaluateAll((all) => all.map((row) => Array.from(row.querySelectorAll('td'), (cell) => (cell as HTMLElement).innerText.trim())));
     expect(shown.map(([name, version, tier]) => [name.split('\n').at(-1), version, tier])).toEqual(served.tools.map(({ id, version, tier }) => [id, String(version), LABELS[tier]]));
-    const using = await skillsOf('projects.update');
+    const using = titlesWith('projects.update');
     expect(using.length).toBeGreaterThan(0);
     const cells = rowOf(page, 'projects.update').getByRole('cell');
     await expect(cells.nth(3)).toContainText(AGENT_ROLE);
@@ -88,7 +144,7 @@ test.describe('Agents > Tools', { tag: ['@SI-031', '@SI-010', '@SI-083'] }, () =
     // The whole catalogue, whatever the page is filtered on.
     const lines = text.split('\n').filter((line) => line.startsWith('| `')).map((line) => line.split('|').slice(1, 4).map((cell) => cell.trim()));
     expect(lines).toEqual(served.tools.map(({ id, version, tier }) => [`\`${id}\``, String(version), MEANINGS[tier]]));
-    for (const title of await skillsOf('projects.update')) expect(text.split('\n').find((line) => line.startsWith('| `projects.update`'))).toContain(title);
+    for (const title of titlesWith('projects.update')) expect(text.split('\n').find((line) => line.startsWith('| `projects.update`'))).toContain(title);
   });
 
   test('AXI-3052: for a person who does not administer agents the page does not exist', async ({ page }) => {

@@ -1,4 +1,6 @@
 import { expect } from '@playwright/test';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import type { Person } from '../../AXI-3009/harness/agents-local';
 import { administrator, API, eventsOf, listOf, reach, read, type Run, type RunEvent } from '../../AXI-3006/harness/runs';
 
@@ -11,6 +13,8 @@ export interface ServedTool {
   description: string;
   closedBecause: string | null;
   permissions: string[];
+  permissionsAny: string[];
+  skills: Array<{ id: string; title: { en: string } }>;
   removedFrom: Array<{ roleId: string; changedBy: string }>;
 }
 export interface ServedCatalogue { catalogueVersion: string; tools: ServedTool[] }
@@ -25,6 +29,22 @@ interface Question {
   kind: 'options' | 'checkpoint';
   answer: unknown;
   items: Array<{ id: string; options: Array<{ id: string; label: { en: string } }> }>;
+}
+
+/**
+ * The skills as their owners wrote them, in the newest version of each: what the application says of a skill is
+ * compared with the files, not with another answer of the application.
+ */
+const SKILLS = join(process.env.AXIOME_AGENTS_DIR ?? resolve('../../axiome-agents'), 'src/skills/system');
+export const HAS_MANIFESTS = existsSync(SKILLS);
+export const NO_MANIFESTS = `reads the skills of axiome-agents: set AXIOME_AGENTS_DIR (${SKILLS} is missing)`;
+interface SkillManifest { id: string; title: { en: string }; allowed_tools: string[] }
+
+export function skillsWith(toolId: string): SkillManifest[] {
+  const newest = (folder: string) => readdirSync(join(SKILLS, folder)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1)!;
+  return readdirSync(SKILLS)
+    .map((folder) => JSON.parse(readFileSync(join(SKILLS, folder, newest(folder)), 'utf8')) as SkillManifest)
+    .filter(({ allowed_tools: tools }) => tools.includes(toolId));
 }
 
 /** The role the stack gives to those of its accounts who work with agents. */
@@ -96,4 +116,11 @@ export async function withProject(person: Person, act: (id: string) => Promise<v
   } finally {
     await person.api.delete(`${API}/projects/${id}`);
   }
+}
+
+/** Empty analyses of a dataset of the workspace, each with a description of 1000 characters. They go with their project. */
+export async function addAnalyses(person: Person, projectId: string, names: string[]): Promise<void> {
+  const [{ datasetId }] = await read<Array<{ datasetId: string }>>(person.api.get(`${API}/projects/${person.place.projectId}/datasets`));
+  const description = 'Written by an automated test. '.repeat(40).slice(0, 1000);
+  for (const name of names) await read(person.api.post(`${API}/view-analyses`, { data: { projectId, datasetId, name, description } }));
 }
