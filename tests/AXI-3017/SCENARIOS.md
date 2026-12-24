@@ -31,6 +31,11 @@ validation: Verified", and "proven end to end" with it, are therefore proven wit
 
 The record is not a published statement and is in no repository.
 
+**A record that is ready.** Made on 2026-12-24 with the command above for axiome-bio-compute `9796af9b7d0bb4583565f4a64033b6c1d9e4469b`, 61 methods. The method records came from axiome-docs `3c30538d`, a commit of our
+branch made on top of docs main, not docs main itself. On Felipe's laptop it is in `/home/felipe/dev/axiome-agents-work/sas-runs/stack/statement/kind`. A stack can use it only when it runs exactly that commit; with
+any other engine "missing" is the right answer. For another engine, make a record as above: about six minutes and 1.4 GB. During it the comparison with R prints exit code 1 because of three
+known differences of `stats.cutoff_maxstat`; the script goes on, and the record states them.
+
 **A record that must not count.** Scenario 14 runs on the same stack started again: with the setting left out (`PASSPORT_REFUSED_RECORD=only_test_record`), then with the setting on and a record of
 one study, made with `--study` (`PASSPORT_REFUSED_RECORD=only_study_record`). `PASSPORT_FROZEN_FILE`, the same path for the run of `number-passport-record.spec.ts` and the one after it, lets
 the second read the version that the first froze.
