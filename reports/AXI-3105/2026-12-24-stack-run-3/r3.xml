@@ -1,0 +1,70 @@
+<testsuites id="" name="" tests="30" failures="0" skipped="0" errors="0" time="252.194914">
+<testsuite name="AXI-3007/AXI-3046-page-context.spec.ts" timestamp="2026-12-24T17:46:16.005Z" hostname="agent-epics-agents-local" tests="10" failures="0" skipped="0" time="44.582" errors="0">
+<testcase name="What a page tells the assistant › AXI-3046: the project page sends what it is about, by identifier only" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="4.567">
+</testcase>
+<testcase name="What a page tells the assistant › AXI-3046: the study page sends what it is about, by identifier only" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="4.036">
+</testcase>
+<testcase name="What a page tells the assistant › AXI-3046: the dataset page sends what it is about, by identifier only" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="4.204">
+</testcase>
+<testcase name="What a page tells the assistant › AXI-3046: the analysis page sends what it is about, by identifier only" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="5.372">
+</testcase>
+<testcase name="What a page tells the assistant › AXI-3046: the workflow page sends what it is about, by identifier only" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="3.668">
+</testcase>
+<testcase name="What a page tells the assistant › AXI-3046: the data dictionary page sends what it is about, by identifier only" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="3.653">
+</testcase>
+<testcase name="What a page tells the assistant › AXI-3046: the published report page sends what it is about, by identifier only" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="4.224">
+</testcase>
+<testcase name="What a page tells the assistant › AXI-3046: the context follows the selection on the page, and the next page forgets it" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="8.38">
+</testcase>
+<testcase name="What a page tells the assistant › AXI-3046: a kind of page the agent service has never seen works with its context alone" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="6.102">
+</testcase>
+<testcase name="What a page tells the assistant › AXI-3046: a context that carries more than identifiers starts nothing" classname="AXI-3007/AXI-3046-page-context.spec.ts" time="0.376">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3007/AXI-3049-read-tools.spec.ts" timestamp="2026-12-24T17:46:16.005Z" hostname="agent-epics-agents-local" tests="7" failures="0" skipped="0" time="71.847" errors="0">
+<testcase name="The read tools of agents › AXI-3049: a run reads projects, studies, datasets, analyses, reports through their tools, and changes nothing" classname="AXI-3007/AXI-3049-read-tools.spec.ts" time="5.705">
+</testcase>
+<testcase name="The read tools of agents › AXI-3049: a run reads templates through their tools, and changes nothing" classname="AXI-3007/AXI-3049-read-tools.spec.ts" time="19.617">
+</testcase>
+<testcase name="The read tools of agents › AXI-3049: a run reads semantic profile through their tools, and changes nothing" classname="AXI-3007/AXI-3049-read-tools.spec.ts" time="14.708">
+</testcase>
+<testcase name="The read tools of agents › AXI-3049: a run reads results through their tools, and changes nothing" classname="AXI-3007/AXI-3049-read-tools.spec.ts" time="16.37">
+</testcase>
+<testcase name="The read tools of agents › AXI-3049: each read tool gives a person of another organisation nothing of this one" classname="AXI-3007/AXI-3049-read-tools.spec.ts" time="6.859">
+</testcase>
+<testcase name="The read tools of agents › AXI-3049: what its user can no longer open, the agent cannot either" classname="AXI-3007/AXI-3049-read-tools.spec.ts" time="7.852">
+</testcase>
+<testcase name="The read tools of agents › AXI-3049: a member without agents reads the project himself, and starts no run on it" classname="AXI-3007/AXI-3049-read-tools.spec.ts" time="0.736">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3011/AXI-3033-skill-runs.spec.ts" timestamp="2026-12-24T17:46:16.005Z" hostname="agent-epics-agents-local" tests="7" failures="0" skipped="0" time="57.831" errors="0">
+<testcase name="Runs with a skill › AXI-3033: the same question uses the tools of the chosen skill and no other, and the run records the skill and its version" classname="AXI-3011/AXI-3033-skill-runs.spec.ts" time="15.014">
+</testcase>
+<testcase name="Runs with a skill › AXI-3033: a tool the person may use and her skill does not have is refused when the model asks for it" classname="AXI-3011/AXI-3033-skill-runs.spec.ts" time="4.388">
+</testcase>
+<testcase name="Runs with a skill › AXI-3033: a tool taken from the role closes the skill that needs it, with the reason, and is left out of a run without a skill" classname="AXI-3011/AXI-3033-skill-runs.spec.ts" time="12.305">
+</testcase>
+<testcase name="Runs with a skill › AXI-3033: a run stops where its skill wants a person, reads nothing more until she approves, and nobody else can approve" classname="AXI-3011/AXI-3033-skill-runs.spec.ts" time="9.995">
+</testcase>
+<testcase name="Runs with a skill › AXI-3033: a run that is not approved ends there, without the step that would have followed" classname="AXI-3011/AXI-3033-skill-runs.spec.ts" time="5.615">
+</testcase>
+<testcase name="Runs with a skill › AXI-3033: a skill that works on a page does not start without one, nor with an input it does not have" classname="AXI-3011/AXI-3033-skill-runs.spec.ts" time="0.413">
+</testcase>
+<testcase name="Runs with a skill › AXI-3033: when its pack is turned off, a run in progress finishes and a new one is refused" classname="AXI-3011/AXI-3033-skill-runs.spec.ts" time="10.101">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3011/AXI-3037-medical-writer.spec.ts" timestamp="2026-12-24T17:46:16.005Z" hostname="agent-epics-agents-local" tests="6" failures="0" skipped="0" time="66.818" errors="0">
+<testcase name="The skills of a medical writer › AXI-3037: “Verify a report” asks before it uses a verification, and then gives the counts of that verification" classname="AXI-3011/AXI-3037-medical-writer.spec.ts" time="14.292">
+</testcase>
+<testcase name="The skills of a medical writer › AXI-3037: “Explain a finding” answers from the verification, and changes nothing in it" classname="AXI-3011/AXI-3037-medical-writer.spec.ts" time="12.158">
+</testcase>
+<testcase name="The skills of a medical writer › AXI-3037: “Prepare the QC report” asks before it uses a verification, and then gives its findings" classname="AXI-3011/AXI-3037-medical-writer.spec.ts" time="12.82">
+</testcase>
+<testcase name="The skills of a medical writer › AXI-3037 AXI-3034: the three skills are read in the picker and on their pages in the language of the browser, en" classname="AXI-3011/AXI-3037-medical-writer.spec.ts" time="6.12">
+</testcase>
+<testcase name="The skills of a medical writer › AXI-3037 AXI-3034: the three skills are read in the picker and on their pages in the language of the browser, fr" classname="AXI-3011/AXI-3037-medical-writer.spec.ts" time="6.216">
+</testcase>
+<testcase name="The skills of a medical writer › AXI-3037 AXI-3034: in French, the drawer names the skill a request used in French" classname="AXI-3011/AXI-3037-medical-writer.spec.ts" time="15.212">
+</testcase>
+</testsuite>
+</testsuites>

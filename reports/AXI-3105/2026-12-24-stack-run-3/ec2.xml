@@ -1,0 +1,6 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="33.613406">
+<testsuite name="AXI-3006/AXI-3073-delegation.spec.ts" timestamp="2026-12-24T17:51:07.287Z" hostname="axi-3006-agents-local" tests="1" failures="0" skipped="0" time="28.707" errors="0">
+<testcase name="Agent runs: acting for a person › FR3 EC2 (AXI-3073) — the authorization of a run ends during a long step: it pauses, asks its person, and goes on with a new one" classname="AXI-3006/AXI-3073-delegation.spec.ts" time="28.707">
+</testcase>
+</testsuite>
+</testsuites>
