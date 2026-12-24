@@ -18,6 +18,7 @@ interface Certificate extends Named {
 const HEADACHE = 'Headache was reported in 13 patients';
 const EXPOSURE = '8 Extent of Exposure';
 const WHY = 'Counted by a medical reviewer.';
+const SIGNER = 'Sofia Scientist';
 /** A little slack for the clock of the stack. */
 const isBetween = (moment: string, from: number) => Date.parse(moment) > from - 5_000 && Date.parse(moment) < Date.now() + 5_000;
 
@@ -161,8 +162,8 @@ test.describe('Operational cases: findings and certificates', () => {
       coverage: run.coverage,
       counts: run.counts,
       acceptedFindings: [{ text: '13', justification: WHY, acceptedBy: userId }],
-      sectionSignoffs: [{ sectionAnchor: signed.sectionAnchor, contentHash: signed.contentHash, signedBy: userId, documentVersion: 1, deliveryVersion: 1 }],
-      issuedBy: userId,
+      sectionSignoffs: [{ sectionAnchor: signed.sectionAnchor, contentHash: signed.contentHash, signedBy: userId, printedName: SIGNER, meaning: 'approver', documentVersion: 1, deliveryVersion: 1 }],
+      issuedBy: userId, issuerPrintedName: SIGNER, issuerMeaning: 'issued_by',
     });
     // Open are the numbers that differ, but for the accepted one, and those that no table explains.
     const { mismatch, unmatched } = run.counts;
@@ -176,7 +177,8 @@ test.describe('Operational cases: findings and certificates', () => {
     const { verified, inScope } = run.coverage;
     const counted = `Verified${verified}Mismatch${mismatch}Nosourcefound${unmatched}Outofscope${run.counts.outOfScope}`;
     const findings = [`Openfindings(${open.length})`, 'Acceptedfindings(1)', WHY.replace(/\s+/g, '')];
-    const said = ['AXB-301', hashes.report, hashes.tables, run.verifierVersion, run.conventionsHash, run.resultHash, `${verified}of${inScope}`, 'ExtentofExposure', `Issued${content.issuedAt}bySofia`, contentHash, counted, ...findings];
+    const issued = `Issuedby${SIGNER}(${userId}),${(content.issuedAt as string).replace(/^(\S+)T(\d\d:\d\d:\d\d)\.\d+Z$/, '$1$2UTC')}`.replace(/\s/g, '');
+    const said = ['AXB-301', hashes.report, hashes.tables, run.verifierVersion, run.conventionsHash, run.resultHash, `${verified}of${inScope}`, 'ExtentofExposure', issued, contentHash, counted, ...findings];
     for (const part of said) expect(text).toContain(part);
   });
 

@@ -5,7 +5,7 @@ import { API, downloadOf, fixture, type Named, read, ReportSpace, signatory } fr
 import { identityOf, typeIdentity } from '../AXI-3015/harness/signing';
 import { packageHash, sha256 } from './harness/planted';
 
-/** AXI-3264: uploads (Report-Document-Ingestion FR20) and certificate downloads (Report-Certificate FR18) in the audit log. */
+/** AXI-3264: uploads (Report-Document-Ingestion FR21) and certificate downloads (Report-Certificate FR18) in the audit log. */
 interface Entry { action: string; resource: string; resourceId: string; userId: string; workspaceId: string; changes: Record<string, unknown> | null; createdAt?: string; timestamp?: string }
 
 const WORKSPACE_ADMIN = '00000000-0000-0000-0000-000000000104';
@@ -82,7 +82,7 @@ test.describe('What the audit log says about report documents', () => {
     return { space, id };
   }
 
-  test('AC10 FR20 — an uploaded report and an uploaded delivery are each in the log, without the name of the file', async () => {
+  test('AC11 FR21 — an uploaded report and an uploaded delivery are each in the log, without the name of the file', async () => {
     const space = await ReportSpace.open(person, 'Audit of uploads');
     const report = await space.addReport('report-draft-1.docx');
     const tables = await space.addTables('tables-delivery-1.zip');
@@ -126,7 +126,7 @@ test.describe('What the audit log says about report documents', () => {
     await second.api.dispose();
   });
 
-  test('AC10 FR20 — an upload sent from another workspace is refused, and neither log has an entry', async () => {
+  test('AC11 FR21 — an upload sent from another workspace is refused, and neither log has an entry', async () => {
     const space = await ReportSpace.open(person, 'Upload from another workspace');
     const second = await secondWorkspace();
     const headers = { 'Content-Type': 'application/octet-stream', 'X-File-Name': 'tables-delivery-1.zip' };

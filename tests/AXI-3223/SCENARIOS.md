@@ -17,10 +17,10 @@ Without them these tests are skipped. No real mail is sent. The last of them use
 
 | # | What a person sees | Story | Requirement | Automation |
 | --- | --- | --- | --- | --- |
-| 1 | An uploaded report and an uploaded delivery are in the audit log: who, when, project, ids and hash, never the file name | AXI-3264 | Report-Document-Ingestion FR20, AC10 | `audit-entries.spec.ts` |
+| 1 | An uploaded report and an uploaded delivery are in the audit log: who, when, project, ids and hash, never the file name | AXI-3264 | Report-Document-Ingestion FR21, AC11 | `audit-entries.spec.ts` |
 | 2 | A certificate downloaded as PDF and as JSON is in the audit log, with the hash of the file that left | AXI-3264 | Report-Certificate FR18, AC9 | `audit-entries.spec.ts` |
 | 3 | A person of two workspaces downloads a certificate from the other one: only the log of the owning workspace has the entry | AXI-3264 | Report-Certificate FR18, AC9 | `audit-entries.spec.ts` |
-| 4 | An upload sent from another workspace is refused and leaves no entry in either log | AXI-3264 | Report-Document-Ingestion FR20, AC10 | `audit-entries.spec.ts` |
+| 4 | An upload sent from another workspace is refused and leaves no entry in either log | AXI-3264 | Report-Document-Ingestion FR21, AC11 | `audit-entries.spec.ts` |
 | 5 | An administrator cannot create an account with a weak password, and nothing is made | AXI-3265 | Authentication FR16 | `password-rule.spec.ts` |
 | 6 | An account created with a password that follows the rule can sign in with it | AXI-3265 | Authentication FR16 | `password-rule.spec.ts` |
 | 7 | The first page and About Axiome name the commit the pages were built from, or say that it is unknown | AXI-3267 | Validation-Pack FR19, AC11 | `page-version.spec.ts` |
