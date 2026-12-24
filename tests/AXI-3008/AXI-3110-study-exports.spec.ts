@@ -89,8 +89,10 @@ test.describe('AXI-3008 the mark in every export of a study', { tag: ['@SI-018',
     expect((await proposals(scientist, runId)).map(({ status }) => status)).toEqual(['applied']);
     const [{ viewAnalysisId }] = await study.links(plan);
     const latest = async () =>
-      (await read<{ runs: Array<{ status: string; finished: boolean; reportRunId: string | null }> }>(scientist.api.get(`${study.at}/analyses/${viewAnalysisId}/runs`))).runs.at(-1);
-    await expect.poll(async () => (await latest())?.finished, { timeout: 90_000 }).toBe(true);
+      (await read<{ runs: Array<{ status: string; finished: boolean; waitingForPerson: boolean; reportRunId: string | null }> }>(scientist.api.get(`${study.at}/analyses/${viewAnalysisId}/runs`))).runs.at(-1);
+    // The figures are computed; the run then waits for a person to write its interpretation.
+    const standsStill = async () => { const run = await latest(); return run?.finished || run?.waitingForPerson; };
+    await expect.poll(standsStill, { timeout: 90_000 }).toBe(true);
     const { reportRunId } = (await latest())!;
     expect(reportRunId, JSON.stringify(await latest())).toBeTruthy();
     const report = async (format: string) => {
