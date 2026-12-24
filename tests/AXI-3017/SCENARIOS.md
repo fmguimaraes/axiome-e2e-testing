@@ -1,6 +1,16 @@
 # AXI-3017 — Number Passport
 
-Requirements: the feature doc of epic AXI-3017 in `axiome-docs`. All data is invented. Scenarios 1 to 12 and the SAS runs: 44 passed, 0 failed, 1 skipped (AC14) on 2026-12-24 at 17:18, with axiome-back 96b9346f, axiome-front 92c82681, axiome-agents 527d8bf and these tests at a3a13c8. Written after that run and not run yet: scenario 13, "a certificate issued before the fourth figure existed…" and "a changed table in a later delivery…".
+Requirements: the feature doc of epic AXI-3017 in `axiome-docs`. All data is invented.
+
+Results of 2026-12-24, all with axiome-back 96b9346f, axiome-front 92c82681 and axiome-agents 22dcaeb. Every test passed in its last run, but for AC14, which is skipped. No single run had all of them green:
+
+| File | Last run | Tests at | Result |
+| --- | --- | --- | --- |
+| `sas-runs.spec.ts` | 17:46, whole folder | 29da873 (unchanged since) | all passed, 1 skipped (AC14) |
+| `sas-run-edges.spec.ts` | 18:22 | d5fa1a8 | 12 passed |
+| `number-passport.spec.ts` | 18:43 | a5ff1c5 | 13 passed |
+
+The whole run of 17:46 gave 46 passed, 1 failed, 1 skipped. The failure was in the data and in one assertion of the test of a log delivered again; it passed at 18:22. At 18:22 the first passport test failed: its helper asked for an export before the result of the run was registered (409). The helper waits since a5ff1c5.
 
 ## Run
 
@@ -37,7 +47,7 @@ repository. The step "Method validation: Verified", and "proven end to end" with
 
 No real SAS log was available: every log, program and record is synthetic (`harness/sas.ts`, `harness/edges.ts`). These tests show how Axiome
 treats that wording, not that SAS writes it. They also need `AXIOME_AGENTS_DIR` (the macro) and `AGENTS_LOCAL_DOCKER=1` with
-`AGENTS_LOCAL_COMPOSE_PROJECT` for the tests that query the database or stop the reader. The result is that of the run named at the top.
+`AGENTS_LOCAL_COMPOSE_PROJECT` for the tests that query the database or stop the reader. The result is that of the last run of the file, named at the top.
 
 R = `sas-runs.spec.ts`, E = `sas-run-edges.spec.ts`, P = `number-passport.spec.ts`.
 
@@ -55,10 +65,10 @@ R = `sas-runs.spec.ts`, E = `sas-run-edges.spec.ts`, P = `number-passport.spec.t
 | AXI-3218 | AC10, FR18, D9 evidence that agrees backs a run, never verifies it | R "evidence that agrees backs a run…"; FR7 "the database refuses…" |Passed |
 | AXI-3218 | AC11 one contradiction keeps it declared | R three tests: errors, date, changed table |Passed |
 | AXI-3218 | AC12, FR21 the fourth figure is that of a count by hand | R "evidence that agrees…", the PDF, the certificate |Passed |
-| AXI-3218 | AC12 a certificate issued before the change is unchanged | R "a certificate issued before the fourth figure existed…" (a certificate with the content of the earlier release is put into the test database) |Not run yet |
+| AXI-3218 | AC12 a certificate issued before the change is unchanged | R "a certificate issued before the fourth figure existed…" (a certificate with the content of the earlier release is put into the test database) |Passed |
 | AXI-3218 | EC17, NFR2 a frozen version keeps the evidence of its day | R "a certificate and its version keep…" (a changed role). Not shown end to end: a file found to be a listing after the freeze (its dated part: UT-REPORT-3217-077, on a database) |Passed |
 | AXI-3218 | FR19 the data only by D10, the plan and the method never | R "evidence that agrees…", "PROC SQL" |Passed |
-| AXI-3218 | EC15 two files of one name | E "of two delivered files of one name"; the original in another delivery: E "a changed table in a later delivery…" |Passed; the last test named not run yet |
+| AXI-3218 | EC15 two files of one name | E "of two delivered files of one name"; the original in another delivery: E "a changed table in a later delivery…" |Passed |
 | AXI-3218 | EC18 log and program in different deliveries | E "a program that came in another delivery" |Passed |
 | AXI-3218 | EC19 several logs | E "of several logs" |Passed |
 | AXI-3219 | AC10, AC11, FR20, FR26 the card gives every check and the limit | R two tests of the card, and the PDF |Passed |
@@ -67,8 +77,8 @@ R = `sas-runs.spec.ts`, E = `sas-run-edges.spec.ts`, P = `number-passport.spec.t
 | AXI-3219 | EC20 a macro that nobody calls | E "a program that only defines a macro" |Passed |
 | AXI-3219 | EC21 the form says what is compared | E "the form says…" |Passed |
 | AXI-3220 | AC13, FR22 registered only when confirmed, in that name | R "runs are registered when a person confirms them…" |Passed |
-| AXI-3220 | FR22 changed since it was shown; EC22 already registered, namesake, the same log delivered again | R "a log whose files changed…", "a log that is cut off…"; E "a changed table in a later delivery…" |Passed; the last test named not run yet |
+| AXI-3220 | FR22 changed since it was shown; EC22 already registered, namesake, the same log delivered again | R "a log whose files changed…", "a log that is cut off…"; E "a changed table in a later delivery…" |Passed |
 | AXI-3220 | FR25 events, `logs` and `form` | R "runs are registered…"; P "a run outside Axiome is declared" |Passed |
 | AXI-3221 | FR23 a record of the macro is read and used | R "a record of the macro…" (the record is written by the test) |Passed |
 | AXI-3221 | AC14 the macro run in SAS 9.4 M6 or later | None: needs a licensed SAS session, and none is available. The story stays In Review | Not possible here |
-| AXI-3303 | AC15, FR27, EC23 a table that is not its Axiome export is named on the card, in the PDF and on the certificate; a frozen version is unchanged | P "a changed Axiome table with a declared SAS run…", "an altered lineage file or that of another export…". Not shown end to end: an export of another workspace (UT-REPORT-3119-101, on a database) and one table exported twice (UT-REPORT-3303-004) |Passed; the last test named not run yet |
+| AXI-3303 | AC15, FR27, EC23 a table that is not its Axiome export is named on the card, in the PDF and on the certificate; a frozen version is unchanged | P "a changed Axiome table with a declared SAS run…", "an altered lineage file or that of another export…". Not shown end to end: an export of another workspace (UT-REPORT-3119-101, on a database) and one table exported twice (UT-REPORT-3303-004) |Passed |
