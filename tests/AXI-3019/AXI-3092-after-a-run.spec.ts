@@ -3,6 +3,7 @@ import { HOME, NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-loc
 import { API, endOpenRuns, read, runOf } from '../AXI-3006/harness/runs';
 import { WORKSPACE_APPROVER, withoutRight } from '../AXI-3008/harness/proposals';
 import { inProject, reaches, send } from '../AXI-3010/harness/drawer';
+import { approveNext, proposeProtocol, waitForSecondChange } from '../AXI-3010/harness/set-up-study';
 import { makePerson, newestRun, platformAt, type World } from '../AXI-3010/harness/world';
 import { AtTheDrawer, agreeOnScreen, NO_EVENTS, serveWithEvents, trackedOn, WITH_EVENTS } from './harness/drawer';
 import { approveMethod } from './harness/people';
@@ -97,7 +98,8 @@ test.describe('What the operator leaves at the end', { tag: ['@SI-089', '@SI-030
 
   test('AXI-3092: a run that loses a right on its way is counted as stopped because it failed', async ({ page }) => {
     test.skip(!WITH_EVENTS, NO_EVENTS);
-    const { person: { place }, study } = await begin();
+    const { person: colleague, study } = await begin();
+    const { place } = colleague;
     const platform = await platformAt(place);
     const { who, id } = await makePerson(platform, place, undefined, WORKSPACE_APPROVER);
     const theirs = await Person.at(who, HOME);
@@ -105,16 +107,16 @@ test.describe('What the operator leaves at the end', { tag: ['@SI-089', '@SI-030
       await serveWithEvents(page);
       const tracked = trackedOn(page);
       await inProject(page, { who, project: study } as unknown as World);
-      await send(page, { text: `${QUESTION} In the dataset Arms.`, mode: 'do_it', skill: 'Match my question' });
-      await expect(card(page, 'options')).toBeVisible({ timeout: 60_000 });
-      await withoutRight('guided_analysis:view', async () => {
-        await card(page, 'options').getByRole('radio').first().check();
-        await card(page, 'question-send').click();
+      await proposeProtocol(page);
+      const { id: runId } = await newestRun(theirs);
+      await waitForSecondChange(page, colleague, runId);
+      await withoutRight('sap:read', async () => {
+        await approveNext(colleague, runId);
         await reaches(page, 'failed');
       });
-      expect((await runOf(theirs, (await newestRun(theirs)).id)).stateReason).toMatch(/^permission_refused/);
+      expect((await runOf(theirs, runId)).stateReason).toMatch(/^permission_refused/);
       const stopped = () => tracked.filter(({ event }) => event === 'operator_run_stopped').map(({ props }) => props);
-      await expect.poll(stopped, { timeout: 30_000 }).toMatchObject([{ skill_id: 'match-question', reason: 'failed' }]);
+      await expect.poll(stopped, { timeout: 30_000 }).toMatchObject([{ skill_id: 'set-up-study', reason: 'failed' }]);
     } finally {
       await endOpenRuns(theirs);
       await theirs.api.dispose();

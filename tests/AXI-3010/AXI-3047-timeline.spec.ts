@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { HOME, newWord, NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
-import { API, approve, endOpenRuns, proposalsOf, runOf, withSettings } from '../AXI-3006/harness/runs';
+import { API, endOpenRuns, proposalsOf, runOf, withSettings } from '../AXI-3006/harness/runs';
 import { WORKSPACE_APPROVER, withoutRight } from '../AXI-3008/harness/proposals';
 import { drawer, inProject, openDrawer, openProposal, reaches, runState, send, steps, stepTexts } from './harness/drawer';
 import { highlighted } from './harness/guide';
+import { approveNext, checkpoint, proposeProtocol, waitForSecondChange } from './harness/set-up-study';
 import { AGENTS_ROLE, makePerson, makeProject, makeWorld, newestRun, platformAt, removeProject, type World } from './harness/world';
 
 const STEP = 'assistant-step';
@@ -21,34 +22,12 @@ const watchStatuses = (page: Page) => page.evaluate((id) => {
   new MutationObserver(look).observe(document.body, { subtree: true, childList: true, attributes: true });
 }, STEP);
 
-const checkpoint = (page: Page) => page.getByTestId('assistant-question-approve');
-
-/** Up to the first change it proposes, on which it waits. */
-async function proposeProtocol(page: Page): Promise<void> {
-  await send(page, { text: 'Set up the study for "Does the score at week 12 differ between the two arms?"', mode: 'do_it', skill: 'Set up a study' });
-  await page.getByTestId('assistant-question-option').first().click({ timeout: 60_000 });
-  await page.getByTestId('assistant-question-send').click();
-  await checkpoint(page).click({ timeout: 60_000 });
-  await page.getByTestId('assistant-plan-start').click({ timeout: 60_000 });
-  // It holds by itself, says why, and goes on by itself once the change is decided.
-  await reaches(page, 'paused');
-  await expect(runState(page)).toContainText('What it proposed waits for a decision. It goes on by itself once everything is decided.');
-}
-
 /** Up to its first change, approved, and on to the checkpoint that follows it. */
 async function setUpStudy(page: Page): Promise<void> {
   await proposeProtocol(page);
   const card = await openProposal(page);
   await card.getByTestId('proposal-approve').click();
   await expect(checkpoint(page)).toBeVisible({ timeout: 60_000 });
-}
-
-/** The change this run waits for, approved by somebody else. */
-async function approveNext(person: Person, runId: string): Promise<void> {
-  const open = async () => (await proposalsOf(person, runId)).filter(({ status }) => status === 'proposed');
-  await expect.poll(async () => (await open()).length, { timeout: 60_000 }).toBe(1);
-  const answer = await approve(person, (await open())[0].id);
-  expect(answer.ok(), await answer.text()).toBe(true);
 }
 
 /** AXI-3047 (epic AXI-3010): the timeline and the run's controls. Scenarios and how to run them: `tests/AXI-3010/SCENARIOS.md`. */
@@ -210,11 +189,8 @@ test.describe('Assistant drawer: timeline and run control', { tag: ['@SI-089'] }
       await inProject(page, { ...world, who, project });
       await proposeProtocol(page);
       const { id: runId } = await newestRun(theirs);
-      await approveNext(world.person, runId);
       // With the right, it reads on and proposes the next change.
-      await checkpoint(page).click({ timeout: 60_000 });
-      await expect(page.getByTestId('proposal-card')).toHaveCount(2, { timeout: 60_000 });
-      await reaches(page, 'paused');
+      await waitForSecondChange(page, world.person, runId);
       await withoutRight('sap:read', async () => {
         await approveNext(world.person, runId);
         await reaches(page, 'failed');
