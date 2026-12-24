@@ -18,19 +18,20 @@ export const tableOf = (edge: Edge) => CASES[EDGES[edge]];
 const stem = (edge: Edge) => nameOf(EDGES[edge]);
 export const programPath = (edge: Edge) => `programs/${stem(edge)}.sas`;
 export const logPath = (edge: Edge) => `logs/${stem(edge)}.log`;
-/** A first try of the same program, whose name sorts before that of the log that counts. */
-export const FIRST_TRY = 'logs/a_first_try.log';
+/** Two failed tries of the same program: one name sorts before that of the log that counts, one after it. */
+export const FAILED_TRIES = ['logs/a_first_try.log', 'logs/z_last_try.log'];
 /** Another table under the name of the demographics table (EC15). */
 export const NAMESAKE = `old/${tableOf('sameName')}`;
 
 const plain = (edge: Edge, steps?: string) => programOf(stem(edge), tableOf(edge), steps);
 const PRINTTO = 'proc printto log="/out/elsewhere.log"; run;';
 
-/** The program holds two lines of data. SAS prints the code around them, and goes on with the line number after them. */
+/** The program holds two lines of data. The log has the code around them, and counts them in its line numbers. */
 function withDataLines(): { program: string; log: string } {
   const table = tableOf('dataLines');
-  const [before, after] = ['data work.extra;\n   input x;\n   datalines;', `;\nrun;\n${plain('dataLines')}`];
-  return { program: `${before}\n1\n2\n${after}`, log: logOf(`${before}\n${after}`, { table }) };
+  const program = `data work.extra;\n   input x;\n   datalines;\n71\n72\n;\nrun;\n${plain('dataLines')}`;
+  const log = logOf(program, { table }).split('\n').filter((line) => !/^\d+\s+7[12]$/.test(line));
+  return { program, log: log.join('\n') };
 }
 
 /** The program defines a macro that nobody calls. Other code of the same session, not delivered, wrote the table. */
@@ -51,7 +52,7 @@ function files(tables: Record<string, Buffer>): Record<string, string> {
     [programPath('sameName')]: sameName, [logPath('sameName')]: logWithRecord(sameName, tableOf('sameName'), fingerprints),
     [logPath('otherDelivery')]: logOf(plain('otherDelivery'), table('otherDelivery')),
     [programPath('severalLogs')]: severalLogs, [logPath('severalLogs')]: logOf(severalLogs, table('severalLogs')),
-    [FIRST_TRY]: logOf(severalLogs, { ...table('severalLogs'), notes: ['ERROR: Variable AGEGR9 not found.'] }),
+    ...Object.fromEntries(FAILED_TRIES.map((path) => [path, logOf(severalLogs, { ...table('severalLogs'), notes: ['ERROR: Variable AGEGR9 not found.'] })])),
     [programPath('diverted')]: diverted, [logPath('diverted')]: logOf(diverted, { ...table('diverted'), notes: ['NOTE: PROCEDURE PRINTTO used (Total process time):'] }),
     [programPath('studio')]: plain('studio'), [logPath('studio')]: logOf(plain('studio'), { ...table('studio'), header: '', start: '', end: '' }),
     [programPath('noSource')]: plain('noSource'), [logPath('noSource')]: logOf('options nosource;', table('noSource')),

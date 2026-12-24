@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { NO_STACK, PASSWORD, type Person } from '../AXI-3009/harness/agents-local';
 import { wordFileOf } from '../AXI-3013/harness/docx';
 import { ReportSpace, signatory } from '../AXI-3013/harness/reports';
-import { EDGES, edgeDelivery, FIRST_TRY, largeDelivery, lateProgram, logPath, NAMESAKE, programPath, tableOf, type Edge } from './harness/edges';
+import { EDGES, edgeDelivery, FAILED_TRIES, largeDelivery, lateProgram, logPath, NAMESAKE, programPath, tableOf, type Edge } from './harness/edges';
 import { Evidence, openCard, passportOf, refresh, statuses, stepOf, type Checked, type Passport } from './harness/passport';
 import { DAY, HAS_MACRO, NO_MACRO, SENTENCES } from './harness/sas';
 import { HAS_DOCKER, NO_DOCKER, rowsOf } from './harness/stack';
@@ -28,20 +28,24 @@ test.describe('The edge cases of SAS evidence', { tag: ['@SI-087', '@SI-088', '@
     const early = new Evidence(space, (await space.addTables(lateProgram(), 'programs.zip')).id);
     const delivery = await space.addTables(edgeDelivery());
     evidence = new Evidence(space, delivery.id);
-    await early.until('read');
     await evidence.until('read');
     const elsewhere = (await early.fileAt(programPath('otherDelivery'))).id;
     for (const edge of Object.keys(EDGES) as Edge[]) {
       const tables = edge === 'sameName' ? [tableOf(edge), NAMESAKE] : tableOf(edge);
-      const logs = edge === 'severalLogs' ? [FIRST_TRY, logPath(edge)] : [logPath(edge)];
+      const logs = edge === 'severalLogs' ? [...FAILED_TRIES, logPath(edge)] : [logPath(edge)];
       const [paths, others] = edge === 'otherDelivery' ? [logs, [elsewhere]] : [[...logs, programPath(edge)], []];
       await evidence.register(`${edge}.sas`, tables, paths, DAY, others);
     }
     main = { space, document, delivery, run: await space.verify(document.id, delivery.id) };
-    await refresh(main);
+    await expect.poll(evidenceOfEarly, { timeout: 120_000, intervals: [2_000], message: 'the program of the early delivery is read' }).toBe('read');
   });
   test.afterAll(async () => { await person?.api.dispose(); });
   const passport = (edge: Edge) => passportOf(main, SENTENCES[EDGES[edge]]);
+  /** Only the run that uses the early delivery tells when that one is read: without a log it has nothing to propose. */
+  async function evidenceOfEarly() {
+    await refresh(main);
+    return stepOf(await passport('otherDelivery'), 'run').entries[0].evidenceReview?.state;
+  }
 
   const unshown: Array<[string, Edge, string, string[]]> = [
     ['EC11 a log sent elsewhere', 'diverted', 'log_complete', ['diverted']],
@@ -78,9 +82,9 @@ test.describe('The edge cases of SAS evidence', { tag: ['@SI-087', '@SI-088', '@
   test('FR20 EC20 AXI-3218 AXI-3219 — a program that only defines a macro is found in the log, and the card claims no more than that', async ({ page }) => {
     expect(outcomesOf(await passport('onlyAMacro')).program_in_log).toEqual(['confirmed']);
     await openCard(page, main, /^0\.58/);
-    const run = page.getByTestId('passport-step-run');
-    await expect(run.getByTestId('evidence-check-program_in_log')).toHaveText('Attached programs against the code in the log: Confirmed');
-    await expect(run).not.toContainText(/produced the table|made the table|verified|proven/i);
+    const review = page.getByTestId('passport-step-run').getByTestId('evidence-review');
+    await expect(review.getByTestId('evidence-check-program_in_log')).toHaveText('Attached programs against the code in the log: Confirmed');
+    await expect(review).not.toContainText(/produced the table|made the table|verified|proven/i);
   });
 
   test('FR26 EC21 AXI-3219 — the form says that only the date of the run is compared with the log', async ({ page }) => {
@@ -94,10 +98,12 @@ test.describe('The edge cases of SAS evidence', { tag: ['@SI-087', '@SI-088', '@
   test('FR24 NFR4 AXI-3216 AXI-3217 — the same files read again give the same facts, and these are not stored twice', async () => {
     test.skip(!HAS_DOCKER, NO_DOCKER);
     const rows = (table: string, column: string) => rowsOf<object>(`SELECT to_jsonb(r) FROM ${table} r WHERE ${column} = '${main.delivery.id}'`);
-    const [readings, job] = [rows('report_run_evidence_readings', 'delivery_id'), rows('report_run_evidence_jobs', 'id')];
+    const startOf = () => rowsOf<{ at: number }>(`SELECT json_build_object('at', extract(epoch FROM ingestion_started_at)) FROM report_run_evidence_jobs WHERE id = '${main.delivery.id}' AND ingestion_status = 'ingested'`)[0]?.at ?? 0;
+    const [readings, before] = [rows('report_run_evidence_readings', 'delivery_id'), startOf()];
     expect(readings).toHaveLength(1);
+    expect(before).toBeGreaterThan(0);
     await evidence.readAgain();
-    await expect.poll(() => rows('report_run_evidence_jobs', 'id'), { message: 'the evidence is taken up again' }).not.toEqual(job);
+    await expect.poll(startOf, { timeout: 120_000, intervals: [2_000], message: 'a second reading began and ended' }).toBeGreaterThan(before);
     await evidence.until('read');
     expect(rows('report_run_evidence_readings', 'delivery_id')).toEqual(readings);
   });
@@ -111,6 +117,6 @@ test.describe('The edge cases of SAS evidence', { tag: ['@SI-087', '@SI-088', '@
     const { delivery } = (await answer.json()) as { delivery: { id: string } };
     const found = await new Evidence(space, delivery.id).until('read', 300_000);
     expect(Date.now() - began, 'the upload included').toBeLessThan(300_000);
-    expect(found.proposals.length + found.notProposed.length).toBe(300);
+    expect(found.proposals).toHaveLength(300);
   });
 });

@@ -73,7 +73,10 @@ export class Evidence {
     expect(answer.ok(), await answer.text()).toBe(true);
   }
 
+  /** The tables first: until they are read, the route of the proposals refuses, and a poll ends at the first refusal. */
   async until(state: Review['state'], timeout = 120_000): Promise<Proposals> {
+    const tables = async () => (await this.space.get<{ ingestionStatus: string }>(`/deliveries/${this.deliveryId}`)).ingestionStatus;
+    await expect.poll(tables, { timeout, intervals: [2_000], message: 'the tables are read' }).toBe('ingested');
     await expect.poll(async () => (await this.proposals()).state, { timeout, intervals: [2_000] }).toBe(state);
     return this.proposals();
   }
