@@ -39,16 +39,16 @@ archived. The methods Kruskal-Wallis and Dunn are approved once, for good: the p
 | AXI-3066 | FR4, EC1 | An ambiguous column with its two candidates; the chosen meaning after approval, none after a refusal | map-data | passed |
 | AXI-3071 | AC2, FR5 | Analyses the platform says fit, each with a reason; the settings the question settles are said, and only the open ones are asked | match-question | written, not passed yet: the reading of its question is recorded, the run with it is to come |
 | AXI-3071 | AC3, FR8 | No fit: said, with the closest ones, what the data lacks, who can write one; no analysis exists | match-question | data corrected on 2026-12-24 (free text; a column of groups now fits *Join then compare*), to be run again |
-| AXI-3075 | FR1 | Project, protocol, plan, questions and variables appear one by one, each after its approval, with the mark of the assistant. Refused project, variable or protocol: nothing written | set-up-study | written, not run yet |
+| AXI-3075 | FR1 | Project, protocol, plan, questions and variables appear one by one, each after its approval, with the mark of the assistant. Refused project, variable or protocol: nothing written | set-up-study | passed 2026-12-24 |
 | AXI-3082 | FR9 | Three analyses in the order of the plan, each with its status; one outside the plan is left alone | run-planned | passed |
-| AXI-3082 | EC3 | A failed analysis: named with the step it stopped at; skip, retry once, stop | run-planned | written, not run yet |
+| AXI-3082 | EC3 | A failed analysis: named with the step it stopped at; skip, retry once, stop | run-planned | passed 2026-12-24 |
 | AXI-3085 | FR10 | Results, evidence, interpretations and open points listed; the sources have the same hash before and after | prepare-review | passed |
 | AXI-3088 | FR11 | Two signed results become two PDF reports once approved; the third is named as left out and has none | assemble-report | passed; the PDF has no charts here, the stack cannot fetch the chart library |
 | AXI-3092 | FR3, FR6, AC3 | Closed list, checkpoint card, no-fit message, in the drawer | drawer | passed |
 | AXI-3092 | AC7, FR12 | Show me for the six skills: every step done, control highlighted, only read tools, no proposal | drawer | passed |
 | AXI-3092 | NFR3, NFR4 | The cards in French | drawer | passed |
 | AXI-3092 | area I | The result opens from the drawer and is highlighted | after-a-run | passed |
-| AXI-3092 | FR17 | Each event once, with role, skill, mode and ids, no word of the person; also a question without an analysis, a run that is changed, and one that fails | after-a-run | written, not run yet; needs the build with tracking |
+| AXI-3092 | FR17 | Each event once, with role, skill, mode and ids, no word of the person; also a question without an analysis, a run that is changed, and one that fails | after-a-run | passed 2026-12-24 |
 | AXI-3098 | FR16, AC5, AC6 | The twelve suites on recorded answers: tasks, refusals, hidden orders. A changed skill does not pass on old answers | evaluation-gate | passed; recorded answers are no evidence about a real model |
 | AXI-3098 | FR16 | A next version is refused without suites, on recorded answers, on a failed or incomplete suite, and published on one that passes | evaluation-gate | passed; the passing scorecard is invented |
 | AXI-3098 | FR16 | The six skills are served as not evaluated | evaluation-gate | passed |

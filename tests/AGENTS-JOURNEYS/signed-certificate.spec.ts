@@ -15,7 +15,7 @@ interface CertificateFile {
   contentHash: string;
   content: {
     report: { version: number; sha256: string }; verification: { runId: string }; issuedBy: string;
-    openFindings: unknown[]; sectionSignoffs: Array<{ path: string[]; signedBy: string }>;
+    openFindings: Array<{ status: string }>; sectionSignoffs: Array<{ path: string[]; signedBy: string }>;
   };
 }
 
@@ -110,7 +110,10 @@ test.describe('Journey: a drafted section, a signature and a certificate', { tag
       const { content, contentHash } = certificate;
       expect(content).toMatchObject({ report: { version: 1 }, verification: { runId: verification }, issuedBy: me.id });
       expect(content.sectionSignoffs.map(({ path, signedBy }) => [path.at(-1), signedBy])).toEqual([[SECTION, me.id]]);
-      expect(content.openFindings).toHaveLength(8);
+      const withStatus = (wanted: string) => content.openFindings.filter(({ status }) => status === wanted);
+      expect(withStatus('mismatch'), 'she had to list these').toHaveLength(8);
+      expect(withStatus('unmatched'), 'a number without a source is stated too').toHaveLength(1);
+      expect(content.openFindings).toHaveLength(9);
       const words = textOfPdf(await fileFrom(page, page.getByRole('button', { name: 'Download PDF' })));
       for (const said of [contentHash, content.report.sha256, SECTION, `by ${me.name}`, me.id]) expect(words).toContain(unspaced(said));
     });
