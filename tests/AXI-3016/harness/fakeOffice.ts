@@ -54,5 +54,49 @@ export function fakeOffice(): void {
     onReady: async () => ({ host: 'Word' }),
     context: { document, ui, displayLanguage: 'en-US', requirements: { isSetSupported: () => true } },
   };
-  page.Word = {};
+  type Step = () => Promise<void>;
+  /** Word's document as `OfficeJsQuotedText` sees it: the cursor, and one text put in at it. */
+  const wordDocument = (steps: Step[]) => {
+    const lines: string[] = [];
+    const later = (name: string, ...args: unknown[]) => steps.push(async () => void (await page.wordCall(name, ...args)));
+    const range: Record<string, unknown> = {
+      insertText: (line: string) => (lines.splice(1, 0, line), range),
+      insertBreak: () => undefined,
+      expandTo: () => range,
+      insertContentControl: () => {
+        const control = { tag: '', title: '', getRange: () => ({ select: () => undefined }) };
+        steps.push(async () => void (await page.wordCall('insertControl', control.tag, control.title, lines.join('\n'))));
+        return control;
+      },
+      delete: () => undefined,
+    };
+    const loadAround = () => {
+      const around = { isNullObject: true, tag: '' };
+      steps.push(async () => {
+        const tag = (await page.wordCall('tagAtCursor')) as string | null;
+        Object.assign(around, { isNullObject: tag === null, tag: tag ?? '' });
+      });
+      return around;
+    };
+    return {
+      getSelection: () => ({
+        parentContentControlOrNullObject: { load: loadAround },
+        contentControls: { load: () => ({ items: [] }) },
+        insertText: (line: string) => {
+          lines.splice(0, lines.length, line);
+          later('assertEditable');
+          return range;
+        },
+      }),
+    };
+  };
+  page.Word = {
+    run: async (work: (context: object) => Promise<unknown>) => {
+      const steps: Step[] = [];
+      const sync = async () => {
+        for (const step of steps.splice(0)) await step();
+      };
+      return work({ document: wordDocument(steps), sync });
+    },
+  };
 }

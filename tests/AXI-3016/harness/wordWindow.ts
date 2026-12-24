@@ -57,6 +57,9 @@ export class WordWindow {
       findXml: () => this.file.customXml().filter((xml) => xml.includes(`"${args[0]}"`)),
       addXml: () => this.file.addCustomXml(args[0]!),
       deleteXml: () => this.file.deleteCustomXml(args[0]!),
+      assertEditable: () => this.file.assertEditable(),
+      insertControl: () => this.file.insertControl(args[0]!, args[1]!, args[2]!),
+      tagAtCursor: () => this.file.tagAtCursor(),
       closeDialog: () => void this.dialog?.close(),
       messageParent: () => this.tellPane({ message: args[0], origin: args[1] }),
     };

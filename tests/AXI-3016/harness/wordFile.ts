@@ -1,10 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 
+const DOCUMENT = 'word/document.xml';
 const CUSTOM_XML = /^customXml\/item\d+\.xml$/;
 
 /** A .docx held in memory, with the parts of it that Office.js lets an add-in read and change. */
 export class WordFile {
+  /** Word takes no text anywhere, as in a protected document. */
+  isProtected = false;
+  /** The end of these words, or the content control the cursor is in. */
+  private cursor: { after: string } | { inTag: string } | null = null;
+
   private constructor(private parts: Record<string, Uint8Array>) {}
 
   static open(path: string): WordFile {
@@ -41,7 +47,64 @@ export class WordFile {
     if (path) delete this.parts[path];
   }
 
+  putCursorAfter(words: string): void {
+    this.cursor = { after: words };
+  }
+
+  putCursorIn(tag: string): void {
+    this.cursor = { inTag: tag };
+  }
+
+  tagAtCursor(): string | null {
+    return this.cursor && 'inTag' in this.cursor ? this.cursor.inTag : null;
+  }
+
+  assertEditable(): void {
+    if (this.isProtected) throw new Error('The document is protected');
+  }
+
+  /** What Word writes for a text in a content control inside a sentence. */
+  insertControl(tag: string, title: string, text: string): void {
+    if (!this.cursor || !('after' in this.cursor)) throw new Error('Put the cursor behind some words first');
+    const words = toXmlText(this.cursor.after);
+    const run = new RegExp(`<w:r>(<w:rPr>(?:(?!</w:rPr>).)*</w:rPr>)?<w:t[^>]*>([^<]*${escapeRegExp(words)})([^<]*)</w:t></w:r>`, 's');
+    const xml = this.documentXml();
+    if (!run.test(xml)) throw new Error(`Not in one run of the document: ${this.cursor.after}`);
+    this.parts[DOCUMENT] = strToU8(
+      xml.replace(run, (_all, format = '', before: string, behind: string) => {
+        const toRun = (content: string) => `<w:r>${format}<w:t xml:space="preserve">${content}</w:t></w:r>`;
+        const names = `<w:alias w:val="${toXmlText(title)}"/><w:tag w:val="${tag}"/>`;
+        const lines = text.split('\n').map((line) => toRun(toXmlText(line)));
+        const content = lines.join('<w:r><w:br/></w:r>');
+        return `${toRun(before)}<w:sdt><w:sdtPr>${names}</w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>${toRun(behind)}`;
+      }),
+    );
+  }
+
+  /** The content controls of the document, with the text they hold now. */
+  controls(): { tag: string; text: string }[] {
+    const controls = this.documentXml().matchAll(/<w:sdt>.*?<w:tag w:val="([^"]*)"\/>.*?<w:sdtContent>(.*?)<\/w:sdtContent>/gs);
+    return [...controls].map(([, tag, content]) => ({ tag: tag!, text: textOf(content!) }));
+  }
+
+  /** The document's paragraphs, as read. */
+  paragraphs(): string[] {
+    return this.documentXml().split('</w:p>').map(textOf).filter(Boolean);
+  }
+
+  private documentXml(): string {
+    return strFromU8(this.parts[DOCUMENT]!);
+  }
+
   private customXmlPaths(): string[] {
     return Object.keys(this.parts).filter((path) => CUSTOM_XML.test(path));
   }
+}
+
+const toXmlText = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function textOf(xml: string): string {
+  const texts = [...xml.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:br\/>/g)].map(([, text]) => text ?? '\n');
+  return texts.join('').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 }
