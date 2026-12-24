@@ -8,7 +8,6 @@ says by which test. Remove a row when its test passes, in the same commit.
 
 | Epic | Story | Criterion without an end-to-end test |
 | --- | --- | --- |
-| AXI-3013 | AXI-3123, AXI-3056 | The ingestion and checking units start and pass without any model library (AC7) |
 | AXI-3013 | AXI-3123 | A table with decimal commas |
 | AXI-3013 | AXI-3125 | A password-protected report is refused with its reason |
 | AXI-3013 | AXI-3127 | A corrupted RTF is refused; a table that fails a cross-check is partial, with no value in an unread cell |
@@ -32,8 +31,6 @@ says by which test. Remove a row when its test passes, in the same commit.
 | AXI-3018 | AXI-3135 | Conditions are kept with the version; only declared sentence types are listed; the event |
 | AXI-3018 | AXI-3137 | An arm without patients gives no sentence; a template without French offers English only |
 | AXI-3018 | AXI-3139, AXI-3142 | One unread cell leaves its sentence out by name; a 40-table section within the time limit |
-| AXI-3018 | AXI-3142 | A model answer that alters a number twice: one retry, no proposal; the request holds nothing beyond the sentences; two runs, same numbers |
-| AXI-3018 | AXI-3143 | The drafting suites pass, and a failing one stops the publication |
 | AXI-3018 | AXI-3144 | A run that was blocked shows no text in the assistant and names the check |
 | AXI-3018 | AXI-3145 | The event of the second upload |
 

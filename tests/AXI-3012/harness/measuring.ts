@@ -35,7 +35,7 @@ export class ServiceCopy {
   readonly at = mkdtempSync(join(tmpdir(), 'agents-'));
 
   constructor() {
-    for (const part of ['src', 'evals', 'pyproject.toml']) cpSync(join(AGENTS_SRC!, part), join(this.at, part), { recursive: true });
+    for (const part of ['src', 'evals', 'docs', 'pyproject.toml']) cpSync(join(AGENTS_SRC!, part), join(this.at, part), { recursive: true });
   }
 
   remove = () => rmSync(this.at, { recursive: true, force: true });
@@ -50,6 +50,11 @@ export class ServiceCopy {
 
   python(module: string, ...args: string[]) {
     return this.interpret('-m', module, ...args);
+  }
+
+  /** A program of these tests, run inside the copy. */
+  script(file: string, ...args: string[]) {
+    return this.interpret(file, ...args);
   }
 
   private interpret(...args: string[]) {
@@ -96,8 +101,8 @@ export class ServiceCopy {
   forgetAnswers = (callSite: string) => rmSync(this.path('evals/recordings', callSite), { recursive: true });
 
   /** The model's answers of one call site, changed where `edit` gives something back. */
-  editRecordings(callSite: string, edit: (content: Array<Record<string, unknown>>) => object[] | null): void {
-    const folder = this.path('evals/recordings', callSite);
+  editRecordings(callSite: string, edit: (content: Array<Record<string, unknown>>) => object[] | null, recordings = 'evals/recordings'): void {
+    const folder = this.path(recordings, callSite);
     for (const name of readdirSync(folder)) {
       const recording = JSON.parse(readFileSync(join(folder, name), 'utf8')) as { response: { content: Array<Record<string, unknown>> } };
       const content = edit(recording.response.content);

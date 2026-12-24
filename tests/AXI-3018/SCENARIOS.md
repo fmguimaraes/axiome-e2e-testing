@@ -6,6 +6,7 @@ Requirements: the feature doc of epic AXI-3018 in `axiome-docs`. All data is inv
 
 `npx playwright test --project=reports-agents-local --workers=1 --trace off tests/AXI-3018`, with `BASE_URL`, `API_BASE_URL` and
 `AGENTS_LOCAL_PASSWORD` of the stack. The stack needs `AGENTS_DRAFT_SECTIONS_ENABLED=true` and its demo model. No real model is called.
+`recorded-drafting.spec.ts` needs no stack: `AGENTS_SRC` is a checkout of axiome-agents with its `.venv`, and each test works on a copy of it.
 
 ## Scenarios
 
@@ -18,3 +19,7 @@ Requirements: the feature doc of epic AXI-3018 in `axiome-docs`. All data is inv
 | 5 | A draft is written on its page, and every sentence opens the cells of its numbers | AXI-3144 | SI-089, SI-090, SI-093 | `verified-drafting.spec.ts` |
 | 6 | The assistant proposes a checked section, the text can be read before, and only an approval stores it | AXI-3142, AXI-3144 | SI-089, SI-090, SI-093 | `verified-drafting.spec.ts` |
 | 7 | A person approves the text, Word keeps the link of each sentence, and an edited report shows which still hold | AXI-3145 | SI-089, SI-090, SI-093 | `verified-drafting.spec.ts` |
+| 8 | A number that the model alters twice is refused twice, nothing is proposed, and the answer says why | AXI-3142 | SI-085, SI-086, SI-092 | `recorded-drafting.spec.ts` |
+| 9 | The model is told no value of a table outside the written sentences | AXI-3142 | SI-085, SI-086, SI-092 | `recorded-drafting.spec.ts` |
+| 10 | Two runs on the same tables state the same numbers, also when the model gives its order another way | AXI-3142 | SI-085, SI-086, SI-092 | `recorded-drafting.spec.ts` |
+| 11 | The drafting suite passes, and a suite that fails stops the publication and is named | AXI-3143 | SI-085, SI-086, SI-092 | `recorded-drafting.spec.ts` |
