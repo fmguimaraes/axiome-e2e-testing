@@ -107,7 +107,9 @@ test.describe('What a new delivery and a signature must also hold to', { tag: ['
     await signOnPage(page, '8 Extent of Exposure', identityOf(person));
     const open = (await space.get<Claim[]>(`/verification-runs/${run.id}/claims?status=mismatch`)).length;
     await space.open(page, 'scientist', '/certificates/new');
-    for (const box of await page.getByTestId('certificate-issue-page').getByRole('checkbox').all()) await box.check();
+    const boxes = page.getByTestId('certificate-issue-page').getByRole('checkbox');
+    await expect(boxes, 'one for each open finding').toHaveCount(open);
+    for (const box of await boxes.all()) await box.check();
     await typeIdentity(page, identityOf(person));
     await page.getByRole('button', { name: 'Issue the certificate' }).click();
     await expect(page.getByTestId('certificate-page')).toBeVisible({ timeout: 60_000 });
