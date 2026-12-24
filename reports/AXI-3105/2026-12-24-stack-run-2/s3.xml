@@ -1,0 +1,6 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="493.567706">
+<testsuite name="AXI-3008/AXI-3094-timer.spec.ts" timestamp="2026-12-24T16:41:49.299Z" hostname="agent-epics-agents-local" tests="1" failures="0" skipped="0" time="492.525" errors="0">
+<testcase name="AXI-3008 the timer that writes down an expiry › AXI-3094: the timer writes that an overdue proposal expired and that an approved one was not applied in time, and tells the run" classname="AXI-3008/AXI-3094-timer.spec.ts" time="492.525">
+</testcase>
+</testsuite>
+</testsuites>

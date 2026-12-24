@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NO_STACK, PASSWORD } from '../AXI-3009/harness/agents-local';
 import { API, listOf, read } from '../AXI-3006/harness/runs';
+import { reportIsChecked } from '../AXI-3007/harness/checked-report';
 import { givePack, openDrawer, skillOf, takePack, Writer, WRITER_SKILLS } from './harness/writer';
 
 /** AXI-3037 (epic AXI-3011). Scenarios and how to run them: `tests/AXI-3011/SCENARIOS.md`. */
@@ -25,7 +26,9 @@ test.describe('The skills of a medical writer', { tag: ['@SI-085', '@SI-089'] },
   let writer: Writer;
 
   test.beforeAll(async () => {
+    test.setTimeout(180_000);
     if (!PASSWORD) return;
+    await reportIsChecked();
     writer = await Writer.join();
     await givePack(writer.roleId);
   });

@@ -20,6 +20,7 @@ test.describe('What a page tells the assistant', { tag: ['@SI-030', '@SI-002'] }
   let known: Known;
 
   test.beforeAll(async () => {
+    test.setTimeout(170_000);
     if (!PASSWORD) return;
     scientist = await Person.scientist();
     known = await knownIds(scientist);

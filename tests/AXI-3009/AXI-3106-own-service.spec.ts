@@ -25,7 +25,7 @@ test.describe('The memory with other settings of its service', { tag: ['@SI-084'
         const word = newWord();
         const measured = { metric: 'Difference', value: 'large', sourceSnapshotId: 'of-an-invented-snapshot' };
         const decisionId = await recordDecision(person, person.place.projectId, `The higher dose is dropped ${word}`, { evidenceValues: [measured] });
-        expect((await person.hits(word)).map(({ layer, id }) => ({ layer, id }))).toEqual([{ layer: 'decision', id: decisionId }]);
+        expect((await person.hits(word)).map(({ layer, type, id }) => ({ layer, type, id }))).toEqual([{ layer: 'ledger', type: 'decision', id: decisionId }]);
 
         const { id } = await start(person, 'ask', 'none', `What does the memory say about "${word}"?`);
         expect((await reach(person, id)).state).toBe('completed');

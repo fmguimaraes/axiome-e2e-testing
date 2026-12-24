@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { NO_STACK, PASSWORD, type Person } from '../AXI-3009/harness/agents-local';
-import { WORKSPACE_APPROVER, withStudy } from '../AXI-3008/harness/proposals';
+import { startOn, WORKSPACE_APPROVER, withoutRight, withStudy } from '../AXI-3008/harness/proposals';
 import { NO_RECORDS, rows } from '../AXI-3008/harness/records';
-import { makeWorld, type World } from '../AXI-3010/harness/world';
+import { makeWorld, platformAt, ROLE, type World } from '../AXI-3010/harness/world';
+import { agree, nextStop, reply } from '../AXI-3019/harness/play';
+import { armRows, Study } from '../AXI-3019/harness/study';
 import { withLeaver } from './harness/people';
-import { adminAt, administrator, API, ask, changesOf, endOpenRuns, eventsOf, MAY_STOP, ofType, reach, read, steer, thinking, type Run } from './harness/runs';
+import { adminAt, administrator, API, ask, changesOf, endOpenRuns, eventsOf, MAY_STOP, ofType, reach, read, runOf, steer, thinking, type Run } from './harness/runs';
 
 const LONG = 'Rehearse a long step';
 const SHORT_TOKEN = Number(process.env.AGENTS_LOCAL_RUN_ACCESS_SECONDS ?? 0);
@@ -97,5 +99,62 @@ test.describe('Agent runs: acting for a person', { tag: ['@SI-081', '@SI-011'] }
     expect(Math.abs(issued[0].seconds - (SHORT_TOKEN || 3600)), 'the time it is good for').toBeLessThanOrEqual(5);
     const withdrawn = () => rows<{ reason: string }>(`SELECT reason FROM user_svc.agent_run_revocations WHERE run_id = '${id}'`);
     await expect.poll(withdrawn, { timeout: 60_000 }).toEqual([{ reason: 'completed' }]);
+  });
+
+  test.describe('while the run waits for an answer', () => {
+    const QUESTION = 'Does the score differ between the three arms?';
+    let study: Study;
+
+    test.beforeAll(async () => {
+      test.setTimeout(240_000);
+      if (!PASSWORD) return;
+      study = await Study.begin(world.person);
+      await study.addData(armRows(), 'Arms');
+    });
+    test.afterAll(() => study?.remove());
+
+    test('FR24 EC1 (AXI-3073) — the person loses a right the skill needs: the answer ends the run as refused, and nothing more is done', async ({ page }) => {
+      await withLeaver(world.person.place, async ({ person }) => {
+        const allowed = await nextStop(person, (await startOn(person, study.id, 'match-question', QUESTION)).id);
+        expect(allowed.at).toBe('options');
+        await agree(person, allowed);
+        const next = await nextStop(person, allowed.run.id);
+        expect(next.at, 'control: with the right, the run asks its next question').not.toBe('end');
+        await endOpenRuns(person);
+
+        const stop = await nextStop(person, (await startOn(person, study.id, 'match-question', QUESTION)).id);
+        const { id } = stop.run;
+        const callsBefore = ofType(await eventsOf(person, id), 'tool_call').length;
+        await withoutRight('guided_analysis:view', async () => {
+          await agree(person, stop);
+          const ended = await reach(person, id);
+          expect([ended.state, ended.stateReason]).toEqual(['failed', 'permission_refused: skill_tools_missing']);
+        });
+        expect(ofType(await eventsOf(person, id), 'tool_call')).toHaveLength(callsBefore);
+        await adminAt(page, `/agents/runs/${id}`);
+        await expect(page.getByTestId('agent-run-state')).toContainText('The person no longer has the right it needed');
+      }, WORKSPACE_APPROVER);
+    });
+
+    test('EC1 (AXI-3073) — the person becomes an Investigator: the next answer is refused at once, and taken again when they are a member again', async () => {
+      const { place } = world.person;
+      const platform = await platformAt(place);
+      await withLeaver(place, async ({ person, id: userId }) => {
+        const become = (roleId: string) =>
+          read(platform.patch(`${API}/workspaces/${place.workspaceId}/members/${userId}/role`, { data: { roleId } }));
+        // Starting the run made the platform look up who this person is, moments ago.
+        const { run, question } = await nextStop(person, (await startOn(person, study.id, 'match-question', QUESTION)).id);
+        const choices = question!.items.map(({ id, options }) => ({ itemId: id, optionId: options[0].id }));
+        const answer = () => reply(person, run.id, question!.id, { outcome: 'chosen', choices });
+        await become(ROLE.Investigator);
+        const refused = await answer();
+        expect(refused.status()).toBe(403);
+        expect(await refused.text()).toContain('mode_not_allowed');
+        expect((await runOf(person, run.id)).state).toBe('awaiting_approval');
+        await become(WORKSPACE_APPROVER);
+        expect((await answer()).ok()).toBe(true);
+      }, WORKSPACE_APPROVER);
+      await platform.dispose();
+    });
   });
 });

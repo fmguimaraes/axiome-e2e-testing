@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { inHome, NO_STACK, openAs, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
+import { inHome, inWorkspace, NO_STACK, openAs, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { read } from '../AXI-3006/harness/runs';
 import { addResult, approveMethod } from '../AXI-3019/harness/people';
 import { agree, playUntil, prefer, proposals, type Stop } from '../AXI-3019/harness/play';
@@ -71,9 +71,8 @@ test.describe('AXI-3008 the mark on the pages of what the skills make', { tag: [
     try {
       await agree(scientist, stop);
       await expect.poll(marked).toContain(runId);
-      // The page asks what the person may do in the workspace chosen in the menu.
-      await page.addInitScript((id) => localStorage.setItem('axiome-active-workspace', id), scientist.place.workspaceId);
-      await openAs(page, 'scientist', `/admin/semantic-profiles/${encodeURIComponent(profileId)}`);
+      // The page asks what the person may do in the workspace that is open.
+      await openAs(page, 'scientist', inWorkspace(`/admin/semantic-profiles/${encodeURIComponent(profileId)}`));
       await expect(page.getByTestId('semantic-profile-detail')).toBeVisible();
       await saysItsOrigin(page, mark(page), { runId, approver });
     } finally {

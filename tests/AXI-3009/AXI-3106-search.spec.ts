@@ -67,7 +67,7 @@ test.describe('The search in a project memory', { tag: ['@SI-084', '@SI-089'] },
       const decided = `Leave the outliers out ${word}`;
       const decisionId = await decideOn(mine, study.id, evidence, decided);
       const found = (await mine.hits(word)).filter(({ id }) => [noteId, decisionId].includes(id));
-      expect(found.map(({ layer }) => layer)).toEqual(['decision', 'note']);
+      expect(found.map(({ type }) => type)).toEqual(['decision', 'note']);
       expect(found[1]).toMatchObject({ laterDecision: { id: decisionId, title: decided } });
 
       await page.reload();

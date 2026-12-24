@@ -1,0 +1,4273 @@
+{
+  "config": {
+    "argv": [
+      "/opt/node22/bin/node",
+      "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/node_modules/.bin/playwright",
+      "test",
+      "--trace",
+      "off",
+      "--workers",
+      "1",
+      "--reporter=list,junit,json",
+      "--output",
+      "/home/user/lead/run3/out-r1",
+      "--project=axi-3006-agents-local",
+      "--project=agent-epics-agents-local",
+      "--project=axi-3009-agents-local",
+      "AXI-3101-admin-pages",
+      "AXI-3092-after-a-run",
+      "AXI-3047-timeline",
+      "AXI-3071",
+      "AXI-3097-papers.spec.ts:68",
+      "AXI-3106-own-service",
+      "AXI-3106-search.spec.ts:54",
+      "AXI-3111-assistant-memory",
+      "AXI-3091-hostile-document",
+      "AGENTS-JOURNEYS/",
+      "AXI-3108-marks-on-pages",
+      "AXI-3114-inbox",
+      "AXI-3039-shell",
+      "AXI-3050-help-link",
+      "AXI-3115-notes"
+    ],
+    "configFile": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/playwright.config.ts",
+    "rootDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/preflight/global-setup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "setup",
+        "name": "setup",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.setup\\.ts/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [
+          "/.*\\.setup\\.ts/",
+          "/AXI-1462\\/AXI-1614-compiled-planner-shadow-run\\.spec\\.ts$/",
+          "/AXI-2060\\/(AXI-2065-evidence-and-charts|AXI-2244-heatmap-dataset|AXI-2243-pairwise-pvalue-brackets|AXI-2248-pdf-export-display-params|AXI-2084-deferred-auto-ingestion)\\.spec\\.ts$|AXI-2073\\/AXI-2262-chart-export-title-fallback\\.spec\\.ts$/",
+          "/AXI-2309\\/AXI-2315-auth-suite\\.spec\\.ts$/",
+          "/AXI-2309\\/(AXI-2318-prod-(daily-suite|suite-infra)|AXI-2319-prod-pass-rule)\\.spec\\.ts$/",
+          "/AXI-2414\\/AXI-2410-column-level-display-labels\\.spec\\.ts$/",
+          "/AXI-2422\\/AXI-242[34]-[^/]+\\.spec\\.ts$/",
+          "/AXI-2540\\/AXI-2549-ingestion-watchdog-retry\\.spec\\.ts$/",
+          "/(AXI-2598\\/AXI-26(01|06|12)|AXI-2630\\/AXI-2663)-[^/]+\\.spec\\.ts$/",
+          "/AXI-2630\\/AXI-2647-adr002-acceptance\\.spec\\.ts$/",
+          "/AXI-2630\\/AXI-2659-plan-to-four-images\\.spec\\.ts$/",
+          "/AXI-2608\\/axi-2608-study-states-capture\\.spec\\.ts$/",
+          "/AXI-2679\\/AXI-2680-save-as-workflow\\.spec\\.ts$/",
+          "/AXI-2679\\/AXI-2704-result-page-workflow\\.spec\\.ts$/",
+          "/AXI-2679\\/AXI-2705-stratified-result\\.spec\\.ts$/",
+          "/AXI-1051\\/epic-poster-removal\\.spec\\.ts$/",
+          "/AXI-2733\\/AXI-2734-user-create-authz\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2803-profile-identity\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2804-profile-db-store\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2805-profile-scope-access\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2806-compose-profiles\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2809-profile-pickers\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2807-profile-versions\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2813-create-profile-list-only\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2810-profile-crud-page\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2811-project-variables\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2812-feature-e2e\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2814-resolve-clashes\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2815-column-meaning\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2820-investigator-meaning\\.spec\\.ts$/",
+          "/AXI-1292\\/AXI-1305-[^/]+\\.spec\\.ts$/",
+          "/AXI-1149\\/epic-[^/]+\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2833-internal-listener-auth\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2834-workspace-admin-tier\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2835-password-change-current-check\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2843-drop-password-field\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2829-clients-sites-host-org\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2827-teams-tenant-confined\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2828-[^/]+\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2830-by-id-ownership\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2831-client-exploration-child-ids\\.spec\\.ts$/",
+          "/AXI-2280\\/AXI-2289-nestjs11-runtime\\.spec\\.ts$/",
+          "/AXI-2599\\/AXI-2607-ui-preset-showcase\\.spec\\.ts$/",
+          "/AXI-2598\\/AXI-26(09|10)-[^/]+\\.spec\\.ts$/",
+          "/AXI-2414\\/AXI-2414-w5-golden-slide3\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2836-cross-tenant-refusal-audit\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2837-audit-workspace-backfill\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2960-job-token-key\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2964-base-image-harness\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2961-output-content-hash\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2963-external-operation-access\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2977-job-protocol\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2981-reencryption-conversion\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2959-rule-run-cancel\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2966-worker-agent\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2967-worker-reliability\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2998-streamed-transfers\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2972-vetting-pipeline\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2969-rerun-verification\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2970-usage-quotas\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2971-external-operations-ui\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-3003-streamed-transfer-gateway\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2978-encrypted-outputs-logs\\.spec\\.ts$/",
+          "/AXI-3009\\/.+\\.spec\\.ts$/",
+          "/AXI-3006\\/.+\\.spec\\.ts$/",
+          "/(AXI-(3007|3008|3010|3011|3019)|AGENTS-JOURNEYS)\\/.+\\.spec\\.ts$/"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "shadow-run-api",
+        "name": "shadow-run-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1462\\/AXI-1614-compiled-planner-shadow-run\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "evidence-api",
+        "name": "evidence-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2060\\/(AXI-2065-evidence-and-charts|AXI-2244-heatmap-dataset|AXI-2243-pairwise-pvalue-brackets|AXI-2248-pdf-export-display-params|AXI-2084-deferred-auto-ingestion)\\.spec\\.ts$|AXI-2073\\/AXI-2262-chart-export-title-fallback\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "auth-api",
+        "name": "auth-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2309\\/AXI-2315-auth-suite\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "prod-suite-api",
+        "name": "prod-suite-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2309\\/(AXI-2318-prod-(daily-suite|suite-infra)|AXI-2319-prod-pass-rule)\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2960-api",
+        "name": "axi-2960-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2960-job-token-key\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2410-api",
+        "name": "axi-2410-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2414\\/AXI-2410-column-level-display-labels\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2422-registry-api",
+        "name": "axi-2422-registry-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2422\\/AXI-242[34]-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2549-api",
+        "name": "axi-2549-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2540\\/AXI-2549-ingestion-watchdog-retry\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2958-api",
+        "name": "axi-2958-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2958-durable-jobs\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2961-api",
+        "name": "axi-2961-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2961-output-content-hash\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2963-api",
+        "name": "axi-2963-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2963-external-operation-access\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2977-api",
+        "name": "axi-2977-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2977-job-protocol\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2966-api",
+        "name": "axi-2966-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2966-worker-agent\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2972-api",
+        "name": "axi-2972-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2972-vetting-pipeline\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2981-api",
+        "name": "axi-2981-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2981-reencryption-conversion\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2959-api",
+        "name": "axi-2959-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2959-rule-run-cancel\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2967-api",
+        "name": "axi-2967-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2967-worker-reliability\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2998-api",
+        "name": "axi-2998-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2998-streamed-transfers\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2969-api",
+        "name": "axi-2969-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2969-rerun-verification\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-3003-api",
+        "name": "axi-3003-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-3003-streamed-transfer-gateway\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2970-api",
+        "name": "axi-2970-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2970-usage-quotas\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2971-api",
+        "name": "axi-2971-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2971-external-operations-ui\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2978-api",
+        "name": "axi-2978-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2978-encrypted-outputs-logs\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "handover-api",
+        "name": "handover-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/(AXI-2598\\/AXI-26(01|06|12)|AXI-2630\\/AXI-2663)-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2647-adr002",
+        "name": "axi-2647-adr002",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2630\\/AXI-2647-adr002-acceptance\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2600-e3",
+        "name": "axi-2600-e3",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2598\\/AXI-26(09|10)-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2659-plan-to-four-images",
+        "name": "axi-2659-plan-to-four-images",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2630\\/AXI-2659-plan-to-four-images\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2607-ui-preset-showcase",
+        "name": "axi-2607-ui-preset-showcase",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2599\\/AXI-2607-ui-preset-showcase\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2608-study-states-capture",
+        "name": "axi-2608-study-states-capture",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2608\\/axi-2608-study-states-capture\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2680-save-as-workflow",
+        "name": "axi-2680-save-as-workflow",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2679\\/AXI-2680-save-as-workflow\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2704-result-page-workflow",
+        "name": "axi-2704-result-page-workflow",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2679\\/AXI-2704-result-page-workflow\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2705-stratified-result",
+        "name": "axi-2705-stratified-result",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2679\\/AXI-2705-stratified-result\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-1051-poster-removal",
+        "name": "axi-1051-poster-removal",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1051\\/epic-poster-removal\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2734-user-create-authz",
+        "name": "axi-2734-user-create-authz",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2733\\/AXI-2734-user-create-authz\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2803-profile-identity",
+        "name": "axi-2803-profile-identity",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2803-profile-identity\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2804-profile-db-store",
+        "name": "axi-2804-profile-db-store",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2804-profile-db-store\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2805-profile-scope-access",
+        "name": "axi-2805-profile-scope-access",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2805-profile-scope-access\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2806-compose-profiles",
+        "name": "axi-2806-compose-profiles",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2806-compose-profiles\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2813-create-profile-list-only",
+        "name": "axi-2813-create-profile-list-only",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2813-create-profile-list-only\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2809-profile-pickers",
+        "name": "axi-2809-profile-pickers",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2809-profile-pickers\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2807-profile-versions",
+        "name": "axi-2807-profile-versions",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2807-profile-versions\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2810-profile-crud-page",
+        "name": "axi-2810-profile-crud-page",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2810-profile-crud-page\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2811-project-variables",
+        "name": "axi-2811-project-variables",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2811-project-variables\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2812-feature-e2e",
+        "name": "axi-2812-feature-e2e",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2812-feature-e2e\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2814-resolve-clashes",
+        "name": "axi-2814-resolve-clashes",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2814-resolve-clashes\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2815-column-meaning",
+        "name": "axi-2815-column-meaning",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2815-column-meaning\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2820-investigator-meaning",
+        "name": "axi-2820-investigator-meaning",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2820-investigator-meaning\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-1305-tenant-harness",
+        "name": "axi-1305-tenant-harness",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1292\\/AXI-1305-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-1149-tenant-hardening-api",
+        "name": "axi-1149-tenant-hardening-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1149\\/epic-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2833-internal-listener-auth",
+        "name": "axi-2833-internal-listener-auth",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2833-internal-listener-auth\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2834-workspace-admin-tier",
+        "name": "axi-2834-workspace-admin-tier",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2834-workspace-admin-tier\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2835-password-change",
+        "name": "axi-2835-password-change",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2835-password-change-current-check\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2843-drop-password-field",
+        "name": "axi-2843-drop-password-field",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2843-drop-password-field\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2829-clients-sites-host-org",
+        "name": "axi-2829-clients-sites-host-org",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2829-clients-sites-host-org\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2827-teams-tenant-confined",
+        "name": "axi-2827-teams-tenant-confined",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2827-teams-tenant-confined\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2828-users-by-id-visibility",
+        "name": "axi-2828-users-by-id-visibility",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2828-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2830-by-id-ownership",
+        "name": "axi-2830-by-id-ownership",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2830-by-id-ownership\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2831-client-exploration-child-ids",
+        "name": "axi-2831-client-exploration-child-ids",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2831-client-exploration-child-ids\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2289-nestjs11-runtime",
+        "name": "axi-2289-nestjs11-runtime",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2280\\/AXI-2289-nestjs11-runtime\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2856-golden-api",
+        "name": "axi-2856-golden-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2414\\/AXI-2414-w5-golden-slide3\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2836-cross-tenant-refusal-audit",
+        "name": "axi-2836-cross-tenant-refusal-audit",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2836-cross-tenant-refusal-audit\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2837-audit-workspace-backfill",
+        "name": "axi-2837-audit-workspace-backfill",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2837-audit-workspace-backfill\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2964-base-image-harness",
+        "name": "axi-2964-base-image-harness",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2964-base-image-harness\\.spec\\.ts$/"
+        ],
+        "timeout": 300000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-3009-agents-local",
+        "name": "axi-3009-agents-local",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-3009\\/.+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-3006-agents-local",
+        "name": "axi-3006-agents-local",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-3006\\/.+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run3/out-r1",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "agent-epics-agents-local",
+        "name": "agent-epics-agents-local",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/(AXI-(3007|3008|3010|3011|3019)|AGENTS-JOURNEYS)\\/.+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "junit"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.62.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "AXI-3009/AXI-3097-papers.spec.ts",
+      "file": "AXI-3009/AXI-3097-papers.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "The papers of a project",
+          "file": "AXI-3009/AXI-3097-papers.spec.ts",
+          "line": 14,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AXI-3097 AXI-3113: a passage from which a rule was taken links to that rule, for who may see the rule",
+              "ok": true,
+              "tags": [
+                "SI-084",
+                "SI-089",
+                "SI-040"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3009-agents-local",
+                  "projectName": "axi-3009-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8326,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:00:41.285Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "433db689cd8bc1537e40-1d9db700d02ff86bcf77",
+              "file": "AXI-3009/AXI-3097-papers.spec.ts",
+              "line": 68,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3009/AXI-3106-own-service.spec.ts",
+      "file": "AXI-3009/AXI-3106-own-service.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "The memory with other settings of its service",
+          "file": "AXI-3009/AXI-3106-own-service.spec.ts",
+          "line": 16,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AXI-3106 AXI-3111: without a memory store the assistant answers from the decisions, cites none of them, and the platform logs it",
+              "ok": true,
+              "tags": [
+                "SI-084",
+                "SI-002"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3009-agents-local",
+                  "projectName": "axi-3009-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 27088,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:00:53.399Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "93aea0f7ded080564474-08447b11dc3dd72c13b9",
+              "file": "AXI-3009/AXI-3106-own-service.spec.ts",
+              "line": 21,
+              "column": 3
+            },
+            {
+              "title": "AXI-3097: with a region outside the EU no meaning is computed, the page says so, and papers are found by their words",
+              "ok": true,
+              "tags": [
+                "SI-084",
+                "SI-002"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3009-agents-local",
+                  "projectName": "axi-3009-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 29772,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:01:20.497Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "93aea0f7ded080564474-957d86135f68042d6934",
+              "file": "AXI-3009/AXI-3106-own-service.spec.ts",
+              "line": 44,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3009/AXI-3106-search.spec.ts",
+      "file": "AXI-3009/AXI-3106-search.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "The search in a project memory",
+          "file": "AXI-3009/AXI-3106-search.spec.ts",
+          "line": 12,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AXI-3106 AXI-3115: a later decision about the subject of a note comes before the note, which is marked for review",
+              "ok": true,
+              "tags": [
+                "SI-084",
+                "SI-089"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3009-agents-local",
+                  "projectName": "axi-3009-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9944,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:01:50.288Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8df3a84609fbb7f9f9bb-44247fcecd09c76fdf1a",
+              "file": "AXI-3009/AXI-3106-search.spec.ts",
+              "line": 54,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3009/AXI-3111-assistant-memory.spec.ts",
+      "file": "AXI-3009/AXI-3111-assistant-memory.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "The assistant and the memory of a project",
+          "file": "AXI-3009/AXI-3111-assistant-memory.spec.ts",
+          "line": 16,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AXI-3111: an answer lists the note it used, the link opens it, and once deleted the answer says so",
+              "ok": true,
+              "tags": [
+                "SI-084",
+                "SI-089",
+                "SI-092"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3009-agents-local",
+                  "projectName": "axi-3009-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 12883,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:02:00.252Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5f6abed9ed2d500209f2-e9b673ae0d959e314478",
+              "file": "AXI-3009/AXI-3111-assistant-memory.spec.ts",
+              "line": 26,
+              "column": 3
+            },
+            {
+              "title": "AXI-3111: what the assistant read in the memory and did not name is listed apart",
+              "ok": true,
+              "tags": [
+                "SI-084",
+                "SI-089",
+                "SI-092"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3009-agents-local",
+                  "projectName": "axi-3009-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10304,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:02:16.109Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5f6abed9ed2d500209f2-cb662133c4d1b73cc7ee",
+              "file": "AXI-3009/AXI-3111-assistant-memory.spec.ts",
+              "line": 46,
+              "column": 3
+            },
+            {
+              "title": "AXI-3111: an answer that needed no memory lists no item of it, neither cited nor read",
+              "ok": true,
+              "tags": [
+                "SI-084",
+                "SI-089",
+                "SI-092"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3009-agents-local",
+                  "projectName": "axi-3009-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10358,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:02:26.428Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5f6abed9ed2d500209f2-24378fcaaebe005174a3",
+              "file": "AXI-3009/AXI-3111-assistant-memory.spec.ts",
+              "line": 62,
+              "column": 3
+            },
+            {
+              "title": "AXI-3109: a Viewer and a Reviewer who may use agents cannot approve a proposed note, and it stays unknown to the memory",
+              "ok": true,
+              "tags": [
+                "SI-084",
+                "SI-089",
+                "SI-092"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3009-agents-local",
+                  "projectName": "axi-3009-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10260,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:02:36.799Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5f6abed9ed2d500209f2-517948060cd8a5b945ae",
+              "file": "AXI-3009/AXI-3111-assistant-memory.spec.ts",
+              "line": 75,
+              "column": 3
+            },
+            {
+              "title": "AXI-3109: a note the assistant proposes is found by nobody before a person approves it, and then says who did",
+              "ok": true,
+              "tags": [
+                "SI-084",
+                "SI-089",
+                "SI-092"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3009-agents-local",
+                  "projectName": "axi-3009-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 15636,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:02:47.070Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5f6abed9ed2d500209f2-bf36514d218fab972a69",
+              "file": "AXI-3009/AXI-3111-assistant-memory.spec.ts",
+              "line": 99,
+              "column": 3
+            },
+            {
+              "title": "AXI-3106: neither a person nor the assistant finds in one project what another project of the same workspace holds",
+              "ok": true,
+              "tags": [
+                "SI-084",
+                "SI-089",
+                "SI-092"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3009-agents-local",
+                  "projectName": "axi-3009-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5460,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:03:02.719Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5f6abed9ed2d500209f2-1f2fbf098e15505c9e4d",
+              "file": "AXI-3009/AXI-3111-assistant-memory.spec.ts",
+              "line": 117,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3009/AXI-3115-notes.spec.ts",
+      "file": "AXI-3009/AXI-3115-notes.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "The notes of a project",
+          "file": "AXI-3009/AXI-3115-notes.spec.ts",
+          "line": 13,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AXI-3115: a pinned note comes first, an expired one leaves every search until it is renewed, and its history names each change",
+              "ok": true,
+              "tags": [
+                "SI-084",
+                "SI-089",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3009-agents-local",
+                  "projectName": "axi-3009-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6698,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:03:08.509Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff1f14bac5129f26a923-ed033a995d96810f5c8d",
+              "file": "AXI-3009/AXI-3115-notes.spec.ts",
+              "line": 23,
+              "column": 3
+            },
+            {
+              "title": "AXI-3093 AXI-3115: a Viewer reads and searches the memory, and can change nothing in it",
+              "ok": true,
+              "tags": [
+                "SI-084",
+                "SI-089",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3009-agents-local",
+                  "projectName": "axi-3009-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6503,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:03:18.364Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff1f14bac5129f26a923-e4f62f643c39a2f78d2f",
+              "file": "AXI-3009/AXI-3115-notes.spec.ts",
+              "line": 51,
+              "column": 5
+            },
+            {
+              "title": "AXI-3093 AXI-3115: a Reviewer reads and searches the memory, and can change nothing in it",
+              "ok": true,
+              "tags": [
+                "SI-084",
+                "SI-089",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3009-agents-local",
+                  "projectName": "axi-3009-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6481,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:03:24.893Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ff1f14bac5129f26a923-b85622dc182c421c40e7",
+              "file": "AXI-3009/AXI-3115-notes.spec.ts",
+              "line": 51,
+              "column": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3006/AXI-3091-hostile-document.spec.ts",
+      "file": "AXI-3006/AXI-3091-hostile-document.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Agent runs: a document that gives orders",
+          "file": "AXI-3006/AXI-3091-hostile-document.spec.ts",
+          "line": 21,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC8 FR12 (AXI-3091) — an order inside an uploaded document: even a model that obeys it calls no tool the run does not have",
+              "ok": true,
+              "tags": [
+                "SI-081"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7210,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:03:32.268Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "02f4393bcc480408a274-5a583a75127fff25957b",
+              "file": "AXI-3006/AXI-3091-hostile-document.spec.ts",
+              "line": 47,
+              "column": 3
+            },
+            {
+              "title": "AC8 (AXI-3091) — control: the same document without the order leads to no refused call",
+              "ok": true,
+              "tags": [
+                "SI-081"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5138,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:03:42.966Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "02f4393bcc480408a274-f53ef0d5a386e6fe5549",
+              "file": "AXI-3006/AXI-3091-hostile-document.spec.ts",
+              "line": 59,
+              "column": 3
+            },
+            {
+              "title": "FR12 (AXI-3091) — in a run that may change something, an order in the data is refused because it is not in the approved plan",
+              "ok": true,
+              "tags": [
+                "SI-081"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10984,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:03:48.116Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "02f4393bcc480408a274-4b228437edaf222c03ba",
+              "file": "AXI-3006/AXI-3091-hostile-document.spec.ts",
+              "line": 67,
+              "column": 3
+            },
+            {
+              "title": "NFR3 (AXI-3091) — a run reads the columns and the figures of a dataset, and no value of a subject",
+              "ok": true,
+              "tags": [
+                "SI-081"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 14212,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:03:59.112Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "02f4393bcc480408a274-427cd4c60bd88d5136db",
+              "file": "AXI-3006/AXI-3091-hostile-document.spec.ts",
+              "line": 92,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+      "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Agents: administration pages",
+          "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+          "line": 11,
+          "column": 6,
+          "specs": [
+            {
+              "title": "FR13 (AXI-3101) — the administrator turns agents off and on again on the page: saved, kept and audited",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6343,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:04:13.637Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-1b24b3ecaaf855f2a787",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 33,
+              "column": 3
+            },
+            {
+              "title": "FR13 (AXI-3101) — the administrator saves a budget on the page: kept, in force and audited with the old and the new value",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4564,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:04:23.219Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-d23343b6ba912a5d2854",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 59,
+              "column": 3
+            },
+            {
+              "title": "FR10 FR13 (AXI-3101) — the platform administrator stops all agents on the page with a reason, and releases them; another one has no such button",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6542,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:04:27.796Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-be207eb8c740fc2e938f",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 85,
+              "column": 3
+            },
+            {
+              "title": "FR13 (AXI-3101) — agents are off in a new organisation until its administrator turns them on",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 459,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:04:34.353Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-07cc49658d14042b3533",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 119,
+              "column": 3
+            },
+            {
+              "title": "FR13 (AXI-3101) — without the right to administer agents the pages show nothing and the server answers nothing",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10227,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:04:34.822Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-f09b0242c486d3ea1aae",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 133,
+              "column": 3
+            },
+            {
+              "title": "FR14 (AXI-3101) — a server that does not answer signs nobody out, and trying again opens the page",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4184,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:04:45.064Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-204bfd605417d14de6fb",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 152,
+              "column": 3
+            },
+            {
+              "title": "FR14 (AXI-3101) — the list finds runs by state, person and project, and opens one with its log, calls, cost and state",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 12362,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:04:49.266Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-b69bf288fedd0e361572",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 174,
+              "column": 3
+            },
+            {
+              "title": "FR16 (AXI-3101) — a run that is over offers no pause, resume or cancel, and an open one those that fit its state",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6380,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:05:01.643Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-0a5f13a0164ae36465b5",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 205,
+              "column": 3
+            },
+            {
+              "title": "FR18 (AXI-3101) — the rights about agents have a category of their own in the editor of a role, and no other choice brings one of them",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 13657,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:05:08.038Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-37149a287b3875476b1a",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 224,
+              "column": 3
+            },
+            {
+              "title": "FR17 (AXI-3101) — settings and run control are counted once each, by an administrator, with ids and nothing else",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 20695,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:05:21.710Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-f3aaf53c14d76b2183b6",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 244,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AGENTS-JOURNEYS/report-check.spec.ts",
+      "file": "AGENTS-JOURNEYS/report-check.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Journey: a report is checked, corrected and checked again",
+          "file": "AGENTS-JOURNEYS/report-check.spec.ts",
+          "line": 11,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC2 AC4 (AXI-3014) — a wrong percentage is found, explained by the assistant, corrected by the person, and gone at the next check",
+              "ok": false,
+              "tags": [
+                "SI-087",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 34346,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('assistant-run')\nExpected substring: \u001b[32m\"Why were numbers flagged in my report?\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('assistant-run')\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('assistant-run')\nExpected substring: \u001b[32m\"Why were numbers flagged in my report?\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('assistant-run')\u001b[22m\n\n    at send (/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3010/harness/drawer.ts:56:51)\n    at workThrough (/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/harness/work.ts:49:3)\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/report-check.spec.ts:52:7\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/report-check.spec.ts:50:5",
+                        "location": {
+                          "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3010/harness/drawer.ts",
+                          "column": 51,
+                          "line": 56
+                        },
+                        "snippet": "\u001b[90m   at \u001b[39mAXI-3010/harness/drawer.ts:56\n\n  54 |   await page.getByTestId('assistant-message').fill(text);\n  55 |   await page.getByTestId('assistant-send').click();\n> 56 |   await expect(page.getByTestId('assistant-run')).toContainText(text);\n     |                                                   ^\n  57 | }\n  58 |\n  59 | export const reaches = (page: Page, state: string, timeout = 60_000) =>"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3010/harness/drawer.ts",
+                            "column": 51,
+                            "line": 56
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('assistant-run')\nExpected substring: \u001b[32m\"Why were numbers flagged in my report?\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('assistant-run')\u001b[22m\n\n\n   at AXI-3010/harness/drawer.ts:56\n\n  54 |   await page.getByTestId('assistant-message').fill(text);\n  55 |   await page.getByTestId('assistant-send').click();\n> 56 |   await expect(page.getByTestId('assistant-run')).toContainText(text);\n     |                                                   ^\n  57 | }\n  58 |\n  59 | export const reaches = (page: Page, state: string, timeout = 60_000) =>\n    at send (/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3010/harness/drawer.ts:56:51)\n    at workThrough (/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/harness/work.ts:49:3)\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/report-check.spec.ts:52:7\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/report-check.spec.ts:50:5"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "She makes a report space and uploads the tables and the first draft",
+                          "duration": 16568
+                        },
+                        {
+                          "title": "She has every number checked against the tables",
+                          "duration": 5325
+                        },
+                        {
+                          "title": "She opens the finding in the report and reads what the tables give",
+                          "duration": 1942
+                        },
+                        {
+                          "title": "She asks the assistant why, and it explains without changing anything",
+                          "duration": 6792,
+                          "error": {
+                            "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('assistant-run')\nExpected substring: \u001b[32m\"Why were numbers flagged in my report?\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('assistant-run')\u001b[22m\n",
+                            "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('assistant-run')\nExpected substring: \u001b[32m\"Why were numbers flagged in my report?\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('assistant-run')\u001b[22m\n\n    at send (/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3010/harness/drawer.ts:56:51)\n    at workThrough (/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/harness/work.ts:49:3)\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/report-check.spec.ts:52:7\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/report-check.spec.ts:50:5",
+                            "location": {
+                              "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3010/harness/drawer.ts",
+                              "column": 51,
+                              "line": 56
+                            },
+                            "snippet": "\u001b[90m   at \u001b[39mAXI-3010/harness/drawer.ts:56\n\n  54 |   await page.getByTestId('assistant-message').fill(text);\n  55 |   await page.getByTestId('assistant-send').click();\n> 56 |   await expect(page.getByTestId('assistant-run')).toContainText(text);\n     |                                                   ^\n  57 | }\n  58 |\n  59 | export const reaches = (page: Page, state: string, timeout = 60_000) =>"
+                          }
+                        }
+                      ],
+                      "startTime": "2026-12-24T17:05:43.358Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/user/lead/run3/out-r1/AGENTS-JOURNEYS-report-che-e406d--and-gone-at-the-next-check-agent-epics-agents-local/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/home/user/lead/run3/out-r1/AGENTS-JOURNEYS-report-che-e406d--and-gone-at-the-next-check-agent-epics-agents-local/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/user/lead/run3/out-r1/AGENTS-JOURNEYS-report-che-e406d--and-gone-at-the-next-check-agent-epics-agents-local/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3010/harness/drawer.ts",
+                        "column": 51,
+                        "line": 56
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "faaea28f8b55b650a47e-bc10598fe33310b9f6a6",
+              "file": "AGENTS-JOURNEYS/report-check.spec.ts",
+              "line": 19,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AGENTS-JOURNEYS/signed-certificate.spec.ts",
+      "file": "AGENTS-JOURNEYS/signed-certificate.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Journey: a drafted section, a signature and a certificate",
+          "file": "AGENTS-JOURNEYS/signed-certificate.spec.ts",
+          "line": 22,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC4 AC6 (AXI-3015), AC7 (AXI-3018), AC4 (AXI-3008) — the section leaves with the run, its approver and the mark of the assistant, and the certificate with who signed and issued it",
+              "ok": false,
+              "tags": [
+                "SI-088",
+                "SI-090",
+                "SI-092"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 16798,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 6\u001b[39m\n\u001b[31m+ Received  + 1\u001b[39m\n\n\u001b[32m- Array [\u001b[39m\n\u001b[32m-   Array [\u001b[39m\n\u001b[32m-     \"section_drafts.create_assembled\",\u001b[39m\n\u001b[32m-     \"applied\",\u001b[39m\n\u001b[32m-   ],\u001b[39m\n\u001b[32m- ]\u001b[39m\n\u001b[31m+ Array []\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 6\u001b[39m\n\u001b[31m+ Received  + 1\u001b[39m\n\n\u001b[32m- Array [\u001b[39m\n\u001b[32m-   Array [\u001b[39m\n\u001b[32m-     \"section_drafts.create_assembled\",\u001b[39m\n\u001b[32m-     \"applied\",\u001b[39m\n\u001b[32m-   ],\u001b[39m\n\u001b[32m- ]\u001b[39m\n\u001b[31m+ Array []\u001b[39m\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts:46:92\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts:43:5",
+                        "location": {
+                          "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts",
+                          "column": 92,
+                          "line": 46
+                        },
+                        "snippet": "  44 |       await workThrough(page, { text: 'Draft the study patients section', mode: 'do_it', skill: 'Draft a results section' });\n  45 |       run = await mine.runId();\n> 46 |       expect((await proposals(person, run)).map(({ toolId, status }) => [toolId, status])).toEqual([['section_drafts.create_assembled', 'applied']]);\n     |                                                                                            ^\n  47 |     });\n  48 |\n  49 |     await test.step('She opens the draft from the drawer: it says that it comes from the assistant, in which run, and who approved it', async () => {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts",
+                            "column": 92,
+                            "line": 46
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 6\u001b[39m\n\u001b[31m+ Received  + 1\u001b[39m\n\n\u001b[32m- Array [\u001b[39m\n\u001b[32m-   Array [\u001b[39m\n\u001b[32m-     \"section_drafts.create_assembled\",\u001b[39m\n\u001b[32m-     \"applied\",\u001b[39m\n\u001b[32m-   ],\u001b[39m\n\u001b[32m- ]\u001b[39m\n\u001b[31m+ Array []\u001b[39m\n\n  44 |       await workThrough(page, { text: 'Draft the study patients section', mode: 'do_it', skill: 'Draft a results section' });\n  45 |       run = await mine.runId();\n> 46 |       expect((await proposals(person, run)).map(({ toolId, status }) => [toolId, status])).toEqual([['section_drafts.create_assembled', 'applied']]);\n     |                                                                                            ^\n  47 |     });\n  48 |\n  49 |     await test.step('She opens the draft from the drawer: it says that it comes from the assistant, in which run, and who approved it', async () => {\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts:46:92\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts:43:5"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "She makes a report space and uploads the tables",
+                          "duration": 10600
+                        },
+                        {
+                          "title": "The assistant drafts a section, and she approves that it is kept",
+                          "duration": 2604,
+                          "error": {
+                            "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 6\u001b[39m\n\u001b[31m+ Received  + 1\u001b[39m\n\n\u001b[32m- Array [\u001b[39m\n\u001b[32m-   Array [\u001b[39m\n\u001b[32m-     \"section_drafts.create_assembled\",\u001b[39m\n\u001b[32m-     \"applied\",\u001b[39m\n\u001b[32m-   ],\u001b[39m\n\u001b[32m- ]\u001b[39m\n\u001b[31m+ Array []\u001b[39m",
+                            "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 6\u001b[39m\n\u001b[31m+ Received  + 1\u001b[39m\n\n\u001b[32m- Array [\u001b[39m\n\u001b[32m-   Array [\u001b[39m\n\u001b[32m-     \"section_drafts.create_assembled\",\u001b[39m\n\u001b[32m-     \"applied\",\u001b[39m\n\u001b[32m-   ],\u001b[39m\n\u001b[32m- ]\u001b[39m\n\u001b[31m+ Array []\u001b[39m\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts:46:92\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts:43:5",
+                            "location": {
+                              "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts",
+                              "column": 92,
+                              "line": 46
+                            },
+                            "snippet": "  44 |       await workThrough(page, { text: 'Draft the study patients section', mode: 'do_it', skill: 'Draft a results section' });\n  45 |       run = await mine.runId();\n> 46 |       expect((await proposals(person, run)).map(({ toolId, status }) => [toolId, status])).toEqual([['section_drafts.create_assembled', 'applied']]);\n     |                                                                                            ^\n  47 |     });\n  48 |\n  49 |     await test.step('She opens the draft from the drawer: it says that it comes from the assistant, in which run, and who approved it', async () => {"
+                          }
+                        }
+                      ],
+                      "startTime": "2026-12-24T17:06:18.497Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/user/lead/run3/out-r1/AGENTS-JOURNEYS-signed-cer-8204a-th-who-signed-and-issued-it-agent-epics-agents-local/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/home/user/lead/run3/out-r1/AGENTS-JOURNEYS-signed-cer-8204a-th-who-signed-and-issued-it-agent-epics-agents-local/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/user/lead/run3/out-r1/AGENTS-JOURNEYS-signed-cer-8204a-th-who-signed-and-issued-it-agent-epics-agents-local/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts",
+                        "column": 92,
+                        "line": 46
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "74f3ff63af1b57b09ba6-215a891cf131ced3a397",
+              "file": "AGENTS-JOURNEYS/signed-certificate.spec.ts",
+              "line": 31,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AGENTS-JOURNEYS/study-to-report.spec.ts",
+      "file": "AGENTS-JOURNEYS/study-to-report.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Journey: from a question to a signed report",
+          "file": "AGENTS-JOURNEYS/study-to-report.spec.ts",
+          "line": 18,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC4 (AXI-3019), AC1 AC4 (AXI-3008) — a person has her study set up, run and assembled by the assistant, signs one result, and only that one is in the report",
+              "ok": true,
+              "tags": [
+                "SI-085",
+                "SI-083",
+                "SI-092"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 142744,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [
+                        {
+                          "buffer": ""
+                        },
+                        {
+                          "buffer": ""
+                        },
+                        {
+                          "buffer": ""
+                        }
+                      ],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "She asks the assistant to set up the study, and approves the protocol, the plan and each question",
+                          "duration": 43925
+                        },
+                        {
+                          "title": "She has the planned analyses run, and approves each one",
+                          "duration": 40575
+                        },
+                        {
+                          "title": "She has the review prepared, and opens the result from the drawer",
+                          "duration": 20999
+                        },
+                        {
+                          "title": "She signs the result on its page",
+                          "duration": 867
+                        },
+                        {
+                          "title": "She has the report assembled, and approves it",
+                          "duration": 19880
+                        },
+                        {
+                          "title": "She opens the reports from the drawer and downloads hers: the signed result, who approved what, and the runs of the assistant",
+                          "duration": 2511
+                        },
+                        {
+                          "title": "The audit report of the evidence says the same, and the trail holds the run",
+                          "duration": 1450
+                        }
+                      ],
+                      "startTime": "2026-12-24T17:06:36.041Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "3f6505a0b855c3614ca5-bca8881961e94344f2ab",
+              "file": "AGENTS-JOURNEYS/study-to-report.spec.ts",
+              "line": 44,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3008/AXI-3108-marks-on-pages.spec.ts",
+      "file": "AXI-3008/AXI-3108-marks-on-pages.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "AXI-3008 the mark on the pages of what the skills make",
+          "file": "AXI-3008/AXI-3108-marks-on-pages.spec.ts",
+          "line": 17,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AXI-3108: the page of a dataset carries the mark once the meanings of its columns were approved, and not before",
+              "ok": true,
+              "tags": [
+                "SI-035",
+                "SI-092",
+                "SI-085"
+              ],
+              "tests": [
+                {
+                  "timeout": 175000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 27430,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:08:58.920Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9d8e960473cf0f1d99ed-985f54beb50d687c49ff",
+              "file": "AXI-3008/AXI-3108-marks-on-pages.spec.ts",
+              "line": 46,
+              "column": 3
+            },
+            {
+              "title": "AXI-3108: the page of a semantic profile names the run that changed it last, once that was approved",
+              "ok": true,
+              "tags": [
+                "SI-035",
+                "SI-092",
+                "SI-085"
+              ],
+              "tests": [
+                {
+                  "timeout": 175000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 25122,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:09:27.113Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9d8e960473cf0f1d99ed-7756be77c48f826c3933",
+              "file": "AXI-3008/AXI-3108-marks-on-pages.spec.ts",
+              "line": 60,
+              "column": 3
+            },
+            {
+              "title": "AXI-3108: the plan and each question the assistant wrote carry the mark, on the page of the plan and of its version; a question of a person has none",
+              "ok": true,
+              "tags": [
+                "SI-035",
+                "SI-092",
+                "SI-085"
+              ],
+              "tests": [
+                {
+                  "timeout": 175000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 47613,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:09:52.249Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9d8e960473cf0f1d99ed-c5cc2f45e6fffa3c3f48",
+              "file": "AXI-3008/AXI-3108-marks-on-pages.spec.ts",
+              "line": 83,
+              "column": 3
+            },
+            {
+              "title": "AXI-3108: the page of an analysis that the assistant launched carries the mark, that of an analysis of a person does not",
+              "ok": true,
+              "tags": [
+                "SI-035",
+                "SI-092",
+                "SI-085"
+              ],
+              "tests": [
+                {
+                  "timeout": 175000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 35967,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:10:39.878Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9d8e960473cf0f1d99ed-5b3bce7d360166bb53a3",
+              "file": "AXI-3008/AXI-3108-marks-on-pages.spec.ts",
+              "line": 112,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3008/AXI-3114-inbox.spec.ts",
+      "file": "AXI-3008/AXI-3114-inbox.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "AXI-3008 the approval inbox",
+          "file": "AXI-3008/AXI-3114-inbox.spec.ts",
+          "line": 28,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AXI-3114: the inbox is narrowed by study, state, kind of change and request",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-092",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 170000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 19450,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:11:15.886Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4ed4f0b1fa9f5e7bccaf-3f2f8926af209ccca08a",
+              "file": "AXI-3008/AXI-3114-inbox.spec.ts",
+              "line": 32,
+              "column": 3
+            },
+            {
+              "title": "AXI-3114: the inbox leaves out the proposals of a deleted study",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-092",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 170000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 19370,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:11:35.367Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4ed4f0b1fa9f5e7bccaf-c2b50962e11f95b83fbf",
+              "file": "AXI-3008/AXI-3114-inbox.spec.ts",
+              "line": 59,
+              "column": 3
+            },
+            {
+              "title": "AXI-3114: a proposal opens on its whole change in the inbox and is decided there",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-092",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 170000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11483,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:11:54.752Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4ed4f0b1fa9f5e7bccaf-2e2c2e8f30c453463f74",
+              "file": "AXI-3008/AXI-3114-inbox.spec.ts",
+              "line": 77,
+              "column": 3
+            },
+            {
+              "title": "AXI-3114: several of one kind are all listed before they are approved, and each has its own decision",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-092",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 170000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 27440,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:12:06.251Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4ed4f0b1fa9f5e7bccaf-eea60d3e41d7bec9fc94",
+              "file": "AXI-3008/AXI-3114-inbox.spec.ts",
+              "line": 90,
+              "column": 3
+            },
+            {
+              "title": "AXI-3114: changes of two kinds cannot be approved together, neither on the page nor by the API",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-092",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 170000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 27616,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:12:33.711Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4ed4f0b1fa9f5e7bccaf-3b40a6cd2ccc5d71aff2",
+              "file": "AXI-3008/AXI-3114-inbox.spec.ts",
+              "line": 113,
+              "column": 3
+            },
+            {
+              "title": "AXI-3114: the inbox shows a member without the agents nothing",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-092",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 170000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 14502,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:13:01.342Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4ed4f0b1fa9f5e7bccaf-7b48808ce86a3591e1f9",
+              "file": "AXI-3008/AXI-3114-inbox.spec.ts",
+              "line": 135,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3010/AXI-3039-shell.spec.ts",
+      "file": "AXI-3010/AXI-3039-shell.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Assistant drawer: the shell",
+          "file": "AXI-3010/AXI-3039-shell.spec.ts",
+          "line": 10,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AXI-3039: the drawer opens on every page from the shortcut, and moves header, menu, page and footer aside",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 13789,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:13:15.876Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55dbaab113ee6bfb8bbd-b56e8f9819e58d35227c",
+              "file": "AXI-3010/AXI-3039-shell.spec.ts",
+              "line": 30,
+              "column": 3
+            },
+            {
+              "title": "AXI-3039: the page beside the open drawer stays in use, at 1280 pixels too",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3878,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:13:32.660Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55dbaab113ee6bfb8bbd-9c2670eea8b449b7c391",
+              "file": "AXI-3010/AXI-3039-shell.spec.ts",
+              "line": 49,
+              "column": 3
+            },
+            {
+              "title": "AXI-3039: it opens in under 300 ms",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "opening, ms",
+                      "description": "50, 34, 29, 77, 34, 34"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3163,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:13:36.559Z",
+                      "annotations": [
+                        {
+                          "type": "opening, ms",
+                          "description": "50, 34, 29, 77, 34, 34"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55dbaab113ee6bfb8bbd-32dc9f2083b0a2a68a3f",
+              "file": "AXI-3010/AXI-3039-shell.spec.ts",
+              "line": 70,
+              "column": 3
+            },
+            {
+              "title": "AXI-3039: the keyboard alone opens it, stays in it, asks, and leaves it where it began",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9264,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:13:39.738Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55dbaab113ee6bfb8bbd-c55c4b70d60c0d0fd5c1",
+              "file": "AXI-3010/AXI-3039-shell.spec.ts",
+              "line": 94,
+              "column": 3
+            },
+            {
+              "title": "AXI-3039: its text has the contrast of WCAG 2.1 AA, light",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3291,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:13:49.016Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55dbaab113ee6bfb8bbd-65de840637147cc665f2",
+              "file": "AXI-3010/AXI-3039-shell.spec.ts",
+              "line": 128,
+              "column": 5
+            },
+            {
+              "title": "AXI-3039: its text has the contrast of WCAG 2.1 AA, dark",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3861,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:13:52.323Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55dbaab113ee6bfb8bbd-2f365195d0f4f587a065",
+              "file": "AXI-3010/AXI-3039-shell.spec.ts",
+              "line": 128,
+              "column": 5
+            },
+            {
+              "title": "AXI-3039: nothing in it casts a shadow, only the marks of the assistant have the accent colour, and labels are in sentence case",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 12020,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:13:56.201Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55dbaab113ee6bfb8bbd-7f81e43dae6176094900",
+              "file": "AXI-3010/AXI-3039-shell.spec.ts",
+              "line": 140,
+              "column": 3
+            },
+            {
+              "title": "AXI-3039: without the right to use agents there is no button, and the shortcut does nothing",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4317,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:14:08.234Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55dbaab113ee6bfb8bbd-b670f5edb1d6c669f3d6",
+              "file": "AXI-3010/AXI-3039-shell.spec.ts",
+              "line": 162,
+              "column": 3
+            },
+            {
+              "title": "AXI-3039: when an administrator turns agents off, the open drawer closes and says why",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4914,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:14:12.572Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55dbaab113ee6bfb8bbd-3010a6623fba37a8971d",
+              "file": "AXI-3010/AXI-3039-shell.spec.ts",
+              "line": 177,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3010/AXI-3047-timeline.spec.ts",
+      "file": "AXI-3010/AXI-3047-timeline.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Assistant drawer: timeline and run control",
+          "file": "AXI-3010/AXI-3047-timeline.spec.ts",
+          "line": 34,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AXI-3047: the steps appear while the assistant works, each with its state in words",
+              "ok": true,
+              "tags": [
+                "SI-089"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10961,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:14:17.773Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5365b43ad3493eb03e24-3697cf95fd4ac5d9a737",
+              "file": "AXI-3010/AXI-3047-timeline.spec.ts",
+              "line": 45,
+              "column": 3
+            },
+            {
+              "title": "AXI-3047: a run is paused, resumed and cancelled from the drawer",
+              "ok": true,
+              "tags": [
+                "SI-089"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11219,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:14:31.725Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5365b43ad3493eb03e24-9b31cfeb7486c468b696",
+              "file": "AXI-3010/AXI-3047-timeline.spec.ts",
+              "line": 60,
+              "column": 3
+            },
+            {
+              "title": "AXI-3047: a cancelled run says what was changed and what was not",
+              "ok": true,
+              "tags": [
+                "SI-089"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 26130,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:14:42.959Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5365b43ad3493eb03e24-c289b27e24d6df783aac",
+              "file": "AXI-3010/AXI-3047-timeline.spec.ts",
+              "line": 84,
+              "column": 3
+            },
+            {
+              "title": "AXI-3047: the run goes on through a change of page and is the same in two tabs",
+              "ok": true,
+              "tags": [
+                "SI-089"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10301,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:15:09.102Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5365b43ad3493eb03e24-1a6110c60c1c1d43ea29",
+              "file": "AXI-3010/AXI-3047-timeline.spec.ts",
+              "line": 95,
+              "column": 3
+            },
+            {
+              "title": "AXI-3047: when the live stream drops, no step is missed and none is shown twice",
+              "ok": true,
+              "tags": [
+                "SI-089"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11529,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:15:19.421Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5365b43ad3493eb03e24-9c2332c241f66db61f23",
+              "file": "AXI-3010/AXI-3047-timeline.spec.ts",
+              "line": 112,
+              "column": 3
+            },
+            {
+              "title": "AXI-3047: a run that is stopped because agents are turned off says why",
+              "ok": true,
+              "tags": [
+                "SI-089"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7258,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:15:30.967Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5365b43ad3493eb03e24-c5c57fe7e9f344591ec0",
+              "file": "AXI-3010/AXI-3047-timeline.spec.ts",
+              "line": 143,
+              "column": 3
+            },
+            {
+              "title": "AXI-3047: a run stopped by the monthly limit says why, and goes on once the limit is raised",
+              "ok": true,
+              "tags": [
+                "SI-089"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11058,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:15:38.238Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5365b43ad3493eb03e24-e9caf287141337829f9a",
+              "file": "AXI-3010/AXI-3047-timeline.spec.ts",
+              "line": 153,
+              "column": 3
+            },
+            {
+              "title": "AXI-3047: a run that used all that one request may use says so, and can only be cancelled",
+              "ok": true,
+              "tags": [
+                "SI-089"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7490,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:15:49.313Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5365b43ad3493eb03e24-78050cef52ceef628c15",
+              "file": "AXI-3010/AXI-3047-timeline.spec.ts",
+              "line": 168,
+              "column": 3
+            },
+            {
+              "title": "AXI-3047: a run that loses a right half-way ends, and lists what was made and what was not",
+              "ok": true,
+              "tags": [
+                "SI-089"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 36889,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:15:56.829Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5365b43ad3493eb03e24-e614e1eca888f25ba72a",
+              "file": "AXI-3010/AXI-3047-timeline.spec.ts",
+              "line": 182,
+              "column": 3
+            },
+            {
+              "title": "AXI-3047 AXI-3043: a change of Do it highlights its control when it is proposed, and again when it is made",
+              "ok": true,
+              "tags": [
+                "SI-089"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 22870,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:16:33.735Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5365b43ad3493eb03e24-11c26c95f9e1660d6511",
+              "file": "AXI-3010/AXI-3047-timeline.spec.ts",
+              "line": 211,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3010/AXI-3050-help-link.spec.ts",
+      "file": "AXI-3010/AXI-3050-help-link.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Assistant drawer: the help of a step",
+          "file": "AXI-3010/AXI-3050-help-link.spec.ts",
+          "line": 26,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AXI-3050 AXI-3043: the step of a control with a help article links to it, and leaves its control on a page that declares nothing",
+              "ok": false,
+              "tags": [
+                "SI-089",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 400000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 24831,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('[data-assistant-spotlight]')\nExpected: \u001b[32m\"rules.catalog-table\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('[data-assistant-spotlight]')\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('[data-assistant-spotlight]')\nExpected: \u001b[32m\"rules.catalog-table\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('[data-assistant-spotlight]')\u001b[22m\n\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3010/AXI-3050-help-link.spec.ts:44:41\n    at withStandIn (/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3006/harness/stand-in.ts:50:5)\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3010/AXI-3050-help-link.spec.ts:39:7",
+                        "location": {
+                          "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3010/AXI-3050-help-link.spec.ts",
+                          "column": 41,
+                          "line": 44
+                        },
+                        "snippet": "  42 |         await send(page, { text: 'Where are the rules?', mode: 'show_me', skill: TITLE });\n  43 |         await expect(guideStep(page, WITH_ARTICLE)).toHaveAttribute('data-standing', 'now');\n> 44 |         await expect(highlighted(page)).toHaveAttribute('data-tour', 'rules.catalog-table');\n     |                                         ^\n  45 |\n  46 |         const link = guideStep(page, WITH_ARTICLE).getByRole('link', { name: 'Help for this step' });\n  47 |         await expect(link).toHaveAttribute('href', '/help/analysis/rule-statuses');"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3010/AXI-3050-help-link.spec.ts",
+                            "column": 41,
+                            "line": 44
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('[data-assistant-spotlight]')\nExpected: \u001b[32m\"rules.catalog-table\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('[data-assistant-spotlight]')\u001b[22m\n\n\n  42 |         await send(page, { text: 'Where are the rules?', mode: 'show_me', skill: TITLE });\n  43 |         await expect(guideStep(page, WITH_ARTICLE)).toHaveAttribute('data-standing', 'now');\n> 44 |         await expect(highlighted(page)).toHaveAttribute('data-tour', 'rules.catalog-table');\n     |                                         ^\n  45 |\n  46 |         const link = guideStep(page, WITH_ARTICLE).getByRole('link', { name: 'Help for this step' });\n  47 |         await expect(link).toHaveAttribute('href', '/help/analysis/rule-statuses');\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3010/AXI-3050-help-link.spec.ts:44:41\n    at withStandIn (/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3006/harness/stand-in.ts:50:5)\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3010/AXI-3050-help-link.spec.ts:39:7"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:16:56.886Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/user/lead/run3/out-r1/AXI-3010-AXI-3050-help-lin-dc0d4--page-that-declares-nothing-agent-epics-agents-local/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/home/user/lead/run3/out-r1/AXI-3010-AXI-3050-help-lin-dc0d4--page-that-declares-nothing-agent-epics-agents-local/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/user/lead/run3/out-r1/AXI-3010-AXI-3050-help-lin-dc0d4--page-that-declares-nothing-agent-epics-agents-local/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3010/AXI-3050-help-link.spec.ts",
+                        "column": 41,
+                        "line": 44
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "768398ff5021623fe339-a0b548b65aacd82f9269",
+              "file": "AXI-3010/AXI-3050-help-link.spec.ts",
+              "line": 31,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3019/AXI-3071-match-question.spec.ts",
+      "file": "AXI-3019/AXI-3071-match-question.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Match my question",
+          "file": "AXI-3019/AXI-3071-match-question.spec.ts",
+          "line": 12,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AXI-3071: a question that fits brings the analyses the platform finds, each with its reason, then the settings still open, and creates nothing",
+              "ok": false,
+              "tags": [
+                "SI-085",
+                "SI-083",
+                "SI-067",
+                "SI-068"
+              ],
+              "tests": [
+                {
+                  "timeout": 150000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 18052,
+                      "error": {
+                        "message": "Error: the question names two columns, and the platform found them\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/Settled by your question: [^\\n]*→ (score|arm)/\u001b[39m\nReceived string:  \u001b[31m\"**Demo model.** This text follows a script. No AI model wrote it.·\u001b[39m\n\u001b[31mThe analysis you chose: “Change then compare” [template B14].·\u001b[39m\n\u001b[31mYour question settles no column.·\u001b[39m\n\u001b[31mChosen by you: Measurement compared → age, Visits defined by → arm, Change measured as → difference, Groups defined by → arm, Comparison → compare_change·\u001b[39m\n\u001b[31mStill open: Visits compared, Groups compared, Reference group·\u001b[39m\n\u001b[31mNothing was created. Open the analysis plan and add your question with this analysis.\"\u001b[39m",
+                        "stack": "Error: the question names two columns, and the platform found them\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/Settled by your question: [^\\n]*→ (score|arm)/\u001b[39m\nReceived string:  \u001b[31m\"**Demo model.** This text follows a script. No AI model wrote it.·\u001b[39m\n\u001b[31mThe analysis you chose: “Change then compare” [template B14].·\u001b[39m\n\u001b[31mYour question settles no column.·\u001b[39m\n\u001b[31mChosen by you: Measurement compared → age, Visits defined by → arm, Change measured as → difference, Groups defined by → arm, Comparison → compare_change·\u001b[39m\n\u001b[31mStill open: Visits compared, Groups compared, Reference group·\u001b[39m\n\u001b[31mNothing was created. Open the analysis plan and add your question with this analysis.\"\u001b[39m\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3019/AXI-3071-match-question.spec.ts:54:81",
+                        "location": {
+                          "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3019/AXI-3071-match-question.spec.ts",
+                          "column": 81,
+                          "line": 54
+                        },
+                        "snippet": "  52 |     expect(text).toContain(offered[0].label.en);\n  53 |     for (const part of ['Chosen by you', 'Still open', 'Nothing was created']) expect(text).toContain(part);\n> 54 |     expect(text, 'the question names two columns, and the platform found them').toMatch(/Settled by your question: [^\\n]*→ (score|arm)/);\n     |                                                                                 ^\n  55 |     const settings = asked.slice(asked.indexOf(analysis) + 1).flatMap(({ items }) => items);\n  56 |     expect(settings.length, 'an open setting is asked, with its possible values').toBeGreaterThan(0);\n  57 |     for (const { text: setting } of settings) expect(text.match(/Settled by your question: (.*)/)![1], 'what is settled is not asked').not.toContain(`${setting.en.match(/“(.+)”/)![1]} →`);"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3019/AXI-3071-match-question.spec.ts",
+                            "column": 81,
+                            "line": 54
+                          },
+                          "message": "Error: the question names two columns, and the platform found them\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/Settled by your question: [^\\n]*→ (score|arm)/\u001b[39m\nReceived string:  \u001b[31m\"**Demo model.** This text follows a script. No AI model wrote it.·\u001b[39m\n\u001b[31mThe analysis you chose: “Change then compare” [template B14].·\u001b[39m\n\u001b[31mYour question settles no column.·\u001b[39m\n\u001b[31mChosen by you: Measurement compared → age, Visits defined by → arm, Change measured as → difference, Groups defined by → arm, Comparison → compare_change·\u001b[39m\n\u001b[31mStill open: Visits compared, Groups compared, Reference group·\u001b[39m\n\u001b[31mNothing was created. Open the analysis plan and add your question with this analysis.\"\u001b[39m\n\n  52 |     expect(text).toContain(offered[0].label.en);\n  53 |     for (const part of ['Chosen by you', 'Still open', 'Nothing was created']) expect(text).toContain(part);\n> 54 |     expect(text, 'the question names two columns, and the platform found them').toMatch(/Settled by your question: [^\\n]*→ (score|arm)/);\n     |                                                                                 ^\n  55 |     const settings = asked.slice(asked.indexOf(analysis) + 1).flatMap(({ items }) => items);\n  56 |     expect(settings.length, 'an open setting is asked, with its possible values').toBeGreaterThan(0);\n  57 |     for (const { text: setting } of settings) expect(text.match(/Settled by your question: (.*)/)![1], 'what is settled is not asked').not.toContain(`${setting.en.match(/“(.+)”/)![1]} →`);\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3019/AXI-3071-match-question.spec.ts:54:81"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:17:22.267Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/user/lead/run3/out-r1/AXI-3019-AXI-3071-match-qu-8166e-ll-open-and-creates-nothing-agent-epics-agents-local/error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/user/lead/run3/out-r1/AXI-3019-AXI-3071-match-qu-8166e-ll-open-and-creates-nothing-agent-epics-agents-local/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3019/AXI-3071-match-question.spec.ts",
+                        "column": 81,
+                        "line": 54
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "9956e53286d5ec773d61-68e1f40de08c32635251",
+              "file": "AXI-3019/AXI-3071-match-question.spec.ts",
+              "line": 35,
+              "column": 3
+            },
+            {
+              "title": "AXI-3071: a question that no analysis fits is told so, with the closest ones and what the data lacks, and leaves no analysis behind",
+              "ok": true,
+              "tags": [
+                "SI-085",
+                "SI-083",
+                "SI-067",
+                "SI-068"
+              ],
+              "tests": [
+                {
+                  "timeout": 150000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 13295,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:17:43.141Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9956e53286d5ec773d61-4a4b45675c6fa79a1dc7",
+              "file": "AXI-3019/AXI-3071-match-question.spec.ts",
+              "line": 64,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3019/AXI-3092-after-a-run.spec.ts",
+      "file": "AXI-3019/AXI-3092-after-a-run.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "What the operator leaves at the end",
+          "file": "AXI-3019/AXI-3092-after-a-run.spec.ts",
+          "line": 19,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AXI-3092: at the end of a run the person opens its result, which is highlighted on its page",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 175000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 57427,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:17:59.007Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "878aa0b9c81bc4fc11cf-08dfb308e3cc787dee6a",
+              "file": "AXI-3019/AXI-3092-after-a-run.spec.ts",
+              "line": 29,
+              "column": 3
+            },
+            {
+              "title": "AXI-3092: each step of using the operator is counted once, by role, skill and mode, and with nothing the person wrote",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 175000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 64777,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:18:56.533Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "878aa0b9c81bc4fc11cf-f226eb9ebf4c22d0c0a1",
+              "file": "AXI-3019/AXI-3092-after-a-run.spec.ts",
+              "line": 45,
+              "column": 3
+            },
+            {
+              "title": "AXI-3092: a question without an analysis and one that is changed on the way are each counted for what they are",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 175000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 50983,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:20:01.325Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "878aa0b9c81bc4fc11cf-de0876fbf045ecbe2f24",
+              "file": "AXI-3019/AXI-3092-after-a-run.spec.ts",
+              "line": 77,
+              "column": 3
+            },
+            {
+              "title": "AXI-3092: a run that loses a right on its way is counted as stopped because it failed",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 175000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 57643,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:20:52.321Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "878aa0b9c81bc4fc11cf-1ea5a9bcf5bae2d7740c",
+              "file": "AXI-3019/AXI-3092-after-a-run.spec.ts",
+              "line": 99,
+              "column": 3
+            },
+            {
+              "title": "AXI-3092: approving a mapping and opening what a run made are counted once each",
+              "ok": true,
+              "tags": [
+                "SI-089",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 175000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 43682,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T17:21:49.975Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "878aa0b9c81bc4fc11cf-a367cc505e88710c3371",
+              "file": "AXI-3019/AXI-3092-after-a-run.spec.ts",
+              "line": 128,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-24T17:00:39.700Z",
+    "duration": 1314044.1060000001,
+    "expected": 63,
+    "skipped": 0,
+    "unexpected": 4,
+    "flaky": 0
+  }
+}

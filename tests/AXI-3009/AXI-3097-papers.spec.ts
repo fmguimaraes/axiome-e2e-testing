@@ -80,7 +80,7 @@ test.describe('The papers of a project', { tag: ['@SI-084', '@SI-089', '@SI-040'
     const rule = { code: `QC-${word.slice(0, 10).toUpperCase()}`, title: 'Viability of a sample', category: 'qc_guard', protocolType: 'QC_RULE', scope: 'workspace', workspaceId };
     const { id: ruleId } = await read<{ id: string }>(librarian.api.post(`${API}/rules`, { data: rule }));
     try {
-      const source = { reference: `https://doi.org/${doi}`, referenceType: 'doi', excerpt: sentence, acquisitionMethod: 'manual', acquiredAt: new Date().toISOString() };
+      const source = { reference: doi, referenceType: 'doi', excerpt: sentence, acquisitionMethod: 'manual', acquiredAt: new Date().toISOString() };
       await read(librarian.api.post(`${API}/rules/acquisitions`, { data: { ruleCode: rule.code, ...source } }));
       const name = `${word}.pdf`;
       const buffer = pdfOf([`A paper about samples.\ndoi:${doi}`, `Methods.\n${sentence}.`]);

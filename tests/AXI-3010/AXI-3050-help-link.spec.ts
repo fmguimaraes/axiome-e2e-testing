@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { NO_STACK, PASSWORD } from '../AXI-3009/harness/agents-local';
+import { inWorkspace, NO_STACK, PASSWORD } from '../AXI-3009/harness/agents-local';
 import { MAY_STOP, startAgents } from '../AXI-3006/harness/runs';
 import { withStandIn } from '../AXI-3006/harness/stand-in';
 import { SkillFolder } from '../AXI-3011/harness/own-service';
@@ -38,7 +38,7 @@ test.describe('Assistant drawer: the help of a step', { tag: ['@SI-089', '@SI-03
       expect(files.command('publish', SKILL, '1.0.0', '--not-evaluated')).toMatchObject({ ok: true });
       await withStandIn('agents', { mounts: files.mounts }, async () => {
         await startIsSeen(reader);
-        await openDrawer(page, reader, '/rules');
+        await openDrawer(page, reader, inWorkspace('/rules'));
         await send(page, { text: 'Where are the rules?', mode: 'show_me', skill: TITLE });
         await expect(guideStep(page, WITH_ARTICLE)).toHaveAttribute('data-standing', 'now');
         await expect(highlighted(page)).toHaveAttribute('data-tour', 'rules.catalog-table');

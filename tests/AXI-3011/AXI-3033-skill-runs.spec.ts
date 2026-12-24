@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { administrator, API, eventsOf, QUESTION, reach, read, runBody, runOf } from '../AXI-3006/harness/runs';
+import { reportIsChecked } from '../AXI-3007/harness/checked-report';
 import { callsOf, refusalsOf, servedTools } from '../AXI-3007/harness/tools';
 import { done, keepingPacks, PACK, questionsOf, setPack, skillOf, withoutTool, Writer } from './harness/writer';
 
@@ -14,7 +15,10 @@ test.describe('Runs with a skill', { tag: ['@SI-081', '@SI-083', '@SI-085'] }, (
   let writer: Writer;
 
   test.beforeAll(async () => {
-    if (PASSWORD) writer = await Writer.join();
+    test.setTimeout(180_000);
+    if (!PASSWORD) return;
+    await reportIsChecked();
+    writer = await Writer.join();
   });
   test.afterAll(() => writer?.leave());
 

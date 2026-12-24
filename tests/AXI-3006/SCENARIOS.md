@@ -49,6 +49,8 @@ The title of each test begins with its criteria and its story, then says what is
 | AXI-3073 | AC1, EC1 | a person who loses the right to use agents in the middle of a run: the run fails and says so | AXI-3073-delegation | not run yet |
 | AXI-3073 | FR3, EC2 | the authorization of a run ends during a long step: it pauses, asks its person, and goes on with a new one | AXI-3073-delegation | not run yet |
 | AXI-3073 | FR3 | a run acts with an authorization for its person, for itself and for a time, which is withdrawn at its end | AXI-3073-delegation | not run yet |
+| AXI-3073 | FR24, AC13, EC1 | a person who loses a right the skill needs while the run waits: the answer ends the run as refused, with the reason | AXI-3073-delegation | not run yet |
+| AXI-3073 | EC1 | a person who is made an Investigator while the run waits is held to it at once | AXI-3073-delegation | not run yet |
 | AXI-3078 | FR7, AC3 | each call of a run is recorded whole: model, prompt, hashes, tokens and time | AXI-3078-model | not run yet |
 | AXI-3078, AXI-3087 | FR7, FR9 | a model without a price is not free: a high price is assumed, and the page calls it an estimate | AXI-3078-model | not run yet |
 | AXI-3078 | FR7, EC3 | a model that does not answer is asked four times, later each time, and then the run pauses | AXI-3078-model | not run yet |
@@ -81,6 +83,7 @@ The title of each test begins with its criteria and its story, then says what is
 | AXI-3101 | FR10, FR13 | the platform administrator stops all agents on the page with a reason, and releases them; another one has no such button | AXI-3101-admin-pages | not run yet |
 | AXI-3101 | FR13 | agents are off in a new organisation until its administrator turns them on | AXI-3101-admin-pages | not run yet |
 | AXI-3101 | FR13 | without the right to administer agents the pages show nothing and the server answers nothing | AXI-3101-admin-pages | not run yet |
+| AXI-3101 | FR14 | a server that does not answer signs nobody out, and trying again opens the page | AXI-3101-admin-pages | not run yet |
 | AXI-3101 | FR14 | the list finds runs by state, person and project, and opens one with its log, calls, cost and state | AXI-3101-admin-pages | not run yet |
 | AXI-3101 | FR16 | a run that is over offers no pause, resume or cancel, and an open one those that fit its state | AXI-3101-admin-pages | not run yet |
 | AXI-3101 | FR18 | the rights about agents have a category of their own in the editor of a role, and no other choice brings one of them | AXI-3101-admin-pages | not run yet |
