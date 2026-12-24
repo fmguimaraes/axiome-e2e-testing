@@ -29,7 +29,10 @@ const RESET = /forgot-password\?token=(\w+)|reset-password\?token=(\w+)/;
  * them is lost on a busy machine, the page stays empty until it is loaded again. So it is loaded up to three times.
  */
 async function open(page: Page, path: string, ready: Locator): Promise<void> {
+  let loads = 0;
   await expect(async () => {
+    loads += 1;
+    if (loads > 1) console.warn(`${path} stayed blank and was loaded again: load ${loads}`);
     await page.goto(path);
     await expect(ready).toBeVisible({ timeout: 60_000 });
   }).toPass({ timeout: 180_000 });
@@ -257,16 +260,24 @@ test.describe('Changing the email address of an account', () => {
       const owner = await newAccount();
       const { accessToken } = await tokens(owner);
       // Somebody at an open session who knows the old password asks without a pause.
+      // Six at a time: each one compares a password, which is slow by design, so more would only wait in line.
       const asking: Array<Promise<number>> = [];
-      const ask = () => asking.push(saveProfile(accessToken, { email: address(), currentPassword: owner.password }).then((sent) => sent.status()));
-      const timer = setInterval(ask, 40);
+      let open = 0;
+      const ask = async () => {
+        open += 1;
+        const sent = await saveProfile(accessToken, { email: address(), currentPassword: owner.password });
+        open -= 1;
+        return sent.status();
+      };
+      const timer = setInterval(() => { if (open < 6) asking.push(ask()); }, 40);
       const data = { currentPassword: owner.password, newPassword: secret() };
       const changed = await door.post(`${API}/auth/change-password`, { data, headers: { Authorization: `Bearer ${accessToken}` } });
-      ask();
       clearInterval(timer);
+      asking.push(ask());
       expect(changed.status()).toBe(200);
       const statuses = await Promise.all(asking);
       expect(statuses, 'some were on their way when the password changed').toContain(400);
+      expect(statuses.filter((status) => ![200, 400].includes(status)), 'none broke off').toEqual([]);
       expect(sql(`SELECT count(*) FROM email_change_requests WHERE user_id = '${owner.id}'`)).toBe('0');
       expect((await signIn({ ...owner, password: data.newPassword })).ok(), 'the owner keeps the account').toBe(true);
     }
