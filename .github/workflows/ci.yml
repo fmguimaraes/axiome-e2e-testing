@@ -143,6 +143,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright test --project=axi-1305-tenant-harness
+        env:
+          E2E_NO_PLATFORM: "1"   # this project drives no platform, so there is none to check
       - name: Sweep safety net — assert nothing of this story's prefix survives
         if: always()
         run: npm run tenant-harness:sweep -- AXI-1305

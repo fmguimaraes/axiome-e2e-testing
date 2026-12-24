@@ -103,8 +103,8 @@ test.describe('AXI-1149 confused deputy', { tag: ['@SI-010', '@SI-013', '@SI-014
       headers: wsHeader(WS_A),
       data: { workspaceId: WS_B, organizationId: ORG_A, originalFilename: filename, contentType: 'text/csv' },
     });
-    const body = await expectStatus(res, 201);
-    expect(body.dataset.workspaceId).toBe(WS_A);
+    // Since AXI-2723 the gateway refuses a field it does not declare, instead of ignoring it.
+    expect((await expectStatus(res, 400)).message).toEqual(['property workspaceId should not exist']);
     const bList = await expectStatus(await bob.ctx.get(`${API}/workspaces/${WS_B}/datasets?limit=100`, { headers: wsHeader(WS_B) }), 200);
     expect(JSON.stringify(bList)).not.toContain(filename);
     void ORG_B;
@@ -137,7 +137,7 @@ test.describe('AXI-1149 confused deputy', { tag: ['@SI-010', '@SI-013', '@SI-014
     const viaHeaderA = await carol.ctx.post(`${API}/workspaces/${WS_A}/datasets`, { headers: wsHeader(WS_A), data });
     const viaHeaderABody = await viaHeaderA.text();
     expect(viaHeaderA.status(), viaHeaderABody).toBe(403);
-    expect(viaHeaderABody).toMatch(/Insufficient workspace role/);
+    expect(viaHeaderABody).toMatch(/Permission 'dataset:upload' required/);
     expect(viaHeaderABody).not.toMatch(CONGRUENCE);
   });
 

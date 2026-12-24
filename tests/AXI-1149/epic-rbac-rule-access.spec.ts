@@ -36,7 +36,7 @@ const runIds = async (rbac: Rbac, who: Principal, ruleId: string): Promise<strin
 };
 const execProbe = (rbac: Rbac, who: Principal) => (ruleId: string) => rbac.execQc(who, ruleId);
 
-test.describe('AXI-1149 rule-access RBAC (AXI-1290)', { tag: ['@SI-010', '@SI-013', '@SI-016', '@SI-017'] }, () => {
+test.describe('AXI-1149 rule-access RBAC (AXI-1290)', { tag: ['@needs-compute', '@SI-010', '@SI-013', '@SI-016', '@SI-017'] }, () => {
   test('AC21 §5.19 — a caller whose role carries no rule:* permission is denied workspace/project rules despite membership', async ({ rbac }) => {
     const { uNone, RULE_WS } = rbac;
     // control: the rule exists, is published, and IS visible to a role that carries rule:read

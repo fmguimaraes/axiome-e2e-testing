@@ -34,7 +34,7 @@ const sysList = async (rbac: Rbac, who: Principal, qs: string) => {
   return { ids: (body.data as { id: string }[]).map((r) => r.id), total: body.meta.total as number };
 };
 
-test.describe('AXI-1149 entitlement dual-source and revoked-run hiding (AXI-1143, AXI-1317)', { tag: ['@SI-010', '@SI-013', '@SI-016', '@SI-017'] }, () => {
+test.describe('AXI-1149 entitlement dual-source and revoked-run hiding (AXI-1143, AXI-1317)', { tag: ['@needs-compute', '@SI-010', '@SI-013', '@SI-016', '@SI-017'] }, () => {
   test('AC27 §5.20 — a department-only user (no WorkspaceMember row) is governed by the org grant: listed when ALL, omitted when NONE', async ({ rbac }) => {
     const { uDan, uShared, RULE_SYS } = rbac;
     const ws = await expectStatus(await uDan.ctx.get(`${API}/workspaces`), 200);
@@ -103,7 +103,7 @@ test.describe('AXI-1149 entitlement dual-source and revoked-run hiding (AXI-1143
   });
 });
 
-test.describe('AXI-1149 the audit actor is non-spoofable (AXI-1289)', { tag: ['@SI-010', '@SI-012', '@SI-013'] }, () => {
+test.describe('AXI-1149 the audit actor is non-spoofable (AXI-1289)', { tag: ['@needs-compute', '@SI-010', '@SI-012', '@SI-013'] }, () => {
   test('AC29 §5.21 — a client-supplied performedBy / invitedBy / revokedBy / publishedBy / assignedBy never becomes the actor', async ({ rbac, topo }) => {
     const { alice, bob, WS_A, ORG_A } = topo;
     const h = wsHeader(WS_A);

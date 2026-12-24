@@ -86,10 +86,11 @@ test.describe('AC35 — users cannot self-elevate or update others (§5.23)', { 
     expect(after.firstName).not.toBe('hijacked');
   });
 
-  test('AC35 AC3 §5.23 — a plain USER cannot set another user password or role (404, victim unchanged)', async ({ topo }) => {
-    for (const data of [{ password: 'Owned!12345' }, { role: 'ADMIN' }]) {
+  test('AC35 AC3 §5.23 — a plain USER cannot set another user password (400, no such field) or role (404), victim unchanged', async ({ topo }) => {
+    // AXI-2843: the route has no `password` field any more, whoever asks.
+    for (const [data, status] of [[{ password: 'Owned!12345' }, 400], [{ role: 'ADMIN' }, 404]] as const) {
       const res = await plain.ctx.patch(`${API}/users/${victim.id}`, { data });
-      expect(res.status(), await res.text()).toBe(404);
+      expect(res.status(), await res.text()).toBe(status);
     }
     const row = await expectStatus(await topo.admin.ctx.get(`${API}/users/${victim.id}`), 200);
     expect(row.role).toBe('USER');
@@ -120,7 +121,7 @@ test.describe('AC35 — users cannot self-elevate or update others (§5.23)', { 
   });
 });
 
-test.describe('AC36 — cross-tenant dataset/project on rule-run execute is 404 identical to a miss (§5.23)', { tag: ['@SI-010', '@SI-013', '@SI-014', '@SI-017'] }, () => {
+test.describe('AC36 — cross-tenant dataset/project on rule-run execute is 404 identical to a miss (§5.23)', { tag: ['@needs-compute', '@SI-010', '@SI-013', '@SI-014', '@SI-017'] }, () => {
   test('AC36 AC3 §5.23 — cross-tenant datasetId is a 404 equal to a miss', async ({ topo, rbac }) => {
     await expectIndistinguishableFromMiss(topo.DS_B, (id) => rbac.execQc(rbac.uRules, rbac.RULE_WS, { datasetId: id }));
   });
