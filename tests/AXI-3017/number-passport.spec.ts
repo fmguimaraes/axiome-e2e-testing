@@ -159,7 +159,7 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     expect((await overviewOf(main)).frozen, 'the version is frozen by its certificate').not.toBeNull();
   });
 
-  test('NFR2 EC7 AXI-3118 — a frozen version keeps its chain when the plan changes afterwards', async () => {
+  test('NFR2 EC7 AXI-3118 — a frozen version keeps its chain when the plan changes afterwards (test record)', async () => {
     const plan = await main.space.get<Plan>('/plan');
     const mapped = plan.items.find(({ targets }) => targets.some(({ deviationReason }) => deviationReason))!;
     await main.space.put(`/plans/${plan.id}/items/${mapped.itemKey}/mapping`, { targets: [] });
@@ -279,11 +279,17 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     expect((await passportOf(changed)).steps).toEqual(frozen.steps);
   });
 
-  test('FR27 EC23 AXI-3303 — an altered lineage file beside an untouched export, or a changed table without its lineage file, says nothing of a change and proves nothing', async () => {
+  test('FR27 EC23 AXI-3303 — an altered lineage file or that of another export beside an untouched one, or a changed table without its lineage file, says nothing of a change and proves nothing', async () => {
     const files = unzip(table);
     const nameOf = (end: string) => Object.keys(files).find((each) => each.endsWith(end))!;
     const [name, lineage] = [nameOf('.rtf'), nameOf('.json')];
+    const other = await Analysis.start('Another age by arm');
+    const another = unzip(await other.tableOf(await other.run(45)));
+    await other.close();
+    const [otherLineage, otherTable] = ['.json', '.rtf'].map((end) => another[Object.keys(another).find((each) => each.endsWith(end))!]);
+    expect(otherTable.equals(files[name]), 'two exports of different tables').toBe(false);
     const cases = {
+      'The lineage file of another export': { ...files, [lineage]: otherLineage },
       'An altered lineage file': { ...files, [lineage]: Buffer.concat([files[lineage], Buffer.from('\n')]) },
       'No lineage file': { [name]: editedByHand(files[name]) },
     };

@@ -99,7 +99,7 @@ test.describe('The edge cases of SAS evidence', { tag: ['@SI-087', '@SI-088', '@
 
     const { proposals, notProposed } = await new Evidence(space, (await space.addTables(again, 'again.zip')).id).until('read');
     expect(proposals).toEqual([]);
-    expect(notProposed).toEqual([{ path: 'logs/run_copy.log', reasons: ['already_registered'] }]);
+    expect(notProposed.map(({ path, reasons }) => ({ path, reasons }))).toEqual([{ path: 'logs/run_copy.log', reasons: ['already_registered'] }]);
   });
 
   test('FR18 EC19 AXI-3218 — of several logs, the checks are those of the one that supports the table best', async () => {

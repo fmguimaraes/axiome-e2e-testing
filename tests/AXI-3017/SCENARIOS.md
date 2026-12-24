@@ -31,7 +31,7 @@ repository. The step "Method validation: Verified", and "proven end to end" with
 | 10 | A newer result of the same analysis puts a banner on the draft, an identical one does not | AXI-3128 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 11 | A table with an Axiome run and a declared SAS run lists both, and is never more proven than the weaker one | AXI-3118, AXI-3218 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 12 | A changed Axiome table with a declared SAS run says so on the card, in the PDF and on the certificate; a frozen version is unchanged | AXI-3303 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
-| 13 | An altered lineage file beside an untouched export, or a changed table without its lineage file, says nothing of a change and proves nothing | AXI-3303 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
+| 13 | An altered lineage file, or that of another export, beside an untouched export, or a changed table without its lineage file, says nothing of a change and proves nothing | AXI-3303 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 
 ## SAS runs (AXI-3216 to AXI-3221)
 
@@ -44,7 +44,7 @@ R = `sas-runs.spec.ts`, E = `sas-run-edges.spec.ts`, P = `number-passport.spec.t
 | Story | Criterion | End-to-end test | Result |
 | --- | --- | --- | --- |
 | AXI-3216 | AC8, FR17 a complete log gives its facts | R "a complete log gives its program, date…" |Passed |
-| AXI-3216 | AC8, EC10, EC11, EC14 a cut, diverted, foreign, double or unreadable log gives fewer facts | R "a log that is cut off, diverted…"; E "a log sent elsewhere", "saved from SAS Studio" |Passed |
+| AXI-3216 | AC8, EC10, EC11, EC14 a cut, diverted, foreign, double or unreadable log gives fewer facts | R "a log that is cut off, diverted…"; E "a log sent elsewhere", "saved from SAS Studio". Of a log of two sessions only the reason not to propose it is shown end to end; its facts: `test_run_evidence.py` |Passed |
 | AXI-3216 | EC12 data lines, NOSOURCE | E "a program with data lines", "a run with NOSOURCE" |Passed |
 | AXI-3216 | EC13 reads that cannot be named | R "PROC SQL". The other reasons take the same path: every procedure and form that EC13 names is a unit test of the reader (`test_run_evidence.py`) |Passed |
 | AXI-3216 | NFR4 same files, same facts | E "the same files read again" |Passed |
@@ -56,14 +56,14 @@ R = `sas-runs.spec.ts`, E = `sas-run-edges.spec.ts`, P = `number-passport.spec.t
 | AXI-3218 | AC11 one contradiction keeps it declared | R three tests: errors, date, changed table |Passed |
 | AXI-3218 | AC12, FR21 the fourth figure is that of a count by hand | R "evidence that agrees…", the PDF, the certificate |Passed |
 | AXI-3218 | AC12 a certificate issued before the change is unchanged | R "a certificate issued before the fourth figure existed…" (a certificate with the content of the earlier release is put into the test database) |Not run yet |
-| AXI-3218 | EC17, NFR2 a frozen version keeps the evidence of its day | R "a certificate and its version keep…" (a changed role). Not shown end to end: a file found to be a listing after the freeze (its dated part is checked on a database in `report-ingestion.livedb-spec.ts`) |Passed |
+| AXI-3218 | EC17, NFR2 a frozen version keeps the evidence of its day | R "a certificate and its version keep…" (a changed role). Not shown end to end: a file found to be a listing after the freeze (its dated part: UT-REPORT-3217-077, on a database) |Passed |
 | AXI-3218 | FR19 the data only by D10, the plan and the method never | R "evidence that agrees…", "PROC SQL" |Passed |
 | AXI-3218 | EC15 two files of one name | E "of two delivered files of one name"; the original in another delivery: E "a changed table in a later delivery…" |Passed; the last test named not run yet |
 | AXI-3218 | EC18 log and program in different deliveries | E "a program that came in another delivery" |Passed |
 | AXI-3218 | EC19 several logs | E "of several logs" |Passed |
 | AXI-3219 | AC10, AC11, FR20, FR26 the card gives every check and the limit | R two tests of the card, and the PDF |Passed |
 | AXI-3219 | FR21 the header has the fourth figure | R "the card says backed by evidence…" |Passed |
-| AXI-3219 | EC16 evidence not read, or failed | R "evidence that cannot be read…" |Passed |
+| AXI-3219 | EC16 evidence not read, or failed | R "evidence that cannot be read…". Not shown end to end: a file whose role is "other" (UT-REPORT-3218-019) |Passed |
 | AXI-3219 | EC20 a macro that nobody calls | E "a program that only defines a macro" |Passed |
 | AXI-3219 | EC21 the form says what is compared | E "the form says…" |Passed |
 | AXI-3220 | AC13, FR22 registered only when confirmed, in that name | R "runs are registered when a person confirms them…" |Passed |
@@ -71,4 +71,4 @@ R = `sas-runs.spec.ts`, E = `sas-run-edges.spec.ts`, P = `number-passport.spec.t
 | AXI-3220 | FR25 events, `logs` and `form` | R "runs are registered…"; P "a run outside Axiome is declared" |Passed |
 | AXI-3221 | FR23 a record of the macro is read and used | R "a record of the macro…" (the record is written by the test) |Passed |
 | AXI-3221 | AC14 the macro run in SAS 9.4 M6 or later | None: needs a licensed SAS session, and none is available. The story stays In Review | Not possible here |
-| AXI-3303 | AC15, FR27, EC23 a table that is not its Axiome export is named on the card, in the PDF and on the certificate; a frozen version is unchanged | P "a changed Axiome table with a declared SAS run…", "an altered lineage file beside an untouched export…". Not shown end to end: a lineage file that Axiome never issued or another workspace did (UT-REPORT-3119-003), and two exports whose files were swapped (UT-REPORT-3303-004) |Passed; the last test named not run yet |
+| AXI-3303 | AC15, FR27, EC23 a table that is not its Axiome export is named on the card, in the PDF and on the certificate; a frozen version is unchanged | P "a changed Axiome table with a declared SAS run…", "an altered lineage file or that of another export…". Not shown end to end: an export of another workspace (UT-REPORT-3119-101, on a database) and one table exported twice (UT-REPORT-3303-004) |Passed; the last test named not run yet |
