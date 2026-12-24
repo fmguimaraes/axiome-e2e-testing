@@ -113,6 +113,8 @@ export const newWord = (): string => `q${randomUUID().replaceAll('-', '')}`;
 
 /** The address as the application writes it. Without the workspace in it, a new session cannot open a project. */
 export const inHome = (path: string) => (path.startsWith('/projects/') ? `/harbour-test-institute/harbour-workspace/arm-comparison-study${path}` : path);
+/** A page outside a study, with the workspace open. Without it a new browser has no workspace open: the top bar names the only one, and a person opens it. */
+export const inWorkspace = (path: string) => `/harbour-test-institute/harbour-workspace${path}`;
 
 /** Who signed in where. The sign-in page sends a person who is signed in on to the application, and has no form for them. */
 const signedIn = new WeakMap<BrowserContext, string>();

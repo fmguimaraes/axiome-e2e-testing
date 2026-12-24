@@ -148,7 +148,7 @@ test.describe('Assistant drawer: the shell', { tag: ['@SI-089', '@SI-030'] }, ()
       expect(accents, 'the mark in the header is one of them').toContain('sparkles');
       expect(accents.filter((name) => !['sparkles', 'crosshair'].includes(name))).toEqual([]);
       expect(labels).toEqual(expect.arrayContaining(['Assistant', 'Send']));
-      expect(notSentenceCase(labels, ['Axiome', world.project.name, world.dataset.name])).toEqual([]);
+      expect(notSentenceCase(labels, ['Axiome', 'English', world.project.name, world.dataset.name])).toEqual([]);
     };
     await looks();
     // With a proposal open, the drawer holds everything it can: steps, a change and its buttons.
