@@ -56,6 +56,24 @@ test.describe('AXI-3008 the approval inbox', { tag: ['@SI-089', '@SI-092', '@SI-
     });
   });
 
+  test('AXI-3114: the inbox leaves out the proposals of a deleted study', async ({ page }) => {
+    const scientist = await Person.scientist();
+    await withStudy(scientist, async (kept) => {
+      await withStudy(scientist, async (gone) => {
+        await proposeText(scientist, kept.id, `Stays: ${kept.name}`);
+        await proposeText(scientist, gone.id, `Goes: ${gone.name}`);
+        await openAs(page, 'scientist', '/assistant/proposals');
+        const [stays, goes] = [`Stays: ${kept.name}`, `Goes: ${gone.name}`].map((words) => items(page).filter({ hasText: words }));
+        await expect(stays).toHaveCount(1);
+        await expect(goes, 'control: listed while its study is there').toHaveCount(1);
+        expect((await scientist.api.delete(`${API}/projects/${gone.id}`)).ok()).toBe(true);
+        await page.reload();
+        await expect(stays).toHaveCount(1);
+        await expect(goes).toHaveCount(0);
+      });
+    });
+  });
+
   test('AXI-3114: a proposal opens on its whole change in the inbox and is decided there', async ({ page }) => {
     const scientist = await Person.scientist();
     await withStudy(scientist, async (study) => {
