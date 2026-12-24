@@ -56,3 +56,12 @@ export function copyThatExpires(id: string, when: string): string {
     COMMIT;`);
   return copy;
 }
+
+/** The same, approved then by this person, whose browser was lost before the change was made. */
+export function approvedCopy(id: string, by: string, when: string): string {
+  const copy = copyThatExpires(id, when);
+  sql(`INSERT INTO agent_proposal_decisions (id, proposal_id, phase, outcome, version_id, decided_by, created_at)
+    SELECT gen_random_uuid(), '${copy}', 'decision', 'approved', id, '${by}', now() - interval '8 days'
+    FROM agent_proposal_versions WHERE proposal_id = '${copy}' AND author = 'agent';`);
+  return copy;
+}

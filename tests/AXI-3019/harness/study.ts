@@ -107,16 +107,27 @@ export class Study {
 
   /** A final plan with these questions, in this order, whose data the platform has found. */
   async plan(questions: Asked[]): Promise<Planned> {
+    const draft = await read<Draft>(this.person.api.post(`${this.at}/saps/draft`, { data: { planSchemaVersion: 2 } }));
+    return this.finalise(draft, questions);
+  }
+
+  /** The same for the plan that is a draft already: its questions keep their ids, and are answered as asked here. */
+  async finishPlan(sapId: string, planned: Array<{ questionId: string; asked: Asked }>): Promise<Planned> {
+    const draft = await read<Draft>(this.person.api.get(`${this.at}/saps/${sapId}/draft`));
+    return this.finalise({ ...draft, sapId }, planned.map(({ asked }) => asked), planned.map(({ questionId }) => questionId));
+  }
+
+  private async finalise(draft: Draft, questions: Asked[], ids: string[] = []): Promise<Planned> {
     const { api } = this.person;
-    const draft = await read<Draft>(api.post(`${this.at}/saps/draft`, { data: { planSchemaVersion: 2 } }));
     const at = `${this.at}/saps/${draft.sapId}/draft`;
     const { profile } = await read<{ profile: { configVersion: string } }>(api.get(`${this.at}/semantic-contract`));
     const fields = VARIABLES.map((each) => ({ ...each, profilePin: profile.configVersion }));
     const data = { basedOnRevision: draft.revision, title: 'Plan of the test', studyPopulation: POPULATION, dataSpecification: { fields } };
     const declared = await read<Draft>(api.put(at, { data }));
     let { revision } = declared;
-    for (const question of await this.worded(questions, declared)) {
-      ({ revision } = await read<Draft>(api.post(`${at}/questions`, { data: { basedOnRevision: revision, analysisDatasetId: null, question } })));
+    for (const [index, question] of (await this.worded(questions, declared)).entries()) {
+      const sent = { data: { basedOnRevision: revision, analysisDatasetId: null, question } };
+      ({ revision } = await read<Draft>(ids[index] ? api.put(`${at}/questions/${ids[index]}`, sent) : api.post(`${at}/questions`, sent)));
     }
     const { sapVersionId } = await read<Planned>(api.post(`${at}/finalise`, { data: { basedOnRevision: revision, basedOnVersion: null } }));
     await this.findItsData({ sapId: draft.sapId, sapVersionId });

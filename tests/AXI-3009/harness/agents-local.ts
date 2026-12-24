@@ -92,7 +92,7 @@ export class Person {
 export const newWord = (): string => `q${randomUUID().replaceAll('-', '')}`;
 
 /** The address as the application writes it. Without the workspace in it, a new session cannot open a project. */
-const inHome = (path: string) => (path.startsWith('/projects/') ? `/harbour-test-institute/harbour-workspace/arm-comparison-study${path}` : path);
+export const inHome = (path: string) => (path.startsWith('/projects/') ? `/harbour-test-institute/harbour-workspace/arm-comparison-study${path}` : path);
 
 export async function openAs(page: Page, who: string, path: string): Promise<void> {
   await page.goto('/login');
