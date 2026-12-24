@@ -1,9 +1,8 @@
 # AXI-3015 — Re-cuts, sign-off and certificates
 
 Requirements: the feature doc of epic AXI-3015 in `axiome-docs`. Automation: `recut-and-signoff.spec.ts`, `requirements.spec.ts`, `signing-identity.spec.ts`.
-All data is invented. Passed on the local agents stack on 2026-12-24.
-Scenarios 9 to 20 are written and not run yet. Scenarios 4, 6 and 8 changed with AXI-3270 (address, password, meaning, name)
-and were not run since: they need the services of AXI-3269 and AXI-3273 and the pages of AXI-3270.
+All data is invented. All scenarios passed on the local agents stack on 2026-12-24.
+Not tested here: that an event sent while a page is being left reaches the server. The tests wait for each event on its page.
 
 ## Run
 
