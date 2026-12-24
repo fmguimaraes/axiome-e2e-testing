@@ -27,7 +27,8 @@ interface CurrentLink {
 }
 
 test.describe('AXI-3209 — inserting a quoted value', { tag: ['@SI-010', '@SI-091', '@SI-093'] }, () => {
-  test.describe.configure({ mode: 'serial' });
+  // In order in one worker, for the shared study; no test needs the one before it.
+  test.describe.configure({ mode: 'default' });
   let study: Study;
   let run: ComparisonRun;
   const windows: WordWindow[] = [];
@@ -111,7 +112,7 @@ test.describe('AXI-3209 — inserting a quoted value', { tag: ['@SI-010', '@SI-0
     await pane.getByRole('button', { name: String(stored), exact: true }).first().click();
     await pane.getByLabel('Decimals').selectOption('2');
     word.file.putCursorAfter('1 Synopsis');
-    await pane.getByRole('button', { name: `Insert ${stored}`, exact: true }).click();
+    await pane.getByRole('button', { name: `Insert ${stored}, decimals: 2`, exact: true }).click();
 
     const written = stored < 0.01 ? '<0.01' : (Math.round(stored * 100) / 100).toFixed(2);
     await expect(pane.getByText(`Inserted in the document: ${written}`)).toBeVisible();
