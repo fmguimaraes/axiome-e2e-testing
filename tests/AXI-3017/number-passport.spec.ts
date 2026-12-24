@@ -237,6 +237,50 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     expect((await overviewOf(both)).coverage).toMatchObject({ provenEndToEnd: 0, backedByEvidence: 2 });
   });
 
+  test('AC15 FR27 EC23 AXI-3303 — a changed Axiome table with a declared SAS run says so on the card, in the PDF and on the certificate; a frozen version is unchanged', async ({ page }, info) => {
+    test.skip(!HAS_MACRO, NO_MACRO);
+    const files = unzip(table);
+    const name = Object.keys(files).find((each) => each.endsWith('.rtf'))!;
+    // An ignored group at the end of the RTF: the same numbers, other bytes.
+    const edited = Buffer.from(files[name].toString('latin1').replace(/\}\s*$/, '{\\*\\edited by hand}}'), 'latin1');
+    expect(edited.equals(files[name])).toBe(false);
+    const evidenceFiles = recordedRunOf('t_age', name, edited);
+    const changed = await checked('A changed Axiome table', zipOf({ ...files, [name]: edited, ...evidenceFiles }));
+    expect(stepOf(await passportOf(changed), 'run').entries[0].reason).toBe('lineage_hash_mismatch');
+
+    const evidence = new Evidence(changed.space, changed.delivery.id);
+    await evidence.until('read');
+    const stated = await evidence.register('t_age.sas', name, Object.keys(evidenceFiles), DAY);
+    await refresh(changed);
+    const passport = await passportOf(changed);
+    expect(statuses(passport)).toMatchObject({ cell: 'verified', run: 'declared', snapshot: 'declared' });
+    const { exportMismatch, evidenceReview } = stepOf(passport, 'run').entries[0];
+    expect(exportMismatch).toBe(true);
+    expect(evidenceReview!.checks.find(({ check }) => check === 'table_fingerprint')!.outcome, 'the SAS evidence itself agrees').toBe('confirmed');
+    const note = 'its file does not match what Axiome exported';
+    await openCard(page, changed, /^0\.03/);
+    await expect(page.getByTestId('passport-step-run')).toHaveAttribute('data-status', 'declared');
+    await expect(page.getByTestId('passport-step-run')).toContainText(note);
+    await page.getByRole('button', { name: /Export/ }).first().click();
+    const choices = page.getByTestId('passport-export');
+    await choices.getByRole('button', { name: 'Choose all' }).click();
+    const { data } = await downloadOf(page, () => choices.getByRole('button', { name: /Download the PDF/ }).click());
+    writeFileSync(info.outputPath('changed.pdf'), data);
+    expect(wordsOf(info.outputPath('changed.pdf'))).toContain(note);
+
+    const { id } = await changed.space.post<Named>('/certificates', { runId: changed.run.id, openClaimIds: [(await claimOf(changed, WRONG)).id] });
+    const certificate = await changed.space.get<{ content: { passportCoverage: object } }>(`/certificates/${id}`);
+    expect(certificate.content.passportCoverage).toMatchObject({ exportMismatch: 2, backedByEvidence: 0 });
+    const file = await person.api.get(changed.space.path(`/certificates/${id}/file?format=pdf`));
+    expect(file.ok()).toBe(true);
+    writeFileSync(info.outputPath('certificate.pdf'), await file.body());
+    expect(wordsOf(info.outputPath('certificate.pdf'))).toContain(note);
+    const frozen = await passportOf(changed);
+    expect(frozen.frozen).not.toBeNull();
+    await evidence.link(stated, []);
+    expect((await passportOf(changed)).steps).toEqual(frozen.steps);
+  });
+
   test('AC6 FR15 AXI-3124 — a reader who may not open the study of a run sees that the step is verified and nothing of the run', async () => {
     const hidden = await Analysis.start('Hidden age by arm', await privateStudy());
     const hiddenRun = await hidden.run();

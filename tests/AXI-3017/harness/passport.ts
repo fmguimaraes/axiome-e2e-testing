@@ -10,7 +10,7 @@ export interface Review {
 }
 export interface Entry {
   status: Status; reason: string | null; recordId: string | null; contentHash: string | null; actor: string | null; facts: Record<string, string>;
-  link: { url?: string } | null; evidenceReview?: Review;
+  link: { url?: string } | null; evidenceReview?: Review; exportMismatch?: true;
 }
 export interface Step { key: string; status: Status; redacted: boolean; entries: Entry[] }
 export interface Passport { steps: Step[]; provenEndToEnd: boolean; frozen: unknown }
