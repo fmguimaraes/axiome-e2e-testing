@@ -377,6 +377,8 @@ export function check({ table, claimed, readSpec }: Inputs): Outcome {
 
 // --------------------------------------------------------------------- CLI
 
+const NOT_STARTED = /^\*\*Status: not started\b/m;
+
 /** The claimed criteria of each epic, read from an axiome-docs checkout. */
 export function readClaimed(docsRoot: string): Inputs['claimed'] {
   const epicsDir = path.join(docsRoot, '05 - product/epics');
@@ -391,7 +393,12 @@ export function readClaimed(docsRoot: string): Inputs['claimed'] {
     const linked = storyFiles.filter((file) => file.endsWith('.md') && doc.includes(`stories/${file}`));
     const stories = Object.fromEntries(linked.map((file) =>
       [/^AXI-\d+/.exec(file)?.[0] ?? file, readFileSync(path.join(storiesDir, file), 'utf8')]));
-    return [epic, claimedCriteria(doc, stories)];
+    const claimed = claimedCriteria(doc, stories);
+    // A story nobody has begun claims nothing yet. It counts as soon as its status line changes.
+    for (const [key, text] of Object.entries(stories)) {
+      if (NOT_STARTED.test(text) && claimed.delete(key)) console.log(`${epic} ${key}: not started, left out`);
+    }
+    return [epic, claimed];
   }));
 }
 
