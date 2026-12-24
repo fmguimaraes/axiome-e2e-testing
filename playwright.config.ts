@@ -313,6 +313,9 @@ const AXI_3006_SPEC = /AXI-3006\/.+\.spec\.ts$/;
 // AXI-3105 — the other agent epics (AXI-3007, 3008, 3010, 3011, 3019), and the journeys across them, on the same stack, one worker.
 const AGENT_EPICS_SPEC = /(AXI-(3007|3008|3010|3011|3019)|AGENTS-JOURNEYS)\/.+\.spec\.ts$/;
 
+// AXI-3012 to AXI-3018 — report verification and its evaluation on the same stack, with the same sign-in.
+const REPORTS_SPEC = /AXI-(301[2-8]|3223)\/.+\.spec\.ts$/;
+
 /**
  * Root Playwright configuration (AXI-1261 scaffold).
  *
@@ -383,7 +386,7 @@ export default defineConfig({
         storageState: storageStateFor('admin'),
       },
       dependencies: ['setup'],
-      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2608_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC, AXI_1305_SPEC, AXI_1149_SPEC, AXI_2833_SPEC, AXI_2834_SPEC, AXI_2835_SPEC, AXI_2843_SPEC, AXI_2829_SPEC, AXI_2827_SPEC, AXI_2828_SPEC, AXI_2830_SPEC, AXI_2831_SPEC, AXI_2289_SPEC, AXI_2607_SPEC, AXI_2600_E3_SPEC, AXI_2856_SPEC, AXI_2836_SPEC, AXI_2837_SPEC, AXI_2960_SPEC, AXI_2964_SPEC, AXI_2961_SPEC, AXI_2963_SPEC, AXI_2977_SPEC, AXI_2981_SPEC, AXI_2959_SPEC, AXI_2966_SPEC, AXI_2967_SPEC, AXI_2998_SPEC, AXI_2972_SPEC, AXI_2969_SPEC, AXI_2970_SPEC, AXI_2971_SPEC, AXI_3003_SPEC, AXI_2978_SPEC, AXI_3009_SPEC, AXI_3006_SPEC, AGENT_EPICS_SPEC],
+      testIgnore: [/.*\.setup\.ts/, SHADOW_RUN_SPEC, EVIDENCE_API_SPEC, AUTH_SUITE_SPEC, PROD_SUITE_SPEC, AXI_2410_SPEC, AXI_2422_REGISTRY_SPEC, AXI_2549_SPEC, HANDOVER_SPEC, AXI_2647_SPEC, AXI_2659_SPEC, AXI_2608_SPEC, AXI_2680_SPEC, AXI_2704_SPEC, AXI_2705_SPEC, AXI_1051_EPIC_SPEC, AXI_2734_SPEC, AXI_2803_SPEC, AXI_2804_SPEC, AXI_2805_SPEC, AXI_2806_SPEC, AXI_2809_SPEC, AXI_2807_SPEC, AXI_2813_SPEC, AXI_2810_SPEC, AXI_2811_SPEC, AXI_2812_SPEC, AXI_2814_SPEC, AXI_2815_SPEC, AXI_2820_SPEC, AXI_1305_SPEC, AXI_1149_SPEC, AXI_2833_SPEC, AXI_2834_SPEC, AXI_2835_SPEC, AXI_2843_SPEC, AXI_2829_SPEC, AXI_2827_SPEC, AXI_2828_SPEC, AXI_2830_SPEC, AXI_2831_SPEC, AXI_2289_SPEC, AXI_2607_SPEC, AXI_2600_E3_SPEC, AXI_2856_SPEC, AXI_2836_SPEC, AXI_2837_SPEC, AXI_2960_SPEC, AXI_2964_SPEC, AXI_2961_SPEC, AXI_2963_SPEC, AXI_2977_SPEC, AXI_2981_SPEC, AXI_2959_SPEC, AXI_2966_SPEC, AXI_2967_SPEC, AXI_2998_SPEC, AXI_2972_SPEC, AXI_2969_SPEC, AXI_2970_SPEC, AXI_2971_SPEC, AXI_3003_SPEC, AXI_2978_SPEC, AXI_3009_SPEC, AXI_3006_SPEC, AGENT_EPICS_SPEC, REPORTS_SPEC],
     },
     // AXI-1831 — the shadow-run spec is API-only (admin token via
     // `apiRequest.newContext()`, never a `page`/browser `context`): it has no
@@ -804,6 +807,20 @@ export default defineConfig({
       name: 'agent-epics-agents-local',
       testMatch: AGENT_EPICS_SPEC,
       use: { ...devices['Desktop Chrome'], locale: 'en-GB', trace: 'off', actionTimeout: 20_000 },
+    },
+    // Epics AXI-3012 to AXI-3018. Each spec makes its own report space. A trace would hold a token.
+    // CHROMIUM_PATH: a browser that is already installed, where Playwright's own can't be downloaded.
+    {
+      name: 'reports-agents-local',
+      testMatch: REPORTS_SPEC,
+      expect: { timeout: 20_000 },
+      use: {
+        ...devices['Desktop Chrome'],
+        locale: 'en-GB',
+        trace: 'off',
+        actionTimeout: 20_000,
+        launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },
+      },
     },
   ],
 });

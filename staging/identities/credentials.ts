@@ -58,8 +58,9 @@ export function selectPassword(envValue: string | undefined, storedValue: string
   return { password: generate(), source: 'generated' };
 }
 
+/** The fixed part holds what the platform asks of every new password: random characters alone may have no digit. */
 function generatePassword(): string {
-  return randomBytes(18).toString('base64url');
+  return `Aa1${randomBytes(18).toString('base64url')}`;
 }
 
 function readLocalStore(path: string): Record<string, string> {

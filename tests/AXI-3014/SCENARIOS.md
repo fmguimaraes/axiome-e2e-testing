@@ -1,0 +1,30 @@
+# AXI-3014 — Number verifier and Proof Map
+
+Requirements: the feature doc of epic AXI-3014 in `axiome-docs`. All data is invented. Passed on the local agents stack on 2026-12-24.
+
+## Run
+
+`npx playwright test --project=reports-agents-local --workers=1 --trace off tests/AXI-3014`, with `BASE_URL`, `API_BASE_URL` and
+`AGENTS_LOCAL_PASSWORD` of the stack. `pdftotext` must be installed. FR22 needs a web app built with `VITE_ANALYTICS_ENABLED=true`. For NFR1 and NFR4, serve a
+production build: the development server is slower than what a customer gets.
+
+## Scenarios
+
+| # | What a person sees | Stories and requirements | Items | Automation |
+| --- | --- | --- | --- | --- |
+| 1 | A synopsis and a report that disagree are reported together, with both places | AXI-3072 | SI-088 | `across-documents.spec.ts` |
+| 2 | Every number of the report is a claim with its place, or is left out for a stated reason | AXI-3056 | SI-087, SI-091, SI-093 | `number-verifier.spec.ts` |
+| 3 | Each planted error is found with its type and the value of the tables, and nothing else is called wrong | AXI-3062 | SI-087, SI-091, SI-093 | `number-verifier.spec.ts` |
+| 4 | The same report and tables give the same result file, with the rule of each number | AXI-3077 | SI-087, SI-091, SI-093 | `number-verifier.spec.ts` |
+| 5 | Verify pins its inputs, Prove it answers for any sentence, and a stranger is refused | AXI-3081 | SI-087, SI-091, SI-093 | `number-verifier.spec.ts` |
+| 6 | A convention declared once is applied by the next run, which records it | AXI-3067 | SI-087, SI-091, SI-093 | `number-verifier.spec.ts` |
+| 7 | A result quoted with two values is listed with every place | AXI-3072 | SI-087, SI-091, SI-093 | `number-verifier.spec.ts` |
+| 8 | The Proof Map shows each number by its status, the coverage, and filters | AXI-3090 | SI-087, SI-091, SI-093 | `number-verifier.spec.ts` |
+| 9 | A number is shown beside its cell in the table, and Prove it answers for the whole sentence | AXI-3095 | SI-087, SI-091, SI-093 | `number-verifier.spec.ts` |
+| 10 | A finding is accepted with a reason only, a match can be corrected, and a new draft keeps what still holds | AXI-3086 | SI-087, SI-091, SI-093 | `number-verifier.spec.ts` |
+| 11 | The QC report lists every finding, as PDF and as a spreadsheet | AXI-3099 | SI-087, SI-091, SI-093 | `number-verifier.spec.ts` |
+| 12 | A number that two tables give differently is flagged as ambiguous, and no table is picked | FR8 | SI-088, SI-090, SI-093 | `requirements.spec.ts` |
+| 13 | A number whose only cell could not be read is not called wrong, and says why | FR19 | SI-088, SI-090, SI-093 | `requirements.spec.ts` |
+| 14 | A computed difference, a coarser synopsis and a threshold p-value are read as the study means them | EC3, EC4, EC5 | SI-088, SI-090, SI-093 | `requirements.spec.ts` |
+| 15 | The steps of a verification are counted, with ids and counts only | FR22 | SI-088, SI-090, SI-093 | `requirements.spec.ts` |
+| 16 | A 300-page report is checked in under five minutes, and its Proof Map answers at once | NFR1, NFR4 | SI-088, SI-090, SI-093 | `requirements.spec.ts` |
