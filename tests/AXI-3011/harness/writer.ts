@@ -24,11 +24,11 @@ export interface SkillDetail extends Skill {
 }
 export interface Question { id: string; kind: string; stepId: string; summary: string | null; answer: unknown }
 
-/** A role with the rights of a scientist who uses agents. */
-async function makeRole(platform: APIRequestContext, name: string): Promise<Role> {
+/** A role with the rights of a scientist who uses agents, and these. */
+async function makeRole(platform: APIRequestContext, name: string, more: string[] = []): Promise<Role> {
   const model = listOf(await read<Role[]>(platform.get(`${API}/roles?includeUnused=true`))).find((role) => role.name === MODEL_ROLE);
   const { permissions } = await read<Role>(platform.get(`${API}/roles/${model!.id}`));
-  return read<Role>(platform.post(`${API}/roles`, { data: { name, description: 'Made by a test.', scope: 'ORGANIZATION', permissions } }));
+  return read<Role>(platform.post(`${API}/roles`, { data: { name, description: 'Made by a test.', scope: 'ORGANIZATION', permissions: [...permissions, ...more] } }));
 }
 
 /** A role that nobody holds, given to a pack and then deleted. */
@@ -54,13 +54,13 @@ export async function done(answer: Promise<APIResponse>): Promise<void> {
 export class Writer {
   private constructor(readonly person: Person, readonly who: string, readonly roleId: string, readonly roleName: string, private readonly userId: string, private readonly platform: APIRequestContext) {}
 
-  static async join(): Promise<Writer> {
+  static async join(more: string[] = []): Promise<Writer> {
     const { place, api } = await administrator();
     await api.dispose();
     const platform = await signIn('platform', inside(place.organizationId, place.workspaceId));
     const who = `e2e-writer-${randomUUID().slice(0, 8)}`;
     const roleName = `E2E ${who}`;
-    const role = await makeRole(platform, roleName);
+    const role = await makeRole(platform, roleName, more);
     const { organizationId, workspaceId } = place;
     const names = { firstName: 'Wanda', lastName: 'Writer', organizationId };
     const user = await read<{ id: string }>(platform.post(`${API}/users`, { data: { email: `${who}@agents.local`, password: PASSWORD, ...names } }));

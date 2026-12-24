@@ -24,10 +24,10 @@ export const platformAt = async ({ organizationId, workspaceId }: Person['place'
 };
 
 /** One more member of the workspace, with this role in the organisation and this one in the workspace. */
-export async function makePerson(platform: APIRequestContext, place: Person['place'], role = AGENTS_ROLE, workspaceRole = ROLE.Admin): Promise<Newcomer> {
+export async function makePerson(platform: APIRequestContext, place: Person['place'], role = AGENTS_ROLE, workspaceRole = ROLE.Admin, firstName = 'Dora'): Promise<Newcomer> {
   const who = `e2e-${newWord().slice(0, 12)}`;
   const { organizationId, workspaceId } = place;
-  const data = { email: `${who}@agents.local`, password: PASSWORD, firstName: 'Dora', lastName: 'Drawer', organizationId };
+  const data = { email: `${who}@agents.local`, password: PASSWORD, firstName, lastName: 'Drawer', organizationId };
   const { id } = await read<{ id: string }>(platform.post(`${API}/users`, { data }));
   await read(platform.post(`${API}/workspaces/${workspaceId}/members`, { data: { userId: id, organizationId, roleId: workspaceRole } }));
   const roles = listOf(await read<{ data: Named[] }>(platform.get(`${API}/roles?includeUnused=true`)));

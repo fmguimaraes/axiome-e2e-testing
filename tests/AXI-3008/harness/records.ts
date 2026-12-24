@@ -7,7 +7,7 @@ import { once } from 'node:events';
 const PROJECT = process.env.AGENTS_LOCAL_COMPOSE_PROJECT ?? 'axiome-agents-local';
 export const NO_RECORDS = 'reads the records of the stack on this machine: set AGENTS_LOCAL_DOCKER=1';
 
-function containerOf(service: string): string {
+export function containerOf(service: string): string {
   const label = (key: string, value: string) => ['--filter', `label=com.docker.compose.${key}=${value}`];
   const [found] = execFileSync('docker', ['ps', '-q', ...label('project', PROJECT), ...label('service', service)], { encoding: 'utf8' }).split('\n');
   expect(found, `no container of ${service} in ${PROJECT}`).toBeTruthy();
@@ -21,6 +21,10 @@ export function sql(statement: string, database: Database = 'postgres'): string 
   const input = database === 'postgres' ? `SET search_path TO organization_svc, public;\n${statement}` : statement;
   return execFileSync('docker', ['exec', '-i', containerOf(database), 'sh', '-c', PSQL[database]], { encoding: 'utf8', input, stdio: 'pipe' }).trim();
 }
+
+/** The same for another database of that server: each organisation has one for its project memory. */
+export const sqlIn = (name: string, statement: string): string =>
+  execFileSync('docker', ['exec', '-i', containerOf('postgres'), 'sh', '-c', `psql -qAt -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d ${name}`], { encoding: 'utf8', input: statement, stdio: 'pipe' }).trim();
 
 export const rows = <T>(select: string, database?: Database): T[] =>
   JSON.parse(sql(`SELECT coalesce(json_agg(t), '[]') FROM (${select}) t;`, database)) as T[];

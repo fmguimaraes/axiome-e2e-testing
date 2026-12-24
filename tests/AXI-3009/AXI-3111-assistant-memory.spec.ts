@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { inProject, openProposal, reaches, send } from '../AXI-3010/harness/drawer';
-import { makeProject, makeWorld, newestRun, removeProject, type World } from '../AXI-3010/harness/world';
-import { reach, start } from '../AXI-3006/harness/runs';
+import { makePerson, makeProject, makeWorld, newestRun, platformAt, removeProject, type World } from '../AXI-3010/harness/world';
+import { API, propose, QUESTION, reach, start } from '../AXI-3006/harness/runs';
+import { approve, listed, outcomes, proposalOf, refused } from '../AXI-3008/harness/proposals';
 import { newWord, NO_STACK, PASSWORD, Person } from './harness/agents-local';
 import { noteWith, openMemory } from './harness/memory';
 
 /** AXI-3106, AXI-3109, AXI-3111 (epic AXI-3009): the assistant reads the memory of its project, cites it, and proposes a note. */
+const WORKSPACE_ROLES = { Viewer: '00000000-0000-0000-0000-000000000100', Reviewer: '00000000-0000-0000-0000-000000000101' };
 const HARBOUR = { organization: 'Harbour Test Institute', workspace: 'Harbour workspace' };
 
 test.describe('The assistant and the memory of a project', { tag: ['@SI-084', '@SI-089', '@SI-092'] }, () => {
@@ -47,6 +49,43 @@ test.describe('The assistant and the memory of a project', { tag: ['@SI-084', '@
     await expect(read).toContainText(/Read in the project memory, not cited \(\d+\)/);
     await read.locator('summary').click();
     await expect(read.getByRole('link', { name: 'Working note' }).first()).toBeVisible();
+  });
+
+  test('AXI-3111: an answer that needed no memory lists no item of it, neither cited nor read', async ({ page }) => {
+    await world.person.addNote(`Which datasets this project holds is written down ${newWord()}`);
+    await inProject(page, world);
+    await send(page, { text: QUESTION });
+    await reaches(page, 'completed');
+    await expect(page.getByTestId('assistant-answer')).toContainText(world.dataset.name);
+    await expect(page.getByTestId('memory-citation')).toHaveCount(0);
+    await expect(page.getByTestId('assistant-memory-not-cited')).toHaveCount(0);
+    const { id } = await newestRun(world.person);
+    const answer = await world.person.api.get(`${API}/projects/${world.project.id}/memory/citations?runId=${id}`);
+    expect(await answer.json()).toMatchObject({ citations: [], notCited: [] });
+  });
+
+  test('AXI-3109: a Viewer and a Reviewer who may use agents cannot approve a proposed note, and it stays unknown to the memory', async () => {
+    const word = newWord();
+    const run = await propose(world.person, `Remember that "The freezer was moved ${word}"`);
+    const [{ id }] = await listed(world.person, `runId=${run.id}`);
+    const platform = await platformAt(world.person.place);
+    try {
+      for (const role of Object.values(WORKSPACE_ROLES)) {
+        const reader = await makePerson(platform, world.person.place, 'Agent User', role);
+        const person = await Person.at(reader.who, { ...HARBOUR, project: world.project.name });
+        try {
+          expect((await proposalOf(person, id)).id, 'the reader sees the proposal').toBe(id);
+          await refused(await approve(person, id), 403);
+        } finally {
+          await person.api.dispose();
+          await platform.delete(`${API}/users/${reader.id}`);
+        }
+      }
+      expect(outcomes(await proposalOf(world.person, id))).toEqual([]);
+      expect(JSON.stringify(await world.person.hits(word))).not.toContain('The freezer was moved');
+    } finally {
+      await platform.dispose();
+    }
   });
 
   test('AXI-3109: a note the assistant proposes is found by nobody before a person approves it, and then says who did', async ({ page }) => {

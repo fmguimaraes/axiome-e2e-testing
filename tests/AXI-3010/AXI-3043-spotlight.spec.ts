@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NO_STACK, PASSWORD } from '../AXI-3009/harness/agents-local';
 import { endOpenRuns } from '../AXI-3006/harness/runs';
-import { drawer, inProject, reaches, send } from './harness/drawer';
+import { chip, drawer, inProject, reaches, send } from './harness/drawer';
 import { askGuide, guideMe, guideStep, highlighted, note, SECOND, STUDY } from './harness/guide';
 import { makeWorld, type World } from './harness/world';
 
@@ -71,6 +71,23 @@ test.describe('Assistant drawer: the spotlight', { tag: ['@SI-089', '@SI-030', '
 
     await page.getByTestId('assistant-guide-confirm').click();
     await expect(guideStep(page, SECOND)).toHaveAttribute('data-standing', 'now');
+    await expect(note(page)).toHaveText('You will find it here: the “Download” button of an export, in the review center.');
+    await expect(highlighted(page)).toHaveCount(0);
+    await reaches(page, 'completed');
+  });
+
+  test('AXI-3043: on a page that declares nothing about itself no control is highlighted, and the step says in words where it is', async ({ page }) => {
+    await guideMe(page, world);
+    await page.getByTestId('assistant-guide-confirm').click();
+    await expect(guideStep(page, SECOND)).toHaveAttribute('data-standing', 'now');
+    await expect(chip(page, 'project')).toBeVisible();
+    // The list of proposals is such a page: the assistant is told its address and nothing more.
+    await page.getByTestId('assistant-inbox').click();
+    await expect(page.getByTestId('assistant-proposals-page')).toBeVisible();
+    await expect(chip(page, 'page')).toBeVisible();
+    for (const kind of ['project', 'entity', 'selection']) await expect(chip(page, kind)).toHaveCount(0);
+    await expect(guideStep(page, SECOND)).toHaveAttribute('data-standing', 'now');
+    await expect(note(page)).toHaveAttribute('data-status', 'elsewhere');
     await expect(note(page)).toHaveText('You will find it here: the “Download” button of an export, in the review center.');
     await expect(highlighted(page)).toHaveCount(0);
     await reaches(page, 'completed');

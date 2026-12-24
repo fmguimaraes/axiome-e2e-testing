@@ -4,7 +4,7 @@ import { addResult } from '../AXI-3019/harness/people';
 import { armRows, Study } from '../AXI-3019/harness/study';
 import { makeWorld, type World } from '../AXI-3010/harness/world';
 import { newWord, NO_STACK, PASSWORD, Person, searchOnPage } from './harness/agents-local';
-import { memoryOf, noteWith, openMemory } from './harness/memory';
+import { addOnPage, memoryOf, noteWith, openMemory, removeOnPage, textFile } from './harness/memory';
 
 /** AXI-3102, AXI-3113 (epic AXI-3009): what the platform recorded, and the events of the page. */
 test.describe('Decisions and history', { tag: ['@SI-084', '@SI-089', '@SI-016'] }, () => {
@@ -63,6 +63,46 @@ test.describe('Decisions and history', { tag: ['@SI-084', '@SI-089', '@SI-016'] 
       await expect.poll(() => names.filter((name) => events.some(({ event }) => event === name)), { timeout: 30_000 }).toEqual(names);
       const of = (name: string) => events.find(({ event }) => event === name)!;
       expect(of('project_memory_note_changed').props).toMatchObject({ project_id: world.project.id, layer: 'note', item_id: noteId, change: 'pinned' });
+      expect(events.every(({ actor_role: role }) => !!role), 'each names the role of its user').toBe(true);
+      expect(JSON.stringify(events)).not.toContain(word);
+    } finally {
+      await world.close();
+    }
+  });
+
+  test('AXI-3113 AXI-3115: the page tells that a note was written, and that a paper was added, refused and removed, and never its name', async ({ page }) => {
+    test.skip(!WITH_EVENTS, NO_EVENTS);
+    const world = await makeWorld();
+    try {
+      const word = newWord();
+      await serveWithEvents(page);
+      const events = trackedOn(page, 'project_memory_');
+      const told = (name: string) => expect.poll(() => events.filter(({ event }) => event === name).map(({ props }) => props), { timeout: 30_000 });
+      const project_id = world.project.id;
+      await openMemory(page, world);
+      await page.getByTestId('memory-add-note').click();
+      await page.getByRole('dialog').getByLabel('Text').fill(`Percentages have one decimal ${word}`);
+      await page.getByRole('dialog').getByRole('button', { name: 'Add the note' }).click();
+      await expect(noteWith(page, word)).toBeVisible();
+      const [noteId] = await world.person.noteIds();
+      await told('project_memory_note_created').toEqual([expect.objectContaining({ project_id, layer: 'note', item_id: noteId })]);
+
+      await page.getByTestId('memory-tab-paper').click();
+      const name = `${word}.txt`;
+      await expect(await addOnPage(page, textFile(name, `Arm A was dosed at noon, code ${word}.`))).toHaveAttribute('data-status', 'indexed', { timeout: 150_000 });
+      const { data } = (await (await world.person.api.get(memoryOf(project_id, 'papers'))).json()) as { data: Array<{ id: string }> };
+      const paper = { project_id, layer: 'paper', item_id: data[0].id };
+      await told('project_memory_paper_added').toEqual([expect.objectContaining(paper)]);
+
+      await page.getByRole('button', { name: 'Add a paper' }).click();
+      await page.getByTestId('memory-paper-file').setInputFiles(textFile(`listing-${name}`, `Subjects, code ${word}.`));
+      await page.getByRole('radio', { name: 'Yes, it does' }).check();
+      await expect(page.getByRole('alert').filter({ hasText: 'Then it cannot be added.' })).toBeVisible();
+      await told('project_memory_paper_refused').toEqual([expect.objectContaining({ project_id, layer: 'paper', reason: 'patient_listing' })]);
+      await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+
+      await removeOnPage(page, name);
+      await told('project_memory_paper_removed').toEqual([expect.objectContaining(paper)]);
       expect(events.every(({ actor_role: role }) => !!role), 'each names the role of its user').toBe(true);
       expect(JSON.stringify(events)).not.toContain(word);
     } finally {

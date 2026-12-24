@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
-import { MAY_STOP } from '../AXI-3006/harness/runs';
+import { API, MAY_STOP } from '../AXI-3006/harness/runs';
 import { administrator, approve, BEFORE, listed, outcomes, proposalOf, proposalsRoot, proposeText, refused, reject, studyOf, whoIs, withColleague, withStudy } from './harness/proposals';
 import { NO_RECORDS, refusalOf } from './harness/records';
 
@@ -86,6 +86,28 @@ test.describe('AXI-3008 proposals: recorded, seen and decided', { tag: ['@SI-092
           expect((await outsider.api.get(`${proposalsRoot(scientist)}/${seen.id}`)).ok()).toBe(false);
           await refused(await outsider.api.get(`${proposalsRoot(outsider)}/${seen.id}`), 404);
           expect((await proposalOf(scientist, hidden.id)).status).toBe('proposed');
+        }, 'private');
+      });
+    });
+  });
+
+  test('AXI-3089: once its study is deleted, a proposal opens for who could see the study, for nobody else, and is not listed', async () => {
+    const [scientist, outsider] = [await Person.scientist(), await Person.outsider()];
+    await withColleague(scientist, async (colleague) => {
+      await withStudy(scientist, async (open) => {
+        await withStudy(scientist, async (closed) => {
+          const [seen, hidden] = [(await proposeText(scientist, open.id, 'Of a study all could see.')).proposal, (await proposeText(scientist, closed.id, 'Of a private study.')).proposal];
+          const idsFor = async (person: Person, { runId }: { runId: string }) => (await listed(person, `runId=${runId}`)).map(({ id }) => id);
+          expect(await idsFor(colleague, seen), 'control: listed while its study is there').toEqual([seen.id]);
+          expect(await idsFor(scientist, hidden)).toEqual([hidden.id]);
+          for (const { id } of [open, closed]) expect((await scientist.api.delete(`${API}/projects/${id}`)).ok()).toBe(true);
+
+          expect(await proposalOf(colleague, seen.id)).toMatchObject({ id: seen.id, projectId: open.id });
+          expect(await proposalOf(scientist, hidden.id)).toMatchObject({ id: hidden.id, projectId: closed.id });
+          await refused(await colleague.api.get(`${proposalsRoot(colleague)}/${hidden.id}`), 404);
+          await refused(await approve(colleague, hidden.id), 404);
+          await refused(await outsider.api.get(`${proposalsRoot(outsider)}/${seen.id}`), 404);
+          for (const [person, proposal] of [[scientist, seen], [scientist, hidden], [colleague, seen]] as const) expect(await idsFor(person, proposal)).toEqual([]);
         }, 'private');
       });
     });

@@ -3,6 +3,7 @@ import { NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { API } from '../AXI-3006/harness/runs';
 import { addressOf, knownIds, NOTHING_TO_READ } from './harness/reads';
 import { definitionOfTools, liveDefinition, MAY_READ_CONTAINERS, misfits, NO_CONTAINERS, servedCatalogue, toolDefinition } from './harness/registry';
+import { checkDefinition, checkToolsAgainst, BACK, GatewayCopy, HAS_GATEWAY_SOURCE, NO_GATEWAY_SOURCE, writeDefinition } from './harness/gateway-source';
 import { withProject } from './harness/tools';
 
 /** AXI-3036 (epic AXI-3007). Scenarios and how to run them: `tests/AXI-3007/SCENARIOS.md`. */
@@ -52,5 +53,32 @@ test.describe('The API definition of the gateway', { tag: ['@SI-010', '@SI-002']
       expect((await change({ description: 'Described' })).status(), 'control: a field it describes').toBe(200);
     });
     await scientist.api.dispose();
+  });
+});
+
+/** The two comparisons of the CI, run here with its own commands. Only the image of the agent service is used, not the stack. */
+test.describe('The API definition and the source of the gateway', { tag: ['@SI-010', '@SI-002'] }, () => {
+  test.skip(!MAY_READ_CONTAINERS, NO_CONTAINERS);
+  test.skip(!HAS_GATEWAY_SOURCE, NO_GATEWAY_SOURCE);
+  test.describe.configure({ timeout: 300_000 });
+
+  test('AXI-3036 AXI-3038: the committed definition is what the source gives, byte for byte, and the tools were made from it', () => {
+    expect(checkDefinition(BACK)).toEqual({ code: 0, says: '' });
+    expect(checkToolsAgainst(BACK)).toMatchObject({ code: 0 });
+  });
+
+  test('AXI-3036 AXI-3038: once a field is added to the source, the CI of the gateway refuses it, and then that of the agents', () => {
+    const copy = new GatewayCopy();
+    try {
+      expect(checkDefinition(copy.root), 'control: the copy as it is').toEqual({ code: 0, says: '' });
+      const last = '@IgnoredClientField() performedBy?: unknown;';
+      copy.replace('apps/gateway/src/proxy/dto/project-write.dto.ts', last, `@ApiPropertyOptional() @IsOptional() @IsString() colour?: string;\n  ${last}`);
+      expect(checkDefinition(copy.root)).toEqual({ code: 1, says: expect.stringContaining('gateway-api.v1.json is out of date: npm run gateway-api:generate') });
+      expect(writeDefinition(copy.root).code).toBe(0);
+      expect(checkDefinition(copy.root), 'the definition was made again').toEqual({ code: 0, says: '' });
+      expect(checkToolsAgainst(copy.root)).toEqual({ code: 1, says: expect.stringContaining('gateway_api.json differs from the gateway') });
+    } finally {
+      copy.remove();
+    }
   });
 });

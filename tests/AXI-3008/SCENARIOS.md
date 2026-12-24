@@ -19,7 +19,7 @@ npx playwright test --trace off --workers 1 --project=agent-epics-agents-local A
 
 One worker only: two tests take a right from the workspace role "Approver" for a moment and give it back.
 Each test makes the study it works on and removes it. Proposals and their record cannot be removed, by
-design (NFR1); those of a removed study are visible to nobody. AXI-3110 works on the seeded study, whose
+design (NFR1); those of a removed study are listed for nobody. AXI-3110 works on the seeded study, whose
 published analysis it exports, and puts its description back. It needs `pdftotext` and `unzip`.
 AXI-3110-section-draft adds one approved draft to the report of the seeded study at each run: a draft cannot be
 deleted. A study whose plan is final cannot be deleted either, and is archived. AXI-3108-marks-on-pages and
@@ -33,6 +33,7 @@ Do not commit `test-results/`: a failure report may hold a sign-in token.
 | Story | ACs | What is shown | Spec | Result on 2026-12-24 |
 |---|---|---|---|---|
 | AXI-3089 | FR1, FR2, FR4, FR5, FR14, AC3, EC1, EC3, NFR1 | What a proposal holds; both versions after an edit; a rejection with its reason; two approvals at once; who sees it; the database refuses to rewrite it | AXI-3089-proposals | passed |
+| AXI-3089, AXI-3114 | FR14 | A deleted study: its proposals open for who could see the study and for nobody else, and neither the list nor the inbox shows them | AXI-3089-proposals, AXI-3114-inbox | written, not run yet |
 | AXI-3094 | FR6, FR7, AC2, AC10, AC11, EC2 | Stale, still open, expired, and failed on a cancelled run. The time that ran out is a copy of a proposal written with SQL | AXI-3094-validity | passed |
 | AXI-3094 | EC4 | The study is deleted before the approval | AXI-3094-validity | **failed**: nothing can be approved, but the proposal is not marked stale (product fault) |
 | AXI-3094 | FR6, EC2 | The timer of the platform itself writes down what expired, and what was approved and not applied in time, and tells the run; what is still in time is left alone. Up to 12 minutes, only with `AGENTS_LOCAL_SLOW=1`. The times are written with SQL | AXI-3094-timer | written, not run yet |
