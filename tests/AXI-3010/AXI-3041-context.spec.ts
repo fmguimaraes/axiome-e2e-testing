@@ -217,7 +217,7 @@ test.describe('Assistant drawer: context chips and mentions', { tag: ['@SI-089',
       await openWorkspace(page, other.name);
       await isInOther;
       release();
-      await expect(page.getByTestId('assistant-send-notice')).toHaveText('Nothing was sent, because the workspace changed first. If your message is for this workspace, send it now.');
+      await expect(page.getByTestId('assistant-send-notice')).toHaveText('Nothing was sent, because the workspace changed first. If your message is for this workspace, write it again.');
       await expect(page.getByTestId('assistant-run')).toHaveCount(0);
       expect(asked).toEqual([]);
     } finally {
