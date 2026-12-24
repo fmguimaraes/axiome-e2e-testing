@@ -840,3 +840,30 @@ satisfy FR33/AC16 (`platform-version.ts`). No network, no live endpoint call.
 | UT-PLATVER-2605-002 | `fetchPlatformVersion` names the HTTP status when the endpoint answers non-200 | Pass |
 | UT-PLATVER-2605-003 | `fetchPlatformVersion` names the cause when the target is unreachable, never throws | Pass |
 | UT-PLATVER-2605-004 | `fetchPlatformVersion` always names the frontend-build gap (FR33 scope) | Pass |
+
+## AXI-3105/agents-coverage-check.spec.ts
+
+AXI-3105 (epic AXI-3006). Covers `scripts/agents-coverage-check.ts`, the offline check of
+`tests/AGENTS-COVERAGE.md` against the epic docs of axiome-docs and the titles of the specs. One small
+epic doc and one small spec in the test file; the last test runs the command in a temporary folder.
+
+| ID | Description | Status |
+|----|-------------|--------|
+| UT-AGCOV-3105-001 | the criteria of a story are the union of its row, its text and the traceability table | Pass |
+| UT-AGCOV-3105-002 | a range of IDs is written out, and a story text in a file of its own is read | Pass |
+| UT-AGCOV-3105-003 | a whole and true table passes, with its counts | Pass |
+| UT-AGCOV-3105-004 | a criterion without a row fails | Pass |
+| UT-AGCOV-3105-005 | a row that names an unknown epic, story or criterion fails | Pass |
+| UT-AGCOV-3105-006 | a row of an epic or story kept elsewhere fails | Pass |
+| UT-AGCOV-3105-007 | a criterion with two rows fails | Pass |
+| UT-AGCOV-3105-008 | a spec that does not exist fails | Pass |
+| UT-AGCOV-3105-009 | a title that does not exist fails, also beside one that does | Pass |
+| UT-AGCOV-3105-010 | a test that is switched off proves nothing | Pass |
+| UT-AGCOV-3105-011 | a row with neither a test nor a reason fails, and so does a reason left empty | Pass |
+| UT-AGCOV-3105-012 | a last result that is no result fails | Pass |
+| UT-AGCOV-3105-013 | a row with tests and a missing part counts as what is missing | Pass |
+| UT-AGCOV-3105-014 | a row that rests on the others is what the worst of them is | Pass |
+| UT-AGCOV-3105-015 | the titles of a loop are those of each pass | Pass |
+| UT-AGCOV-3105-016 | a row may name one pass or the title as it is written, and not a pass there is not | Pass |
+| UT-AGCOV-3105-017 | a value the file does not hold matches any text, a title of nothing else matches none | Pass |
+| UT-AGCOV-3105-018 | the command fails on an error, and on a GAP only when strict | Pass |
