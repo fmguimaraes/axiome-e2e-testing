@@ -314,7 +314,8 @@ const AXI_3006_SPEC = /AXI-3006\/.+\.spec\.ts$/;
 const AGENT_EPICS_SPEC = /(AXI-(3007|3008|3010|3011|3019)|AGENTS-JOURNEYS)\/.+\.spec\.ts$/;
 
 // AXI-3012 to AXI-3018 — report verification and its evaluation on the same stack, with the same sign-in.
-const REPORTS_SPEC = /AXI-(301[2-8]|3223)\/.+\.spec\.ts$/;
+// `word-pane.spec.ts` starts the Word pane itself; the other specs of AXI-3016 have a project of their own.
+const REPORTS_SPEC = /(AXI-(301[234578]|3223)\/.+|AXI-3016\/word-pane)\.spec\.ts$/;
 
 /**
  * Root Playwright configuration (AXI-1261 scaffold).
@@ -326,8 +327,8 @@ const REPORTS_SPEC = /AXI-(301[2-8]|3223)\/.+\.spec\.ts$/;
  * policy (AXI-1268) — each marked below.
  */
 // AXI-3016 — the Word add-in: its own people and projects over the API, its own pages (the pane
-// on its development server), so nothing from the fixture-org `setup` project.
-const WORD_ADDIN_SPEC = /AXI-3016\/.*\.spec\.ts$/;
+// at WORD_ADDIN_URL), so nothing from the fixture-org `setup` project.
+const WORD_ADDIN_SPEC = /AXI-3016\/(?!word-pane)[^/]+\.spec\.ts$/;
 
 export default defineConfig({
   testDir: './tests',
@@ -829,7 +830,7 @@ export default defineConfig({
     {
       name: 'axi-3016-word-addin',
       testMatch: WORD_ADDIN_SPEC,
-      use: { ...devices['Desktop Chrome'], trace: 'off', video: 'off' },
+      use: { ...devices['Desktop Chrome'], trace: 'off', video: 'off', launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined } },
     },
   ],
 });

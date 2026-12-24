@@ -38,8 +38,7 @@ test.describe('Checking a report from Word', { tag: ['@SI-091', '@SI-093', '@SI-
     const pane = await Pane.open(page, document);
     await pane.signIn('scientist');
     await expect(page.getByText('Signed in as scientist@agents.local')).toBeVisible();
-    await pane.choose('Project', HOME.project);
-    await pane.choose('Study report space', space.name);
+    await pane.tieTo(HOME.project, space.name);
     await pane.choose('Table delivery', /^v1/);
     return pane;
   }
@@ -59,8 +58,7 @@ test.describe('Checking a report from Word', { tag: ['@SI-091', '@SI-093', '@SI-
     await Promise.all([dialog.waitForEvent('close'), dialog.getByRole('button', { name: 'Sign in' }).click()]);
     await expect(page.getByText('Signed in as scientist@agents.local')).toBeVisible();
 
-    await pane.choose('Project', HOME.project);
-    await pane.choose('Study report space', space.name);
+    await pane.tieTo(HOME.project, space.name);
     await pane.choose('Table delivery', /^v1/);
     await expect(page.getByText(`This document will be checked against ${space.name}, delivery v1.`)).toBeVisible();
     await pane.verify();

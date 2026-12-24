@@ -132,6 +132,14 @@ export class Pane {
     await list.selectOption(await wanted.getAttribute('value'));
   }
 
+  /** Makes the open document the report of that report space (AXI-3206): only then are its table deliveries offered. */
+  async tieTo(project: string, reportSpace: string): Promise<void> {
+    await this.choose('Project', project);
+    await this.choose('Study report space', reportSpace);
+    await this.page.getByRole('button', { name: 'Tie this document to this report' }).click();
+    await expect(this.page.getByText(`This document is the report ${reportSpace}, project ${project}.`)).toBeVisible();
+  }
+
   async verify(name = 'Verify', limit = 120_000): Promise<void> {
     await this.page.getByRole('button', { name, exact: true }).first().click();
     await expect(this.page.getByRole('button', { name: 'Re-check', exact: true }).first()).toBeEnabled({ timeout: limit });
