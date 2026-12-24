@@ -105,6 +105,9 @@ test.describe('What a new delivery and a signature must also hold to', { tag: ['
 
     await space.open(page, 'scientist', '?tab=signoff');
     await signOnPage(page, '8 Extent of Exposure', identityOf(person));
+    // The app sends events a few seconds later, or while the page is left, where a test cannot see them.
+    const signed = { section_signed_off: { space_id: space.id, signoff_id: id, verification_run_id: run.id } };
+    await counted(sent, signed);
     const open = (await space.get<Claim[]>(`/verification-runs/${run.id}/claims?status=mismatch`)).length;
     await space.open(page, 'scientist', '/certificates/new');
     const boxes = page.getByTestId('certificate-issue-page').getByRole('checkbox');
@@ -113,6 +116,8 @@ test.describe('What a new delivery and a signature must also hold to', { tag: ['
     await typeIdentity(page, identityOf(person));
     await page.getByRole('button', { name: 'Issue the certificate' }).click();
     await expect(page.getByTestId('certificate-page')).toBeVisible({ timeout: 60_000 });
+    const certified = { verification_certificate_issued: { space_id: space.id, certificate_id: id, verification_run_id: run.id, open_findings: open } };
+    await counted(sent, certified);
 
     const files = unzip(fixture('tables-delivery-2.zip'));
     const das28 = files['t_14_2_2_das28.rtf'].toString('latin1').replaceAll('14.2.2', '14.2.7');
@@ -125,8 +130,8 @@ test.describe('What a new delivery and a signature must also hold to', { tag: ['
     await pairing.getByRole('button', { name: 'Confirm 1 table' }).click();
     await counted(sent, {
       table_pairing_confirmed: { space_id: space.id, recut_id: recut.id, pair_count: 1 },
-      section_signed_off: { space_id: space.id, signoff_id: id, verification_run_id: run.id },
-      verification_certificate_issued: { space_id: space.id, certificate_id: id, verification_run_id: run.id, open_findings: open },
+      ...signed,
+      ...certified,
     });
   });
 
