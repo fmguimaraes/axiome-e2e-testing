@@ -24,6 +24,8 @@ export const statuses = ({ steps }: Passport) => Object.fromEntries(steps.map(({
 export const stepOf = ({ steps }: Passport, key: string) => steps.find((step) => step.key === key)!;
 export const overviewOf = ({ space, run }: Checked) => space.get<Overview>(`/verification-runs/${run.id}/passport`);
 export const refresh = ({ space, run }: Checked) => space.post(`/verification-runs/${run.id}/passport/refresh`);
+/** Every certificate of these tests is issued here: what a person must confirm to issue one is added in one place. */
+export const certify = ({ space, run }: Checked, openClaimIds: string[]) => space.post<Named>('/certificates', { runId: run.id, openClaimIds });
 /** The first number of the sentence that has a passport: a dose or a week of the text is out of scope, and has none. */
 export async function claimOf({ space, document, run }: Checked, sentence: string): Promise<Claim> {
   const claims = await claimsIn(space, document.id, run.id, sentence);

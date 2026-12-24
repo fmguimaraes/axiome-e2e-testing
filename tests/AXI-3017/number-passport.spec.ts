@@ -5,7 +5,7 @@ import { wordFileOf } from '../AXI-3013/harness/docx';
 import { eventsOf } from '../AXI-3013/harness/events';
 import { API, colleague, downloadOf, isPdf, read, ReportSpace, signatory, type Named, type Table } from '../AXI-3013/harness/reports';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
-import { claimOf, Evidence, openCard, overviewOf, passportOf as passportIn, refresh, statuses, stepOf, type Checked as PassportRun } from './harness/passport';
+import { certify, claimOf, Evidence, openCard, overviewOf, passportOf as passportIn, refresh, statuses, stepOf, type Checked as PassportRun } from './harness/passport';
 import { Analysis, launchPlan, privateStudy, readAsResult } from './harness/axiome-run';
 import { wordsOf } from './harness/pdf';
 import { DAY, HAS_MACRO, NO_MACRO, recordedRunOf } from './harness/sas';
@@ -154,7 +154,7 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     await expect.poll(() => sent('number_passport_exported')).toHaveLength(1);
 
     const wrong = await claimOf(main, WRONG);
-    const { id } = await main.space.post<Named>('/certificates', { runId: main.run.id, openClaimIds: [wrong.id] });
+    const { id } = await certify(main, [wrong.id]);
     expect(JSON.stringify(await main.space.get(`/certificates/${id}`))).toMatch(/"provenEndToEnd":2/);
     expect((await overviewOf(main)).frozen, 'the version is frozen by its certificate').not.toBeNull();
   });
@@ -268,7 +268,7 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     writeFileSync(info.outputPath('changed.pdf'), data);
     expect(wordsOf(info.outputPath('changed.pdf'))).toContain(note);
 
-    const { id } = await changed.space.post<Named>('/certificates', { runId: changed.run.id, openClaimIds: [(await claimOf(changed, WRONG)).id] });
+    const { id } = await certify(changed, [(await claimOf(changed, WRONG)).id]);
     const certificate = await changed.space.get<{ content: { passportCoverage: object } }>(`/certificates/${id}`);
     expect(certificate.content.passportCoverage).toMatchObject({ exportMismatch: 3, backedByEvidence: 0 });
     const file = await person.api.get(changed.space.path(`/certificates/${id}/file?format=pdf`));

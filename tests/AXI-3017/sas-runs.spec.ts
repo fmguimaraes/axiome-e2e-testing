@@ -4,7 +4,7 @@ import { NO_STACK, PASSWORD, type Person } from '../AXI-3009/harness/agents-loca
 import { wordFileOf } from '../AXI-3013/harness/docx';
 import { eventsOf } from '../AXI-3013/harness/events';
 import { API, downloadOf, isPdf, read, ReportSpace, signatory, type Named } from '../AXI-3013/harness/reports';
-import { Evidence, openCard, openCardAgain, overviewOf, passportOf, refresh, statuses, stepOf, type Checked, type Passport, type Proposals } from './harness/passport';
+import { certify, Evidence, openCard, openCardAgain, overviewOf, passportOf, refresh, statuses, stepOf, type Checked, type Passport, type Proposals } from './harness/passport';
 import { CASES, DAY, evidenceDelivery, HAS_MACRO, nameOf, NO_MACRO, oneRun, PATIENT, SENTENCES, sha256, type Case } from './harness/sas';
 import { container, HAS_DOCKER, logOfService, NO_DOCKER, refusalOf, rowsOf } from './harness/stack';
 import { wordsOf } from './harness/pdf';
@@ -233,7 +233,7 @@ test.describe('SAS runs backed by their evidence', { tag: ['@SI-087', '@SI-088',
     const open = (await main.space.claims(main.run.id)).filter(({ status }) => status === 'mismatch').map(({ id }) => id);
     const before = stepOf(await passport('agrees'), 'run');
     const counted = (await overviewOf(main)).coverage;
-    const { id } = await main.space.post<Named>('/certificates', { runId: main.run.id, openClaimIds: open });
+    const { id } = await certify(main, open);
     const certificate = () => main.space.get<{ contentHash: string }>(`/certificates/${id}`);
     // The role changes before anybody reads the passports of the certified version again.
     await evidence.giveRole(filesOf('agrees')[0], 'other');
