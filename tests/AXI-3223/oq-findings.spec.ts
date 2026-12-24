@@ -12,7 +12,7 @@ interface History { state: string; text: string; entries: Array<{ kind: string; 
 interface Certificate extends Named {
   isValid: boolean; contentHash: string; issuedBy: string;
   invalidation: { reason: string; invalidatedAt: string; newerVersion: number } | null;
-  content: Record<string, unknown> & { openFindings: Array<{ claimId: string }> };
+  content: Record<string, unknown> & { openFindings: Array<{ claimId: string; status: string }> };
 }
 
 const HEADACHE = 'Headache was reported in 13 patients';
@@ -139,7 +139,9 @@ test.describe('Operational cases: findings and certificates', () => {
       sectionSignoffs: [{ sectionAnchor: signed.sectionAnchor, contentHash: signed.contentHash, signedBy: userId, documentVersion: 1, deliveryVersion: 1 }],
       issuedBy: userId,
     });
-    expect(content.openFindings).toHaveLength(run.counts.mismatch - 1);
+    // Open are the numbers that differ, but for the accepted one, and those that no table explains.
+    const { mismatch, unmatched } = run.counts;
+    expect(content.openFindings.map(({ status }) => status).sort()).toEqual([...Array(mismatch - 1).fill('mismatch'), ...Array(unmatched).fill('unmatched')]);
     expect(isBetween(content.issuedAt as string, from)).toBe(true);
 
     const pdf = await person.api.get(space.path(`/certificates/${id}/file?format=pdf`));

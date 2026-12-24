@@ -2,14 +2,13 @@ import { expect, test } from '@playwright/test';
 import { NO_STACK, PASSWORD, type Person } from '../AXI-3009/harness/agents-local';
 import { container, MAY_STOP, NO_DOCKER, startAgents } from '../AXI-3006/harness/runs';
 import { API, claimsIn, countOf, ReportSpace, type Run, signatory } from '../AXI-3013/harness/reports';
-import { check, type Checked, type FullTable, type Judged, numberIn, reportWith, tablesWith } from './harness/planted';
+import { check, type Checked, type FullTable, type Judged, numberIn, reportWith, tablesWith, NO_CONVENTIONS } from './harness/planted';
 
 /** AXI-3223: what the operational cases on checking numbers did not show yet (Number-Verifier-And-Proof-Map). */
 const AGE = 'The mean (SD) age was 54.6 (11.8) years';
 const DEMOGRAPHICS = 't_14_1_2_demographics.rtf';
 /** The same table for the safety population, where the mean age is another one. */
 const forSafety = () => tablesWith(DEMOGRAPHICS, 't_14_1_9_demographics.rtf', ['14.1.2', '14.1.9'], ['Full Analysis Set', 'Safety Population'], ['54.6 (11.8)', '54.3 (11.7)']);
-const NONE = { roundingMethod: 'half_up', decimals: {}, sectionOverrides: [], decimalSeparator: null as string | null, populations: [] as object[], arms: [], labels: [] };
 
 test.describe('Operational cases: checking numbers', () => {
   test.skip(!PASSWORD, NO_STACK);
@@ -108,7 +107,7 @@ test.describe('Operational cases: checking numbers', () => {
 
     const { space, report: document, tables } = before;
     const checkWith = async (conventions: object): Promise<Checked> => {
-      await space.put('/conventions', { conventions: { ...NONE, ...conventions } });
+      await space.put('/conventions', { conventions: { ...NO_CONVENTIONS, ...conventions } });
       return { ...before, run: await space.verify(document.id, tables.id) };
     };
     const populations = [{ name: 'Safety Population', synonyms: ['treated set'] }];

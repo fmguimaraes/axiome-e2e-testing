@@ -5,7 +5,7 @@ import { MAY_STOP, NO_DOCKER, reach, start } from '../AXI-3006/harness/runs';
 import { API, fixture, type Named, read, ReportSpace, signatory } from '../AXI-3013/harness/reports';
 import { unzip } from '../AXI-3013/harness/zip';
 import { contentOfRun } from './harness/agent-store';
-import { check, packageHash, sha256, TABLES, tableOf, tablesWith, weeklyTable } from './harness/planted';
+import { check, NO_CONVENTIONS, packageHash, sha256, TABLES, tableOf, tablesWith, weeklyTable } from './harness/planted';
 
 /** AXI-3223: what the operational cases on reading reports and tables did not show yet (Report-Document-Ingestion). */
 interface StoredFile { id: string; path: string; sha256: string; isListing: boolean }
@@ -58,6 +58,7 @@ test.describe('Operational cases: reading reports and tables', () => {
   test('FR16, OQ-01, OQ-08 — a Viewer reads the space, and every way to write in it is refused', async () => {
     const checked = await check(await ReportSpace.open(person, 'Viewer'));
     const { report, tables, run } = checked;
+    await checked.space.put('/conventions', { conventions: NO_CONVENTIONS });
     const reader = await viewer();
     const space = checked.space.as(reader);
     const readable = ['', '/documents', `/documents/${report.id}/outline`, `/deliveries/${tables.id}/tables`, `/verification-runs/${run.id}/claims`, '/conventions'];

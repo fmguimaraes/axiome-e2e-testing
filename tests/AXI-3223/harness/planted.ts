@@ -93,3 +93,6 @@ export async function numberIn({ space, report, run }: Checked, sentence: string
   expect(found, `“${text}” in “${sentence}”`).toHaveLength(1);
   return found[0] as Judged;
 }
+
+/** Conventions that declare nothing: a space has none at all until somebody saves them. */
+export const NO_CONVENTIONS = { roundingMethod: 'half_up', decimals: {}, sectionOverrides: [], decimalSeparator: null as string | null, populations: [] as object[], arms: [], labels: [] };
