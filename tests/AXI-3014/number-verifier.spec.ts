@@ -88,6 +88,7 @@ test.describe('Checking the numbers of a report', { tag: ['@SI-087', '@SI-091', 
     expect(again.id).not.toBe(run.id);
     expect(again.resultHash).toBe(run.resultHash);
     for (const claim of await space.claims(run.id)) expect(claim).toMatchObject({ ruleId: expect.stringMatching(/^rule\./), ruleVersion: expect.any(String) });
+    run = again; // the later tests decide on findings, which only the newest check takes
   });
 
   test('AXI-3081 — Verify pins its inputs, Prove it answers for any sentence, and a stranger is refused', async () => {
@@ -206,9 +207,12 @@ test.describe('Checking the numbers of a report', { tag: ['@SI-087', '@SI-091', 
   });
 
   test('AXI-3099 — the QC report lists every finding, as PDF and as a spreadsheet', async ({ page }, info) => {
-    const [finding] = (await claimsOf('95% CI -1.22 to -0.86')).filter(({ text }) => text === '-0.86');
-    await decide(finding, { kind: 'accept', justification: 'Typing error, known.' });
-    await space.open(page, 'scientist', `/proof-map/${run.id}`);
+    const study = await ReportSpace.open(person, 'Quality control');
+    const document = await study.addReport('report-draft-1.docx');
+    const check = await study.verify(document.id, (await study.addTables('tables-delivery-1.zip')).id);
+    const finding = (await claimsIn(study, document.id, check.id, '95% CI -1.22 to -0.86')).find(({ text }) => text === '-0.86')!;
+    await study.post(`/verification-runs/${check.id}/claims/${finding.id}/decisions`, { kind: 'accept', justification: 'Typing error, known.' });
+    await study.open(page, 'scientist', `/proof-map/${check.id}`);
     await page.getByRole('button', { name: 'Export', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Export this verification' });
     const pdf = await downloadOf(page, () => dialog.getByRole('button', { name: /PDF/ }).first().click());
