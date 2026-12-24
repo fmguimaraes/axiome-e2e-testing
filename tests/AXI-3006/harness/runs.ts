@@ -1,7 +1,7 @@
-import { expect, type APIResponse } from '@playwright/test';
+import { expect, type APIResponse, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { HOME, Person } from '../../AXI-3009/harness/agents-local';
+import { HOME, openAs, Person, signIn } from '../../AXI-3009/harness/agents-local';
 
 /** AXI-3105 (epic AXI-3006): runs of agents on the local agents stack, through the public API. */
 export const API = '/api/v1';
@@ -9,11 +9,23 @@ export const QUESTION = 'Which datasets does this project hold?';
 export const ENDED = ['completed', 'failed', 'cancelled'];
 
 export interface Run { id: string; state: string; stateReason: string | null; lastSeq: number }
-export interface RunEvent { seq: number; type: string; at: string; detail: Record<string, unknown> }
-interface Settings { enabled: boolean; runTokenCap: number | null; monthlyTokenCap: number | null }
+export interface RunEvent {
+  seq: number; type: string; detail: Record<string, unknown>;
+  payloadHash: string; actor: { kind: string; id: string }; createdAt: string;
+}
+export interface Settings {
+  enabled: boolean; runTokenCap: number | null; monthlyTokenCap: number | null;
+  monthlyCostCapUsd: string | null; alertThresholdPercent: number; retentionMonths: number;
+}
 
 export const administrator = () => Person.at('admin', HOME);
 export const member = () => Person.at('member', HOME);
+
+/** Opens this address as the administrator, who signs in once for each test. */
+export async function adminAt(page: Page, path: string): Promise<void> {
+  if (page.url().startsWith('http')) await page.goto(path);
+  else await openAs(page, 'admin', path);
+}
 
 export const listOf = <T>(answer: T[] | { data: T[] }): T[] => (Array.isArray(answer) ? answer : answer.data);
 
@@ -63,16 +75,53 @@ export const approve = (person: Person, proposalId: string) =>
 export const projectOf = (person: Person) =>
   read<{ description: string; version: number }>(person.api.get(`${API}/projects/${person.place.projectId}`));
 
-/** Changes the settings of the organisation, and puts them back whatever happens. */
-export async function withSettings(change: Partial<Settings>, act: () => Promise<void>): Promise<void> {
+/** A question about one project, in Ask. */
+export const ask = (person: Person, projectId: string, message: string, skillId = 'none') =>
+  read<Run>(person.api.post(`${API}/agent-runs`, { data: runBody(projectId, 'ask', skillId, message) }));
+
+export const steer = (person: Person, id: string, act: 'pause' | 'resume' | 'cancel' | 'accept-plan') =>
+  person.api.post(`${API}/agent-runs/${id}/${act}`);
+
+export const ofType = (events: RunEvent[], type: string) => events.filter((each) => each.type === type);
+
+/** The states a run went through, with the reason of each change. */
+export const changesOf = async (person: Person, id: string) =>
+  ofType(await eventsOf(person, id), 'state_changed').map(({ detail }) => ({ to: detail.to, reason: detail.reason ?? null }));
+
+/** Until the model of this run has begun to think. A rehearsal of a long step then lasts 21 seconds. */
+export const thinking = (person: Person, id: string) => reach(person, id, ['planning', 'acting'], 30_000);
+
+export const settingsOf = (admin: Person) => read<Settings>(admin.api.get(`${API}/agent-admin/settings`));
+export const changeSettings = (admin: Person, data: Partial<Settings>) =>
+  read<Settings>(admin.api.patch(`${API}/agent-admin/settings`, { data }));
+
+/** Whatever the test does to the settings of the organisation, they are put back. */
+export async function keepingSettings(act: (admin: Person) => Promise<void>): Promise<void> {
   const admin = await administrator();
-  const { enabled, runTokenCap, monthlyTokenCap } = await read<Settings>(admin.api.get(`${API}/agent-admin/settings`));
+  const { enabled, runTokenCap, monthlyTokenCap, monthlyCostCapUsd, alertThresholdPercent, retentionMonths } = await settingsOf(admin);
   try {
-    await read(admin.api.patch(`${API}/agent-admin/settings`, { data: change }));
-    await act();
+    await act(admin);
   } finally {
-    await read(admin.api.patch(`${API}/agent-admin/settings`, { data: { enabled, runTokenCap, monthlyTokenCap } }));
+    await changeSettings(admin, { enabled, runTokenCap, monthlyTokenCap, monthlyCostCapUsd, alertThresholdPercent, retentionMonths });
     await admin.api.dispose();
+  }
+}
+
+export const withSettings = (change: Partial<Settings>, act: () => Promise<void>): Promise<void> =>
+  keepingSettings(async (admin) => {
+    await changeSettings(admin, change);
+    await act();
+  });
+
+/** Whatever the test does to the stop of the whole platform, it is released. */
+export async function releasingPlatform(act: (stop: (reason: string) => Promise<unknown>) => Promise<void>): Promise<void> {
+  const platform = await signIn('platform');
+  const put = (stopped: boolean, reason: string) => read(platform.put(`${API}/agent-platform/switch`, { data: { stopped, reason } }));
+  try {
+    await act((reason) => put(true, reason));
+  } finally {
+    await put(false, 'End of the test');
+    await platform.dispose();
   }
 }
 
@@ -84,9 +133,9 @@ export const MAY_STOP = process.env.AGENTS_LOCAL_DOCKER === '1';
 export const NO_DOCKER = 'stops the agent service of the stack on this machine: set AGENTS_LOCAL_DOCKER=1';
 const PROJECT = process.env.AGENTS_LOCAL_COMPOSE_PROJECT ?? 'axiome-agents-local';
 
-const docker = (...args: string[]) => execFileSync('docker', args, { encoding: 'utf8' });
+export const docker = (...args: string[]) => execFileSync('docker', args, { encoding: 'utf8' });
 
-const containersOf = (service: string): string[] =>
+export const containersOf = (service: string): string[] =>
   docker('ps', '-aq', '--filter', `label=com.docker.compose.project=${PROJECT}`, '--filter', `label=com.docker.compose.service=${service}`).split('\n').filter(Boolean);
 
 export function container(act: 'stop' | 'start' | 'kill', service: string): void {

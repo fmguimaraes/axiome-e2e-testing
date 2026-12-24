@@ -49,7 +49,7 @@ function watchEvents(): void {
 test.describe('First event of a run', { tag: ['@SI-081', '@SI-010'] }, () => {
   test.skip(!PASSWORD, NO_STACK);
 
-  test(`NFR2 — reaches the front in under 2 seconds in 95 of 100 runs (${RUNS} runs)`, async ({ page }, info) => {
+  test(`NFR2 (AXI-3105) — reaches the front in under 2 seconds in 95 of 100 runs (${RUNS} runs)`, async ({ page }, info) => {
     test.setTimeout(RUNS * 30_000);
     const scientist = await Person.scientist();
     const { place } = scientist;
