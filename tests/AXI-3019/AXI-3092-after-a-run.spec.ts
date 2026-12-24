@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import { NO_STACK, PASSWORD } from '../AXI-3009/harness/agents-local';
-import { API, read } from '../AXI-3006/harness/runs';
-import { reaches, send } from '../AXI-3010/harness/drawer';
+import { HOME, NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
+import { API, endOpenRuns, read, runOf } from '../AXI-3006/harness/runs';
+import { WORKSPACE_APPROVER, withoutRight } from '../AXI-3008/harness/proposals';
+import { inProject, reaches, send } from '../AXI-3010/harness/drawer';
+import { makePerson, newestRun, platformAt, type World } from '../AXI-3010/harness/world';
 import { AtTheDrawer, agreeOnScreen, NO_EVENTS, serveWithEvents, trackedOn, WITH_EVENTS } from './harness/drawer';
 import { approveMethod } from './harness/people';
 import { answerOf, playUntil } from './harness/play';
@@ -69,6 +71,57 @@ test.describe('What the operator leaves at the end', { tag: ['@SI-089', '@SI-030
       expect(OPERATOR).toContain(props.skill_id);
     }
     for (const word of [secret, QUESTION, userId]) expect(JSON.stringify(tracked.map(({ props }) => props))).not.toContain(word);
+  });
+
+  test('AXI-3092: a question without an analysis and one that is changed on the way, are each counted for what they are', async ({ page }) => {
+    test.skip(!WITH_EVENTS, NO_EVENTS);
+    const { person, study, open } = await begin();
+    const notes = ['a', 'a', 'a', 'b', 'b', 'c'].map((note) => [newLetters(), note]);
+    await study.addData([['subject_id', 'note'], ...notes], 'Remarks');
+    await serveWithEvents(page);
+    const tracked = trackedOn(page);
+    const of = (name: string) => tracked.filter(({ event }) => event === name).map(({ props }) => props);
+    await open(page);
+    await send(page, { text: `${QUESTION} In the dataset Remarks.`, mode: 'do_it', skill: 'Match my question' });
+    await agreeOnScreen(page);
+    await reaches(page, 'completed');
+    await expect.poll(() => of('operator_question_unmatched'), { timeout: 20_000 }).toMatchObject([{ skill_id: 'match-question' }]);
+    expect(of('operator_question_matched')).toEqual([]);
+
+    await send(page, { text: 'Prepare the review', mode: 'do_it', skill: 'Prepare the review' });
+    await expect(card(page, 'checkpoint')).toBeVisible({ timeout: 60_000 });
+    await card(page, 'run-change').click();
+    await send(page, { text: 'Prepare the review again', mode: 'do_it', skill: 'Prepare the review' });
+    await expect.poll(() => of('operator_run_stopped'), { timeout: 30_000 }).toMatchObject([{ skill_id: 'prepare-review', reason: 'question_changed' }]);
+    await endOpenRuns(person);
+  });
+
+  test('AXI-3092: a run that loses a right on its way is counted as stopped because it failed', async ({ page }) => {
+    test.skip(!WITH_EVENTS, NO_EVENTS);
+    const { person: { place }, study } = await begin();
+    const platform = await platformAt(place);
+    const { who, id } = await makePerson(platform, place, undefined, WORKSPACE_APPROVER);
+    const theirs = await Person.at(who, HOME);
+    try {
+      await serveWithEvents(page);
+      const tracked = trackedOn(page);
+      await inProject(page, { who, project: study } as unknown as World);
+      await send(page, { text: `${QUESTION} In the dataset Arms.`, mode: 'do_it', skill: 'Match my question' });
+      await expect(card(page, 'options')).toBeVisible({ timeout: 60_000 });
+      await withoutRight('guided_analysis:view', async () => {
+        await card(page, 'options').getByRole('radio').first().check();
+        await card(page, 'question-send').click();
+        await reaches(page, 'failed');
+      });
+      expect((await runOf(theirs, (await newestRun(theirs)).id)).stateReason).toMatch(/^permission_refused/);
+      const stopped = () => tracked.filter(({ event }) => event === 'operator_run_stopped').map(({ props }) => props);
+      await expect.poll(stopped, { timeout: 30_000 }).toMatchObject([{ skill_id: 'match-question', reason: 'failed' }]);
+    } finally {
+      await endOpenRuns(theirs);
+      await theirs.api.dispose();
+      await platform.delete(`${API}/users/${id}`);
+      await platform.dispose();
+    }
   });
 
   test('AXI-3092: approving a mapping and opening what a run made are counted once each', async ({ page }) => {

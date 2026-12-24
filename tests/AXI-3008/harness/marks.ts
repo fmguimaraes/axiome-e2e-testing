@@ -17,6 +17,9 @@ export function marksOfKind(person: Person, kind: string, ids: string[], project
 export async function saysItsOrigin(page: Page, badge: Locator, { runId, approver }: Origin): Promise<void> {
   await expect(badge).toContainText('From the assistant');
   await expect(badge.locator('svg').first()).toBeVisible();
+  // The details of a mark stay open while the pointer rests on them, and may lie over the next mark.
+  await page.mouse.move(0, 0);
+  await expect(page.getByTestId('agent-origin-details')).toHaveCount(0);
   await badge.hover();
   const details = page.getByTestId('agent-origin-details');
   await expect(details).toContainText(runId);

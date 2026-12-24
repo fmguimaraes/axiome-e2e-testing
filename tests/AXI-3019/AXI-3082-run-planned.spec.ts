@@ -61,7 +61,10 @@ test.describe('Run the planned analyses', { tag: ['@SI-085', '@SI-083', '@SI-071
   const untilFailure = async (id: string): Promise<Stop> => {
     const stop = (await playUntil(scientist, id, 'options')).at(-1)!;
     expect(stop.at).toBe('options');
-    expect(stop.question!.items[0].text.en).toContain('failed');
+    const said = stop.question!.items[0].text.en;
+    expect(said).toContain('failed');
+    expect(said, 'the step it stopped at, or that there was none').toMatch(/stopped (at the step `[\w.-]+`|before its first step)/);
+    expect(said, 'which analysis, where the reason can be read').toMatch(/open it to read why \[analysis [0-9a-f-]{36}\]/);
     expect(stop.question!.items[0].options.map(({ value }) => value).sort()).toEqual(['retry', 'skip', 'stop']);
     return stop;
   };

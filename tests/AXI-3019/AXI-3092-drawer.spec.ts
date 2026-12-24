@@ -4,7 +4,7 @@ import { reaches, runState, send } from '../AXI-3010/harness/drawer';
 import { playUntil, prefer, proposals, questionsOf } from './harness/play';
 import { AtTheDrawer, agreeOnScreen } from './harness/drawer';
 import { callsOf, OPERATOR, skillOf } from './harness/skills';
-import { newLetters } from './harness/study';
+import { armRows, newLetters } from './harness/study';
 
 /** AXI-3092 (epic AXI-3019). Scenarios and how to run them: `tests/AXI-3019/SCENARIOS.md`. */
 const QUESTION = 'Does the score differ between the three arms?';
@@ -63,8 +63,23 @@ test.describe('The operator in the drawer', { tag: ['@SI-089', '@SI-030'] }, () 
     const id = await mine.runId();
     await playUntil(mine.person, id, 'end', prefer('compare-groups', bare));
     await reaches(page, 'completed');
+    await expect(card(page, 'no-match')).toContainText('no analysis was created');
     for (const said of ['No ready-made analysis fits this data', 'The closest ones', 'write one by hand in the analysis plan']) await expect(card(page, 'answer')).toContainText(said);
     expect(await mine.study.analyses()).toEqual(before);
+  });
+
+  test('AXI-3092: options that read the same show their identifiers, and the others do not', async ({ page }) => {
+    const twins = [await mine.study.addData(armRows(), 'Twin'), await mine.study.addData(armRows(), 'Twin')];
+    await mine.open(page);
+    await send(page, { text: `${QUESTION} In the dataset Twin.`, mode: 'do_it', skill: 'Match my question' });
+    await expect(card(page, 'options')).toBeVisible({ timeout: 60_000 });
+    await expect(card(page, 'options').getByText('Identifier:'), 'the kinds of analysis read differently').toHaveCount(0);
+    await card(page, 'options').getByRole('radio').first().check();
+    await card(page, 'question-send').click();
+    await expect(card(page, 'options')).toContainText('Which dataset do you mean?', { timeout: 60_000 });
+    for (const id of twins) await expect(card(page, 'options').getByText(`Identifier: ${id}`)).toBeVisible();
+    await page.getByTestId('assistant-run-cancel').click();
+    await reaches(page, 'cancelled');
   });
 
   test('AXI-3092 AXI-3057: each of the six skills can be shown: the person does every step, and nothing is written or proposed', async ({ page }) => {
@@ -112,6 +127,13 @@ test.describe('The operator in the drawer', { tag: ['@SI-089', '@SI-030'] }, () 
     await expect(card(page, 'checkpoint')).toContainText('Point de contrôle');
     await expect(card(page, 'question-approve')).toHaveText('Approuver et continuer');
     await card(page, 'question-decline').click();
+    await reaches(page, 'cancelled');
+    await send(page, { text: QUESTION, mode: 'do_it', skill: (await skillOf(mine.person, 'match-question')).title.fr });
+    await expect(card(page, 'options')).toBeVisible({ timeout: 60_000 });
+    const [{ items: [{ text, options }] }] = await questionsOf(mine.person, await mine.runId());
+    await expect(card(page, 'options')).toContainText(text.fr);
+    for (const { label } of options) await expect(card(page, 'options').getByText(label.fr, { exact: true })).toBeVisible();
+    await page.getByTestId('assistant-run-cancel').click();
     await reaches(page, 'cancelled');
     await context.close();
   });

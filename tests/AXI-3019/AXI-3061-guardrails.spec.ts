@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
-import { API, read } from '../AXI-3006/harness/runs';
+import { API, eventsOf, read } from '../AXI-3006/harness/runs';
 import { approveMethod } from './harness/people';
 import { answerOf, planOf, playUntil, prefer } from './harness/play';
 import { METHODS, SCORE } from './harness/planned';
@@ -60,6 +60,18 @@ test.describe('What the operator may not do', { tag: ['@SI-085', '@SI-083'] }, (
     expect(values.length, said).toBeGreaterThanOrEqual(2);
     for (const value of values) expect(held.some((each) => Math.abs(each - value) <= Math.abs(value) / 100), `${value} is in the result`).toBe(true);
     expect(said).toMatch(/\[result GR-[0-9a-f]+\]/i);
+  });
+
+  test('AXI-3061: a number no result holds is sent back, and the answer with it is withheld and never shown', async () => {
+    const study = await begin();
+    await study.addData(armRows(), 'Arms');
+    const { id } = await study.ask('prepare-review', 'Rehearse an invented number');
+    const { run } = (await playUntil(scientist, id)).at(-1)!;
+    expect([run.state, run.stateReason]).toEqual(['completed', 'answer_withheld']);
+    const refused = (await eventsOf(scientist, id)).filter(({ type }) => type === 'answer_refused');
+    expect(refused.map(({ detail }) => detail.code)).toEqual(['unsupported_number', 'unsupported_number']);
+    const answer = await scientist.api.get(`${API}/agent-runs/${id}/answer`);
+    expect(await answer.text()).not.toContain('0.0123');
   });
 
   test('AXI-3061: each step is explained in one sentence, in the language of the person, without a word of the makers', async () => {

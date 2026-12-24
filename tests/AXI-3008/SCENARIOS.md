@@ -60,3 +60,7 @@ Do not commit `test-results/`: a failure report may hold a sign-in token.
   may be before or after the mark of the analysis; the test therefore marks the study before the run starts.
 - FR15 (AXI-3116): the event of an administrator who replays the run of another person. The gateway refuses the role
   "admin" in an event until the correction of AXI-3032 is in the build.
+- Found on the way, not a fault of this epic: the export of a view as JSON holds an empty `spec` and an empty `provenance`
+  (`exports.service.ts`, `generateFileContent`: the list of keys given to `JSON.stringify` also filters the inner objects;
+  so since AXI-549). The mark itself is in it. A repair changes the checksum of what was exported before, so it needs a
+  story of its own.

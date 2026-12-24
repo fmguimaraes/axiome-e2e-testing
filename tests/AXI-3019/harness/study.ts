@@ -105,6 +105,14 @@ export class Study {
     await read(this.person.api.post(`${API}/semantic-profiles/projects/${this.id}/variables`, { data }));
   }
 
+  /** Takes a variable out of the dictionary again, when it is there. */
+  async withoutVariable(field: string): Promise<void> {
+    const { profileId, version, fields } = await this.dictionary();
+    if (!fields.some((each) => each.field === field)) return;
+    const data = { profileId, baseVersion: version, changes: [{ action: 'remove', field }] };
+    await read(this.person.api.post(`${API}/semantic-profiles/projects/${this.id}/variables`, { data }));
+  }
+
   /** A final plan with these questions, in this order, whose data the platform has found. */
   async plan(questions: Asked[]): Promise<Planned> {
     const draft = await read<Draft>(this.person.api.post(`${this.at}/saps/draft`, { data: { planSchemaVersion: 2 } }));
@@ -177,6 +185,9 @@ export class Study {
     if (!(await api.delete(this.at)).ok()) await read(api.patch(`${this.at}/archive`));
   }
 }
+
+/** 15, 14 and 13 subjects: the platform lists the arms by their size, so always in one order. */
+export const unevenArms = (): Row[] => armRows().filter((_, at) => ![42, 44, 45].includes(at));
 
 /** Three arms, one number per subject that differs between them. Every value is invented. The store takes no file twice, so each has its own subjects. */
 export const armRows = (subject = newLetters()): Row[] => [
