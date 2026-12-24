@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NO_STACK, PASSWORD, Person, HOME } from '../AXI-3009/harness/agents-local';
 import { endOpenRuns, proposalsOf } from '../AXI-3006/harness/runs';
-import { eventsOf } from '../AXI-3013/harness/events';
+import { eventsOf, saidIn } from '../AXI-3013/harness/events';
 import { downloadOf, fixture, read, ReportSpace, signatory, type Named } from '../AXI-3013/harness/reports';
 import { manyTables, packageOf } from '../AXI-3013/harness/tables';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
@@ -201,7 +201,7 @@ test.describe('Verified drafting, the rest of its criteria', { tag: ['@SI-089', 
     const said = JSON.stringify(sent('results_draft_blocked'));
     expect(said).toContain('claim_not_verified');
     expect(said).toContain(id);
-    expect(said).not.toMatch(NO_NUMBERS);
+    expect(saidIn(sent('results_draft_blocked'))).not.toMatch(NO_NUMBERS);
   });
 
   test('AXI-3145 — the second upload of a drafted report says how many sentences still hold their link', async ({ page }) => {
@@ -230,6 +230,6 @@ test.describe('Verified drafting, the rest of its criteria', { tag: ['@SI-089', 
     const said = JSON.stringify(sent('results_draft_reuploaded'));
     const facts = { space_id: space.id, document_id: id, draft_id: draft.id, section_kind: 'study_patients', sentences: count, linked: count - 1, changed: 1, anchor_lost: 0 };
     for (const [key, value] of Object.entries(facts)) expect(said).toContain(`${JSON.stringify(key)}:${JSON.stringify(value)}`);
-    expect(said).not.toMatch(NO_NUMBERS);
+    expect(saidIn(sent('results_draft_reuploaded'))).not.toMatch(NO_NUMBERS);
   });
 });
