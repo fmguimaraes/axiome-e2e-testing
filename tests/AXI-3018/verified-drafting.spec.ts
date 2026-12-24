@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { HOME, NO_STACK, openAs, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { approve, proposalsOf, reach, start } from '../AXI-3006/harness/runs';
-import { eventsOf } from '../AXI-3013/harness/events';
+import { eventsOf, saidIn } from '../AXI-3013/harness/events';
 import { API, downloadOf, fixture, isZip, read, ReportSpace, signatory, type Named } from '../AXI-3013/harness/reports';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
 import { draftIn, SYSTEM, sentencesOf, templatePath, templatesPath, textsOf, type Check, type Draft, type Links, type Template } from './harness/drafting';
@@ -124,7 +124,7 @@ test.describe('Drafting a results section', { tag: ['@SI-089', '@SI-090', '@SI-0
     await text.getByTestId('draft-sentence').first().click();
     await expect(page.getByTestId('sentence-sources').first()).toContainText('244 (100.0)');
     for (const name of ['results_draft_requested', 'draft_sentence_sources_opened']) await expect.poll(() => sent(name), name).toHaveLength(1);
-    expect(JSON.stringify([sent('results_draft_requested'), sent('draft_sentence_sources_opened')])).not.toMatch(/244|randomised|Disposition/);
+    expect(saidIn([sent('results_draft_requested'), sent('draft_sentence_sources_opened')])).not.toMatch(/244|randomised|Disposition/);
   });
 
   test('AXI-3142 AXI-3144 — the assistant proposes a checked section, the text can be read before, and only an approval stores it', async ({ page }) => {

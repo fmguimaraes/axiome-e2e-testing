@@ -1,4 +1,4 @@
-import { request as apiRequest } from '@playwright/test';
+import { expect, request as apiRequest, type APIRequestContext } from '@playwright/test';
 import { apiUrl } from '../../../config/env';
 
 /**
@@ -14,10 +14,9 @@ import { apiUrl } from '../../../config/env';
  * `autostartRoute` — mid-assertion.
  *
  * `TOUR_IDS` below is the full id list from `axiome-front/src/onboarding/
- * registry.ts`'s `TOUR_SPECS` (10 tours: orientation, workspace-data,
+ * registry.ts`'s `TOUR_SPECS` (12 tours: orientation, workspace-data,
  * comparability-gate, subjects-datasets, evidence-decisions, graph-rules,
- * help, admin, charts-views, collaboration) as of front `origin/main`
- * 1b21b6d. The two repos are separate checkouts with no shared package, so
+ * help, admin, charts-views, collaboration, organization, investigator). The two repos are separate checkouts with no shared package, so
  * this list cannot be imported from the registry at test time — it is
  * restated here ONCE (not per spec file) specifically so a future tour
  * addition only needs one file updated, and so the next person who touches
@@ -39,7 +38,17 @@ export const TOUR_IDS = [
   'help',
   'admin',
   'collaboration',
+  'organization',
+  'investigator',
 ];
+
+/** For the person `api` is signed in as. Fails when one is not stored, since a later page would then be left for a tour. */
+export async function skipTours(api: APIRequestContext): Promise<void> {
+  for (const tourId of TOUR_IDS) {
+    const answer = await api.put('/api/v1/onboarding-state', { data: { tourId, tourVersion: 1, status: 'skipped', stepIndex: 0 } });
+    expect(answer.ok(), `skipping the tour “${tourId}”: ${answer.status()}`).toBe(true);
+  }
+}
 
 export async function silenceTours(accessToken: string): Promise<void> {
   const api = await apiRequest.newContext();

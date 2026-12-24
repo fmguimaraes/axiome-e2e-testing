@@ -840,3 +840,5 @@ satisfy FR33/AC16 (`platform-version.ts`). No network, no live endpoint call.
 | UT-PLATVER-2605-002 | `fetchPlatformVersion` names the HTTP status when the endpoint answers non-200 | Pass |
 | UT-PLATVER-2605-003 | `fetchPlatformVersion` names the cause when the target is unreachable, never throws | Pass |
 | UT-PLATVER-2605-004 | `fetchPlatformVersion` always names the frontend-build gap (FR33 scope) | Pass |
+| UT-EVENTS-3018-001 | `saidIn` leaves out random ids, the moment of sending and the hash of the build, and keeps the rest | Pass |
+| UT-EVENTS-3018-002 | `saidIn` still shows a number in every other field, and in an id field that holds no id | Pass |

@@ -1,6 +1,7 @@
 import { expect, request, type APIRequestContext, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { API_BASE_URL } from '../../../config/env';
+import { skipTours } from '../../AXI-1904/harness/tours';
 
 /**
  * AXI-3117 (epic AXI-3009): the accounts and the data of the local agents stack
@@ -97,8 +98,20 @@ const inHome = (path: string) => (path.startsWith('/projects/') ? `/harbour-test
 /** Who each page is signed in as: the sign-in page sends someone who already is straight on. */
 const signedIn = new WeakMap<Page, string>();
 
+/** On a fresh stack the welcome tour starts by itself and leaves the page a test has opened. */
+const withoutTours = new Set<string>();
+
+async function closeTours(who: string): Promise<void> {
+  if (withoutTours.has(who)) return;
+  const api = await signIn(who);
+  await skipTours(api);
+  await api.dispose();
+  withoutTours.add(who);
+}
+
 export async function openAs(page: Page, who: string, path: string): Promise<void> {
   if (signedIn.get(page) === who) return void (await page.goto(inHome(path)));
+  await closeTours(who);
   await page.goto('/login');
   await page.locator('input[type="email"]').fill(`${who}@agents.local`);
   await page.locator('input[type="password"]').fill(PASSWORD);
