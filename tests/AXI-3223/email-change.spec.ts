@@ -131,6 +131,17 @@ test.describe('Changing the email address of an account', () => {
     expect((await confirm(link)).status()).toBe(400);
   });
 
+  test('AC3, EC5 — an access token from before the change still answers, cannot be renewed, and names its end within 15 minutes', async () => {
+    const owner = await newAccount();
+    const { link, session } = await asked(owner);
+    expect((await confirm(link)).status()).toBe(200);
+    const me = await door.get(`${API}/auth/me`, { headers: { Authorization: `Bearer ${session.accessToken}` } });
+    expect(me.status()).toBe(200);
+    expect((await post('refresh', { refreshToken: session.refreshToken })).status()).toBe(401);
+    const { iat, exp } = JSON.parse(Buffer.from(session.accessToken.split('.')[1], 'base64url').toString()) as { iat: number; exp: number };
+    expect(exp - iat).toBe(15 * 60);
+  });
+
   test('AC4, FR19 — the old address is told, without the new one and without a link', async () => {
     const owner = await newAccount();
     const { email } = await asked(owner);
