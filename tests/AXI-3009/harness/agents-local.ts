@@ -55,8 +55,9 @@ export class Person {
 
   private memory = (path: string, projectId = this.place.projectId) => `/api/v1/projects/${projectId}/memory/${path}`;
 
-  async addNote(text: string): Promise<string> {
-    const answer = await this.api.post(this.memory('notes'), { data: { text } });
+  /** `about` is what the note is about, such as an analysis of the study. */
+  async addNote(text: string, about?: { kind: string; id: string }): Promise<string> {
+    const answer = await this.api.post(this.memory('notes'), { data: { text, linkedEntity: about } });
     expect(answer.status(), await answer.text()).toBe(201);
     return ((await answer.json()) as { id: string }).id;
   }

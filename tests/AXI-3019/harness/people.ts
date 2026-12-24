@@ -28,11 +28,18 @@ async function sendAndApprove(platform: Awaited<ReturnType<typeof signIn>>, id: 
   await person.api.dispose();
 }
 
-interface Evidence { id: string; currentVersion: { id: string } }
+export interface Evidence { id: string; currentVersion: { id: string } }
+interface Result { viewAnalysisId: string; evidence: Evidence }
 
 /** An analysis of this dataset, signed or not. */
 export async function addResult(person: Person, at: { projectId: string; datasetId: string }, name: string, signed: boolean): Promise<string> {
-  const { api, place } = person;
+  const result = await addEvidence(person, at, name);
+  if (signed) await sign(person, at.projectId, result);
+  return result.viewAnalysisId;
+}
+
+/** An analysis of this dataset with one piece of evidence, on which nobody has decided anything. */
+export async function addEvidence({ api, place }: Person, at: { projectId: string; datasetId: string }, name: string): Promise<Result> {
   const viewAnalysisId = (await read<{ id: string }>(api.post(`${API}/view-analyses`, { data: { ...at, name } }))).id;
   const snapshot = await read<{ id: string }>(api.post(`${API}/view-analyses/snapshots`, { data: { viewAnalysisId, filters: [] } }));
   const bindings = { y: { column_id: 'col_score' }, group: { column_id: 'col_arm' } };
@@ -41,21 +48,32 @@ export async function addResult(person: Person, at: { projectId: string; dataset
   }));
   const chartEntries = [{ chartArtifactId: chart.id, snapshotId: snapshot.id, datasetVersionId: at.datasetId }];
   const data = { viewAnalysisId, chartEntries, title: `Evidence of ${name}`, text: 'Invented data.' };
-  const evidence = await read<Evidence>(api.post(`${API}/view-analyses/evidences`, { data }));
-  if (signed) await sign(person, at.projectId, viewAnalysisId, evidence);
-  return viewAnalysisId;
+  return { viewAnalysisId, evidence: await read<Evidence>(api.post(`${API}/view-analyses/evidences`, { data })) };
+}
+
+const decisionsAt = (person: Person) => `${API}/workspaces/${person.place.workspaceId}/decisions`;
+
+/** The person's own decision, reviewed: it is in the record of the study from then on. */
+export async function recordDecision(person: Person, projectId: string, label: string, on: Record<string, unknown>): Promise<string> {
+  const said = { label, type: 'biomarker_threshold', projectId, context: { intendedUse: 'RUO' }, evidenceValues: [], evidenceLinks: [], ...on };
+  const { id } = await read<{ id: string }>(person.api.post(decisionsAt(person), { data: said }));
+  await read(person.api.post(`${decisionsAt(person)}/${id}/transition`, { data: { targetStatus: 'reviewed' } }));
+  return id;
+}
+
+/** The same, resting on this evidence, which somebody else approves first. */
+export async function decideOn(person: Person, projectId: string, { id: evidenceId, currentVersion }: Evidence, label: string): Promise<string> {
+  const other = await administrator();
+  await read(other.api.patch(`${API}/view-analyses/evidences/${evidenceId}/status`, { data: { status: 'approved' } }));
+  await other.api.dispose();
+  return recordDecision(person, projectId, label, { evidenceLinks: [{ evidenceId, evidenceVersionId: currentVersion.id }] });
 }
 
 /** Signing needs evidence with an interpretation, both approved, and nobody approves his own. */
-async function sign(person: Person, projectId: string, viewAnalysisId: string, evidence: Evidence): Promise<void> {
+async function sign(person: Person, projectId: string, { viewAnalysisId, evidence }: Result): Promise<void> {
+  const id = await decideOn(person, projectId, evidence, 'The arms differ');
   const other = await administrator();
-  const evidenceVersionId = evidence.currentVersion.id;
-  await read(other.api.patch(`${API}/view-analyses/evidences/${evidence.id}/status`, { data: { status: 'approved' } }));
-  const root = `${API}/workspaces/${person.place.workspaceId}/decisions`;
-  const said = { label: 'The arms differ', type: 'biomarker_threshold', projectId, context: { intendedUse: 'RUO' }, evidenceValues: [] };
-  const { id } = await read<{ id: string }>(person.api.post(root, { data: { ...said, evidenceLinks: [{ evidenceId: evidence.id, evidenceVersionId }] } }));
-  await read(person.api.post(`${root}/${id}/transition`, { data: { targetStatus: 'reviewed' } }));
-  await read(other.api.post(`${root}/${id}/transition`, { data: { targetStatus: 'approved' } }));
+  await read(other.api.post(`${decisionsAt(person)}/${id}/transition`, { data: { targetStatus: 'approved' } }));
   await other.api.dispose();
-  await read(person.api.post(`${API}/view-analyses/publish`, { data: { viewAnalysisId, evidenceVersionIds: [evidenceVersionId], decisionIds: [] } }));
+  await read(person.api.post(`${API}/view-analyses/publish`, { data: { viewAnalysisId, evidenceVersionIds: [evidence.currentVersion.id], decisionIds: [] } }));
 }

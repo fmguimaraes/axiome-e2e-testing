@@ -1,4 +1,5 @@
-import { crc32, deflateSync } from 'node:zlib';
+import { once } from 'node:events';
+import { crc32, createDeflate, deflateSync } from 'node:zlib';
 
 /** AXI-3097: papers written by hand, so that a test knows which page holds which words. All of it is invented. */
 const HELVETICA = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
@@ -11,15 +12,51 @@ export const pdfOf = (pages: string[]): Buffer => pdfWith(pages.map(textStream))
 /** One page of 300,000 pieces of text, in a file of a few kilobytes. */
 export const densePdf = (): Buffer => pdfWith([Buffer.from(`BT /F1 9 Tf ${'1 0 0 1 20 20 Tm (a) Tj 1 0 0 1 300 400 Tm (b) Tj '.repeat(150_000)} ET`)]);
 
+/** A scan: one page with a picture of two by two points, and no text. */
+export const picturePdf = (): Buffer => pdfWith([Buffer.from('q 300 0 0 300 100 300 cm BI /W 2 /H 2 /CS /G /BPC 8 ID AZaz EI Q')]);
+
+/** As many pages as a paper may have, all drawn by one stream of 500,000 steps: a small file that no reader finishes in a minute. */
+export function endlessPdf(): Buffer {
+  const pages = 1_000;
+  const drawing = packedStream(deflateSync(Buffer.from(`BT /F1 9 Tf (a) Tj ${'1 0 0 1 20 20 Tm '.repeat(500_000)} ET`)));
+  const numbers = Array.from({ length: pages }, (_, index) => 5 + index);
+  return assembled([...frontOf(numbers), drawing, ...numbers.map(() => pageWith(4))]);
+}
+
+/** One page whose drawing is packed twice: a kilobyte here, 600 MB for who opens it. */
+export async function swellingPdf(): Promise<Buffer> {
+  const packed = deflateSync(await packedSpaces(600));
+  return assembled([...frontOf([4]), pageWith(5), packedStream(packed, '[/FlateDecode /FlateDecode]')]);
+}
+
+/** Packed piece by piece, so that the test itself never holds it whole. */
+async function packedSpaces(megabytes: number): Promise<Buffer> {
+  const [piece, packer, parts] = [Buffer.alloc(1024 * 1024, ' '), createDeflate(), [] as Buffer[]];
+  packer.on('data', (part: Buffer) => parts.push(part));
+  for (let written = 0; written < megabytes; written += 1) {
+    if (!packer.write(piece)) await once(packer, 'drain');
+  }
+  const over = once(packer, 'end');
+  packer.end();
+  await over;
+  return Buffer.concat(parts);
+}
+
+const packedStream = (packed: Buffer, filter = '/FlateDecode') =>
+  Buffer.concat([Buffer.from(`<< /Length ${packed.length} /Filter ${filter} >>\nstream\n`), packed, Buffer.from('\nendstream')]);
+
+const pageWith = (contents: number) =>
+  Buffer.from(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contents} 0 R >>`);
+
+/** The first three objects of each file: its catalogue, its list of pages, its font. */
+const frontOf = (pages: number[]): Buffer[] => {
+  const kids = pages.map((page) => `${page} 0 R`).join(' ');
+  return ['<< /Type /Catalog /Pages 2 0 R >>', `<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>`, HELVETICA].map((each) => Buffer.from(each));
+};
+
 function pdfWith(streams: Buffer[]): Buffer {
-  const pages = streams.flatMap((stream, index) => {
-    const packed = deflateSync(stream);
-    const page = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${5 + 2 * index} 0 R >>`;
-    return [Buffer.from(page), Buffer.concat([Buffer.from(`<< /Length ${packed.length} /Filter /FlateDecode >>\nstream\n`), packed, Buffer.from('\nendstream')])];
-  });
-  const kids = streams.map((_, index) => `${4 + 2 * index} 0 R`).join(' ');
-  const catalog = ['<< /Type /Catalog /Pages 2 0 R >>', `<< /Type /Pages /Kids [${kids}] /Count ${streams.length} >>`, HELVETICA];
-  return assembled([...catalog.map((each) => Buffer.from(each)), ...pages]);
+  const pages = streams.flatMap((stream, index) => [pageWith(5 + 2 * index), packedStream(deflateSync(stream))]);
+  return assembled([...frontOf(streams.map((_, index) => 4 + 2 * index)), ...pages]);
 }
 
 function assembled(objects: Buffer[]): Buffer {

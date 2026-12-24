@@ -27,6 +27,26 @@ export async function addPaper({ api, place }: Person, { name, buffer }: PaperFi
   return ((await answer.json()) as { paper: Paper }).paper.id;
 }
 
+/** The same on the open page of papers, by hand. */
+export async function addOnPage(page: Page, file: PaperFile): Promise<Locator> {
+  await page.getByRole('button', { name: 'Add a paper' }).click();
+  await page.getByTestId('memory-paper-file').setInputFiles(file);
+  await page.getByRole('radio', { name: 'No, it does not' }).check();
+  await page.getByRole('button', { name: 'Add the paper' }).click();
+  return paperNamed(page, file.name);
+}
+
+export const paperNamed = (page: Page, name: string): Locator => page.getByTestId('memory-paper').filter({ hasText: name });
+
+/** Removes it on the page, and answers the question that comes first. */
+export async function removeOnPage(page: Page, name: string): Promise<void> {
+  await page.getByRole('button', { name: `Remove ${name}` }).click();
+  await page.getByRole('button', { name: 'Remove the paper' }).click();
+  await expect(paperNamed(page, name)).toHaveCount(0, { timeout: 30_000 });
+}
+
+export const textFile = (name: string, text: string): PaperFile => ({ name, mimeType: 'text/plain', buffer: Buffer.from(text) });
+
 const WAITS = ['uploading', 'queued', 'indexing'];
 
 /** Until it is searchable, or the platform has said why not. */
