@@ -1,4 +1,4 @@
-import type { APIResponse } from '@playwright/test';
+import { type APIResponse, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -8,7 +8,7 @@ import { type Checked, type FullTable, type Judged, NO_CONVENTIONS } from './pla
 const SPACES = '/api/v1/projects/{projectId}/report-spaces';
 const DEFINITION = 'apps/gateway/api-definition/gateway-api.v1.json';
 
-/** They answer with something that is worked out or packed, and store nothing in the space. */
+/** They need no right to write: one works out a preview, the other packs the passports, and leaves an audit entry. */
 export const ONLY_READ = ['post /{spaceId}/section-drafts/preview', 'post /{spaceId}/verification-runs/{runId}/passports/export'];
 
 /** Every route under a report space that is no GET, from the definition of the API at the version under test. */
@@ -76,7 +76,8 @@ export async function contentOf({ space, tables, run }: Checked): Promise<Record
   const paths = [...STORED, `/deliveries/${tables.id}`, `/deliveries/${tables.id}/tables`, `/verification-runs/${run.id}/claims`];
   const held = await Promise.all(paths.map(async (rest) => {
     const answer = await space.person.api.get(space.path(rest));
-    return { status: answer.status(), body: await answer.text() };
+    expect(answer.status(), rest).toBe(200);
+    return answer.text();
   }));
   const spaces = await space.person.api.get(`/api/v1/projects/${space.person.place.projectId}/report-spaces`);
   const names = ((await spaces.json()) as Array<{ name: string }>).map(({ name }) => name).filter((name) => name.startsWith('Not allowed'));
