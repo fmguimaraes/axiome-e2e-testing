@@ -274,7 +274,7 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     const file = await person.api.get(changed.space.path(`/certificates/${id}/file?format=pdf`));
     expect(file.ok()).toBe(true);
     writeFileSync(info.outputPath('certificate.pdf'), await file.body());
-    expect(wordsOf(info.outputPath('certificate.pdf'))).toContain('3 of 3 numbers in scope. An Axiome lineage file stands beside their tables');
+    expect(wordsOf(info.outputPath('certificate.pdf'))).toContain('3 of 3 numbers in scope. A file named as an Axiome lineage file stands beside their tables');
     const frozen = await passportOf(changed);
     expect(frozen.frozen).not.toBeNull();
     await evidence.link(stated, []);
