@@ -206,8 +206,12 @@ test.describe('Checking a report from Word', { tag: ['@SI-091', '@SI-093', '@SI-
 
   test('AXI-3070, EC2 — a protected document is checked and its findings are selected, and the pane changes nothing in it', async ({ page }) => {
     const { space } = await study('Protected');
-    const pane = await ready(page, space, protectedCopy(DRAFT));
-    const before = await pane.inWord();
+    const pane = await ready(page, space);
+    // Tied to its report first, and protected then.
+    await pane.write(protectedCopy(DRAFT));
+    await pane.protect();
+    const [before, parts] = [await pane.inWord(), await pane.parts()];
+    expect(parts).toHaveLength(1);
     await pane.verify();
     await expect(pane.findings()).toHaveCount(PLANTED.length + 1);
     for (const number of ['63.1', '124']) expect(await pane.click(pane.finding(number)), number).toContain(number);
@@ -217,6 +221,7 @@ test.describe('Checking a report from Word', { tag: ['@SI-091', '@SI-093', '@SI-
     await accepted.getByRole('button', { name: 'Accept', exact: true }).click();
     await expect(accepted).toContainText(/Accepted on/);
     expect((await pane.inWord()).paragraphs).toEqual(before.paragraphs);
+    expect(await pane.parts()).toEqual(parts);
     expect(await pane.refused(), 'nothing was even tried').toEqual([]);
   });
 

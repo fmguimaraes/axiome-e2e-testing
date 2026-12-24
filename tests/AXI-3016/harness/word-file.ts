@@ -34,6 +34,12 @@ const by = 'w:id="901" w:author="Writer" w:date="2026-12-24T08:00:00Z"';
 export const trackedChange = (before: string, after: string) =>
   `</w:t></w:r><w:del ${by}>${run('delText', before)}</w:del><w:ins ${by}>${run('t', after)}</w:ins><w:r><w:t xml:space="preserve">`;
 
+/** The file as Word saves it, with these parts of an add-in in it. */
+export function withParts(file: Buffer, parts: string[]): Buffer {
+  if (parts.length === 0) return file;
+  return zipOf({ ...unzip(file), ...Object.fromEntries(parts.map((xml, index) => [`customXml/item${index + 1}.xml`, Buffer.from(xml)])) });
+}
+
 /** The same text with Word's "read only" protection switched on. */
 export function protectedCopy(file: Buffer): Buffer {
   const files = unzip(file);

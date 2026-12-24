@@ -2,7 +2,7 @@ import { expect, type BrowserContext, type Locator, type Page } from '@playwrigh
 import { spawn, type ChildProcess } from 'node:child_process';
 import { join } from 'node:path';
 import { PASSWORD } from '../../AXI-3009/harness/agents-local';
-import { paragraphsOf } from './word-file';
+import { paragraphsOf, withParts } from './word-file';
 
 /**
  * The real pane of the Word add-in against the real gateway. Only Word is a stand-in: `office.js` is
@@ -24,7 +24,7 @@ export async function servePane(): Promise<ChildProcess> {
   return server;
 }
 
-interface StandIn { word: { paragraphs: unknown; bytes: Uint8Array; selected: string | null; selectedParagraph: number | null }; refused: string[] }
+interface StandIn { word: { paragraphs: unknown; bytes: Uint8Array; selected: string | null; selectedParagraph: number | null; xmlParts: string[]; xmlFailure: number | null }; refused: string[] }
 
 const OFFICE = `
 const { FakeWord } = await import('${PANE}/src/test/fakeWord.ts');
@@ -86,6 +86,7 @@ async function route(context: BrowserContext): Promise<void> {
 export class Pane {
   /** Every address the pane and its sign-in window asked for. */
   readonly asked: string[] = [];
+  private document: Buffer = Buffer.alloc(0);
   private constructor(readonly page: Page) {}
 
   static async open(page: Page, document: Buffer): Promise<Pane> {
@@ -100,12 +101,19 @@ export class Pane {
 
   /** What the writer has on screen in Word from now on. */
   async write(document: Buffer): Promise<void> {
+    this.document = document;
     await this.page.waitForFunction(() => 'standIn' in window);
+    const file = withParts(document, await this.parts());
     await this.page.evaluate(({ paragraphs, bytes }) => {
       const { word } = (window as unknown as { standIn: StandIn }).standIn;
       Object.assign(word, { paragraphs, bytes: Uint8Array.from(atob(bytes), (each) => each.charCodeAt(0)) });
-    }, { paragraphs: paragraphsOf(document), bytes: document.toString('base64') });
+    }, { paragraphs: paragraphsOf(document), bytes: file.toString('base64') });
   }
+
+  /** What the add-in keeps inside the document beside its text: the report it is tied to. */
+  parts = (): Promise<string[]> => this.page.evaluate(() => (window as unknown as { standIn: StandIn }).standIn.word.xmlParts);
+  /** From now on Word takes no such part either, as in a protected document. */
+  protect = () => this.page.evaluate(() => void ((window as unknown as { standIn: StandIn }).standIn.word.xmlFailure = 5001));
 
   inWord = () => this.page.evaluate(() => {
     const { paragraphs, selected } = (window as unknown as { standIn: StandIn }).standIn.word;
@@ -138,6 +146,8 @@ export class Pane {
     await this.choose('Study report space', reportSpace);
     await this.page.getByRole('button', { name: 'Tie this document to this report' }).click();
     await expect(this.page.getByText(`This document is the report ${reportSpace}, project ${project}.`)).toBeVisible();
+    // The file that Word gives from now on holds the tie, without which the server refuses it.
+    await this.write(this.document);
   }
 
   async verify(name = 'Verify', limit = 120_000): Promise<void> {
