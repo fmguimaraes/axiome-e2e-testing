@@ -55,7 +55,7 @@ test.describe('Isolation of agent runs', { tag: ['@SI-081', '@SI-010'] }, () => 
     expect(REFUSED, 'approval').toContain((await approve({ api: person.api, place: scientist.place } as Person, proposalId)).status());
   }
 
-  test('NFR5 — control: the owner reads each of these addresses, so a refusal below is about the person', async () => {
+  test('NFR5 (AXI-3105) — control: the owner reads each of these addresses, so a refusal below is about the person', async () => {
     for (const { path, owner, says } of reads()) {
       const answer = await scientist.api.get(`${API}${path}`);
       expect(answer.status(), `GET ${path}`).toBe(owner);
@@ -63,29 +63,30 @@ test.describe('Isolation of agent runs', { tag: ['@SI-081', '@SI-010'] }, () => 
     }
   });
 
-  test('AC1 NFR5 — a person of another organisation reads, steers and approves nothing', async () => {
+  test('AC1 NFR5 (AXI-3105) — a person of another organisation reads, steers and approves nothing', async () => {
     const outsider = await Person.at('outsider', ELSEWHERE);
     await expectNothing(outsider);
     await outsider.api.dispose();
   });
 
-  test('NFR5 — naming the other organisation in the headers opens nothing', async () => {
+  test('NFR5 (AXI-3105) — naming the other organisation in the headers opens nothing', async () => {
     const { organizationId, workspaceId } = scientist.place;
     const borrowed = await signIn('outsider', inside(organizationId, workspaceId));
     await expectNothing({ api: borrowed, place: scientist.place } as Person);
     await borrowed.dispose();
   });
 
-  test('AC1 — a member without the right to use agents has no assistant and starts no run', async ({ page }) => {
+  test('AC1 (AXI-3105) — a member without the right to use agents has no assistant and starts no run', async ({ page }) => {
     const person = await member();
     expect((await person.api.post(`${API}/agent-runs`, { data: runBody(scientist.place.projectId) })).status()).toBe(403);
     await person.api.dispose();
     await openAs(page, 'member', '/projects');
+    await page.getByPlaceholder('Search projects').fill(HOME.project);
     await expect(page.getByRole('table').getByText(HOME.project)).toBeVisible();
     await expect(page.getByTestId('assistant-toggle')).toHaveCount(0);
   });
 
-  test('NFR5 — an administrator sees the runs of his own organisation only, without what was asked', async () => {
+  test('NFR5 (AXI-3105) — an administrator sees the runs of his own organisation only, without what was asked', async () => {
     const admin = await administrator();
     const own = await admin.api.get(`${API}/agent-admin/runs/${runId}`);
     expect(own.status()).toBe(200);
@@ -95,7 +96,7 @@ test.describe('Isolation of agent runs', { tag: ['@SI-081', '@SI-010'] }, () => 
     await Promise.all([admin.api.dispose(), outsider.api.dispose()]);
   });
 
-  test('NFR5 — after all of that, the project is unchanged', async () => {
+  test('NFR5 (AXI-3105) — after all of that, the project is unchanged', async () => {
     expect((await projectOf(scientist)).description).not.toContain('Isolation');
   });
 });
