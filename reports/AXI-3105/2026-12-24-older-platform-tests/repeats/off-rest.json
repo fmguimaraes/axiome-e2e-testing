@@ -1,0 +1,3229 @@
+{
+  "config": {
+    "argv": [
+      "/opt/node22/bin/node",
+      "/home/user/join/axiome-e2e-testing/node_modules/.bin/playwright",
+      "test",
+      "--trace",
+      "off",
+      "--workers",
+      "1",
+      "--reporter=list,junit,json",
+      "--output",
+      "/home/user/lead/run6/out-off-rest",
+      "--project=axi-1149-tenant-hardening-api",
+      "--project=axi-2734-user-create-authz",
+      "--project=axi-2805-profile-scope-access",
+      "--project=axi-2806-compose-profiles",
+      "--project=axi-2809-profile-pickers",
+      "--project=axi-2811-project-variables",
+      "--project=axi-2814-resolve-clashes",
+      "--project=axi-2815-column-meaning",
+      "tests/AXI-2733/AXI-2734-user-create-authz.spec.ts:121",
+      "tests/AXI-2733/AXI-2734-user-create-authz.spec.ts:127",
+      "tests/AXI-2733/AXI-2734-user-create-authz.spec.ts:142",
+      "tests/AXI-2733/AXI-2734-user-create-authz.spec.ts:151",
+      "tests/AXI-2733/AXI-2734-user-create-authz.spec.ts:160",
+      "tests/AXI-2733/AXI-2734-user-create-authz.spec.ts:169",
+      "tests/AXI-2733/AXI-2734-user-create-authz.spec.ts:178",
+      "tests/AXI-2802/AXI-2805-profile-scope-access.spec.ts:214",
+      "tests/AXI-2802/AXI-2805-profile-scope-access.spec.ts:234",
+      "tests/AXI-2802/AXI-2805-profile-scope-access.spec.ts:250",
+      "tests/AXI-2802/AXI-2805-profile-scope-access.spec.ts:302",
+      "tests/AXI-2802/AXI-2805-profile-scope-access.spec.ts:309",
+      "tests/AXI-2802/AXI-2805-profile-scope-access.spec.ts:347",
+      "tests/AXI-2802/AXI-2805-profile-scope-access.spec.ts:363",
+      "tests/AXI-2802/AXI-2805-profile-scope-access.spec.ts:398",
+      "tests/AXI-2802/AXI-2805-profile-scope-access.spec.ts:419",
+      "tests/AXI-2802/AXI-2805-profile-scope-access.spec.ts:428",
+      "tests/AXI-2802/AXI-2805-profile-scope-access.spec.ts:450",
+      "tests/AXI-2802/AXI-2806-compose-profiles.spec.ts:317",
+      "tests/AXI-2802/AXI-2806-compose-profiles.spec.ts:330",
+      "tests/AXI-2802/AXI-2806-compose-profiles.spec.ts:344",
+      "tests/AXI-2802/AXI-2809-profile-pickers.spec.ts:148",
+      "tests/AXI-2802/AXI-2809-profile-pickers.spec.ts:192",
+      "tests/AXI-2802/AXI-2811-project-variables.spec.ts:352",
+      "tests/AXI-2802/AXI-2811-project-variables.spec.ts:371",
+      "tests/AXI-2802/AXI-2814-resolve-clashes.spec.ts:345",
+      "tests/AXI-2802/AXI-2814-resolve-clashes.spec.ts:377",
+      "tests/AXI-2802/AXI-2814-resolve-clashes.spec.ts:392",
+      "tests/AXI-2802/AXI-2815-column-meaning.spec.ts:298",
+      "tests/AXI-2802/AXI-2815-column-meaning.spec.ts:369",
+      "tests/AXI-2802/AXI-2815-column-meaning.spec.ts:405",
+      "tests/AXI-2802/AXI-2815-column-meaning.spec.ts:427",
+      "tests/AXI-1149/epic-entitlement-and-audit.spec.ts:108",
+      "tests/AXI-1149/epic-entitlement-and-audit.spec.ts:164",
+      "tests/AXI-1149/epic-entitlement-and-audit.spec.ts:187",
+      "tests/AXI-1149/epic-entitlement-and-audit.spec.ts:199",
+      "tests/AXI-1149/epic-rbac-rule-access.spec.ts:67",
+      "tests/AXI-1149/epic-rbac-rule-access.spec.ts:79",
+      "tests/AXI-1149/epic-rbac-rule-access.spec.ts:101",
+      "--retries",
+      "0"
+    ],
+    "configFile": "/home/user/join/axiome-e2e-testing/playwright.config.ts",
+    "rootDir": "/home/user/join/axiome-e2e-testing/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": "/home/user/join/axiome-e2e-testing/preflight/global-setup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "setup",
+        "name": "setup",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.setup\\.ts/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [
+          "/.*\\.setup\\.ts/",
+          "/AXI-1462\\/AXI-1614-compiled-planner-shadow-run\\.spec\\.ts$/",
+          "/AXI-2060\\/(AXI-2065-evidence-and-charts|AXI-2244-heatmap-dataset|AXI-2243-pairwise-pvalue-brackets|AXI-2248-pdf-export-display-params|AXI-2084-deferred-auto-ingestion)\\.spec\\.ts$|AXI-2073\\/AXI-2262-chart-export-title-fallback\\.spec\\.ts$/",
+          "/AXI-2309\\/AXI-2315-auth-suite\\.spec\\.ts$/",
+          "/AXI-2309\\/(AXI-2318-prod-(daily-suite|suite-infra)|AXI-2319-prod-pass-rule)\\.spec\\.ts$/",
+          "/AXI-2414\\/AXI-2410-column-level-display-labels\\.spec\\.ts$/",
+          "/AXI-2422\\/AXI-242[34]-[^/]+\\.spec\\.ts$/",
+          "/AXI-2540\\/AXI-2549-ingestion-watchdog-retry\\.spec\\.ts$/",
+          "/(AXI-2598\\/AXI-26(01|06|12)|AXI-2630\\/AXI-2663)-[^/]+\\.spec\\.ts$/",
+          "/AXI-2630\\/AXI-2647-adr002-acceptance\\.spec\\.ts$/",
+          "/AXI-2630\\/AXI-2659-plan-to-four-images\\.spec\\.ts$/",
+          "/AXI-2608\\/axi-2608-study-states-capture\\.spec\\.ts$/",
+          "/AXI-2679\\/AXI-2680-save-as-workflow\\.spec\\.ts$/",
+          "/AXI-2679\\/AXI-2704-result-page-workflow\\.spec\\.ts$/",
+          "/AXI-2679\\/AXI-2705-stratified-result\\.spec\\.ts$/",
+          "/AXI-1051\\/epic-poster-removal\\.spec\\.ts$/",
+          "/AXI-2733\\/AXI-2734-user-create-authz\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2803-profile-identity\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2804-profile-db-store\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2805-profile-scope-access\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2806-compose-profiles\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2809-profile-pickers\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2807-profile-versions\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2813-create-profile-list-only\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2810-profile-crud-page\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2811-project-variables\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2812-feature-e2e\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2814-resolve-clashes\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2815-column-meaning\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2820-investigator-meaning\\.spec\\.ts$/",
+          "/AXI-1292\\/AXI-1305-[^/]+\\.spec\\.ts$/",
+          "/AXI-1149\\/epic-[^/]+\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2833-internal-listener-auth\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2834-workspace-admin-tier\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2835-password-change-current-check\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2843-drop-password-field\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2829-clients-sites-host-org\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2827-teams-tenant-confined\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2828-[^/]+\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2830-by-id-ownership\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2831-client-exploration-child-ids\\.spec\\.ts$/",
+          "/AXI-2280\\/AXI-2289-nestjs11-runtime\\.spec\\.ts$/",
+          "/AXI-2599\\/AXI-2607-ui-preset-showcase\\.spec\\.ts$/",
+          "/AXI-2598\\/AXI-26(09|10)-[^/]+\\.spec\\.ts$/",
+          "/AXI-2414\\/AXI-2414-w5-golden-slide3\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2836-cross-tenant-refusal-audit\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2837-audit-workspace-backfill\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2960-job-token-key\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2964-base-image-harness\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2961-output-content-hash\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2963-external-operation-access\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2977-job-protocol\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2981-reencryption-conversion\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2959-rule-run-cancel\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2966-worker-agent\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2967-worker-reliability\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2998-streamed-transfers\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2972-vetting-pipeline\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2969-rerun-verification\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2970-usage-quotas\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2971-external-operations-ui\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-3003-streamed-transfer-gateway\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2978-encrypted-outputs-logs\\.spec\\.ts$/",
+          "/AXI-3009\\/.+\\.spec\\.ts$/",
+          "/AXI-3006\\/.+\\.spec\\.ts$/",
+          "/(AXI-(3007|3008|3010|3011|3019)|AGENTS-JOURNEYS)\\/.+\\.spec\\.ts$/",
+          "/AXI-(301[2-8]|3223)\\/.+\\.spec\\.ts$/"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "shadow-run-api",
+        "name": "shadow-run-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1462\\/AXI-1614-compiled-planner-shadow-run\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "evidence-api",
+        "name": "evidence-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2060\\/(AXI-2065-evidence-and-charts|AXI-2244-heatmap-dataset|AXI-2243-pairwise-pvalue-brackets|AXI-2248-pdf-export-display-params|AXI-2084-deferred-auto-ingestion)\\.spec\\.ts$|AXI-2073\\/AXI-2262-chart-export-title-fallback\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "auth-api",
+        "name": "auth-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2309\\/AXI-2315-auth-suite\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "prod-suite-api",
+        "name": "prod-suite-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2309\\/(AXI-2318-prod-(daily-suite|suite-infra)|AXI-2319-prod-pass-rule)\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2960-api",
+        "name": "axi-2960-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2960-job-token-key\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2410-api",
+        "name": "axi-2410-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2414\\/AXI-2410-column-level-display-labels\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2422-registry-api",
+        "name": "axi-2422-registry-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2422\\/AXI-242[34]-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2549-api",
+        "name": "axi-2549-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2540\\/AXI-2549-ingestion-watchdog-retry\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2958-api",
+        "name": "axi-2958-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2958-durable-jobs\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2961-api",
+        "name": "axi-2961-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2961-output-content-hash\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2963-api",
+        "name": "axi-2963-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2963-external-operation-access\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2977-api",
+        "name": "axi-2977-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2977-job-protocol\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2966-api",
+        "name": "axi-2966-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2966-worker-agent\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2972-api",
+        "name": "axi-2972-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2972-vetting-pipeline\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2981-api",
+        "name": "axi-2981-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2981-reencryption-conversion\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2959-api",
+        "name": "axi-2959-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2959-rule-run-cancel\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2967-api",
+        "name": "axi-2967-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2967-worker-reliability\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2998-api",
+        "name": "axi-2998-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2998-streamed-transfers\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2969-api",
+        "name": "axi-2969-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2969-rerun-verification\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-3003-api",
+        "name": "axi-3003-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-3003-streamed-transfer-gateway\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2970-api",
+        "name": "axi-2970-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2970-usage-quotas\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2971-api",
+        "name": "axi-2971-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2971-external-operations-ui\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2978-api",
+        "name": "axi-2978-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2978-encrypted-outputs-logs\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "handover-api",
+        "name": "handover-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/(AXI-2598\\/AXI-26(01|06|12)|AXI-2630\\/AXI-2663)-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2647-adr002",
+        "name": "axi-2647-adr002",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2630\\/AXI-2647-adr002-acceptance\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2600-e3",
+        "name": "axi-2600-e3",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2598\\/AXI-26(09|10)-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2659-plan-to-four-images",
+        "name": "axi-2659-plan-to-four-images",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2630\\/AXI-2659-plan-to-four-images\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2607-ui-preset-showcase",
+        "name": "axi-2607-ui-preset-showcase",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2599\\/AXI-2607-ui-preset-showcase\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2608-study-states-capture",
+        "name": "axi-2608-study-states-capture",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2608\\/axi-2608-study-states-capture\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2680-save-as-workflow",
+        "name": "axi-2680-save-as-workflow",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2679\\/AXI-2680-save-as-workflow\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2704-result-page-workflow",
+        "name": "axi-2704-result-page-workflow",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2679\\/AXI-2704-result-page-workflow\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2705-stratified-result",
+        "name": "axi-2705-stratified-result",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2679\\/AXI-2705-stratified-result\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-1051-poster-removal",
+        "name": "axi-1051-poster-removal",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1051\\/epic-poster-removal\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2734-user-create-authz",
+        "name": "axi-2734-user-create-authz",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2733\\/AXI-2734-user-create-authz\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2803-profile-identity",
+        "name": "axi-2803-profile-identity",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2803-profile-identity\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2804-profile-db-store",
+        "name": "axi-2804-profile-db-store",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2804-profile-db-store\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2805-profile-scope-access",
+        "name": "axi-2805-profile-scope-access",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2805-profile-scope-access\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2806-compose-profiles",
+        "name": "axi-2806-compose-profiles",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2806-compose-profiles\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2813-create-profile-list-only",
+        "name": "axi-2813-create-profile-list-only",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2813-create-profile-list-only\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2809-profile-pickers",
+        "name": "axi-2809-profile-pickers",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2809-profile-pickers\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2807-profile-versions",
+        "name": "axi-2807-profile-versions",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2807-profile-versions\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2810-profile-crud-page",
+        "name": "axi-2810-profile-crud-page",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2810-profile-crud-page\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2811-project-variables",
+        "name": "axi-2811-project-variables",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2811-project-variables\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2812-feature-e2e",
+        "name": "axi-2812-feature-e2e",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2812-feature-e2e\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2814-resolve-clashes",
+        "name": "axi-2814-resolve-clashes",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2814-resolve-clashes\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2815-column-meaning",
+        "name": "axi-2815-column-meaning",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2815-column-meaning\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2820-investigator-meaning",
+        "name": "axi-2820-investigator-meaning",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2820-investigator-meaning\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-1305-tenant-harness",
+        "name": "axi-1305-tenant-harness",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1292\\/AXI-1305-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-1149-tenant-hardening-api",
+        "name": "axi-1149-tenant-hardening-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1149\\/epic-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2833-internal-listener-auth",
+        "name": "axi-2833-internal-listener-auth",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2833-internal-listener-auth\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2834-workspace-admin-tier",
+        "name": "axi-2834-workspace-admin-tier",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2834-workspace-admin-tier\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2835-password-change",
+        "name": "axi-2835-password-change",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2835-password-change-current-check\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2843-drop-password-field",
+        "name": "axi-2843-drop-password-field",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2843-drop-password-field\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2829-clients-sites-host-org",
+        "name": "axi-2829-clients-sites-host-org",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2829-clients-sites-host-org\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2827-teams-tenant-confined",
+        "name": "axi-2827-teams-tenant-confined",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2827-teams-tenant-confined\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2828-users-by-id-visibility",
+        "name": "axi-2828-users-by-id-visibility",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2828-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2830-by-id-ownership",
+        "name": "axi-2830-by-id-ownership",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2830-by-id-ownership\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2831-client-exploration-child-ids",
+        "name": "axi-2831-client-exploration-child-ids",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2831-client-exploration-child-ids\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2289-nestjs11-runtime",
+        "name": "axi-2289-nestjs11-runtime",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2280\\/AXI-2289-nestjs11-runtime\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2856-golden-api",
+        "name": "axi-2856-golden-api",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2414\\/AXI-2414-w5-golden-slide3\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2836-cross-tenant-refusal-audit",
+        "name": "axi-2836-cross-tenant-refusal-audit",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2836-cross-tenant-refusal-audit\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2837-audit-workspace-backfill",
+        "name": "axi-2837-audit-workspace-backfill",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2837-audit-workspace-backfill\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2964-base-image-harness",
+        "name": "axi-2964-base-image-harness",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2964-base-image-harness\\.spec\\.ts$/"
+        ],
+        "timeout": 300000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-3009-agents-local",
+        "name": "axi-3009-agents-local",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-3009\\/.+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-3006-agents-local",
+        "name": "axi-3006-agents-local",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-3006\\/.+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "agent-epics-agents-local",
+        "name": "agent-epics-agents-local",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/(AXI-(3007|3008|3010|3011|3019)|AGENTS-JOURNEYS)\\/.+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run6/out-off-rest",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "reports-agents-local",
+        "name": "reports-agents-local",
+        "testDir": "/home/user/join/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-(301[2-8]|3223)\\/.+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "junit"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.62.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "AXI-2733/AXI-2734-user-create-authz.spec.ts",
+      "file": "AXI-2733/AXI-2734-user-create-authz.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "AXI-2734 AC1 FR17 — a user:create holder creates a user, who joins the named covered organization @SI-010 @SI-011",
+          "ok": false,
+          "tags": [
+            "SI-010",
+            "SI-011"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "axi-2734-user-create-authz",
+              "projectName": "axi-2734-user-create-authz",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 0,
+                  "error": {
+                    "message": "Error: admin@cro-one.com is a member of \"Axiome E2E Org\" (or set E2E_2734_ORG_ID)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31m\"\"\u001b[39m",
+                    "stack": "Error: admin@cro-one.com is a member of \"Axiome E2E Org\" (or set E2E_2734_ORG_ID)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31m\"\"\u001b[39m\n    at /home/user/join/axiome-e2e-testing/tests/AXI-2733/AXI-2734-user-create-authz.spec.ts:91:89",
+                    "location": {
+                      "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2733/AXI-2734-user-create-authz.spec.ts",
+                      "column": 89,
+                      "line": 91
+                    },
+                    "snippet": "  89 |     orgA = list.find((o) => o.name === ORG_NAME)?.id ?? '';\n  90 |   }\n> 91 |   expect(orgA, `${HOLDER_EMAIL} is a member of \"${ORG_NAME}\" (or set E2E_2734_ORG_ID)`).toBeTruthy();\n     |                                                                                         ^\n  92 |\n  93 |   stranger = await registerFreshUser();\n  94 |   strangerId = await whoAmI(stranger);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2733/AXI-2734-user-create-authz.spec.ts",
+                        "column": 89,
+                        "line": 91
+                      },
+                      "message": "Error: admin@cro-one.com is a member of \"Axiome E2E Org\" (or set E2E_2734_ORG_ID)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31m\"\"\u001b[39m\n\n  89 |     orgA = list.find((o) => o.name === ORG_NAME)?.id ?? '';\n  90 |   }\n> 91 |   expect(orgA, `${HOLDER_EMAIL} is a member of \"${ORG_NAME}\" (or set E2E_2734_ORG_ID)`).toBeTruthy();\n     |                                                                                         ^\n  92 |\n  93 |   stranger = await registerFreshUser();\n  94 |   strangerId = await whoAmI(stranger);\n    at /home/user/join/axiome-e2e-testing/tests/AXI-2733/AXI-2734-user-create-authz.spec.ts:91:89"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T21:32:16.043Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/user/lead/run6/out-off-rest/AXI-2733-AXI-2734-user-cre-7ee0b--organization-SI-010-SI-011-axi-2734-user-create-authz/error-context.md"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/user/lead/run6/out-off-rest/AXI-2733-AXI-2734-user-cre-7ee0b--organization-SI-010-SI-011-axi-2734-user-create-authz/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2733/AXI-2734-user-create-authz.spec.ts",
+                    "column": 89,
+                    "line": 91
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "0c8a27fc1331b2356b8b-fbfc655c295c6ce798c0",
+          "file": "AXI-2733/AXI-2734-user-create-authz.spec.ts",
+          "line": 121,
+          "column": 1
+        },
+        {
+          "title": "AXI-2734 AC1 FR18 — a holder naming an organization the grant does not cover gets 403 and nothing is written @SI-010",
+          "ok": true,
+          "tags": [
+            "SI-010"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "axi-2734-user-create-authz",
+              "projectName": "axi-2734-user-create-authz",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T21:32:16.569Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "0c8a27fc1331b2356b8b-a13693bf8d866a3ad16a",
+          "file": "AXI-2733/AXI-2734-user-create-authz.spec.ts",
+          "line": 127,
+          "column": 1
+        },
+        {
+          "title": "AXI-2734 FR20 BUG-6 — a member without user:update cannot attach a user to their organization @SI-010 @SI-013",
+          "ok": true,
+          "tags": [
+            "SI-010",
+            "SI-013"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "axi-2734-user-create-authz",
+              "projectName": "axi-2734-user-create-authz",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T21:32:16.570Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "0c8a27fc1331b2356b8b-a031591736dbc18b4b5b",
+          "file": "AXI-2733/AXI-2734-user-create-authz.spec.ts",
+          "line": 142,
+          "column": 1
+        },
+        {
+          "title": "AXI-2734 FR20 — a user:update holder cannot attach an arbitrary user id they do not administer @SI-010 @SI-013",
+          "ok": true,
+          "tags": [
+            "SI-010",
+            "SI-013"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "axi-2734-user-create-authz",
+              "projectName": "axi-2734-user-create-authz",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T21:32:16.570Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "0c8a27fc1331b2356b8b-7c773ee14b65988b3558",
+          "file": "AXI-2733/AXI-2734-user-create-authz.spec.ts",
+          "line": 151,
+          "column": 1
+        },
+        {
+          "title": "AXI-2734 FR20 — a member without user:update cannot detach another member @SI-010 @SI-013",
+          "ok": true,
+          "tags": [
+            "SI-010",
+            "SI-013"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "axi-2734-user-create-authz",
+              "projectName": "axi-2734-user-create-authz",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T21:32:16.570Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "0c8a27fc1331b2356b8b-3dbddda839d2feb1bc3b",
+          "file": "AXI-2733/AXI-2734-user-create-authz.spec.ts",
+          "line": 160,
+          "column": 1
+        },
+        {
+          "title": "AXI-2734 FR20 — a user:update holder over the organization and the user detaches them @SI-010 @SI-013",
+          "ok": true,
+          "tags": [
+            "SI-010",
+            "SI-013"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "axi-2734-user-create-authz",
+              "projectName": "axi-2734-user-create-authz",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T21:32:16.570Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "0c8a27fc1331b2356b8b-ae61fa049a3939bd7d9f",
+          "file": "AXI-2733/AXI-2734-user-create-authz.spec.ts",
+          "line": 169,
+          "column": 1
+        },
+        {
+          "title": "AXI-2734 FR17 — the platform admin keeps creating users in a named organization @SI-010",
+          "ok": true,
+          "tags": [
+            "SI-010"
+          ],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "axi-2734-user-create-authz",
+              "projectName": "axi-2734-user-create-authz",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T21:32:16.570Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "0c8a27fc1331b2356b8b-092ef3c8d1a73d963b99",
+          "file": "AXI-2733/AXI-2734-user-create-authz.spec.ts",
+          "line": 178,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "AXI-2802/AXI-2805-profile-scope-access.spec.ts",
+      "file": "AXI-2802/AXI-2805-profile-scope-access.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "AXI-2805 profile scope, organization access and permissions @SI-013 @SI-014 @SI-010 @SI-011 @SI-002",
+          "file": "AXI-2802/AXI-2805-profile-scope-access.spec.ts",
+          "line": 189,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC27 — 4.2: catalog reads answer as on main for a member",
+              "ok": true,
+              "tags": [
+                "SI-013",
+                "SI-014",
+                "SI-010",
+                "SI-011",
+                "SI-002",
+                "SI-010",
+                "SI-014"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-2805-profile-scope-access",
+                  "projectName": "axi-2805-profile-scope-access",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 724,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:32:17.068Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4c88c2193eaaef95845c-27aee7baa6a2f2a234be",
+              "file": "AXI-2802/AXI-2805-profile-scope-access.spec.ts",
+              "line": 214,
+              "column": 3
+            },
+            {
+              "title": "AC27, EC18 — 4.3: the list follows the workspace OWNER organization, never the member home organization",
+              "ok": true,
+              "tags": [
+                "SI-013",
+                "SI-014",
+                "SI-010",
+                "SI-011",
+                "SI-002",
+                "SI-013",
+                "SI-014"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-2805-profile-scope-access",
+                  "projectName": "axi-2805-profile-scope-access",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1665,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:32:19.137Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4c88c2193eaaef95845c-17adbd1490ab0fb3f2f8",
+              "file": "AXI-2802/AXI-2805-profile-scope-access.spec.ts",
+              "line": 234,
+              "column": 3
+            },
+            {
+              "title": "AC29, AC30, AC31, EC9, EC20 — 4.4: grant, revoke and the organization default set",
+              "ok": true,
+              "tags": [
+                "SI-013",
+                "SI-014",
+                "SI-010",
+                "SI-011",
+                "SI-002",
+                "SI-010",
+                "SI-013",
+                "SI-014"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-2805-profile-scope-access",
+                  "projectName": "axi-2805-profile-scope-access",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 723,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:32:20.811Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4c88c2193eaaef95845c-c5cf8085ea4e9a3d7561",
+              "file": "AXI-2802/AXI-2805-profile-scope-access.spec.ts",
+              "line": 250,
+              "column": 3
+            },
+            {
+              "title": "AC25 — 4.5: the seed route, gated by semantic_profile:manage_system",
+              "ok": true,
+              "tags": [
+                "SI-013",
+                "SI-014",
+                "SI-010",
+                "SI-011",
+                "SI-002",
+                "SI-010",
+                "SI-014"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-2805-profile-scope-access",
+                  "projectName": "axi-2805-profile-scope-access",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 55,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:32:21.542Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4c88c2193eaaef95845c-066b3962623664e24f23",
+              "file": "AXI-2802/AXI-2805-profile-scope-access.spec.ts",
+              "line": 302,
+              "column": 3
+            },
+            {
+              "title": "AC23, EC17 — 5.1: another organization profile answers exactly like an unknown id, everywhere",
+              "ok": true,
+              "tags": [
+                "SI-013",
+                "SI-014",
+                "SI-010",
+                "SI-011",
+                "SI-002",
+                "SI-010",
+                "SI-014",
+                "SI-013"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-2805-profile-scope-access",
+                  "projectName": "axi-2805-profile-scope-access",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4280,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:32:21.608Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4c88c2193eaaef95845c-a79cc1d2676a6215bdef",
+              "file": "AXI-2802/AXI-2805-profile-scope-access.spec.ts",
+              "line": 309,
+              "column": 3
+            },
+            {
+              "title": "AC24, EC18 — 5.2: a client-sent organization or workspace never decides the target",
+              "ok": true,
+              "tags": [
+                "SI-013",
+                "SI-014",
+                "SI-010",
+                "SI-011",
+                "SI-002",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-2805-profile-scope-access",
+                  "projectName": "axi-2805-profile-scope-access",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 599,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:32:25.897Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4c88c2193eaaef95845c-244ed75f948d5654685f",
+              "file": "AXI-2802/AXI-2805-profile-scope-access.spec.ts",
+              "line": 347,
+              "column": 3
+            },
+            {
+              "title": "AC25, NFR7 — 5.3: the permission matrix, whatever the role name",
+              "ok": true,
+              "tags": [
+                "SI-013",
+                "SI-014",
+                "SI-010",
+                "SI-011",
+                "SI-002",
+                "SI-010",
+                "SI-011",
+                "SI-002"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-2805-profile-scope-access",
+                  "projectName": "axi-2805-profile-scope-access",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2123,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:32:26.504Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4c88c2193eaaef95845c-d52cb512de6d57f8c50f",
+              "file": "AXI-2802/AXI-2805-profile-scope-access.spec.ts",
+              "line": 363,
+              "column": 3
+            },
+            {
+              "title": "AC26 — 5.4: the grant migration is additive and idempotent",
+              "ok": false,
+              "tags": [
+                "SI-013",
+                "SI-014",
+                "SI-010",
+                "SI-011",
+                "SI-002",
+                "SI-011"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-2805-profile-scope-access",
+                  "projectName": "axi-2805-profile-scope-access",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 875,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"\u001b[7ma6a51ffe4674be78739aa1fe481111ae\u001b[27m|7\u001b[7m6\u001b[27m|2\u001b[7m2\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7mf1c4398576e6e85b562f2f685cade7f6\u001b[27m|7\u001b[7m9\u001b[27m|2\u001b[7m5\u001b[27m\"\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"\u001b[7ma6a51ffe4674be78739aa1fe481111ae\u001b[27m|7\u001b[7m6\u001b[27m|2\u001b[7m2\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7mf1c4398576e6e85b562f2f685cade7f6\u001b[27m|7\u001b[7m9\u001b[27m|2\u001b[7m5\u001b[27m\"\u001b[39m\n    at /home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2805-profile-scope-access.spec.ts:416:27",
+                        "location": {
+                          "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2805-profile-scope-access.spec.ts",
+                          "column": 27,
+                          "line": 416
+                        },
+                        "snippet": "  414 |     const rerun = spawnSync('sh', ['-c', `docker exec ${SIDECAR} cat ${GRANT_MIGRATION} | docker exec -i -e PGOPTIONS=-csearch_path=user_svc ${PG_CONTAINER} psql -U axiome -d ${STORY_DB} -v ON_ERROR_STOP=1 -q`], { encoding: 'utf-8' });\n  415 |     expect(rerun.status, rerun.stderr).toBe(0);\n> 416 |     expect(fingerprint()).toBe(before);\n      |                           ^\n  417 |   });\n  418 |\n  419 |   test('AC23, EC24 — 5.5: an organization key may not equal or shadow a system key', { tag: ['@SI-014'] }, async () => {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2805-profile-scope-access.spec.ts",
+                            "column": 27,
+                            "line": 416
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"\u001b[7ma6a51ffe4674be78739aa1fe481111ae\u001b[27m|7\u001b[7m6\u001b[27m|2\u001b[7m2\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7mf1c4398576e6e85b562f2f685cade7f6\u001b[27m|7\u001b[7m9\u001b[27m|2\u001b[7m5\u001b[27m\"\u001b[39m\n\n  414 |     const rerun = spawnSync('sh', ['-c', `docker exec ${SIDECAR} cat ${GRANT_MIGRATION} | docker exec -i -e PGOPTIONS=-csearch_path=user_svc ${PG_CONTAINER} psql -U axiome -d ${STORY_DB} -v ON_ERROR_STOP=1 -q`], { encoding: 'utf-8' });\n  415 |     expect(rerun.status, rerun.stderr).toBe(0);\n> 416 |     expect(fingerprint()).toBe(before);\n      |                           ^\n  417 |   });\n  418 |\n  419 |   test('AC23, EC24 — 5.5: an organization key may not equal or shadow a system key', { tag: ['@SI-014'] }, async () => {\n    at /home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2805-profile-scope-access.spec.ts:416:27"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:32:28.637Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/user/lead/run6/out-off-rest/AXI-2802-AXI-2805-profile--fb6e0--is-additive-and-idempotent-axi-2805-profile-scope-access/error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/user/lead/run6/out-off-rest/AXI-2802-AXI-2805-profile--fb6e0--is-additive-and-idempotent-axi-2805-profile-scope-access/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2805-profile-scope-access.spec.ts",
+                        "column": 27,
+                        "line": 416
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "4c88c2193eaaef95845c-234eb0809f7dec98be28",
+              "file": "AXI-2802/AXI-2805-profile-scope-access.spec.ts",
+              "line": 398,
+              "column": 3
+            },
+            {
+              "title": "AC23, EC24 — 5.5: an organization key may not equal or shadow a system key",
+              "ok": true,
+              "tags": [
+                "SI-013",
+                "SI-014",
+                "SI-010",
+                "SI-011",
+                "SI-002",
+                "SI-014"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-2805-profile-scope-access",
+                  "projectName": "axi-2805-profile-scope-access",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:32:30.268Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4c88c2193eaaef95845c-0b1ecb677be059cb6308",
+              "file": "AXI-2802/AXI-2805-profile-scope-access.spec.ts",
+              "line": 419,
+              "column": 3
+            },
+            {
+              "title": "AC32 — §6: every access write is audited, append-only, with actor and organization",
+              "ok": true,
+              "tags": [
+                "SI-013",
+                "SI-014",
+                "SI-010",
+                "SI-011",
+                "SI-002",
+                "SI-014"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-2805-profile-scope-access",
+                  "projectName": "axi-2805-profile-scope-access",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:32:30.268Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4c88c2193eaaef95845c-291ae1cd9c4ba61a0791",
+              "file": "AXI-2802/AXI-2805-profile-scope-access.spec.ts",
+              "line": 428,
+              "column": 3
+            },
+            {
+              "title": "AC28 — 4.1 step 3: a restart does not run the cutover again",
+              "ok": true,
+              "tags": [
+                "SI-013",
+                "SI-014",
+                "SI-010",
+                "SI-011",
+                "SI-002",
+                "SI-014"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-2805-profile-scope-access",
+                  "projectName": "axi-2805-profile-scope-access",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:32:30.268Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4c88c2193eaaef95845c-47335d2fc8b845dbec4f",
+              "file": "AXI-2802/AXI-2805-profile-scope-access.spec.ts",
+              "line": 450,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-2802/AXI-2806-compose-profiles.spec.ts",
+      "file": "AXI-2802/AXI-2806-compose-profiles.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "AXI-2806 compose 1..N profiles per project @SI-014 @SI-013 @SI-010 @SI-002",
+          "file": "AXI-2802/AXI-2806-compose-profiles.spec.ts",
+          "line": 168,
+          "column": 6,
+          "specs": [
+            {
+              "title": "FR38, FR69, EC9 — 5.6: a profile selected as a SECOND key blocks its revoke",
+              "ok": true,
+              "tags": [
+                "SI-014",
+                "SI-013",
+                "SI-010",
+                "SI-002",
+                "SI-014",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-2806-compose-profiles",
+                  "projectName": "axi-2806-compose-profiles",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 248,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:32:30.741Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9bff9758586bb282b83f-d13e93bc4a63cfab7460",
+              "file": "AXI-2802/AXI-2806-compose-profiles.spec.ts",
+              "line": 317,
+              "column": 3
+            },
+            {
+              "title": "FR30, FR45 — 5.7: an omitted list applies the whole default set; [] means none",
+              "ok": true,
+              "tags": [
+                "SI-014",
+                "SI-013",
+                "SI-010",
+                "SI-002",
+                "SI-014",
+                "SI-013"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-2806-compose-profiles",
+                  "projectName": "axi-2806-compose-profiles",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 570,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:32:32.139Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9bff9758586bb282b83f-85b097de54bd083fcc95",
+              "file": "AXI-2802/AXI-2806-compose-profiles.spec.ts",
+              "line": 330,
+              "column": 3
+            },
+            {
+              "title": "FR37, NFR6 — §6: the audit names the list only when a side holds two or more keys",
+              "ok": false,
+              "tags": [
+                "SI-014",
+                "SI-013",
+                "SI-010",
+                "SI-002",
+                "SI-013",
+                "SI-017"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-2806-compose-profiles",
+                  "projectName": "axi-2806-compose-profiles",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 162,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatchObject\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[1mMatcher error\u001b[22m: \u001b[31mreceived\u001b[39m value must be a non-null object\n\nReceived has value: \u001b[31mundefined\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatchObject\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[1mMatcher error\u001b[22m: \u001b[31mreceived\u001b[39m value must be a non-null object\n\nReceived has value: \u001b[31mundefined\u001b[39m\n    at /home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2806-compose-profiles.spec.ts:347:33",
+                        "location": {
+                          "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2806-compose-profiles.spec.ts",
+                          "column": 33,
+                          "line": 347
+                        },
+                        "snippet": "  345 |     const audits = auditsOf(pairProject);\n  346 |     const profileAudits = audits.filter((c) => 'semanticProfileId' in c || 'semanticProfileIds' in c);\n> 347 |     expect(profileAudits.at(0)).toMatchObject({ semanticProfileIds: { old: [], new: PAIR } }); // create\n      |                                 ^\n  348 |     expect(profileAudits).toContainEqual({ semanticProfileId: { old: PAIR[0], new: 'oncology' }, semanticProfileIds: { old: PAIR, new: ['oncology'] } });\n  349 |     expect(profileAudits).toContainEqual({ semanticProfileId: { old: 'oncology', new: PAIR[0] }, semanticProfileIds: { old: ['oncology'], new: PAIR } });\n  350 |     const legacy = auditsOf(EXTENSION_PROJECT).filter((c) => 'semanticProfileId' in c).at(-1);"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2806-compose-profiles.spec.ts",
+                            "column": 33,
+                            "line": 347
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatchObject\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[1mMatcher error\u001b[22m: \u001b[31mreceived\u001b[39m value must be a non-null object\n\nReceived has value: \u001b[31mundefined\u001b[39m\n\n  345 |     const audits = auditsOf(pairProject);\n  346 |     const profileAudits = audits.filter((c) => 'semanticProfileId' in c || 'semanticProfileIds' in c);\n> 347 |     expect(profileAudits.at(0)).toMatchObject({ semanticProfileIds: { old: [], new: PAIR } }); // create\n      |                                 ^\n  348 |     expect(profileAudits).toContainEqual({ semanticProfileId: { old: PAIR[0], new: 'oncology' }, semanticProfileIds: { old: PAIR, new: ['oncology'] } });\n  349 |     expect(profileAudits).toContainEqual({ semanticProfileId: { old: 'oncology', new: PAIR[0] }, semanticProfileIds: { old: ['oncology'], new: PAIR } });\n  350 |     const legacy = auditsOf(EXTENSION_PROJECT).filter((c) => 'semanticProfileId' in c).at(-1);\n    at /home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2806-compose-profiles.spec.ts:347:33"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:32:32.730Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/user/lead/run6/out-off-rest/AXI-2802-AXI-2806-compose--6eed5-side-holds-two-or-more-keys-axi-2806-compose-profiles/error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/user/lead/run6/out-off-rest/AXI-2802-AXI-2806-compose--6eed5-side-holds-two-or-more-keys-axi-2806-compose-profiles/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2806-compose-profiles.spec.ts",
+                        "column": 33,
+                        "line": 347
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "9bff9758586bb282b83f-94f5db26498b810c840c",
+              "file": "AXI-2802/AXI-2806-compose-profiles.spec.ts",
+              "line": 344,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-2802/AXI-2809-profile-pickers.spec.ts",
+      "file": "AXI-2802/AXI-2809-profile-pickers.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "AXI-2809 Multi-select profile pickers and displays @SI-030 @SI-031 @SI-032 @SI-033",
+          "file": "AXI-2802/AXI-2809-profile-pickers.spec.ts",
+          "line": 78,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AXI-2809.4 — Settings grows a single profile to a composed selection via PATCH",
+              "ok": true,
+              "tags": [
+                "SI-030",
+                "SI-031",
+                "SI-032",
+                "SI-033"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-2809-profile-pickers",
+                  "projectName": "axi-2809-profile-pickers",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3324,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:32:33.912Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a721c10a50079f226a3-bc46e9184cd6fbd68027",
+              "file": "AXI-2802/AXI-2809-profile-pickers.spec.ts",
+              "line": 148,
+              "column": 3
+            },
+            {
+              "title": "AXI-2809.5 — Investigator New study offers the same multi-select",
+              "ok": true,
+              "tags": [
+                "SI-030",
+                "SI-031",
+                "SI-032",
+                "SI-033"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "No Investigator-surface login in this environment (admin@cro-one.com resolves to the team surface; the \"+ New study\" footer is gated on project:create inside an investigator workspace). Compose path is covered by AXI-2809.2 and UT-INVESTIGATOR-2809-001/002.",
+                      "location": {
+                        "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2809-profile-pickers.spec.ts",
+                        "line": 199,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "axi-2809-profile-pickers",
+                  "projectName": "axi-2809-profile-pickers",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 2316,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:32:37.780Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "No Investigator-surface login in this environment (admin@cro-one.com resolves to the team surface; the \"+ New study\" footer is gated on project:create inside an investigator workspace). Compose path is covered by AXI-2809.2 and UT-INVESTIGATOR-2809-001/002.",
+                          "location": {
+                            "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2809-profile-pickers.spec.ts",
+                            "line": 199,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "8a721c10a50079f226a3-756808cc5db34707bb35",
+              "file": "AXI-2802/AXI-2809-profile-pickers.spec.ts",
+              "line": 192,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-2802/AXI-2811-project-variables.spec.ts",
+      "file": "AXI-2802/AXI-2811-project-variables.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "AXI-2811.10 OQ-10 — the writes are gated on semantic_profile:edit_org_variables, never on a role name @SI-031 @SI-002",
+          "ok": false,
+          "tags": [
+            "SI-031",
+            "SI-002"
+          ],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "axi-2811-project-variables",
+              "projectName": "axi-2811-project-variables",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1110,
+                  "error": {
+                    "message": "Error: {\"success\":false,\"statusCode\":404,\"message\":\"Project not found\",\"error\":\"Not Found\",\"path\":\"/api/v1/semantic-profiles/projects/undefined/variables\",\"timestamp\":\"2026-12-24T21:32:42.724Z\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m404\u001b[39m",
+                    "stack": "Error: {\"success\":false,\"statusCode\":404,\"message\":\"Project not found\",\"error\":\"Not Found\",\"path\":\"/api/v1/semantic-profiles/projects/undefined/variables\",\"timestamp\":\"2026-12-24T21:32:42.724Z\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n    at /home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2811-project-variables.spec.ts:356:58",
+                    "location": {
+                      "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2811-project-variables.spec.ts",
+                      "column": 58,
+                      "line": 356
+                    },
+                    "snippet": "  354 |   try {\n  355 |     const refused = await call('POST', `${P}/projects/${projects.q}/variables`, { changes: [{ action: 'add', label: `E2E denied ${RUN}` }] });\n> 356 |     expect(refused.status, JSON.stringify(refused.body)).toBe(403);\n      |                                                          ^\n  357 |     await openVariables(page, projects.q!);\n  358 |     await expect(section(page, additionsKey)).toHaveAttribute('data-editable', 'false', { timeout: 30_000 });\n  359 |     await expect(section(page, additionsKey).locator('input')).toHaveCount(0);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2811-project-variables.spec.ts",
+                        "column": 58,
+                        "line": 356
+                      },
+                      "message": "Error: {\"success\":false,\"statusCode\":404,\"message\":\"Project not found\",\"error\":\"Not Found\",\"path\":\"/api/v1/semantic-profiles/projects/undefined/variables\",\"timestamp\":\"2026-12-24T21:32:42.724Z\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n\n  354 |   try {\n  355 |     const refused = await call('POST', `${P}/projects/${projects.q}/variables`, { changes: [{ action: 'add', label: `E2E denied ${RUN}` }] });\n> 356 |     expect(refused.status, JSON.stringify(refused.body)).toBe(403);\n      |                                                          ^\n  357 |     await openVariables(page, projects.q!);\n  358 |     await expect(section(page, additionsKey)).toHaveAttribute('data-editable', 'false', { timeout: 30_000 });\n  359 |     await expect(section(page, additionsKey).locator('input')).toHaveCount(0);\n    at /home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2811-project-variables.spec.ts:356:58"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T21:32:40.766Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/user/lead/run6/out-off-rest/AXI-2802-AXI-2811-project--bf52b-n-a-role-name-SI-031-SI-002-axi-2811-project-variables/test-failed-1.png"
+                    },
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "/home/user/lead/run6/out-off-rest/AXI-2802-AXI-2811-project--bf52b-n-a-role-name-SI-031-SI-002-axi-2811-project-variables/video.webm"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/user/lead/run6/out-off-rest/AXI-2802-AXI-2811-project--bf52b-n-a-role-name-SI-031-SI-002-axi-2811-project-variables/error-context.md"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/user/lead/run6/out-off-rest/AXI-2802-AXI-2811-project--bf52b-n-a-role-name-SI-031-SI-002-axi-2811-project-variables/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2811-project-variables.spec.ts",
+                    "column": 58,
+                    "line": 356
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "4f80fe8fddaafb56abad-5378ea8658fa4f57086f",
+          "file": "AXI-2802/AXI-2811-project-variables.spec.ts",
+          "line": 352,
+          "column": 1
+        },
+        {
+          "title": "AXI-2811.11 FR71 — Investigator mode: Settings → Profile variables, and an add saved to the organization profile @SI-031 @SI-002",
+          "ok": true,
+          "tags": [
+            "SI-031",
+            "SI-002"
+          ],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "axi-2811-project-variables",
+              "projectName": "axi-2811-project-variables",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T21:32:43.769Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "4f80fe8fddaafb56abad-c444695b7f18c1641476",
+          "file": "AXI-2802/AXI-2811-project-variables.spec.ts",
+          "line": 371,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "AXI-2802/AXI-2814-resolve-clashes.spec.ts",
+      "file": "AXI-2802/AXI-2814-resolve-clashes.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "AXI-2814.5 AC77 FR41 — immune_mediated + oncology lists its clashes and, keeping oncology, stays refused on its override re-point (amended AXI-2815: header tokens ask, never refuse) @SI-014 @SI-010 @SI-030",
+          "ok": true,
+          "tags": [
+            "SI-014",
+            "SI-010",
+            "SI-030"
+          ],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "axi-2814-resolve-clashes",
+              "projectName": "axi-2814-resolve-clashes",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2464,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T21:32:44.289Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bf8d9fadf80c36cbaafa-d765666bd8e11b5ad73a",
+          "file": "AXI-2802/AXI-2814-resolve-clashes.spec.ts",
+          "line": 345,
+          "column": 1
+        },
+        {
+          "title": "AXI-2814.6 OQ-7 AC78 FR57 — an organization save adding a clash a project has no choice for is refused 409, naming the project @SI-014 @SI-010",
+          "ok": false,
+          "tags": [
+            "SI-014",
+            "SI-010"
+          ],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "axi-2814-resolve-clashes",
+              "projectName": "axi-2814-resolve-clashes",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 231,
+                  "error": {
+                    "message": "Error: {\"profileId\":\"axi2814_b_my22vcyq\",\"version\":\"1.1.0\",\"unchanged\":false,\"contentIdentity\":\"6452a4682d74a4419aa1f8bfb7948b2784f1b74c6b67305f83e86c0b14cf982b\",\"rematchRequested\":0,\"removedFields\":[]}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m409\u001b[39m\nReceived: \u001b[31m201\u001b[39m",
+                    "stack": "Error: {\"profileId\":\"axi2814_b_my22vcyq\",\"version\":\"1.1.0\",\"unchanged\":false,\"contentIdentity\":\"6452a4682d74a4419aa1f8bfb7948b2784f1b74c6b67305f83e86c0b14cf982b\",\"rematchRequested\":0,\"removedFields\":[]}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m409\u001b[39m\nReceived: \u001b[31m201\u001b[39m\n    at /home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2814-resolve-clashes.spec.ts:385:52",
+                    "location": {
+                      "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2814-resolve-clashes.spec.ts",
+                      "column": 52,
+                      "line": 385
+                    },
+                    "snippet": "  383 |     [A_SCORE]: { label: 'Score of A, as B labels it', aliases: [`a_score_b_hdr_${RUN}`] },\n  384 |   }, latest);\n> 385 |   expect(saved.status, JSON.stringify(saved.body)).toBe(409);\n      |                                                    ^\n  386 |   expect(String(saved.body.message)).toContain('profile_version_breaks_selection');\n  387 |   expect(String(saved.body.message)).toContain(projects.p1!);\n  388 |   expect(saved.body.errors).toEqual(expect.arrayContaining([expect.objectContaining({ rule: 'field-clash', key: A_SCORE, projectId: projects.p1 })]));"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2814-resolve-clashes.spec.ts",
+                        "column": 52,
+                        "line": 385
+                      },
+                      "message": "Error: {\"profileId\":\"axi2814_b_my22vcyq\",\"version\":\"1.1.0\",\"unchanged\":false,\"contentIdentity\":\"6452a4682d74a4419aa1f8bfb7948b2784f1b74c6b67305f83e86c0b14cf982b\",\"rematchRequested\":0,\"removedFields\":[]}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m409\u001b[39m\nReceived: \u001b[31m201\u001b[39m\n\n  383 |     [A_SCORE]: { label: 'Score of A, as B labels it', aliases: [`a_score_b_hdr_${RUN}`] },\n  384 |   }, latest);\n> 385 |   expect(saved.status, JSON.stringify(saved.body)).toBe(409);\n      |                                                    ^\n  386 |   expect(String(saved.body.message)).toContain('profile_version_breaks_selection');\n  387 |   expect(String(saved.body.message)).toContain(projects.p1!);\n  388 |   expect(saved.body.errors).toEqual(expect.arrayContaining([expect.objectContaining({ rule: 'field-clash', key: A_SCORE, projectId: projects.p1 })]));\n    at /home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2814-resolve-clashes.spec.ts:385:52"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T21:32:49.150Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/user/lead/run6/out-off-rest/AXI-2802-AXI-2814-resolve--85607-g-the-project-SI-014-SI-010-axi-2814-resolve-clashes/error-context.md"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/user/lead/run6/out-off-rest/AXI-2802-AXI-2814-resolve--85607-g-the-project-SI-014-SI-010-axi-2814-resolve-clashes/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2814-resolve-clashes.spec.ts",
+                    "column": 52,
+                    "line": 385
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "bf8d9fadf80c36cbaafa-b096ba27d5d71765d25e",
+          "file": "AXI-2802/AXI-2814-resolve-clashes.spec.ts",
+          "line": 377,
+          "column": 1
+        },
+        {
+          "title": "AXI-2814.7 FR86 AC78 — a project held \"clash to resolve\" keeps its versions, is not re-matched, and is released by resolving it @SI-014 @SI-013 @SI-030",
+          "ok": true,
+          "tags": [
+            "SI-014",
+            "SI-013",
+            "SI-030"
+          ],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "axi-2814-resolve-clashes",
+              "projectName": "axi-2814-resolve-clashes",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T21:32:49.779Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "bf8d9fadf80c36cbaafa-b8c45e806379313f0752",
+          "file": "AXI-2802/AXI-2814-resolve-clashes.spec.ts",
+          "line": 392,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "AXI-2802/AXI-2815-column-meaning.spec.ts",
+      "file": "AXI-2802/AXI-2815-column-meaning.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "AXI-2815.5 AC81 FR90 — a plan question reading the ambiguous column is refused at launch, naming it, and links to the modal @SI-065 @SI-017 @SI-014",
+          "ok": false,
+          "tags": [
+            "SI-065",
+            "SI-017",
+            "SI-014"
+          ],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "axi-2815-column-meaning",
+              "projectName": "axi-2815-column-meaning",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 327,
+                  "error": {
+                    "message": "Error: {\"success\":false,\"statusCode\":404,\"message\":\"Project not found\",\"error\":\"Not Found\",\"path\":\"/api/v1/projects/undefined/study/protocol\",\"timestamp\":\"2026-12-24T21:32:51.467Z\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m404\u001b[39m",
+                    "stack": "Error: {\"success\":false,\"statusCode\":404,\"message\":\"Project not found\",\"error\":\"Not Found\",\"path\":\"/api/v1/projects/undefined/study/protocol\",\"timestamp\":\"2026-12-24T21:32:51.467Z\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n    at /home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2815-column-meaning.spec.ts:301:58",
+                    "location": {
+                      "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2815-column-meaning.spec.ts",
+                      "column": 58,
+                      "line": 301
+                    },
+                    "snippet": "  299 |   const base = `/api/v1/projects/${projects.api}`;\n  300 |   const protocol = await call('PUT', `${base}/study/protocol`, { title: `AXI-2815 ${RUN}`, objective: 'Does expression differ by response?', studyPopulation: 'IO cohort', text: 'Does expression differ by response?' });\n> 301 |   expect(protocol.status, JSON.stringify(protocol.body)).toBe(200);\n      |                                                          ^\n  302 |   const draft = await call('POST', `${base}/saps/draft`, { planSchemaVersion: 2 });\n  303 |   expect(draft.status, JSON.stringify(draft.body)).toBe(201);\n  304 |   sap.sapId = draft.body.sapId;"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2815-column-meaning.spec.ts",
+                        "column": 58,
+                        "line": 301
+                      },
+                      "message": "Error: {\"success\":false,\"statusCode\":404,\"message\":\"Project not found\",\"error\":\"Not Found\",\"path\":\"/api/v1/projects/undefined/study/protocol\",\"timestamp\":\"2026-12-24T21:32:51.467Z\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n\n  299 |   const base = `/api/v1/projects/${projects.api}`;\n  300 |   const protocol = await call('PUT', `${base}/study/protocol`, { title: `AXI-2815 ${RUN}`, objective: 'Does expression differ by response?', studyPopulation: 'IO cohort', text: 'Does expression differ by response?' });\n> 301 |   expect(protocol.status, JSON.stringify(protocol.body)).toBe(200);\n      |                                                          ^\n  302 |   const draft = await call('POST', `${base}/saps/draft`, { planSchemaVersion: 2 });\n  303 |   expect(draft.status, JSON.stringify(draft.body)).toBe(201);\n  304 |   sap.sapId = draft.body.sapId;\n    at /home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2815-column-meaning.spec.ts:301:58"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T21:32:50.281Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/user/lead/run6/out-off-rest/AXI-2802-AXI-2815-column-m-a62f6--modal-SI-065-SI-017-SI-014-axi-2815-column-meaning/test-failed-1.png"
+                    },
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "/home/user/lead/run6/out-off-rest/AXI-2802-AXI-2815-column-m-a62f6--modal-SI-065-SI-017-SI-014-axi-2815-column-meaning/video.webm"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/user/lead/run6/out-off-rest/AXI-2802-AXI-2815-column-m-a62f6--modal-SI-065-SI-017-SI-014-axi-2815-column-meaning/error-context.md"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/user/lead/run6/out-off-rest/AXI-2802-AXI-2815-column-m-a62f6--modal-SI-065-SI-017-SI-014-axi-2815-column-meaning/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/user/join/axiome-e2e-testing/tests/AXI-2802/AXI-2815-column-meaning.spec.ts",
+                    "column": 58,
+                    "line": 301
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "755773e9a98eb5b46081-a5f66a66c1df3bd79f88",
+          "file": "AXI-2802/AXI-2815-column-meaning.spec.ts",
+          "line": 298,
+          "column": 1
+        },
+        {
+          "title": "AXI-2815.6 EC30 FR89 — two people choose at once: the first choice is kept; the second is shown it and never overwrites it @SI-030 @SI-014 @SI-002",
+          "ok": true,
+          "tags": [
+            "SI-030",
+            "SI-014",
+            "SI-002"
+          ],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "axi-2815-column-meaning",
+              "projectName": "axi-2815-column-meaning",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T21:32:51.809Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "755773e9a98eb5b46081-d99f6d10457ca5bd17ce",
+          "file": "AXI-2802/AXI-2815-column-meaning.spec.ts",
+          "line": 369,
+          "column": 1
+        },
+        {
+          "title": "AXI-2815.7 AC79 FR88 — a single-profile project never gets an ambiguous row; its dataset opens as before @SI-014 @SI-030",
+          "ok": true,
+          "tags": [
+            "SI-014",
+            "SI-030"
+          ],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "axi-2815-column-meaning",
+              "projectName": "axi-2815-column-meaning",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T21:32:51.809Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "755773e9a98eb5b46081-1b6f9f3e43f7fe1ceb39",
+          "file": "AXI-2802/AXI-2815-column-meaning.spec.ts",
+          "line": 405,
+          "column": 1
+        },
+        {
+          "title": "AXI-2815.8 FR41 FR83 ruling 12 — the refusal boundary: an override re-pointing another profile's token stays refused; a token alone never refuses @SI-014 @SI-030",
+          "ok": true,
+          "tags": [
+            "SI-014",
+            "SI-030"
+          ],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "axi-2815-column-meaning",
+              "projectName": "axi-2815-column-meaning",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T21:32:51.809Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "755773e9a98eb5b46081-5ca39f3569082e0de3bf",
+          "file": "AXI-2802/AXI-2815-column-meaning.spec.ts",
+          "line": 427,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "AXI-1149/epic-entitlement-and-audit.spec.ts",
+      "file": "AXI-1149/epic-entitlement-and-audit.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "AXI-1149 the audit actor is non-spoofable (AXI-1289)",
+          "file": "AXI-1149/epic-entitlement-and-audit.spec.ts",
+          "line": 107,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC29 §5.21 — a client-supplied performedBy / invitedBy / revokedBy / publishedBy / assignedBy never becomes the actor",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-012",
+                "SI-013"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-1149-tenant-hardening-api",
+                  "projectName": "axi-1149-tenant-hardening-api",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2371,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:32:52.314Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bd1169069aace5d6f9fe-ce8cd4398c40c15cf6d8",
+              "file": "AXI-1149/epic-entitlement-and-audit.spec.ts",
+              "line": 108,
+              "column": 3
+            },
+            {
+              "title": "AC30 §5.21 — an admin cannot forge the actor either: mismatched userId is 403, a valid write is attributed to the admin and may target any tenant scope",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-012",
+                "SI-013"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-1149-tenant-hardening-api",
+                  "projectName": "axi-1149-tenant-hardening-api",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 117,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:33:09.680Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bd1169069aace5d6f9fe-65f253bc740156bab7eb",
+              "file": "AXI-1149/epic-entitlement-and-audit.spec.ts",
+              "line": 164,
+              "column": 3
+            },
+            {
+              "title": "AC31 §5.21 — an unscoped write carries the non-null __platform__ sentinel and the ?userId= actor read filter still returns it",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-012",
+                "SI-013"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-1149-tenant-hardening-api",
+                  "projectName": "axi-1149-tenant-hardening-api",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 74,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:33:09.821Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bd1169069aace5d6f9fe-07ec1172feef6d2e0485",
+              "file": "AXI-1149/epic-entitlement-and-audit.spec.ts",
+              "line": 187,
+              "column": 3
+            },
+            {
+              "title": "AC31 §5.21 (negative counterpart) — the audit hash chain still verifies",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-012",
+                "SI-013"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "R15: shared audit chain is global, verify?workspaceId= walks a subsequence from a null head (AXI-2727 fixed tenant stores only)",
+                      "location": {
+                        "file": "/home/user/join/axiome-e2e-testing/tests/AXI-1149/epic-entitlement-and-audit.spec.ts",
+                        "line": 213,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "failed",
+                  "projectId": "axi-1149-tenant-hardening-api",
+                  "projectName": "axi-1149-tenant-hardening-api",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 45,
+                      "error": {
+                        "message": "Error: {\"valid\":false,\"totalEntries\":221,\"checkedEntries\":3,\"firstInvalidIndex\":2,\"firstInvalidId\":\"6b2d8b35cd97184b2ab03c57\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m",
+                        "stack": "Error: {\"valid\":false,\"totalEntries\":221,\"checkedEntries\":3,\"firstInvalidIndex\":2,\"firstInvalidId\":\"6b2d8b35cd97184b2ab03c57\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n    at /home/user/join/axiome-e2e-testing/tests/AXI-1149/epic-entitlement-and-audit.spec.ts:215:50",
+                        "location": {
+                          "file": "/home/user/join/axiome-e2e-testing/tests/AXI-1149/epic-entitlement-and-audit.spec.ts",
+                          "column": 50,
+                          "line": 215
+                        },
+                        "snippet": "  213 |     test.fail(true, 'R15: shared audit chain is global, verify?workspaceId= walks a subsequence from a null head (AXI-2727 fixed tenant stores only)');\n  214 |     const verify = await expectStatus(await rbac.radm.ctx.get(`${API}/audit-logs/verify?workspaceId=__platform__`), 200);\n> 215 |     expect(verify.valid, JSON.stringify(verify)).toBe(true);\n      |                                                  ^\n  216 |   });\n  217 | });\n  218 |"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/user/join/axiome-e2e-testing/tests/AXI-1149/epic-entitlement-and-audit.spec.ts",
+                            "column": 50,
+                            "line": 215
+                          },
+                          "message": "Error: {\"valid\":false,\"totalEntries\":221,\"checkedEntries\":3,\"firstInvalidIndex\":2,\"firstInvalidId\":\"6b2d8b35cd97184b2ab03c57\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\n  213 |     test.fail(true, 'R15: shared audit chain is global, verify?workspaceId= walks a subsequence from a null head (AXI-2727 fixed tenant stores only)');\n  214 |     const verify = await expectStatus(await rbac.radm.ctx.get(`${API}/audit-logs/verify?workspaceId=__platform__`), 200);\n> 215 |     expect(verify.valid, JSON.stringify(verify)).toBe(true);\n      |                                                  ^\n  216 |   });\n  217 | });\n  218 |\n    at /home/user/join/axiome-e2e-testing/tests/AXI-1149/epic-entitlement-and-audit.spec.ts:215:50"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:33:09.911Z",
+                      "annotations": [
+                        {
+                          "type": "fail",
+                          "description": "R15: shared audit chain is global, verify?workspaceId= walks a subsequence from a null head (AXI-2727 fixed tenant stores only)",
+                          "location": {
+                            "file": "/home/user/join/axiome-e2e-testing/tests/AXI-1149/epic-entitlement-and-audit.spec.ts",
+                            "line": 213,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/user/lead/run6/out-off-rest/AXI-1149-epic-entitlement--56a0b-t-hash-chain-still-verifies-axi-1149-tenant-hardening-api/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/user/join/axiome-e2e-testing/tests/AXI-1149/epic-entitlement-and-audit.spec.ts",
+                        "column": 50,
+                        "line": 215
+                      }
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bd1169069aace5d6f9fe-aad5f3535a202e1da3dc",
+              "file": "AXI-1149/epic-entitlement-and-audit.spec.ts",
+              "line": 199,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-1149/epic-rbac-rule-access.spec.ts",
+      "file": "AXI-1149/epic-rbac-rule-access.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "AXI-1149 rule-access RBAC (AXI-1290)",
+          "file": "AXI-1149/epic-rbac-rule-access.spec.ts",
+          "line": 39,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC23 §5.19 — without rule:view_shared a system rule is denied on list and execute although the org is entitled ALL",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-013",
+                "SI-016",
+                "SI-017"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-1149-tenant-hardening-api",
+                  "projectName": "axi-1149-tenant-hardening-api",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 199,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:33:09.983Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bc84e920d445011328c1-eadf1c6033fa1d39a4ed",
+              "file": "AXI-1149/epic-rbac-rule-access.spec.ts",
+              "line": 67,
+              "column": 3
+            },
+            {
+              "title": "AC24 §5.19 — an org whose OrgRuleAccess is NONE is denied listing and execution, derived from server-side membership",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-013",
+                "SI-016",
+                "SI-017"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-1149-tenant-hardening-api",
+                  "projectName": "axi-1149-tenant-hardening-api",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 282,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:33:10.194Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bc84e920d445011328c1-66fc52a749746834a3ec",
+              "file": "AXI-1149/epic-rbac-rule-access.spec.ts",
+              "line": 79,
+              "column": 3
+            },
+            {
+              "title": "AC25 §5.19 — revoking the grant retains prior runs but hides them on list/get/results/table and denies future executions",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-013",
+                "SI-016",
+                "SI-017"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-1149-tenant-hardening-api",
+                  "projectName": "axi-1149-tenant-hardening-api",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2094,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T21:33:10.493Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bc84e920d445011328c1-0508956b2289e1617734",
+              "file": "AXI-1149/epic-rbac-rule-access.spec.ts",
+              "line": 101,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-24T21:32:14.992Z",
+    "duration": 58552.865,
+    "expected": 18,
+    "skipped": 15,
+    "unexpected": 6,
+    "flaky": 0
+  }
+}

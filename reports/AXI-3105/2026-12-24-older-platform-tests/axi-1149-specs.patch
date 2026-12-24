@@ -1,0 +1,163 @@
+--- a/tests/AXI-1149/epic-confused-deputy.spec.ts
++++ b/tests/AXI-1149/epic-confused-deputy.spec.ts
+@@ -103,8 +103,8 @@
+       headers: wsHeader(WS_A),
+       data: { workspaceId: WS_B, organizationId: ORG_A, originalFilename: filename, contentType: 'text/csv' },
+     });
+-    const body = await expectStatus(res, 201);
+-    expect(body.dataset.workspaceId).toBe(WS_A);
++    // The body has a whitelist now: a workspaceId in it is refused, not ignored.
++    expect(res.status(), await res.text()).toBe(400);
+     const bList = await expectStatus(await bob.ctx.get(`${API}/workspaces/${WS_B}/datasets?limit=100`, { headers: wsHeader(WS_B) }), 200);
+     expect(JSON.stringify(bList)).not.toContain(filename);
+     void ORG_B;
+@@ -137,7 +137,7 @@
+     const viaHeaderA = await carol.ctx.post(`${API}/workspaces/${WS_A}/datasets`, { headers: wsHeader(WS_A), data });
+     const viaHeaderABody = await viaHeaderA.text();
+     expect(viaHeaderA.status(), viaHeaderABody).toBe(403);
+-    expect(viaHeaderABody).toMatch(/Insufficient workspace role/);
++    expect(viaHeaderABody).toMatch(/Permission 'dataset:upload' required/);
+     expect(viaHeaderABody).not.toMatch(CONGRUENCE);
+   });
+ 
+--- a/tests/AXI-1149/epic-entitlement-and-audit.spec.ts
++++ b/tests/AXI-1149/epic-entitlement-and-audit.spec.ts
+@@ -29,8 +29,9 @@
+ test.use({ storageState: { cookies: [], origins: [] } });
+ test.describe.configure({ mode: 'serial' });
+ 
+-const sysList = async (rbac: Rbac, who: Principal, qs: string) => {
+-  const body = await expectStatus(await who.ctx.get(`${API}/rules?scope=system&${qs}`, { headers: rbac.h }), 200);
++// AXI-2577: a stated X-Workspace-Id must be a workspace of the caller; `headers: {}` for someone without any.
++const sysList = async (rbac: Rbac, who: Principal, qs: string, headers: Record<string, string> = rbac.h) => {
++  const body = await expectStatus(await who.ctx.get(`${API}/rules?scope=system&${qs}`, { headers }), 200);
+   return { ids: (body.data as { id: string }[]).map((r) => r.id), total: body.meta.total as number };
+ };
+ 
+@@ -41,10 +42,10 @@
+     expect(ws.data, 'precondition: Dan has no workspace membership at all').toEqual([]);
+     try {
+       await rbac.setMode('ALL');
+-      const on = await sysList(rbac, uDan, 'search=IMM-QC-01&limit=100');
++      const on = await sysList(rbac, uDan, 'search=IMM-QC-01&limit=100', {});
+       expect(on.ids, 'entitled: the system rule appears for a department-only user').toContain(RULE_SYS);
+       await rbac.setMode('NONE');
+-      const off = await sysList(rbac, uDan, 'limit=100');
++      const off = await sysList(rbac, uDan, 'limit=100', {});
+       expect(off.ids).not.toContain(RULE_SYS);
+       expect(off.total, 'NONE: the org grant is not inert for a department-only user — nothing is listed').toBe(0);
+       // the workspace-member counterpart is governed identically (dual-source is a union)
+@@ -136,9 +137,10 @@
+     // minted by the throwaway admin: a user created by the seed admin is auto-placed in ORG_A already (creator org),
+     // which would turn this POST into a no-op that returns the pre-existing row.
+     const dept = await rbac.mkUser('deptuser');
++    // AXI-2734 FR20: adding someone from outside needs `user:update` over the person too: the platform admin does it.
+     const assigned = await expectStatus(
+-      await alice.ctx.post(`${API}/organizations/${ORG_A}/department-users`, { data: { userId: dept.id, assignedBy: bob.id }, headers: h }), 201);
+-    expect(assigned.assignedBy).toBe(alice.id);
++      await rbac.radm.ctx.post(`${API}/organizations/${ORG_A}/department-users`, { data: { userId: dept.id, assignedBy: bob.id }, headers: h }), 201);
++    expect(assigned.assignedBy).toBe(rbac.radm.id);
+ 
+     // client-exploration: invitedBy, revokedBy, publishedBy
+     const ce = `${API}/projects/${archived}/client-exploration`;
+--- a/tests/AXI-1149/epic-privilege-escalation.spec.ts
++++ b/tests/AXI-1149/epic-privilege-escalation.spec.ts
+@@ -87,9 +87,10 @@
+   });
+ 
+   test('AC35 AC3 §5.23 — a plain USER cannot set another user password or role (404, victim unchanged)', async ({ topo }) => {
+-    for (const data of [{ password: 'Owned!12345' }, { role: 'ADMIN' }]) {
++    // AXI-2843: `password` left the PATCH body, so it is refused as an unknown field (400) before any lookup.
++    for (const [data, status] of [[{ password: 'Owned!12345' }, 400], [{ role: 'ADMIN' }, 404]] as const) {
+       const res = await plain.ctx.patch(`${API}/users/${victim.id}`, { data });
+-      expect(res.status(), await res.text()).toBe(404);
++      expect(res.status(), await res.text()).toBe(status);
+     }
+     const row = await expectStatus(await topo.admin.ctx.get(`${API}/users/${victim.id}`), 200);
+     expect(row.role).toBe('USER');
+--- a/tests/AXI-1149/epic-role-tier-and-mutations.spec.ts
++++ b/tests/AXI-1149/epic-role-tier-and-mutations.spec.ts
+@@ -68,8 +68,8 @@
+   test('AC6 AC7 §4.3 — a workspace admin still manages members (add editor, change role, add admin, remove)', async ({ topo }) => {
+     const { alice, dave, WS_A, ORG_A } = topo;
+     const h = wsHeader(WS_A);
+-    const editor = await topo.spare('newed');
+-    const accomplice = await topo.spare('newadm');
++    const editor = await topo.spare('newed', { org: topo.ORG_A });
++    const accomplice = await topo.spare('newadm', { org: topo.ORG_A });
+     let ws = await expectStatus(await alice.ctx.post(`${API}/workspaces/${WS_A}/members`, { data: { userId: editor.id, organizationId: ORG_A, role: 'editor' }, headers: h }), 201);
+     expect(ws.members.find((m: any) => m.userId === editor.id).role).toBe('editor');
+     ws = await expectStatus(await alice.ctx.patch(`${API}/workspaces/${WS_A}/members/${dave.id}/role`, { data: { role: 'approver' }, headers: h }), 200);
+--- a/tests/AXI-1149/harness/rbac.ts
++++ b/tests/AXI-1149/harness/rbac.ts
+@@ -148,7 +148,9 @@
+     mkRole('rules', ['rule:read', 'rule:evaluate']),
+     mkRole('shared', ['rule:read', 'rule:evaluate', 'rule:view_shared']),
+   ]);
+-  const [uNone, uRules, uShared] = await Promise.all([mkUser('unone'), mkUser('urules'), mkUser('ushared')]);
++  const [uNone, uRules, uShared] = await Promise.all([
++    mkUser('unone', { organizationId: ORG_R }), mkUser('urules', { organizationId: ORG_R }), mkUser('ushared', { organizationId: ORG_R }),
++  ]);
+   const uDan = await mkUser('udan', { organizationId: ORG_R });
+   await assign(uNone, roleNone);
+   await assign(uRules, roleRules);
+@@ -230,7 +232,7 @@
+     throw new Error(`the IMM-QC-01 clone did not reach in_review: ${inReview.status}`);
+   }
+   const roleApprover = await mkRole('approver', ['rule:read', 'rule:publish']);
+-  const uAppr = await mkUser('uappr');
++  const uAppr = await mkUser('uappr', { organizationId: ORG_R });
+   await assign(uAppr, roleApprover);
+   await json(await admin.ctx.post(`${API}/workspaces/${WS_R}/members`, { data: { userId: uAppr.id, organizationId: ORG_R, role: 'editor' } }), 'member uappr');
+   const approval = await json(
+--- a/tests/AXI-1149/harness/tenancy.ts
++++ b/tests/AXI-1149/harness/tenancy.ts
+@@ -45,7 +45,7 @@
+   DE_B?: { id: string; workspaceId: string };
+   DD_B?: { id: string; workspaceId: string };
+   /** Mint a throwaway extra user (optionally added to a workspace) for scenarios that mutate membership. */
+-  spare(name: string, into?: { ws: string; org: string; role: string }): Promise<Principal>;
++  spare(name: string, into?: { ws?: string; org: string; role?: string }): Promise<Principal>;
+   dispose(): Promise<void>;
+ }
+ 
+@@ -109,10 +109,11 @@
+   const password = `Tn!${tag}Zz9`;
+   const owned: APIRequestContext[] = [adminCtx];
+ 
+-  const mkUser = async (name: string, domain: string): Promise<Principal> => {
++  // AXI-2735: a person joins a workspace only from an organization they already belong to.
++  const mkUser = async (name: string, domain: string, organizationId?: string): Promise<Principal> => {
+     const email = `${name}-${tag}@${domain}.test`;
+     const u = await json(
+-      await adminCtx.post(`${API}/users`, { data: { email, password, firstName: name, lastName: 'AXI1149' } }),
++      await adminCtx.post(`${API}/users`, { data: { email, password, firstName: name, lastName: 'AXI1149', ...(organizationId ? { organizationId } : {}) } }),
+       `create user ${name}`,
+     );
+     const ctx = await login(email, password);
+@@ -126,11 +127,11 @@
+   const addMember = async (ws: string, org: string, p: Principal, role: string) =>
+     json(await adminCtx.post(`${API}/workspaces/${ws}/members`, { data: { userId: p.id, organizationId: org, role } }), `add ${p.email} ${role}`);
+ 
+-  const [alice, carol, dave, bob] = await Promise.all([
+-    mkUser('alice', 'tenant-a'), mkUser('carol', 'tenant-a'), mkUser('dave', 'tenant-a'), mkUser('bob', 'tenant-b'),
+-  ]);
+   const ORG_A = await mkOrg('A');
+   const ORG_B = await mkOrg('B');
++  const [alice, carol, dave, bob] = await Promise.all([
++    mkUser('alice', 'tenant-a', ORG_A), mkUser('carol', 'tenant-a', ORG_A), mkUser('dave', 'tenant-a', ORG_A), mkUser('bob', 'tenant-b', ORG_B),
++  ]);
+   const WS_A = await mkWs('WS-A', ORG_A);
+   const WS_B = await mkWs('WS-B', ORG_B);
+   const WS_C = await mkWs('WS-C', ORG_A);
+@@ -165,8 +166,8 @@
+     admin, alice, carol, dave, bob,
+     ORG_A, ORG_B, WS_A, WS_B, WS_C, PROJ_A, PROJ_B, SLICE_A, SLICE_B, DS_A, DS_B, DE_B, DD_B,
+     async spare(name, into) {
+-      const p = await mkUser(`${name}${Math.floor(Math.random() * 1e4)}`, 'tenant-a');
+-      if (into) await addMember(into.ws, into.org, p, into.role);
++      const p = await mkUser(`${name}${Math.floor(Math.random() * 1e4)}`, 'tenant-a', into?.org);
++      if (into?.ws && into.role) await addMember(into.ws, into.org, p, into.role);
+       return p;
+     },
+     async dispose() {
