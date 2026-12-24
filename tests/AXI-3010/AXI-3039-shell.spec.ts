@@ -97,6 +97,8 @@ test.describe('Assistant drawer: the shell', { tag: ['@SI-089', '@SI-030'] }, ()
     await toggle.focus();
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('assistant-message')).toBeFocused();
+    // The skills are read after the drawer opened; their button is there once they are.
+    await expect(page.getByTestId('assistant-skill')).toBeVisible();
     const places = new Set<string>();
     for (let each = 0; each < 40; each += 1) {
       await page.keyboard.press('Tab');
