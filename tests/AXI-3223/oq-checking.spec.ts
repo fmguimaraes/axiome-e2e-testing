@@ -120,7 +120,7 @@ test.describe('Operational cases: checking numbers', () => {
     expect(await weight(withComma)).toMatchObject({ status: 'verified' });
   });
 
-  test('FR8, OQ-13 — a number that stands in two tables with the same value is verified, and both cells are named', async () => {
+  test('FR8, OQ-13 — the rules set the status verified on a number that stands in two tables with the same value, and name both cells', async () => {
     const same = tablesWith(DEMOGRAPHICS, 't_14_1_9_demographics.rtf', ['14.1.2', '14.1.9']);
     const planted = await check(await open('Agreeing cells'), reportWith([' (Table 14.1.2)', '']), same);
     const age = await numberIn(planted, AGE, '54.6');
