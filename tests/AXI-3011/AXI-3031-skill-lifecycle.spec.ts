@@ -137,6 +137,23 @@ test.describe('The life of a skill', { tag: ['@SI-085', '@SI-086', '@SI-081'] },
     expect(own.logs()).toContain('offer_unevaluated_skills is refused in production');
   });
 
+  test('AXI-3028 AXI-3034: staging and production refuse the setting that offers skills nobody evaluated, and offer none without it', async () => {
+    test.setTimeout(300_000);
+    evaluated('ours');
+    const own = await ownService({ AGENTS_OFFER_UNEVALUATED_SKILLS: 'true' });
+    expect((await own.offered()).map(({ id }) => id), 'control: a development service set to do so').toContain('update-this-project');
+    for (const AGENTS_ENVIRONMENT of ['staging', 'production']) {
+      const settings = { AGENTS_ENVIRONMENT, AGENTS_LLM_TRANSPORT: 'recorded' };
+      await own.start({ ...settings, AGENTS_OFFER_UNEVALUATED_SKILLS: 'true' });
+      expect(await own.isUp(), AGENTS_ENVIRONMENT).toBe('stopped');
+      expect(own.logs()).toContain(`offer_unevaluated_skills is refused in ${AGENTS_ENVIRONMENT}`);
+      await own.start(settings);
+      expect(await own.isUp(), `control: ${AGENTS_ENVIRONMENT} without the setting`).toBe('up');
+      expect((await own.offered()).map(({ id }) => id)).toEqual(['ours']);
+      expect((await own.startRun('update-this-project')).body).toEqual({ code: 'skill_unavailable', reason: 'skill_not_evaluated' });
+    }
+  });
+
   test('AXI-3031: when a tool of a published skill changes, the skill is marked for another evaluation, and still runs', async () => {
     evaluated('ours');
     const own = await ownService();
