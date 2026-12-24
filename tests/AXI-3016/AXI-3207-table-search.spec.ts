@@ -30,9 +30,9 @@ test.describe('AXI-3207 — search of the newest tables', { tag: ['@SI-010', '@S
     return word;
   };
   const searchFor = async ({ pane }: WordWindow, words: string) => {
-    await pane.getByRole('searchbox', { name: 'Find a value to quote' }).fill(words);
+    await pane.getByRole('searchbox', { name: 'Find something to quote' }).fill(words);
     await pane.getByRole('button', { name: 'Search' }).click();
-    return pane.getByRole('region', { name: 'Find a value to quote' });
+    return pane.getByRole('region', { name: 'Find something to quote' });
   };
 
   test('AC9 FR17 — words of a row and a column give that one cell of the newest delivery, as printed', async ({ browser }) => {

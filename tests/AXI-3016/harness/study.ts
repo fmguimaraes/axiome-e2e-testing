@@ -60,6 +60,8 @@ export class ApiCaller {
 export interface Study {
   projectId: string;
   projectName: string;
+  workspaceId: string;
+  organizationId: string;
   writer: Person;
   outsider: Person;
   /** The writer, in the project's workspace. */
@@ -74,6 +76,12 @@ async function register(name: string): Promise<{ person: Person; id: string }> {
   return { person, id };
 }
 
+async function join(workspaceId: string, organizationId: string, userId: string, role: 'editor' | 'admin'): Promise<void> {
+  const admin = await ApiCaller.signIn(ADMIN, workspaceId);
+  await admin.expectOk('POST', `/organizations/${organizationId}/department-users`, { userId });
+  await admin.expectOk('POST', `/workspaces/${workspaceId}/members`, { userId, organizationId, role });
+}
+
 export async function createStudy(): Promise<Study> {
   const admin = await ApiCaller.signIn(ADMIN);
   const label = `AXI-3016 ${randomUUID().slice(0, 8)}`;
@@ -81,13 +89,24 @@ export async function createStudy(): Promise<Study> {
   const workspace = { name: label, description: 'E2E', type: 'internal', ownerOrganizationId: org.id };
   const { id: workspaceId } = await admin.expectOk<{ id: string }>('POST', '/workspaces', workspace);
   const [writer, outsider] = [await register('writer'), await register('outsider')];
-  await admin.expectOk('POST', `/organizations/${org.id}/department-users`, { userId: writer.id });
-  const member = { userId: writer.id, organizationId: org.id, role: 'editor' };
-  await admin.in(workspaceId).expectOk('POST', `/workspaces/${workspaceId}/members`, member);
+  await join(workspaceId, org.id, writer.id, 'editor');
   const project = { name: `Study ${label}`, workspaceId };
   const { id: projectId } = await admin.in(workspaceId).expectOk<{ id: string }>('POST', '/projects', project);
   const api = await ApiCaller.signIn(writer.person, workspaceId);
-  return { projectId, projectName: project.name, writer: writer.person, outsider: outsider.person, api };
+  const place = { projectId, projectName: project.name, workspaceId, organizationId: org.id };
+  return { ...place, writer: writer.person, outsider: outsider.person, api };
+}
+
+/** The platform administrator, in the study's workspace. */
+export function administrator({ workspaceId }: Study): Promise<ApiCaller> {
+  return ApiCaller.signIn(ADMIN, workspaceId);
+}
+
+/** Another member of the study's workspace, who may approve what the writer wrote. */
+export async function addApprover({ workspaceId, organizationId }: Study): Promise<ApiCaller> {
+  const { person, id } = await register('approver');
+  await join(workspaceId, organizationId, id, 'admin');
+  return ApiCaller.signIn(person, workspaceId);
 }
 
 /** A report space of the project, and its root path. */
