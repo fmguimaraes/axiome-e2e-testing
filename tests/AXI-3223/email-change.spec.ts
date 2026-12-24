@@ -1,4 +1,4 @@
-import { type APIRequestContext, expect, request, test } from '@playwright/test';
+import { type APIRequestContext, expect, type Locator, type Page, request, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { API_BASE_URL } from '../../config/env';
@@ -23,6 +23,17 @@ const address = () => `mail-${randomUUID()}@agents.local`;
 const secret = () => `Pass-${randomUUID()}`;
 const LINK = /confirm-email\?token=(\w+)/;
 const RESET = /forgot-password\?token=(\w+)|reset-password\?token=(\w+)/;
+
+/**
+ * Opens a page and waits until it shows `ready`. A development server sends the pages as thousands of files; when one of
+ * them is lost on a busy machine, the page stays empty until it is loaded again. So it is loaded up to three times.
+ */
+async function open(page: Page, path: string, ready: Locator): Promise<void> {
+  await expect(async () => {
+    await page.goto(path);
+    await expect(ready).toBeVisible({ timeout: 60_000 });
+  }).toPass({ timeout: 180_000 });
+}
 
 test.describe('Changing the email address of an account', () => {
   test.skip(!MAILS_URL, NO_MAILS);
@@ -164,13 +175,14 @@ test.describe('Changing the email address of an account', () => {
 
   test('AC2, AC3, AC7 — on the pages: the profile asks for the password, and the link asks for a click', async ({ page }) => {
     test.skip(!process.env.BASE_URL, 'needs the pages: set BASE_URL');
+    test.setTimeout(420_000);
     const [owner, email] = [await newAccount(), address()];
-    await page.goto('/login');
+    await open(page, '/login', page.getByPlaceholder('your-email@company.com'));
     await page.getByPlaceholder('your-email@company.com').fill(owner.email);
     await page.getByPlaceholder('••••••••••••').fill(owner.password);
     await page.getByRole('button', { name: 'Sign In' }).click();
     await expect(page).not.toHaveURL(/login/);
-    await page.goto('/profile');
+    await open(page, '/profile', page.getByPlaceholder('John'));
 
     const password = page.getByLabel(/Current password, to change your email/);
     await page.getByPlaceholder('John').fill('Grace');
@@ -183,16 +195,16 @@ test.describe('Changing the email address of an account', () => {
     await page.getByRole('button', { name: 'Save Changes' }).click();
     await expect(page.getByRole('status')).toContainText(`you keep signing in with ${owner.email}`);
 
-    await page.goto(`/confirm-email?token=${await tokenSentTo(email, LINK)}`);
     const button = page.getByRole('button', { name: 'Confirm this address' });
-    await expect(button).toBeVisible();
+    const link = `/confirm-email?token=${await tokenSentTo(email, LINK)}`;
+    await open(page, link, button);
     expect((await signIn(owner)).ok(), 'opening the link changes nothing').toBe(true);
     await button.click();
     await expect(page.getByRole('status')).toContainText('Your email address has changed');
     expect((await signIn({ ...owner, email })).ok()).toBe(true);
     expect((await signIn(owner)).status()).toBe(401);
 
-    await page.reload();
+    await open(page, link, button);
     await button.click();
     await expect(page.getByRole('alert')).toContainText('invalid or has expired');
   });
@@ -239,6 +251,75 @@ test.describe('Changing the email address of an account', () => {
     for (const [which, answer] of Object.entries(answers)) expect(answer, which).toEqual(answers.unknown);
   });
 
+  test('FR18 — a request sent while the password is being changed does not survive the change', async () => {
+    test.skip(!SQL_COMMAND, 'needs SQL_COMMAND to see that no request is left');
+    for (let round = 0; round < 4; round += 1) {
+      const owner = await newAccount();
+      const { accessToken } = await tokens(owner);
+      // Somebody at an open session who knows the old password asks without a pause.
+      const asking: Array<Promise<number>> = [];
+      const ask = () => asking.push(saveProfile(accessToken, { email: address(), currentPassword: owner.password }).then((sent) => sent.status()));
+      const timer = setInterval(ask, 40);
+      const data = { currentPassword: owner.password, newPassword: secret() };
+      const changed = await door.post(`${API}/auth/change-password`, { data, headers: { Authorization: `Bearer ${accessToken}` } });
+      ask();
+      clearInterval(timer);
+      expect(changed.status()).toBe(200);
+      const statuses = await Promise.all(asking);
+      expect(statuses, 'some were on their way when the password changed').toContain(400);
+      expect(sql(`SELECT count(*) FROM email_change_requests WHERE user_id = '${owner.id}'`)).toBe('0');
+      expect((await signIn({ ...owner, password: data.newPassword })).ok(), 'the owner keeps the account').toBe(true);
+    }
+  });
+
+  test('AC5, FR21 — the address of another account in capitals gets the same answer, and no link', async () => {
+    const [owner, other] = [await newAccount(), await newAccount()];
+    const { accessToken } = await tokens(owner);
+    const capitals = other.email.toUpperCase();
+    expect((await saveProfile(accessToken, { email: capitals, currentPassword: owner.password })).status()).toBe(200);
+    // The link to a free address, asked for later, has arrived: one for the capitals would have too.
+    await asked(owner);
+    expect(await mailsTo(capitals, LINK)).toEqual([]);
+  });
+
+  test('FR18, EC2 — two people ask for the same free address: the first to confirm has it, the other keeps the old one', async () => {
+    const [first, second] = [await newAccount(), await newAccount()];
+    const email = address();
+    const links: string[] = [];
+    for (const who of [first, second]) {
+      const { accessToken } = await tokens(who);
+      expect((await saveProfile(accessToken, { email, currentPassword: who.password })).status()).toBe(200);
+      await expect.poll(async () => (await mailsTo(email, LINK)).length, SOON).toBe(links.length + 1);
+      links.push(LINK.exec((await mailsTo(email, LINK)).at(-1)!.text)![1]);
+    }
+    expect((await confirm(links[0])).status()).toBe(200);
+    expect((await confirm(links[1])).status()).toBe(400);
+    expect((await signIn({ ...first, email })).ok()).toBe(true);
+    expect((await signIn(second)).ok()).toBe(true);
+  });
+
+  test('FR18, EC3 — the link of an account that was suspended in the meantime is refused', async () => {
+    test.skip(!SQL_COMMAND, 'needs SQL_COMMAND to suspend the account and to read its address');
+    const owner = await newAccount();
+    const { link } = await asked(owner);
+    sql(`UPDATE users SET status = 'SUSPENDED' WHERE id = '${owner.id}'`);
+    expect((await confirm(link)).status()).toBe(400);
+    expect(sql(`SELECT email FROM users WHERE id = '${owner.id}'`)).toBe(owner.email);
+  });
+
+  test('FR18, EC4 — a confirmation mail that cannot be sent changes nothing, and the failure is recorded', async () => {
+    test.skip(!SQL_COMMAND, 'needs SQL_COMMAND to read what was recorded');
+    const owner = await newAccount();
+    const { accessToken } = await tokens(owner);
+    // The local catcher refuses mails to addresses that start with “refused-”.
+    const sent = await saveProfile(accessToken, { email: `refused-${address()}`, currentPassword: owner.password });
+    expect(sent.status(), 'the answer does not show it').toBe(200);
+    const recorded = () => sql(`SELECT email_dispatched || ' ' || (email_dispatch_error <> '') FROM email_change_requests WHERE user_id = '${owner.id}'`);
+    await expect.poll(recorded, SOON).toBe('false true');
+    expect(sql(`SELECT email_dispatch_error FROM email_change_requests WHERE user_id = '${owner.id}'`)).not.toMatch(/token=\w{8}/);
+    expect((await signIn(owner)).ok()).toBe(true);
+  });
+
   test('NFR9 — the database holds the link of nobody', async () => {
     test.skip(!SQL_COMMAND, 'needs SQL_COMMAND to read the stored row');
     const owner = await newAccount();
@@ -261,7 +342,7 @@ test.describe('Changing the email address of an account', () => {
 /** One statement in the database of the users, in its own schema. */
 function sql(statement: string): string {
   const [command, ...args] = SQL_COMMAND.split(' ');
-  return execFileSync(command, [...args, statement], { encoding: 'utf8' });
+  return execFileSync(command, [...args, statement], { encoding: 'utf8' }).trim();
 }
 
 /** The error body carries its time and path; neither says anything about the link. */
