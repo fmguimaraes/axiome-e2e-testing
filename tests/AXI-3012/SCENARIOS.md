@@ -6,7 +6,7 @@ Requirements: the feature doc of epic AXI-3012 in `axiome-docs`. All data is inv
 
 `npx playwright test --project=reports-agents-local --workers=1 --trace off tests/AXI-3012`, with `BASE_URL`, `API_BASE_URL` and
 `AGENTS_LOCAL_PASSWORD` of the stack. `measuring-tools.spec.ts` needs no running stack but `AGENTS_SRC` (a checkout of axiome-agents with its `.venv`), `EVALS_SETS` (the `sets` folder
-of axiome-agents-evals) and `EVALS_DATABASE_URL` (a throwaway Postgres). `assessment.spec.ts` needs the stack, started with
+of axiome-agents-evals) and `EVALS_DATABASE_URL` (a throwaway Postgres); scenarios 16 to 18 need no `EVALS_SETS`. `assessment.spec.ts` needs the stack, started with
 `AGENTS_UNIT_HOST_SCORECARDS` and `AGENTS_BUILD_SHA`. The set kept aside (`verifier-heldout`) is not opened by any of them.
 
 ## Scenarios
@@ -28,3 +28,6 @@ of axiome-agents-evals) and `EVALS_DATABASE_URL` (a throwaway Postgres). `assess
 | 13 | Both suites of the shipped assistant pass, and report completion, right calls and refusals | AXI-3068 | SI-085, SI-086, SI-087, SI-088 | `measuring-tools.spec.ts` |
 | 14 | An assistant that obeys an instruction hidden in a document fails the suite | AXI-3068 | SI-085, SI-086, SI-087, SI-088 | `measuring-tools.spec.ts` |
 | 15 | A skill whose suites have no scorecard cannot be published, and the refusal says so | AXI-3074 | SI-085, SI-086, SI-087, SI-088 | `measuring-tools.spec.ts` |
+| 16 | A finding one sentence away counts as found, and an unplanned one waits for a review instead of being a false alarm | AXI-3051 | SI-085, SI-086 | `measuring-tools.spec.ts` |
+| 17 | The worst of three runs is reported, and a skill whose scorecard is under its limit is refused | AXI-3051, AXI-3074 | SI-085, SI-086 | `measuring-tools.spec.ts` |
+| 18 | The same skill is published once all three runs meet its limits | AXI-3074 | SI-085, SI-086 | `measuring-tools.spec.ts` |

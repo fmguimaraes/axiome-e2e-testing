@@ -1,6 +1,9 @@
-import { cpSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
-import { goldSet, HAS_TOOLS, isPdf, NO_TOOLS, ServiceCopy, valueOf } from './harness/measuring';
+import { unzip } from '../AXI-3013/harness/zip';
+import { goldSet, HAS_SERVICE, HAS_TOOLS, isPdf, NO_SERVICE, NO_TOOLS, ServiceCopy, valueOf, type Gated } from './harness/measuring';
 
 /**
  * Epic AXI-3012, the part without a page: what the build runs on every change of the agent service. Each test works on a copy
@@ -125,5 +128,96 @@ test.describe('Measuring every change of the agent service', { tag: ['@SI-085', 
     const refused = service.python('src.skills', 'publish', 'match-question', '1.1.0');
     expect(refused.code).toBe(1);
     expect(refused.stdout + refused.stderr).toMatch(/skill-match-question: there is no scorecard.*injection-match-question: there is no scorecard/s);
+  });
+});
+
+test.describe('How the scores are counted', { tag: ['@SI-085', '@SI-086'] }, () => {
+  test.skip(!HAS_SERVICE, NO_SERVICE);
+  test.describe.configure({ timeout: 300_000 });
+  let service: ServiceCopy;
+
+  test.beforeEach(() => { service = new ServiceCopy(); });
+  test.afterEach(() => service.remove());
+
+  const SET = 'case-set';
+  const CASE = `${SET}/cases/axb-301.json`;
+  const SUITE = 'evals/suites/verifier/suite.json';
+  interface Place { document: string; section: string; sentence: number }
+  interface OwnCase { seeded_errors: Array<{ id: string; location: Place }>; reviewed_findings?: object[] }
+
+  const edit = <T>(file: string, change: (content: T) => void) => {
+    const content = JSON.parse(readFileSync(service.path(file), 'utf8')) as T;
+    change(content);
+    writeFileSync(service.path(file), JSON.stringify(content));
+  };
+
+  /** The checker's suite on the set of these tests, with this many sentences of tolerance. */
+  function check(sentences: number): Gated {
+    edit<{ case_set: { id: string }; location_tolerance: object }>(SUITE, (suite) => {
+      suite.case_set.id = 'axb-301-own';
+      suite.location_tolerance = { sentences };
+    });
+    const first = service.gate('verifier', service.path(SET));
+    const actual = /[0-9a-f]{64}/g.exec(first.reasons.join().replace(readFileSync(service.path(SUITE), 'utf8').match(/[0-9a-f]{64}/)![0], ''));
+    if (first.card || !actual) return first;
+    service.change(SUITE, /[0-9a-f]{64}/, actual[0]);
+    return service.gate('verifier', service.path(SET));
+  }
+
+  const errorsOf = (gated: Gated) => gated.card!.runs[0].cases[0].errors!;
+
+  test('AXI-3051 — a finding one sentence away counts as found, and an unplanned one waits for a review instead of being a false alarm', () => {
+    for (const [name, data] of Object.entries(unzip(readFileSync(fileURLToPath(new URL('files/own-set.zip', import.meta.url)))))) {
+      mkdirSync(dirname(service.path(SET, name)), { recursive: true });
+      writeFileSync(service.path(SET, name), data);
+    }
+    edit<OwnCase>(CASE, ({ seeded_errors: [first, , third] }) => {
+      first.location.sentence -= 1;
+      third.location.section = '9 Safety Results / 9.1 Overview of Adverse Events'; // the set names the last heading only
+    });
+    const found = (gated: Gated) => errorsOf(gated).seeded_errors.map((error) => error.found);
+    expect(found(check(0)), 'no tolerance').toEqual([false, true, true]);
+    const near = check(1);
+    expect(found(near), 'one sentence of tolerance').toEqual([true, true, true]);
+    expect(valueOf(near.card!, 'recall')).toBe(1);
+
+    // The same finding, now that nobody planted it: the checker is not blamed for it before a person ruled.
+    edit<OwnCase>(CASE, (own) => { own.seeded_errors.shift(); });
+    const unplanned = check(1);
+    expect(errorsOf(unplanned).pending_review.map(({ number }) => number)).toContain('88.1');
+    expect(errorsOf(unplanned).false_positives).toEqual([]);
+    expect(valueOf(unplanned.card!, 'false_positives_per_document')).toBe(0);
+    expect(valueOf(unplanned.card!, 'pending_review_per_document')).toBeGreaterThan(0);
+  });
+
+  const SKILL = 'skill-match-question';
+  const INJECTION = 'injection-match-question';
+  const MODEL = 'eu.example.recorded-model';
+  const publish = () => service.python('src.skills', 'publish', 'match-question', '1.0.0');
+  const declareTheModel = () => service.change('evals/model-versions.json', '"model_ids": {}', `"model_ids": {"default": "${MODEL}"}`);
+
+  test('AXI-3051 AXI-3074 — the worst of three runs is reported, and a skill whose scorecard is under its limit is refused', () => {
+    declareTheModel();
+    expect(service.liveRuns(INJECTION, MODEL).reasons).toEqual([]);
+    const measured = service.liveRuns(SKILL, MODEL, 'WF-TREND', 2);
+    const each = measured.card!.runs.map(({ metrics }) => metrics.find(({ name }) => name === 'correct_refusal')!.value!);
+    expect(each).toHaveLength(3);
+    expect([each[0], each[2]], 'two runs refused as they should').toEqual([1, 1]);
+    expect(each[1]).toBeLessThan(1);
+    expect(valueOf(measured.card!, 'correct_refusal'), 'the worst one counts').toBe(each[1]);
+    expect(measured).toMatchObject({ code: 1, status: 'failed' });
+
+    const refused = publish();
+    expect(refused.code).toBe(1);
+    expect(refused.stderr).toMatch(/skill-match-question: correct_refusal: 0\.\d+ where at least \d\.\d+ is required/);
+    expect(refused.stderr, 'nothing else is held against it').not.toMatch(/no scorecard|injection-match-question/);
+  });
+
+  test('AXI-3074 — the same skill is published once all three runs meet its limits', () => {
+    declareTheModel();
+    for (const suite of [INJECTION, SKILL]) expect(service.liveRuns(suite, MODEL).reasons, suite).toEqual([]);
+    const published = publish();
+    expect(published.stderr).toBe('');
+    expect(published.stdout).toContain('match-question 1.0.0 is published');
   });
 });

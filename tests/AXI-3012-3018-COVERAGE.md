@@ -8,8 +8,6 @@ says by which test. Remove a row when its test passes, in the same commit.
 
 | Epic | Story | Criterion without an end-to-end test |
 | --- | --- | --- |
-| AXI-3012 | AXI-3051 | A finding one sentence away counts as found; an unplanned finding waits for review instead of counting as a false alarm; the worst of three runs is reported (recorded answers) |
-| AXI-3012 | AXI-3074 | A skill with a scorecard under its limit is refused (only the missing scorecard is tested) |
 | AXI-3013 | AXI-3123, AXI-3056 | The ingestion and checking units start and pass without any model library (AC7) |
 | AXI-3013 | AXI-3123 | A table with decimal commas |
 | AXI-3013 | AXI-3125 | A password-protected report is refused with its reason |
