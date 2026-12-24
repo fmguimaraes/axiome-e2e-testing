@@ -107,6 +107,12 @@ test.describe('AXI-3210 — checking and updating quoted values', { tag: ['@SI-0
     await expect(quoted.getByText('Updated in the document. Re-check to confirm.')).toHaveCount(1);
     const last = old.lastIndexOf('45 (36.3)');
     expect(texts()).toEqual(old.map((text, index) => (index === last ? '46 (37.1)' : text)));
+    const after = word.file.paragraphs();
+    const changed = after.filter((text, index) => text !== before[index]);
+    expect([after.length, changed.length]).toEqual([before.length, 1]);
+    const copies = before[after.indexOf(changed[0]!)]!.split('45 (36.3)');
+    const oneUpdated = copies.slice(1).map((_, at) => `${copies.slice(0, at + 1).join('45 (36.3)')}46 (37.1)${copies.slice(at + 1).join('45 (36.3)')}`);
+    expect(oneUpdated).toContain(changed[0]);
     await word.verify();
     await expect(quoted.getByText('Up to date: 1')).toBeVisible();
     await expect(quoted.getByText('The source changed', { exact: true })).toHaveCount(1);
@@ -149,15 +155,22 @@ test.describe('AXI-3210 — checking and updating quoted values', { tag: ['@SI-0
     await pane.getByRole('button', { name: `Insert ${stored}`, exact: true }).click();
     await expect(pane.getByText(/^Inserted in the document/)).toBeVisible();
     const [value] = word.file.controls();
+    // The same number, typed and not quoted, in the sentence before.
+    word.file.type(SENTENCE, ` Typed by hand, the p-value of CRP was ${value!.text}.`);
 
     await word.verify();
 
     const finding = pane.getByRole('button', { name: /Confirmed by a published decision/ });
+    await expect(finding).toHaveCount(1);
     await expect(finding).toContainText(value!.text);
     await finding.click();
     await expect(pane.getByRole('region', { name: 'Findings' })).toContainText('CRP at week 12, published v1');
     const web = await openProofMap(browser, root, word.runId!);
-    await web.getByRole('button', { name: `${value!.text}, Unmatched` }).click();
+    const numbers = web.getByRole('button', { name: `${value!.text}, Unmatched` });
+    await expect(numbers).toHaveCount(2);
+    await numbers.first().click();
+    await expect(web.getByTestId('decision-behind')).toHaveCount(0);
+    await numbers.last().click();
     await expect(web.getByTestId('decision-behind')).toContainText(`Confirmed by a published decision`);
     await web.getByRole('button', { name: /^Values from Axiome/ }).click();
     await expect(web.getByTestId('quoted-value')).toContainText([/Up to date/]);
