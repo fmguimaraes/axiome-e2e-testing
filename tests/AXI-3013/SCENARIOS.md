@@ -1,7 +1,7 @@
 # AXI-3013 — Report spaces, documents and table deliveries
 
 Requirements: the feature doc of epic AXI-3013 in `axiome-docs`. All data is invented. Passed on the local agents stack on 2026-12-24.
-Scenarios 12 to 18 are written and not run yet.
+Scenarios 13 and 18 have not passed yet: their first run stopped on two mistakes of the test helpers, now corrected.
 
 ## Run
 

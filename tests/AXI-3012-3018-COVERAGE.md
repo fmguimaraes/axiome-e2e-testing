@@ -11,13 +11,8 @@ Scenario 11 of AXI-3017 (AXI-3118) waits for the join with axiome-back branch `c
 
 | Epic | Story | Criterion whose test has not passed yet |
 | --- | --- | --- |
-| AXI-3013 | AXI-3123 | A table with decimal commas |
 | AXI-3013 | AXI-3125 | A password-protected report is refused with its reason |
-| AXI-3013 | AXI-3127 | A corrupted RTF is refused; a table that fails a cross-check is partial, with no value in an unread cell |
-| AXI-3013 | AXI-3127, AXI-3133 | 300 tables are read within the time limit |
-| AXI-3013 | AXI-3131 | A results file of unknown structure is partial, with reasons |
 | AXI-3013 | AXI-3132 | A colleague of the same company without access to the project is refused on every route |
-| AXI-3013 | AXI-3136, AXI-3138 | The seven events of the report space, ids only |
 | AXI-3014 | AXI-3056 | "twelve patients" is one number; a report written with another tool (AC8) |
 | AXI-3014 | AXI-3062 | A right number that cites the wrong table (EC6) |
 | AXI-3014 | AXI-3086, AXI-3099 | The events `finding_accepted`, `finding_reassigned`, `qc_report_exported`; the QC report names who decided |
