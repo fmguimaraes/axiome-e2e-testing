@@ -1,13 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
-import { claimsIn, fixture, ReportSpace, signatory, type Claim, type Named } from '../AXI-3013/harness/reports';
+import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { API, claimsIn, downloadOf, fixture, read, ReportSpace, signatory, type Claim, type Named } from '../AXI-3013/harness/reports';
 import { eventsOf } from '../AXI-3013/harness/events';
+import { longReport } from '../AXI-3013/harness/long-report';
+import { manyTables, packageOf } from '../AXI-3013/harness/tables';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
 
 /** AXI-3107 (AC10): the requirements of epic AXI-3014 that no scenario of `number-verifier.spec.ts` reaches. */
 const DOCUMENT = 'word/document.xml';
-/** 795 words each: 120 copies are more than 95,000 words, or 300 pages of 300 words. */
-const COPIES = 120;
 type Judged = Claim & { reason: string | null; ambiguous: boolean };
 
 /** The first draft with some of its text worded differently. */
@@ -18,13 +20,6 @@ function reportWith(...changes: Array<[before: string, after: string]>): Buffer 
     return given.replace(before, after);
   }, files[DOCUMENT].toString());
   return zipOf({ ...files, [DOCUMENT]: Buffer.from(text) });
-}
-
-/** The first draft over and over, as one long report. */
-function longReport(): Buffer {
-  const files = unzip(fixture('report-draft-1.docx'));
-  const [, head, body, tail] = files[DOCUMENT].toString().match(/^([\s\S]*?<w:body>)([\s\S]*?)((?:<w:sectPr[\s\S]*)?<\/w:body>[\s\S]*)$/)!;
-  return zipOf({ ...files, [DOCUMENT]: Buffer.from(head + body.repeat(COPIES) + tail) });
 }
 
 /** The first delivery with one table changed, or a changed copy of it added. */
@@ -49,6 +44,81 @@ test.describe('What the check must also hold to', { tag: ['@SI-088', '@SI-090', 
     const claims = await claimsIn(space, id, run.id, sentence) as Judged[];
     return (text: string) => claims.find((claim) => claim.text === text);
   }
+
+  test('AXI-3056 — a number in words is one number, and a report written with another tool is checked just the same', async () => {
+    const space = await ReportSpace.open(person, 'Any report');
+    const { id: deliveryId } = await space.addTables('tables-delivery-1.zip');
+    const { id } = await space.addReport(reportWith(['12 patients (10.1%) in the placebo arm', 'twelve patients (10.1%) in the placebo arm']));
+    const run = await space.verify(id, deliveryId);
+    const inWords = (await claimsIn(space, id, run.id, 'twelve patients')).filter(({ text }) => /twelve|^12$/.test(text));
+    expect(inWords).toEqual([expect.objectContaining({ text: 'twelve', status: 'verified', source: expect.objectContaining({ raw: '12 (10.1)' }) })]);
+
+    const judgements = async (file: string) => {
+      const document = await space.addReport(file);
+      const { id: runId } = await space.verify(document.id, deliveryId);
+      return (await space.claims(runId)).map(({ text, status, mismatchType, expectedValues, sentenceAnchor }) => ({ text, status, mismatchType, expectedValues, sentenceAnchor }));
+    };
+    const fromWord = await judgements('report-draft-1.docx');
+    expect(fromWord.length).toBeGreaterThan(100);
+    expect(await judgements('report-draft-1-other-tool.docx')).toEqual(fromWord);
+  });
+
+  test('AXI-3062 — right numbers that cite the wrong table are wrong, and the page says where they stand', async ({ page }) => {
+    const space = await ReportSpace.open(person, 'Wrong table');
+    const { id } = await space.addReport(reportWith(['(Table 14.3.2)', '(Table 14.3.1)']));
+    const run = await space.verify(id, (await space.addTables('tables-delivery-1.zip')).id);
+    const claims = (await claimsIn(space, id, run.id, 'Nasopharyngitis was reported in')) as Array<Judged & { foundIn: Array<{ number: string; raw: string }> }>;
+    for (const [text, raw] of [['17', '17 (13.8)'], ['13.8', '17 (13.8)'], ['12', '12 (10.1)'], ['10.1', '12 (10.1)']])
+      expect(claims.find((claim) => claim.text === text), text).toMatchObject({ status: 'mismatch', mismatchType: 'value', reason: 'wrong_table_cited', foundIn: [{ number: '14.3.2', raw }] });
+    await space.open(page, 'scientist', `/proof-map/${run.id}`);
+    await page.getByTestId('proof-document').getByRole('button', { name: /^13\.8, Mismatch/ }).first().click();
+    const pane = page.getByTestId('claim-pane');
+    await expect(pane).toContainText('The value stands in another table than the one cited.');
+    await expect(pane).toContainText('The same value stands in:');
+    await expect(pane.getByRole('listitem')).toContainText('14.3.2');
+  });
+
+  test('AXI-3086 AXI-3099 — accepting, moving and exporting are counted, and the QC report names who decided', async ({ page }, info) => {
+    const space = await ReportSpace.open(person, 'Decisions');
+    const report = await space.addReport('report-draft-1.docx');
+    const run = await space.verify(report.id, (await space.addTables('tables-delivery-1.zip')).id);
+    const sent = await eventsOf(page);
+    await space.open(page, 'scientist', `/proof-map/${run.id}`);
+    const claim = (name: RegExp) => page.getByTestId('proof-document').getByRole('button', { name }).first();
+    await claim(/^63\.1, Mismatch/).click();
+    await page.getByRole('button', { name: 'Accept…' }).click();
+    await page.getByLabel('Why is this difference acceptable?').fill('Interim figure, agreed.');
+    await page.getByRole('button', { name: 'Accept finding' }).click();
+    await expect(page.getByTestId('claim-decision')).toContainText('Interim figure, agreed.');
+    await claim(/^10\.9, Mismatch/).click();
+    await page.getByRole('button', { name: /Pick another cell/ }).click();
+    const picker = page.getByRole('dialog', { name: 'Pick another cell' });
+    await picker.getByLabel('Find a table').fill('14.3.2');
+    await picker.getByRole('list', { name: 'Tables of the package' }).getByRole('button').click();
+    await picker.getByRole('button', { name: /^11 \(8\.9\), Headache/ }).click();
+    await picker.getByRole('button', { name: 'Check against this cell' }).click();
+    await expect(picker).toHaveCount(0);
+    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Export this verification' });
+    const pdf = await downloadOf(page, () => dialog.getByRole('button', { name: /PDF/ }).first().click());
+    const sheet = await downloadOf(page, () => dialog.getByRole('button', { name: /Excel|xlsx|Spreadsheet/i }).first().click());
+
+    const ids = { report_document_id: report.id, verification_run_id: run.id };
+    const uuid = expect.stringMatching(/^[0-9a-f-]{36}$/);
+    await expect.poll(() => sent('qc_report_exported')).toHaveLength(2);
+    const propsOf = (name: string) => (sent(name) as Array<{ props: object }>).map(({ props }) => props);
+    expect(propsOf('qc_report_exported')).toEqual([{ ...ids, format: 'pdf' }, { ...ids, format: 'xlsx' }]);
+    expect(propsOf('finding_accepted')).toEqual([{ ...ids, claim_id: uuid }]);
+    expect(propsOf('finding_reassigned')).toEqual([{ ...ids, claim_id: uuid }]);
+
+    const me = await read<{ id: string; firstName: string; lastName: string }>(person.api.get(`${API}/auth/me`));
+    const path = info.outputPath('qc.pdf');
+    writeFileSync(path, pdf.data);
+    const text = execFileSync('pdftotext', ['-layout', path, '-']).toString();
+    const cells = Object.entries(unzip(sheet.data)).filter(([name]) => /sharedStrings|sheet\d+\.xml$/.test(name)).map(([, data]) => data.toString()).join('');
+    for (const content of [text, cells]) for (const said of ['Decided by', me.firstName, me.lastName]) expect(content).toContain(said);
+    expect(cells).toContain(me.id);
+  });
 
   test('FR8 — a number that two tables give differently is flagged as ambiguous, and no table is picked', async () => {
     const space = await ReportSpace.open(person, 'Ambiguous');
@@ -124,6 +194,26 @@ test.describe('What the check must also hold to', { tag: ['@SI-088', '@SI-090', 
     info.annotations.push({ type: 'measured', description: JSON.stringify({ seconds, filter, back, scroll, numbers: run.coverage.inScope }) });
     console.log({ seconds, filter, back, scroll, numbers: run.coverage.inScope });
     expect(Math.max(filter, back, scroll)).toBeLessThan(200);
+  });
+
+  test('NFR1, AXI-3077 — a 300-page report is checked against 300 tables in under five minutes', async ({}, info) => {
+    test.setTimeout(700_000);
+    const space = await ReportSpace.open(person, 'Long report, large package');
+    const tables = unzip(fixture('tables-delivery-1.zip'));
+    const own = Object.keys(tables).filter((name) => name.startsWith('t_')).length;
+    const { id: deliveryId } = await space.addTables(zipOf({ ...tables, ...unzip(packageOf(manyTables(300 - own))) }));
+    expect(await space.tables(deliveryId)).toHaveLength(300);
+    const report = await space.addReport(longReport());
+    const start = Date.now();
+    const run = await space.verify(report.id, deliveryId, 300_000);
+    const seconds = (Date.now() - start) / 1000;
+    info.annotations.push({ type: 'measured', description: `${seconds} s for ${run.coverage.inScope} numbers against 300 tables` });
+    console.log({ seconds, numbers: run.coverage.inScope });
+    expect(seconds).toBeLessThan(300);
+    // The 291 other tables take nothing away from what the nine say.
+    const small = await ReportSpace.open(person, 'Long report, its own package');
+    const alone = await small.verify((await small.addReport(longReport())).id, (await small.addTables('tables-delivery-1.zip')).id);
+    expect(run.counts).toEqual(alone.counts);
   });
 });
 

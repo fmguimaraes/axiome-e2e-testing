@@ -33,3 +33,22 @@ const by = 'w:id="901" w:author="Writer" w:date="2026-12-24T08:00:00Z"';
 /** Markup that ends a run's text, holds a tracked replacement, and starts the text again. */
 export const trackedChange = (before: string, after: string) =>
   `</w:t></w:r><w:del ${by}>${run('delText', before)}</w:del><w:ins ${by}>${run('t', after)}</w:ins><w:r><w:t xml:space="preserve">`;
+
+/** The same text with Word's "read only" protection switched on. */
+export function protectedCopy(file: Buffer): Buffer {
+  const files = unzip(file);
+  const added = (part: string, end: string, more: string) => {
+    const text = files[part].toString();
+    expect(text, part).toContain(end);
+    return Buffer.from(text.replace(end, () => more + end));
+  };
+  const schema = 'http://schemas.openxmlformats.org';
+  const settings = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings xmlns:w="${schema}/wordprocessingml/2006/main"><w:documentProtection w:edit="readOnly" w:enforcement="1"/></w:settings>`;
+  const relation = `<Relationship Id="rIdSettings" Type="${schema}/officeDocument/2006/relationships/settings" Target="settings.xml"/>`;
+  const type = '<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>';
+  return zipOf({
+    ...files, 'word/settings.xml': Buffer.from(settings),
+    'word/_rels/document.xml.rels': added('word/_rels/document.xml.rels', '</Relationships>', relation),
+    '[Content_Types].xml': added('[Content_Types].xml', '</Types>', type),
+  });
+}

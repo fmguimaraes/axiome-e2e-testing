@@ -2,26 +2,16 @@ import { expect, test, type Page } from '@playwright/test';
 import { NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { wordFileOf } from '../AXI-3013/harness/docx';
 import { eventsOf } from '../AXI-3013/harness/events';
-import { API, claimsIn, colleague, downloadOf, isPdf, read, ReportSpace, signatory, type Claim, type Named, type Run, type Table } from '../AXI-3013/harness/reports';
+import { colleague, downloadOf, isPdf, signatory, type Named } from '../AXI-3013/harness/reports';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
-import { Analysis, launchPlan, privateStudy, readAsResult } from './harness/axiome-run';
+import { Analysis, launchPlan, privateStudy } from './harness/axiome-run';
+import { checkedReport, claimOf, overviewOf, passportOf, refresh, statuses, stepOf, STEPS, type Checked, type Plan } from './harness/passports';
 
 /** Epic AXI-3017 (Number Passport). The whole set-up is real: a run in Axiome, its table, a report that quotes it. */
-type Status = 'verified' | 'declared' | 'missing';
-interface Entry { status: Status; reason: string | null; recordId: string | null; contentHash: string | null; facts: Record<string, string>; link: { url?: string } | null }
-interface Step { key: string; status: Status; redacted: boolean; entries: Entry[] }
-interface Passport { steps: Step[]; provenEndToEnd: boolean; frozen: unknown }
-interface Overview { coverage: { inScope: number; provenToTable: number; provenEndToEnd: number; declared: number }; steps: Record<string, Record<Status, number>>; frozen: unknown }
-interface Plan extends Named { items: Array<{ itemKey: string; text: string; state: string; targets: Array<{ kind: string; origin: string; deviationReason: string | null }> }> }
-interface Checked { space: ReportSpace; document: Named; delivery: Named; table: Table; run: Run }
-
-const STEPS = ['cell', 'run', 'snapshot', 'plan_item', 'method_validation'];
 const RIGHT = 'The mean difference in age between the arms was 0.03.';
 const P_VALUE = 'The p-value for age was 0.853.';
 const WRONG = 'The mean difference in age between the arms at the end was 0.05.';
 const report = () => wordFileOf(RIGHT, P_VALUE, WRONG);
-const statuses = ({ steps }: Passport) => Object.fromEntries(steps.map(({ key, status }) => [key, status]));
-const stepOf = ({ steps }: Passport, key: string) => steps.find((step) => step.key === key)!;
 
 test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093'] }, () => {
   test.skip(!PASSWORD, NO_STACK);
@@ -46,25 +36,14 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     await person?.api.dispose();
   });
 
-  async function checked(title: string, tables: Buffer): Promise<Checked> {
-    const space = await ReportSpace.open(person, title);
-    const document = await space.addReport(report());
-    const delivery = await space.addTables(tables);
-    const read_ = await readAsResult(space, delivery.id);
-    return { space, document, delivery, table: read_, run: await space.verify(document.id, delivery.id) };
-  }
-
-  const claimOf = async ({ space, document, run }: Checked, sentence: string): Promise<Claim> => (await claimsIn(space, document.id, run.id, sentence))[0];
-  const passportOf = async (at: Checked, sentence = RIGHT, space = at.space) => space.get<Passport>(`/verification-runs/${at.run.id}/claims/${(await claimOf(at, sentence)).id}/passport`);
-  const overviewOf = ({ space, run }: Checked) => space.get<Overview>(`/verification-runs/${run.id}/passport`);
-  const refresh = ({ space, run }: Checked) => space.post(`/verification-runs/${run.id}/passport/refresh`);
+  const checked = (title: string, tables: Buffer) => checkedReport(person, title, report(), tables);
   const openNumber = async (page: Page, at: Checked, number: RegExp) => {
     await at.space.open(page, 'scientist', `/proof-map/${at.run.id}`);
     await page.getByTestId('proof-document').getByRole('button', { name: number }).first().click();
   };
 
   test('AXI-3118 AXI-3119 AXI-3122 — a number of an Axiome table leads to its cell, run, data and validation record', async () => {
-    const passport = await passportOf(main);
+    const passport = await passportOf(main, RIGHT);
     expect(passport.steps.map(({ key }) => key)).toEqual(STEPS);
     expect(statuses(passport)).toEqual({ cell: 'verified', run: 'verified', snapshot: 'verified', plan_item: 'missing', method_validation: 'verified' });
     expect(stepOf(passport, 'run').entries[0]).toMatchObject({ recordId: ruleRunId, facts: { operationId: 'stats.mann_whitney_u' }, contentHash: expect.any(String) });
@@ -92,7 +71,7 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     const text = files[name].toString('latin1');
     expect(text).toContain('297.5');
     const changed = await checked('Changed table', zipOf({ ...files, [name]: Buffer.from(text.replace('297.5', '298.5'), 'latin1') }));
-    const passport = await passportOf(changed);
+    const passport = await passportOf(changed, RIGHT);
     expect(statuses(passport)).toMatchObject({ cell: 'verified', run: 'missing', snapshot: 'missing' });
     expect(stepOf(passport, 'run').entries[0].reason).toBe('lineage_hash_mismatch');
   });
@@ -120,7 +99,7 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     await expect(page.getByTestId(`plan-item-${item.itemKey}`)).toContainText('Mann-Whitney instead of a t-test');
 
     await refresh(main);
-    const passport = await passportOf(main);
+    const passport = await passportOf(main, RIGHT);
     expect(Object.values(statuses(passport))).toEqual(STEPS.map(() => 'verified'));
     expect(passport.provenEndToEnd).toBe(true);
     expect((await overviewOf(main)).coverage).toEqual({ inScope: 3, provenToTable: 2, provenEndToEnd: 2, declared: 0 });
@@ -172,7 +151,7 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
   test('AXI-3121 — a run outside Axiome is declared, and is never shown as verified', async ({ page }) => {
     const files = Object.fromEntries(Object.entries(unzip(table)).filter(([name]) => name.endsWith('.rtf')));
     const outside = await checked('External run', zipOf(files));
-    expect(statuses(await passportOf(outside))).toMatchObject({ cell: 'verified', run: 'missing' });
+    expect(statuses(await passportOf(outside, RIGHT))).toMatchObject({ cell: 'verified', run: 'missing' });
     const sent = await eventsOf(page);
     await outside.space.open(page, 'scientist', '?tab=external-runs');
     await page.getByRole('button', { name: 'Register a run' }).click();
@@ -190,7 +169,7 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     expect(JSON.stringify(sent('external_run_declared'))).not.toMatch(/t_age|SAS/);
 
     await refresh(outside);
-    const passport = await passportOf(outside);
+    const passport = await passportOf(outside, RIGHT);
     expect(statuses(passport)).toMatchObject({ cell: 'verified', run: 'declared' });
     expect((await overviewOf(outside)).steps.run).toMatchObject({ verified: 0, declared: 2 });
     await page.goto(page.url().replace(/\?.*$/, `/proof-map/${outside.run.id}`));

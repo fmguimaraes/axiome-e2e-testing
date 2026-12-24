@@ -1,6 +1,7 @@
 # AXI-3014 — Number verifier and Proof Map
 
 Requirements: the feature doc of epic AXI-3014 in `axiome-docs`. All data is invented. Passed on the local agents stack on 2026-12-24.
+Scenarios 17 to 23 are written and not run yet.
 
 ## Run
 
@@ -28,3 +29,10 @@ production build: the development server is slower than what a customer gets.
 | 14 | A computed difference, a coarser synopsis and a threshold p-value are read as the study means them | EC3, EC4, EC5 | SI-088, SI-090, SI-093 | `requirements.spec.ts` |
 | 15 | The steps of a verification are counted, with ids and counts only | FR22 | SI-088, SI-090, SI-093 | `requirements.spec.ts` |
 | 16 | A 300-page report is checked in under five minutes, and its Proof Map answers at once | NFR1, NFR4 | SI-088, SI-090, SI-093 | `requirements.spec.ts` |
+| 17 | A number in words is one number, and a report written with another tool is checked just the same | AXI-3056 (AC8) | SI-088, SI-090, SI-093 | `requirements.spec.ts` |
+| 18 | Right numbers that cite the wrong table are wrong, and the page says where they stand | AXI-3062 (EC6) | SI-088, SI-090, SI-093 | `requirements.spec.ts` |
+| 19 | Accepting, moving and exporting are counted, and the QC report names who decided | AXI-3086, AXI-3099 | SI-088, SI-090, SI-093 | `requirements.spec.ts` |
+| 20 | A 300-page report is checked against 300 tables in under five minutes | NFR1, AXI-3077 | SI-088, SI-090, SI-093 | `requirements.spec.ts` |
+| 21 | A synopsis is compared with the report on the pages; the report, its sign-off and its certificate stay as they were | AXI-3072 (Report Document Ingestion FR20, EC8, AC10) | SI-088, SI-090, SI-093 | `across-documents.spec.ts` |
+| 22 | A second synopsis is a version of the first, and leaves the numbering of the report alone | AXI-3072 (Report Document Ingestion FR20, EC8) | SI-088, SI-090, SI-093 | `across-documents.spec.ts` |
+| 23 | A study document that could not be read is named with the reason, alone and beside one that was compared | AXI-3072 (FR9) | SI-088, SI-090, SI-093 | `across-documents.spec.ts` |
