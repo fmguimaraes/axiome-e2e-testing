@@ -1,5 +1,6 @@
 import type { Person } from '../../AXI-3009/harness/agents-local';
 import { API, listOf, read } from '../../AXI-3006/harness/runs';
+import { checkedReport } from './checked-report';
 import type { CatalogueTool } from './registry';
 
 /** AXI-3007: the platform requests the read tools stand for, made by a person with ids of the seeded project. */
@@ -22,8 +23,8 @@ export async function knownIds(person: Person): Promise<Known> {
     list(`/projects/${projectId}/datasets`), list(`/projects/${projectId}/saps`), list('/analysis-templates'),
     list('/semantic-profiles'), list(`/projects/${projectId}/report-spaces`), list(`/view-analyses/${analysis.id}/published-versions`),
   ]);
-  const [check] = await list(`/projects/${projectId}/report-spaces/${space.id}/verification-runs`);
   const [delivery] = await list(`/projects/${projectId}/report-spaces/${space.id}/deliveries`);
+  const check = await checkedReport(person);
   return {
     deliveryId: delivery.id, sectionTemplateId: 'system:safety', projectId, workspaceId, analysisId: analysis.id, viewAnalysisId: analysis.id, datasetId: dataset.datasetId, sapId: study.id, sapVersionId: study.sapVersionId,
     templateId: template.id, profileId: profile.id, spaceId: space.id, runId: check.id, publishedId: published.id,

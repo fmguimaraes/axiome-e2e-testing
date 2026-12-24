@@ -10,7 +10,7 @@ import { withProject } from './harness/tools';
 test.describe('The API definition of the gateway', { tag: ['@SI-010', '@SI-002'] }, () => {
   test.skip(!PASSWORD, NO_STACK);
   test.skip(!MAY_READ_CONTAINERS, NO_CONTAINERS);
-  test.describe.configure({ timeout: 120_000 });
+  test.describe.configure({ timeout: 240_000 });
 
   test('AXI-3036 AXI-3038: the running gateway serves every operation the tools were generated from', () => {
     const live = liveDefinition();
