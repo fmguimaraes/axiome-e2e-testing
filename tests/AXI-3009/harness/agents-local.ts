@@ -1,4 +1,4 @@
-import { expect, request, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, request, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { API_BASE_URL } from '../../../config/env';
 
@@ -95,13 +95,23 @@ export const newWord = (): string => `q${randomUUID().replaceAll('-', '')}`;
 /** The address as the application writes it. Without the workspace in it, a new session cannot open a project. */
 export const inHome = (path: string) => (path.startsWith('/projects/') ? `/harbour-test-institute/harbour-workspace/arm-comparison-study${path}` : path);
 
+/** Who signed in where. The sign-in page sends a person who is signed in on to the application, and has no form for them. */
+const signedIn = new WeakMap<BrowserContext, string>();
+
 export async function openAs(page: Page, who: string, path: string): Promise<void> {
+  const already = signedIn.get(page.context());
+  expect([undefined, who], 'one browser is signed in as one person').toContain(already);
+  if (!already) await signInOnPage(page, who);
+  await page.goto(inHome(path));
+}
+
+async function signInOnPage(page: Page, who: string): Promise<void> {
   await page.goto('/login');
   await page.locator('input[type="email"]').fill(`${who}@agents.local`);
   await page.locator('input[type="password"]').fill(PASSWORD);
   await page.locator('button[type="submit"]').click();
   await page.waitForURL((url) => !url.pathname.startsWith('/login'));
-  await page.goto(inHome(path));
+  signedIn.set(page.context(), who);
 }
 
 export async function searchOnPage(page: Page, text: string): Promise<void> {

@@ -37,8 +37,10 @@ test.describe('Agents: administration pages', { tag: ['@SI-031', '@SI-030'] }, (
       await adminAt(page, '/agents/settings');
       await expect(status(page)).toContainText('On');
       const began = Date.now() - 1_000;
-      const turned = (now: boolean) => audited(() => auditOf('agent_settings', organizationId), ({ changes }) =>
-        Date.parse(String(changes.occurredAt)) >= began && JSON.stringify((changes.changes as { enabled?: unknown }).enabled) === JSON.stringify({ old: !now, new: now }));
+      const turned = (now: boolean) => audited(() => auditOf('agent_settings', organizationId), ({ changes }) => {
+        const { enabled } = changes.changes as { enabled?: { old: boolean; new: boolean } };
+        return Date.parse(String(changes.occurredAt)) >= began && enabled?.old === !now && enabled.new === now;
+      });
       await turnOff(page);
       await expect(status(page).getByRole('button', { name: 'Turn agents on' })).toBeVisible();
       expect((await settingsOf(admin)).enabled).toBe(false);
@@ -73,7 +75,8 @@ test.describe('Agents: administration pages', { tag: ['@SI-031', '@SI-030'] }, (
       expect(Number(saved.monthlyCostCapUsd)).toBe(4321.5);
       await page.reload();
       await expect(page.getByTestId('agent-budget').getByLabel('Tokens per run')).toHaveValue(String(wanted));
-      const entry = await audited(() => auditOf('agent_settings', admin.place.organizationId), ({ changes }) => JSON.stringify(changes).includes(`"new":${wanted}`));
+      const entry = await audited(() => auditOf('agent_settings', admin.place.organizationId), ({ changes }) =>
+        (changes.changes as { run_token_cap?: { new: unknown } }).run_token_cap?.new === wanted);
       expect(entry).toMatchObject({ action: 'agent_settings.updated', userId });
       expect(entry.changes.changes).toMatchObject({ run_token_cap: { old: before.runTokenCap, new: wanted } });
     });

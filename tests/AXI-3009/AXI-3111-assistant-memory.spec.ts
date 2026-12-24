@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { inProject, openProposal, reaches, send } from '../AXI-3010/harness/drawer';
 import { makePerson, makeProject, makeWorld, newestRun, platformAt, removeProject, type World } from '../AXI-3010/harness/world';
 import { API, propose, QUESTION, reach, start } from '../AXI-3006/harness/runs';
@@ -10,6 +10,8 @@ import { noteWith, openMemory } from './harness/memory';
 /** AXI-3106, AXI-3109, AXI-3111 (epic AXI-3009): the assistant reads the memory of its project, cites it, and proposes a note. */
 const WORKSPACE_ROLES = { Viewer: '00000000-0000-0000-0000-000000000100', Reviewer: '00000000-0000-0000-0000-000000000101' };
 const HARBOUR = { organization: 'Harbour Test Institute', workspace: 'Harbour workspace' };
+
+const answerStep = (page: Page) => page.getByTestId('replay-step').filter({ hasText: 'The assistant gave its answer' });
 
 test.describe('The assistant and the memory of a project', { tag: ['@SI-084', '@SI-089', '@SI-092'] }, () => {
   test.skip(!PASSWORD, NO_STACK);
@@ -37,7 +39,8 @@ test.describe('The assistant and the memory of a project', { tag: ['@SI-084', '@
 
     await world.person.deleteNote(noteId);
     await page.goto(`/assistant/runs/${runId}/replay`);
-    await expect(page.getByTestId('memory-citation').filter({ hasText: 'deleted since' })).not.toHaveCount(0);
+    await answerStep(page).click();
+    await expect(page.getByTestId('replay-answer').getByTestId('memory-citation')).toHaveText([/^Working note, \d{4}-\d{2}-\d{2} \(deleted since\)$/]);
   });
 
   test('AXI-3111: what the assistant read in the memory and did not name is listed apart', async ({ page }) => {
@@ -50,6 +53,10 @@ test.describe('The assistant and the memory of a project', { tag: ['@SI-084', '@
     await expect(read).toContainText(/Read in the project memory, not cited \(\d+\)/);
     await read.locator('summary').click();
     await expect(read.getByRole('link', { name: 'Working note' }).first()).toBeVisible();
+
+    await page.goto(`/assistant/runs/${(await newestRun(world.person)).id}/replay`);
+    await answerStep(page).click();
+    await expect(page.getByTestId('replay-answer').getByTestId('assistant-memory-not-cited')).toContainText('Read in the project memory, not cited');
   });
 
   test('AXI-3111: an answer that needed no memory lists no item of it, neither cited nor read', async ({ page }) => {
