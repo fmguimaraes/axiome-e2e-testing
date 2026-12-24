@@ -14,7 +14,7 @@ Local agents stack, 2026-12-24, axiome-back d06e0548, axiome-front d1cf9d78. The
 
 **No single version of bio-compute passes the whole file with a really published record.** c60725fd has one, but sends no hash of a run's output (that came with
 AXI-2961), and without it an identical result cannot be told from a new one: scenario 10 fails. The other version with a
-published record, d202fe85, is older and sends no hash either (read in the code, not run). The later code sends the hash, but has no published record, which scenarios 1, 4, 5, 6 and 7 need.
+published record, d202fe85, is older and sends no hash either (read in the code, not run). The later code sends the hash, but has no published record, which scenarios 1, 4, 5, 6, 7 and 14 need.
 
 ## Run
 
