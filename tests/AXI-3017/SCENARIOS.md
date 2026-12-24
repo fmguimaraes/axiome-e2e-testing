@@ -1,12 +1,13 @@
 # AXI-3017 — Number Passport
 
-Requirements: the feature doc of epic AXI-3017 in `axiome-docs`. All data is invented. Passed on the local agents stack on 2026-12-24.
+Requirements: the feature doc of epic AXI-3017 in `axiome-docs`. All data is invented. Scenarios 1 to 11 and the SAS runs: @RESULT@
 
 ## Run
 
 `npx playwright test --project=reports-agents-local --workers=1 --trace off tests/AXI-3017`, with `BASE_URL`, `API_BASE_URL` and
 `AGENTS_LOCAL_PASSWORD` of the stack. A reviewer approves the rule STAT-MANN-WHITNEY-U once on a new stack (Rules page); the tests launch the plan of the study themselves.
-bio-compute needs `BUILD_SHA`, or no run can name the version that made it.
+bio-compute needs `BUILD_SHA`, or no run can name the version that made it. Scenarios 1, 4, 5 and 6 also need a validation record published for that very version
+under `/r-equivalence`: `scripts/validation/statement/release.sh` of bio-compute makes it. The PDF tests need `pdftotext`.
 
 ## Scenarios
 
@@ -22,3 +23,43 @@ bio-compute needs `BUILD_SHA`, or no run can name the version that made it.
 | 8 | A run outside Axiome is declared, and is never shown as verified | AXI-3121 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 9 | A reader who may not open the study of a run sees that the step is verified and nothing of the run | AXI-3124 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 10 | A newer result of the same analysis puts a banner on the draft, an identical one does not | AXI-3128 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
+| 11 | A table with an Axiome run and a declared SAS run lists both, and is never more proven than the weaker one | AXI-3118, AXI-3218 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
+
+## SAS runs (AXI-3216 to AXI-3221)
+
+No real SAS log was available: every log, program and record is synthetic (`harness/sas.ts`, `harness/edges.ts`). These tests show how Axiome
+treats that wording, not that SAS writes it. They also need `AXIOME_AGENTS_DIR` (the macro) and `AGENTS_LOCAL_DOCKER=1` with
+`AGENTS_LOCAL_COMPOSE_PROJECT` for the tests that query the database or stop the reader. Result of the run: @RESULT@
+
+R = `sas-runs.spec.ts`, E = `sas-run-edges.spec.ts`, P = `number-passport.spec.ts`.
+
+| Story | Criterion | End-to-end test | Result |
+| --- | --- | --- | --- |
+| AXI-3216 | AC8, FR17 a complete log gives its facts | R "a complete log gives its program, date…" | @ |
+| AXI-3216 | AC8, EC10, EC11, EC14 a cut, diverted, foreign, double or unreadable log gives fewer facts | R "a log that is cut off, diverted…"; E "a log sent elsewhere", "saved from SAS Studio" | @ |
+| AXI-3216 | EC12 data lines, NOSOURCE | E "a program with data lines", "a run with NOSOURCE" | @ |
+| AXI-3216 | EC13 reads that cannot be named | R "PROC SQL". The other reasons take the same path; each is a unit test of the reader (`test_run_evidence.py`) | @ |
+| AXI-3216 | NFR4 same files, same facts | E "the same files read again" | @ |
+| AXI-3216 | NFR5 300 logs in under 5 minutes | E "300 logs, 300 programs and 300 tables" | @ |
+| AXI-3216 | NFR6 no line of a log leaves the file | R "a patient value…", "a reading is kept…" (with the service logs), and the PDF | @ |
+| AXI-3217 | AC9, EC16 a failed reading leaves the tables usable | R "evidence that cannot be read…" | @ |
+| AXI-3217 | FR24 a reading is kept, never changed, not stored twice | R "a reading is kept…"; E "the same files read again" | @ |
+| AXI-3218 | AC10, FR18, D9 evidence that agrees backs a run, never verifies it | R "evidence that agrees backs a run…"; FR7 "the database refuses…" | @ |
+| AXI-3218 | AC11 one contradiction keeps it declared | R three tests: errors, date, changed table | @ |
+| AXI-3218 | AC12, FR21 the fourth figure is that of a count by hand | R "evidence that agrees…", the PDF, the certificate | @ |
+| AXI-3218 | AC12 a certificate issued before the change is unchanged | None: a new stack holds no certificate of an earlier release. Shown by UT-REPORT-3218-031 in axiome-back | Not possible here |
+| AXI-3218 | EC17, NFR2 a frozen version keeps the evidence of its day | R "a certificate and its version keep…" | @ |
+| AXI-3218 | FR19 the data only by D10, the plan and the method never | R "evidence that agrees…", "PROC SQL" | @ |
+| AXI-3218 | EC15 two files of one name | E "of two delivered files of one name" | @ |
+| AXI-3218 | EC18 log and program in different deliveries | E "a program that came in another delivery" | @ |
+| AXI-3218 | EC19 several logs | E "of several logs" | @ |
+| AXI-3219 | AC10, AC11, FR20, FR26 the card gives every check and the limit | R two tests of the card, and the PDF | @ |
+| AXI-3219 | FR21 the header has the fourth figure | R "the card says backed by evidence…" | @ |
+| AXI-3219 | EC16 evidence not read, or failed | R "evidence that cannot be read…" | @ |
+| AXI-3219 | EC20 a macro that nobody calls | E "a program that only defines a macro" | @ |
+| AXI-3219 | EC21 the form says what is compared | E "the form says…" | @ |
+| AXI-3220 | AC13, FR22 registered only when confirmed, in that name | R "runs are registered when a person confirms them…" | @ |
+| AXI-3220 | FR22 changed since it was shown; EC22 already registered, namesake | R "a log whose files changed…", "a log that is cut off…" | @ |
+| AXI-3220 | FR25 events, `logs` and `form` | R "runs are registered…"; P "a run outside Axiome is declared" | @ |
+| AXI-3221 | FR23 a record of the macro is read and used | R "a record of the macro…" (the record is written by the test) | @ |
+| AXI-3221 | AC14 the macro run in SAS 9.4 M6 or later | None: needs a licensed SAS session, and none is available. The story stays In Review | Not possible here |

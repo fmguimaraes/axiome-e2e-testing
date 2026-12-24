@@ -153,6 +153,14 @@ export function evidenceDelivery(): Buffer {
   return zipOf({ ...tables, ...Object.fromEntries(runs), ...lonelyLogs(), 'checksums.txt': Buffer.from(`${sha256(DATA_FILE)}  adsl.sas7bdat\n`) });
 }
 
+/** The log, the program and the checksum list of a run that says it wrote this very file, and recorded its content. */
+export function recordedRunOf(name: string, table: string, data: Buffer): Record<string, Buffer> {
+  const program = programOf(name, table);
+  const records = [`file sha256=${sha256(data)} path="${table}"`, `data sha256=${sha256(DATA_FILE)} member=ADAM.ADSL`];
+  const log = logWithRecord(program, table, records);
+  return { [`programs/${name}.sas`]: Buffer.from(program), [`logs/${name}.log`]: Buffer.from(log), 'checksums.txt': Buffer.from(`${sha256(DATA_FILE)}  adsl.sas7bdat\n`) };
+}
+
 /** One table with the log and the program of its run. The log is named so that nothing reads it as one until a person says so. */
 export function oneRun(): Buffer {
   const all = tablesOf();

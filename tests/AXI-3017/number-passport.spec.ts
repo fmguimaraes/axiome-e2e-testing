@@ -5,9 +5,10 @@ import { wordFileOf } from '../AXI-3013/harness/docx';
 import { eventsOf } from '../AXI-3013/harness/events';
 import { API, colleague, downloadOf, isPdf, read, ReportSpace, signatory, type Named, type Table } from '../AXI-3013/harness/reports';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
-import { claimOf, overviewOf, passportOf as passportIn, refresh, statuses, stepOf, type Checked as PassportRun } from './harness/passport';
+import { claimOf, Evidence, openCard, overviewOf, passportOf as passportIn, refresh, statuses, stepOf, type Checked as PassportRun } from './harness/passport';
 import { Analysis, launchPlan, privateStudy, readAsResult } from './harness/axiome-run';
 import { wordsOf } from './harness/pdf';
+import { DAY, HAS_MACRO, NO_MACRO, recordedRunOf } from './harness/sas';
 
 /** Epic AXI-3017 (Number Passport). The whole set-up is real: a run in Axiome, its table, a report that quotes it. */
 interface Plan extends Named { items: Array<{ itemKey: string; text: string; state: string; targets: Array<{ kind: string; origin: string; deviationReason: string | null }> }> }
@@ -198,6 +199,42 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     await expect(run).toHaveAttribute('data-status', 'declared');
     await expect(run).toContainText(/no evidence attached/i);
     await expect(run).not.toContainText(/verified/i);
+  });
+
+  test('FR7 EC1 AXI-3118 AXI-3218 — a table with an Axiome run and a declared SAS run lists both, and is never more proven than the weaker one', async ({ page }) => {
+    test.skip(!HAS_MACRO, NO_MACRO);
+    const files = unzip(table);
+    const name = Object.keys(files).find((each) => each.endsWith('.rtf'))!;
+    const evidenceFiles = recordedRunOf('t_age', name, files[name]);
+    const both = await checked('Two runs of one table', zipOf({ ...files, ...evidenceFiles }));
+    const evidence = new Evidence(both.space, both.delivery.id);
+    await evidence.until('read');
+    const seen = async () => {
+      await refresh(both);
+      const passport = await passportOf(both);
+      return { statuses: statuses(passport), runs: stepOf(passport, 'run').entries.map(({ recordId, status }) => [recordId, status]), proven: passport.provenEndToEnd };
+    };
+    const axiome = [ruleRunId, 'verified'];
+    expect(await seen()).toMatchObject({ statuses: { run: 'verified', snapshot: 'verified' }, runs: [axiome] });
+
+    const stated = await evidence.register('t_age.sas', name, [], DAY);
+    const mixed = await seen();
+    expect(mixed).toMatchObject({ statuses: { cell: 'verified', run: 'declared', snapshot: 'declared', method_validation: 'missing' }, proven: false });
+    expect(mixed.runs).toEqual([axiome, [stated.id, 'declared']]);
+    await openCard(page, both, /^0\.03/);
+    const run = page.getByTestId('passport-step-run');
+    await expect(run).toHaveAttribute('data-status', 'declared');
+    await expect(run).toContainText('Run in Axiome');
+    await expect(run).toContainText('t_age.sas');
+
+    await evidence.link(stated, []);
+    expect(await seen(), 'a statement taken back does not count').toMatchObject({ statuses: { run: 'verified' }, runs: [axiome] });
+
+    const backed = await evidence.register('t_age.sas', name, Object.keys(evidenceFiles), DAY);
+    const shown = await seen();
+    expect(shown).toMatchObject({ statuses: { run: 'corroborated', snapshot: 'corroborated' }, proven: false });
+    expect(shown.runs).toEqual([axiome, [backed.id, 'corroborated']]);
+    expect((await overviewOf(both)).coverage).toMatchObject({ provenEndToEnd: 0, backedByEvidence: 2 });
   });
 
   test('AC6 FR15 AXI-3124 — a reader who may not open the study of a run sees that the step is verified and nothing of the run', async () => {

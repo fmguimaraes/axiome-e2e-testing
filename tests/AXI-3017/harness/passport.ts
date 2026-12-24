@@ -24,7 +24,13 @@ export const statuses = ({ steps }: Passport) => Object.fromEntries(steps.map(({
 export const stepOf = ({ steps }: Passport, key: string) => steps.find((step) => step.key === key)!;
 export const overviewOf = ({ space, run }: Checked) => space.get<Overview>(`/verification-runs/${run.id}/passport`);
 export const refresh = ({ space, run }: Checked) => space.post(`/verification-runs/${run.id}/passport/refresh`);
-export const claimOf = async ({ space, document, run }: Checked, sentence: string): Promise<Claim> => (await claimsIn(space, document.id, run.id, sentence))[0];
+/** The first number of the sentence that has a passport: a dose or a week of the text is out of scope, and has none. */
+export async function claimOf({ space, document, run }: Checked, sentence: string): Promise<Claim> {
+  const claims = await claimsIn(space, document.id, run.id, sentence);
+  const found = claims.find(({ status }) => status !== 'out_of_scope');
+  expect(found, `a number in scope in “${sentence}”`).toBeTruthy();
+  return found!;
+}
 
 export async function passportOf(at: Checked, sentence: string, space = at.space): Promise<Passport> {
   return space.get(`/verification-runs/${at.run.id}/claims/${(await claimOf(at, sentence)).id}/passport`);
@@ -81,6 +87,9 @@ export class Evidence {
     return this.proposals();
   }
 
+  /** The tables of this delivery that a run made; none takes the statement back. */
+  link = (run: Named, tableIds: string[]) => this.space.put(`/external-runs/${run.id}/tables`, { deliveryId: this.deliveryId, tableIds });
+
   /** A run stated by hand, with its files, for the table it made. */
   async register(program: string, tables: string | string[], paths: string[], executedOn: string, others: string[] = []): Promise<ExternalRun> {
     const files = await this.files();
@@ -88,7 +97,7 @@ export class Evidence {
     const tableIds = await Promise.all([tables].flat().map(this.tableIdOf));
     const body = { programId: program, programVersion: '1.0', executedOn, environment: 'SAS 9.4 on the study server', dataSnapshot: 'ADaM of 1 December', evidenceFileIds };
     const run = await this.space.post<ExternalRun>('/external-runs', body);
-    await this.space.put(`/external-runs/${run.id}/tables`, { deliveryId: this.deliveryId, tableIds });
+    await this.link(run, tableIds);
     return run;
   }
 }
