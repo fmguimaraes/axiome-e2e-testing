@@ -6,7 +6,7 @@ import { assignProfileAndVerify, ensureTenant, type Tenant } from '../AXI-1400/h
 import type { AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
 import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
 import { choose, chooseRadio, seedScope } from '../AXI-2308/harness/new-analysis';
-import { compileTemplate, drainGoverned, submitGoverned } from '../AXI-2308/harness/opening-templates';
+import { compileTemplate, drainGoverned, matchTemplates, submitGoverned } from '../AXI-2308/harness/opening-templates';
 import { allNodesRan, ingestAndAnchor, rowsOf, runTemplateQuestion } from '../AXI-2913/harness/template-question';
 import { NO_STACK, openAs, PASSWORD } from '../AXI-3009/harness/agents-local';
 
@@ -22,7 +22,7 @@ const QUESTION = 'At which visit does the score differ between the arms?';
 const fixture = (name: string): string => readFileSync(join(process.cwd(), 'tests', 'AXI-2120', 'fixtures', name), 'utf8');
 const VISITS = fixture('axi3319-visits.csv').trim();
 const reference = JSON.parse(fixture('axi3319-visits.r.json')) as {
-  rows: Array<{ visit: string; group: string } & Record<'estimate' | 'degreesOfFreedom' | 'pValue', number>>;
+  rows: Array<{ visit: string; group: string } & Record<'estimate' | 'standardError' | 'degreesOfFreedom' | 'pValue', number>>;
 };
 /** One patient whose only score is missing: no value of the reference changes. */
 const NOT_MEASURED = 'P999,placebo,Week 4,,50,60,North';
@@ -43,6 +43,7 @@ test.describe('Repeated measures by visit (AXI-3318, AXI-3319)', { tag: ['@SI-04
   let visits: Table;
   let twice: Table;
   let neverSeen: Table;
+  let noSubject: Table;
 
   test.beforeAll(async () => {
     test.setTimeout(300_000);
@@ -50,10 +51,11 @@ test.describe('Repeated measures by visit (AXI-3318, AXI-3319)', { tag: ['@SI-04
     api = await adminApi();
     t = await ensureTenant(api);
     const [header, ...rows] = VISITS.split('\n');
-    const table = (name: string, lines: string[]) => ingestAndAnchor(api, t, name, [header, ...lines].join('\n'));
+    const table = (name: string, lines: string[], names = header) => ingestAndAnchor(api, t, name, [names, ...lines].join('\n'));
     visits = await table('AXI-3319-visits.csv', [...rows, NOT_MEASURED]);
     twice = await table('AXI-3319-one-visit-twice.csv', [...rows, rows[0]]);
     neverSeen = await table('AXI-3319-high-arm-without-week-12.csv', rows.filter((row) => !/,high,Week 12,/.test(row)));
+    noSubject = await table('AXI-3319-no-subject-column.csv', rows.map((row) => row.replace(/^[^,]*/, 'x')), header.replace('patient_id', 'remark'));
     // The run reads the subject from the project's mapping, never from the plan.
     await assignProfileAndVerify(api, t, ['patient_id']);
     for (const { datasetId } of [visits, twice, neverSeen]) await expectSubjectMapped(datasetId);
@@ -94,7 +96,7 @@ test.describe('Repeated measures by visit (AXI-3318, AXI-3319)', { tag: ['@SI-04
     });
   });
 
-  test('FR59 — the declared Satterthwaite method is used and named; it changes the degrees of freedom, not the differences', async () => {
+  test('FR59 — the declared Satterthwaite method is used and named; it changes the standard errors, not the differences', async () => {
     const result = await run(visits, { ...DECLARED, method: 'satterthwaite' });
     expect(allNodesRan(result), JSON.stringify(result.nodeStatuses)).toBe(true);
     const rows = rowsOf(result, METHOD);
@@ -102,8 +104,11 @@ test.describe('Repeated measures by visit (AXI-3318, AXI-3319)', { tag: ['@SI-04
     expect(summary).toMatchObject({ degreesOfFreedomMethod: 'satterthwaite' });
     for (const { visit, group, estimate } of reference.rows)
       expect(Math.abs(Number(at(rows, visit, group)!.estimate) / estimate - 1)).toBeLessThan(TOLERANCE);
-    const [{ visit, group, degreesOfFreedom }] = reference.rows;
-    expect(Math.abs(Number(at(rows, visit, group)!.degreesOfFreedom) - degreesOfFreedom)).toBeGreaterThan(1e-3);
+    // For one difference both methods give the same degrees of freedom; Kenward-Roger also corrects the standard error.
+    const [{ visit, group, degreesOfFreedom, standardError }] = reference.rows;
+    const row = at(rows, visit, group)!;
+    expect(Math.abs(Number(row.degreesOfFreedom) / degreesOfFreedom - 1)).toBeLessThan(TOLERANCE);
+    expect(standardError - Number(row.standardError)).toBeGreaterThan(5e-4);
   });
 
   test('AC37 EC34 — a patient with two rows at one visit stops the run, and the reason gives their number', async () => {
@@ -136,6 +141,16 @@ test.describe('Repeated measures by visit (AXI-3318, AXI-3319)', { tag: ['@SI-04
       expect(JSON.stringify(body)).toMatch(reason);
       expect(body).not.toHaveProperty('plan');
     });
+
+  test('FR62 — a table without a subject is not offered the model, and a direct request is refused with the reason', async () => {
+    const { body: matches } = await matchTemplates(api, t, noSubject.dataset);
+    expect(asList(matches).find((m: any) => m.templateId === 'B17')).toMatchObject({ eligible: false, unmetGuards: ['B17.subject'] });
+    const { body } = await compileTemplate(api, t, noSubject.dataset, 'B17', { datasetId: noSubject.datasetId, ...DECLARED });
+    expect(body.ok, JSON.stringify(body)).toBe(false);
+    expect(JSON.stringify(body)).toContain('the dataset maps no subject key (patient_id)');
+    const { body: offered } = await matchTemplates(api, t, visits.dataset);
+    expect(asList(offered).find((m: any) => m.templateId === 'B17')).toMatchObject({ eligible: true, candidates: { subjectKey: 'patient_id' } });
+  });
 
   /** What this person answers to each question of the wizard; a question that is not listed is a fault. */
   const ANSWERS: Record<string, RegExp> = {
@@ -179,6 +194,9 @@ test.describe('Repeated measures by visit (AXI-3318, AXI-3319)', { tag: ['@SI-04
     const asked = await answerUntilReady(page);
     for (const slot of ['visitColumn', 'referenceGroup', 'baselineColumn']) expect(asked).toContain(slot);
 
+    // The subject was never asked; the design names the column it is read from.
+    await expect(page.getByTestId('na-step-ready')).toContainText("from the project's field mapping");
+
     const launched = page.waitForResponse((r) => r.url().includes('/guided-analysis/wizard-runs') && r.request().method() === 'POST');
     await choose(page, 'na-run');
     const answer = await (await launched).json();
@@ -192,6 +210,6 @@ test.describe('Repeated measures by visit (AXI-3318, AXI-3319)', { tag: ['@SI-04
     const words = page.getByTestId('rp-numbers-in-words');
     await expect(words).toContainText('one mixed model for repeated measures with an unstructured covariance and Kenward-Roger degrees of freedom');
     await expect(words).toContainText('The p-values are not corrected for the number of visits.');
-    await expect(words).toContainText('Of the rows in scope, 1 were left out because a value is missing; 1 subjects had no row left.');
+    await expect(words).toContainText('Rows in scope left out because a value is missing: 1. Subjects with no row left: 1.');
   });
 });

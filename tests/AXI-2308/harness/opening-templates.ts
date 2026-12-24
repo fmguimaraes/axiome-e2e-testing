@@ -59,6 +59,11 @@ async function ensureLink(api: Api, t: Tenant, datasetId: string): Promise<void>
   if (!(await linked())) throw new Error(`dataset ${datasetId} did not link to project ${t.projectId}`);
 }
 
+/** POST /opening-templates/match; one verdict per template, with the columns that can fill it. */
+export function matchTemplates(api: Api, t: Tenant, dataset: unknown) {
+  return api.post(`${OPENING_TEMPLATES_PATH}/match`, { projectId: t.projectId, dataset }, t.headers);
+}
+
 /** POST /opening-templates/compile; the raw response (a refusal is a 2xx with `ok: false`). */
 export function compileTemplate(api: Api, t: Tenant, dataset: unknown, templateId: string, parameters: Record<string, unknown>) {
   return api.post(`${OPENING_TEMPLATES_PATH}/compile`, { projectId: t.projectId, dataset, templateId, parameters }, t.headers);
