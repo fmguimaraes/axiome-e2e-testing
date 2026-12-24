@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { Client } from 'pg';
 import { NO_STACK, PASSWORD, type Person } from '../AXI-3009/harness/agents-local';
@@ -7,6 +7,7 @@ import { fixture, ReportSpace, signatory, type Claim, type Named } from '../AXI-
 import { manyTables, packageOf, type PrintedTable } from '../AXI-3013/harness/tables';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
 import { agentOf, HAS_RUN_TOKENS, NO_RUN_TOKENS } from './harness/agent-run';
+import { identityOf, signOnPage, typeIdentity } from './harness/signing';
 
 /** The requirements of epic AXI-3015 that no scenario of `recut-and-signoff.spec.ts` reaches. */
 const AUDIT_DB = process.env.REPORTS_DATABASE_URL ?? '';
@@ -45,21 +46,24 @@ test.describe('What a new delivery and a signature must also hold to', { tag: ['
     const [table] = await space.get<ComparedTable[]>(`/recuts/${recut.id}/tables`);
     expect(table).toMatchObject({ change: 'changed', cellCounts: { added: 2, removed: 2, moved: 2, changed: 1 } });
     const { cells } = await space.get<{ cells: Cell[] }>(`/recuts/${recut.id}/tables/${table.ordinal}`);
-    const said = (row: string) => cells.filter(({ rowPath }) => rowPath.at(-1) === row).map(({ change, oldValue, newValue }) => [change, oldValue, newValue]);
-    expect(said('Death')).toEqual([['added', null, '0 (0.0)'], ['added', null, '2 (10.0)']]);
-    expect(said(deviation[0])).toEqual([['removed', '0 (0.0)', null], ['removed', '1 (5.0)', null]]);
-    expect(said(consent[0]), 'the fewest rows that explain the new order').toEqual([['moved', '3 (30.0)', '3 (30.0)'], ['moved', '5 (25.0)', '5 (25.0)']]);
-    expect(said(lost[0])).toEqual([['changed', '4 (20.0)', '6 (30.0)']]);
+    /** By column: the cells come in the order of their labels, not in the order they are printed. */
+    const said = (row: string) => Object.fromEntries(cells.filter(({ rowPath }) => rowPath.at(-1) === row)
+      .map(({ change, columnPath, oldValue, newValue }) => [columnPath.at(-1), [change, oldValue, newValue]]));
+    const [placebo, active] = REASONS.columns;
+    expect(said('Death')).toEqual({ [placebo]: ['added', null, '0 (0.0)'], [active]: ['added', null, '2 (10.0)'] });
+    expect(said(deviation[0])).toEqual({ [placebo]: ['removed', '0 (0.0)', null], [active]: ['removed', '1 (5.0)', null] });
+    expect(said(consent[0]), 'the fewest rows that explain the new order').toEqual({ [placebo]: ['moved', '3 (30.0)', '3 (30.0)'], [active]: ['moved', '5 (25.0)', '5 (25.0)'] });
+    expect(said(lost[0])).toEqual({ [active]: ['changed', '4 (20.0)', '6 (30.0)'] });
 
     await space.open(page, 'scientist', `/recuts/${recut.id}`);
     await page.getByRole('button', { name: /Table 14\.1\.2/ }).first().click();
-    const row = (text: string) => page.getByTestId('changed-cell').filter({ hasText: text });
-    await expect(row('Death').last()).toContainText('Old value none');
-    await expect(row('Death').last()).toContainText('2 (10.0)');
-    await expect(row('Death').last()).toContainText('Added');
-    await expect(row(deviation[0]).last()).toContainText('New value none');
-    await expect(row(deviation[0]).last()).toContainText('Removed');
-    await expect(row(consent[0]).first()).toContainText('Moved, same value');
+    const row = (label: string, column = active) => page.getByTestId('changed-cell').filter({ hasText: label }).filter({ hasText: column });
+    await expect(row('Death')).toContainText('Old value none');
+    await expect(row('Death')).toContainText('2 (10.0)');
+    await expect(row('Death')).toContainText('Added');
+    await expect(row(deviation[0])).toContainText('New value none');
+    await expect(row(deviation[0])).toContainText('Removed');
+    await expect(row(consent[0])).toContainText('Moved, same value');
   });
 
   test('NFR1, AXI-3020 — two deliveries of 300 tables are compared in under two minutes, twice with the same result', async ({}, info) => {
@@ -91,13 +95,6 @@ test.describe('What a new delivery and a signature must also hold to', { tag: ['
     expect(JSON.stringify(Object.keys(props).flatMap(sent))).not.toMatch(/axiomab|exposure|endpoint|ACR|\.rtf|@agents/i);
   }
 
-  const sign = async (page: Page, heading: string) => {
-    await page.getByRole('button', { name: `Sign ${heading}` }).click();
-    const dialog = page.getByRole('dialog', { name: 'Sign off a section' });
-    await dialog.getByRole('button', { name: 'Sign this section' }).click();
-    await expect(dialog).toHaveCount(0);
-  };
-
   test('AXI-3022 AXI-3029 — opening an impact, confirming a pair, signing and certifying are counted, with ids and counts only', async ({ page }) => {
     const id = expect.stringMatching(UUID);
     const space = await ReportSpace.open(person, 'Axiomab counted');
@@ -107,12 +104,20 @@ test.describe('What a new delivery and a signature must also hold to', { tag: ['
     const sent = await eventsOf(page);
 
     await space.open(page, 'scientist', '?tab=signoff');
-    await sign(page, '8 Extent of Exposure');
+    await signOnPage(page, '8 Extent of Exposure', identityOf(person));
+    // The app sends events a few seconds later, or while the page is left, where a test cannot see them.
+    const signed = { section_signed_off: { space_id: space.id, signoff_id: id, verification_run_id: run.id } };
+    await counted(sent, signed);
     const open = (await space.get<Claim[]>(`/verification-runs/${run.id}/claims?status=mismatch`)).length;
     await space.open(page, 'scientist', '/certificates/new');
-    for (const box of await page.getByTestId('certificate-issue-page').getByRole('checkbox').all()) await box.check();
+    const boxes = page.getByTestId('certificate-issue-page').getByRole('checkbox');
+    await expect(boxes, 'one for each open finding').toHaveCount(open);
+    for (const box of await boxes.all()) await box.check();
+    await typeIdentity(page, identityOf(person));
     await page.getByRole('button', { name: 'Issue the certificate' }).click();
     await expect(page.getByTestId('certificate-page')).toBeVisible({ timeout: 60_000 });
+    const certified = { verification_certificate_issued: { space_id: space.id, certificate_id: id, verification_run_id: run.id, open_findings: open } };
+    await counted(sent, certified);
 
     const files = unzip(fixture('tables-delivery-2.zip'));
     const das28 = files['t_14_2_2_das28.rtf'].toString('latin1').replaceAll('14.2.2', '14.2.7');
@@ -125,8 +130,8 @@ test.describe('What a new delivery and a signature must also hold to', { tag: ['
     await pairing.getByRole('button', { name: 'Confirm 1 table' }).click();
     await counted(sent, {
       table_pairing_confirmed: { space_id: space.id, recut_id: recut.id, pair_count: 1 },
-      section_signed_off: { space_id: space.id, signoff_id: id, verification_run_id: run.id },
-      verification_certificate_issued: { space_id: space.id, certificate_id: id, verification_run_id: run.id, open_findings: open },
+      ...signed,
+      ...certified,
     });
   });
 

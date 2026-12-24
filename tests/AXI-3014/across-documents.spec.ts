@@ -4,6 +4,7 @@ import { NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { fixture, FILES, ReportSpace, signatory, type Named, type Run } from '../AXI-3013/harness/reports';
 import { Units } from '../AXI-3013/harness/units';
 import { zipOf } from '../AXI-3013/harness/zip';
+import { identityOf } from '../AXI-3015/harness/signing';
 
 /**
  * AXI-3072 — the same result quoted differently in two documents: asked of the running verifier unit itself, over HTTP,
@@ -45,9 +46,9 @@ test.describe('A report and the other documents of its study', { tag: ['@SI-088'
 
     const { signableRunId, sections } = await signoffs(space);
     const { sectionAnchor, contentHash } = sections.find(({ path }) => path.at(-1) === '8 Extent of Exposure')!;
-    await space.post('/section-signoffs', { runId: signableRunId, sectionAnchor, contentHash }, 201);
+    await space.post('/section-signoffs', { runId: signableRunId, sectionAnchor, contentHash, meaning: 'approver', ...identityOf(person) }, 201);
     const openClaimIds = (await space.claims(alone.id, '?status=mismatch')).map(({ id }) => id);
-    await space.post('/certificates', { runId: alone.id, openClaimIds }, 201);
+    await space.post('/certificates', { runId: alone.id, openClaimIds, ...identityOf(person) }, 201);
     const [{ id: certificateId }] = await space.get<Named[]>('/certificates');
     const ofTheReport = async () => ({
       drafts: await space.get<unknown[]>('/documents'),

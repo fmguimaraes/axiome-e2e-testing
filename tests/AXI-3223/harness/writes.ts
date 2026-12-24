@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fixture, type ReportSpace } from '../../AXI-3013/harness/reports';
+import { identityOf } from '../../AXI-3015/harness/signing';
 import { type Checked, type FullTable, type Judged, NO_CONVENTIONS } from './planted';
 
 const SPACES = '/api/v1/projects/{projectId}/report-spaces';
@@ -33,6 +34,7 @@ export async function tryEachWrite(space: ReportSpace, { checked, finding, fileI
   const send = (method: string) => (rest: string, data?: unknown) => api.fetch(space.path(rest), { method, data });
   const [post, put, patch, remove] = ['POST', 'PUT', 'PATCH', 'DELETE'].map(send);
   const none = randomUUID();
+  const identity = identityOf(space.person);
   const program = { programId: 't_efficacy.sas', programVersion: '1', executedOn: '2026-11-30', environment: 'SAS 9.4' };
   const draft = { deliveryId: tables.id, templateId: 'system:study_patients' };
   const mapping = { headerRowCount: 1, rowLabelColumns: [0], columns: [{ column: 1, labelPath: ['Other'], statistics: [] }] };
@@ -53,8 +55,8 @@ export async function tryEachWrite(space: ReportSpace, { checked, finding, fileI
     'post /{spaceId}/section-drafts/assembled': await post('/section-drafts/assembled', { ...draft, contentHash: 'a'.repeat(64) }),
     'post /{spaceId}/section-drafts/{draftId}/checks': await post(`/section-drafts/${none}/checks`, {}),
     'post /{spaceId}/section-drafts/{draftId}/approvals': await post(`/section-drafts/${none}/approvals`, { checkId: none }),
-    'post /{spaceId}/section-signoffs': await post('/section-signoffs', { runId: run.id, sectionAnchor: 's1', contentHash: 'a'.repeat(64) }),
-    'post /{spaceId}/certificates': await post('/certificates', { runId: run.id, openClaimIds: [] }),
+    'post /{spaceId}/section-signoffs': await post('/section-signoffs', { runId: run.id, sectionAnchor: 's1', contentHash: 'a'.repeat(64), meaning: 'approver', ...identity }),
+    'post /{spaceId}/certificates': await post('/certificates', { runId: run.id, openClaimIds: [], ...identity }),
     'post /{spaceId}/certificates/{certificateId}/link/revoke': await post(`/certificates/${none}/link/revoke`),
     'post /{spaceId}/recuts': await post('/recuts', { fromDeliveryId: tables.id, toDeliveryId: none }),
     'post /{spaceId}/recuts/{recutId}/pairings': await post(`/recuts/${none}/pairings`, { pairs: [{ oldTableId: 'one', newTableId: null }] }),

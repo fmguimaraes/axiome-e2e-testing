@@ -62,10 +62,16 @@ export class Analysis {
     return ruleRunId;
   }
 
-  /** “Table for report checking (ZIP)” of the result page. */
+  /** “Table for report checking (ZIP)” of the result page. A run is marked as succeeded just before its result is registered; until then the export answers 409. */
   async tableOf(ruleRunId: string): Promise<Buffer> {
-    const answer = await this.person.api.get(`${API}/projects/${this.projectId}/rule-runs/${ruleRunId}/exports/csv?lineage=true`);
-    expect(answer.ok(), `${answer.status()}`).toBe(true);
+    const ask = () => this.person.api.get(`${API}/projects/${this.projectId}/rule-runs/${ruleRunId}/exports/csv?lineage=true`);
+    let answer = await ask();
+    // Only "not ready" (409) is waited for: any other answer is the result, right or wrong.
+    await expect(async () => {
+      if (answer.status() === 409) answer = await ask();
+      expect(answer.status()).not.toBe(409);
+    }, 'the result of the run is registered').toPass({ timeout: 30_000 });
+    expect(answer.status()).toBe(200);
     return answer.body();
   }
 

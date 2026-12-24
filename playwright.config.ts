@@ -316,6 +316,8 @@ const AGENT_EPICS_SPEC = /(AXI-(3007|3008|3010|3011|3019)|AGENTS-JOURNEYS)\/.+\.
 // AXI-3012 to AXI-3018 — report verification and its evaluation on the same stack, with the same sign-in.
 // `word-pane.spec.ts` starts the Word pane itself; the other specs of AXI-3016 have a project of their own.
 const REPORTS_SPEC = /(AXI-(301[234578]|3223)\/.+|AXI-3016\/word-pane)\.spec\.ts$/;
+// AXI-3270: not named *.setup.ts, which the projects of the demo stack would run.
+const REPORTS_PREPARE = /AXI-3015\/harness\/own-password\.prepare\.ts$/;
 
 /**
  * Root Playwright configuration (AXI-1261 scaffold).
@@ -799,25 +801,36 @@ export default defineConfig({
     {
       name: 'axi-3009-agents-local',
       testMatch: AXI_3009_SPEC,
+      dependencies: ['reports-agents-local-prepare'],
       use: { ...devices['Desktop Chrome'], locale: 'en-GB', trace: 'off', actionTimeout: 20_000 },
     },
     // AXI-3105 (epic AXI-3006) — one worker only: these tests switch agents off and stop the service.
     {
       name: 'axi-3006-agents-local',
       testMatch: AXI_3006_SPEC,
+      dependencies: ['reports-agents-local-prepare'],
       use: { ...devices['Desktop Chrome'], locale: 'en-GB', trace: 'off', actionTimeout: 20_000 },
     },
     // AXI-3105 — the other agent epics (see AGENT_EPICS_SPEC above); each epic's SCENARIOS.md says what it proves.
     {
       name: 'agent-epics-agents-local',
       testMatch: AGENT_EPICS_SPEC,
+      dependencies: ['reports-agents-local-prepare'],
       use: { ...devices['Desktop Chrome'], locale: 'en-GB', trace: 'off', actionTimeout: 20_000 },
+    },
+    // A password that the seed gave does not sign: the seeded signer makes it their own first. For a moment it is
+    // another one, so every project that signs in as that person waits for this one.
+    {
+      name: 'reports-agents-local-prepare',
+      testMatch: REPORTS_PREPARE,
+      use: { trace: 'off' },
     },
     // Epics AXI-3012 to AXI-3018. Each spec makes its own report space. A trace would hold a token.
     // CHROMIUM_PATH: a browser that is already installed, where Playwright's own can't be downloaded.
     {
       name: 'reports-agents-local',
       testMatch: REPORTS_SPEC,
+      dependencies: ['reports-agents-local-prepare'],
       expect: { timeout: 20_000 },
       use: {
         ...devices['Desktop Chrome'],
@@ -830,6 +843,7 @@ export default defineConfig({
     {
       name: 'axi-3016-word-addin',
       testMatch: WORD_ADDIN_SPEC,
+      dependencies: ['reports-agents-local-prepare'],
       use: { ...devices['Desktop Chrome'], trace: 'off', video: 'off', launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined } },
     },
   ],

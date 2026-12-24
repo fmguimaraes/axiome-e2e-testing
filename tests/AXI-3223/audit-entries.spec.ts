@@ -2,6 +2,7 @@ import { type APIRequestContext, expect, type Page, test } from '@playwright/tes
 import { randomUUID } from 'node:crypto';
 import { inside, NO_STACK, PASSWORD, type Person, signIn } from '../AXI-3009/harness/agents-local';
 import { API, downloadOf, fixture, type Named, read, ReportSpace, signatory } from '../AXI-3013/harness/reports';
+import { identityOf, typeIdentity } from '../AXI-3015/harness/signing';
 import { packageHash, sha256 } from './harness/planted';
 
 /** AXI-3264: uploads (Report-Document-Ingestion FR20) and certificate downloads (Report-Certificate FR18) in the audit log. */
@@ -74,6 +75,7 @@ test.describe('What the audit log says about report documents', () => {
     const boxes = page.getByTestId('certificate-issue-page').getByRole('checkbox');
     await expect(boxes).not.toHaveCount(0);
     for (const box of await boxes.all()) await box.check();
+    await typeIdentity(page, identityOf(person));
     await page.getByRole('button', { name: 'Issue the certificate' }).click();
     await expect(page.getByTestId('certificate-page')).toBeVisible({ timeout: 60_000 });
     const [{ id }] = await space.get<Named[]>('/certificates');

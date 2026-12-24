@@ -4,6 +4,7 @@ import { audited, auditOfRun } from '../AXI-3006/harness/evidence';
 import { hasReaders, NO_READERS, textOfPdf, unspaced, wordsOf } from '../AXI-3008/harness/exports';
 import { mark, saysItsOrigin } from '../AXI-3008/harness/marks';
 import { whoIs } from '../AXI-3008/harness/proposals';
+import { identityOf, makePasswordOwn, signatureOf, typeIdentity } from '../AXI-3015/harness/signing';
 import { AtTheDrawer } from '../AXI-3019/harness/drawer';
 import { proposals } from '../AXI-3019/harness/play';
 import { FILE, ReportSpace } from './harness/report-space';
@@ -33,6 +34,9 @@ test.describe('Journey: a drafted section, a signature and a certificate', { tag
     const me = await whoIs(person);
     let space!: ReportSpace;
     let run = '';
+
+    // Nobody signs with a password that somebody else gave (AXI-3269).
+    await test.step('She makes the password she was given her own', () => makePasswordOwn(person.who));
 
     await test.step('She makes a report space and uploads the tables', async () => {
       await mine.open(page);
@@ -80,10 +84,13 @@ test.describe('Journey: a drafted section, a signature and a certificate', { tag
       await space.open('signoff');
       await expect(page.getByTestId('signoff-progress')).toContainText(/^0 of \d+ sections signed/);
       await page.getByRole('button', { name: `Sign ${SECTION}`, exact: true }).click();
-      await page.getByRole('dialog', { name: 'Sign off a section' }).getByRole('button', { name: 'Sign this section' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Sign off a section' });
+      await dialog.getByRole('radio', { name: 'Reviewer' }).check();
+      await typeIdentity(page, identityOf(person));
+      await dialog.getByRole('button', { name: 'Sign this section' }).click();
       const row = page.getByTestId('signoff-row').filter({ hasText: SECTION });
       await expect(row).toHaveAttribute('data-state', 'signed');
-      await expect(row).toContainText(me.name);
+      await expect(row.getByTestId('signature-mark')).toHaveText(signatureOf(me.name, 'Reviewer'));
       await expect(page.getByTestId('signoff-progress')).toContainText(/^1 of \d+ sections signed/);
     });
 
@@ -97,6 +104,8 @@ test.describe('Journey: a drafted section, a signature and a certificate', { tag
         await expect(issue, 'not before every finding is listed').toBeDisabled();
         await finding.getByRole('checkbox').check();
       }
+      await expect(issue, 'nor before she has said who she is').toBeDisabled();
+      await typeIdentity(page, identityOf(person));
       await issue.click();
       await expect(page.getByTestId('certificate-page')).toBeVisible({ timeout: 30_000 });
       await expect(page.getByTestId('certificate-validity')).toHaveAttribute('data-valid', 'true');
