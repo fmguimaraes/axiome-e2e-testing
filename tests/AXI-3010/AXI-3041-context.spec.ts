@@ -3,7 +3,7 @@ import { ELSEWHERE, NO_STACK, newWord, openAs, PASSWORD, type Person } from '../
 import { API, endOpenRuns, listOf, reach, read } from '../AXI-3006/harness/runs';
 import { AtTheDrawer } from '../AXI-3019/harness/drawer';
 import { addResult } from '../AXI-3019/harness/people';
-import { chip, inProject, mention, message, openDrawer, reaches, removeFrom, send } from './harness/drawer';
+import { chip, inProject, mention, message, openDrawer, reaches, removeFrom, runState, send } from './harness/drawer';
 import { makeProject, makeWorkspace, makeWorld, newestRun, removeProject, type World } from './harness/world';
 
 async function openWorkspace(page: Page, name: string): Promise<void> {
@@ -90,6 +90,25 @@ test.describe('Assistant drawer: context chips and mentions', { tag: ['@SI-089',
     await owner.context().close();
   });
 
+  test('AXI-3041: a long name with brackets and a line break is written into the message as one clean line of 80 characters', async ({ page }) => {
+    const word = newWord();
+    const named = await makeProject(world.person, `${word} <b>of the arm</b>\nsecond line, ${'and so on '.repeat(8)}`);
+    try {
+      await inProject(page, world);
+      await message(page).fill('Compare with ');
+      await mention(page, word, 'project', word);
+      await expect(chip(page, 'mention')).toHaveCount(1);
+      await page.getByTestId('assistant-send').click();
+      await reaches(page, 'completed');
+      const { userMessage, pageContext } = await newestRun(world.person);
+      const line = `${word} b of the arm /b second line, ${'and so on '.repeat(8)}`;
+      expect(userMessage).toBe(`Compare with @${line.slice(0, 79).trimEnd()}…`);
+      expect(pageContext.mentions, 'found by its id, whatever it is called').toEqual([{ type: 'project', id: named.id }]);
+    } finally {
+      await removeProject(world.person, named.id);
+    }
+  });
+
   test('AXI-3041: each kind of entity that is offered is sent by its own id, a result by its published version', async ({ page }) => {
     test.setTimeout(300_000); // a dataset is loaded and two analyses are made
     const mine = await AtTheDrawer.begin();
@@ -170,6 +189,66 @@ test.describe('Assistant drawer: context chips and mentions', { tag: ['@SI-089',
       await expect(message(page)).toHaveValue('');
       await expect(chip(page, 'mention')).toHaveCount(0);
       await expect(page.getByTestId('assistant-send')).toBeDisabled();
+    } finally {
+      await other.remove();
+    }
+  });
+
+  test('AXI-3041: a message whose workspace changes before it leaves is not sent, and says so', async ({ page }) => {
+    const other = await makeWorkspace(world);
+    let release = () => {};
+    const released = new Promise<void>((resolve) => { release = resolve; });
+    const ofTheProject = new RegExp(`/projects/${world.project.id}(\\?|$)`);
+    try {
+      await inProject(page, world);
+      await expect(chip(page, 'project')).toContainText(world.project.name);
+      const asked: string[] = [];
+      page.on('request', (request) => { if (request.method() === 'POST' && request.url().endsWith('/agent-runs')) asked.push(request.url()); });
+      // The drawer reads the project again before it sends. That answer is held back, and the workspace changes meanwhile.
+      await page.route(ofTheProject, async (route) => {
+        await released;
+        await route.continue();
+      });
+      await message(page).fill('Written for the first workspace');
+      const isRead = page.waitForRequest((request) => ofTheProject.test(request.url()));
+      await page.getByTestId('assistant-send').click();
+      await isRead;
+      const isInOther = page.waitForRequest((request) => request.url().includes('/agent-runs?') && request.headers()['x-workspace-id'] === other.id);
+      await openWorkspace(page, other.name);
+      await isInOther;
+      release();
+      await expect(page.getByTestId('assistant-send-notice')).toHaveText('Nothing was sent, because the workspace changed first. If your message is for this workspace, send it now.');
+      await expect(page.getByTestId('assistant-run')).toHaveCount(0);
+      expect(asked).toEqual([]);
+    } finally {
+      release();
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+      await other.remove();
+    }
+  });
+
+  test('AXI-3041 AXI-3045: a waiting plan starts in its own workspace whatever another tab opened, and one asked for from another says to switch', async ({ page, context }) => {
+    const other = await makeWorkspace(world);
+    try {
+      await inProject(page, world);
+      await send(page, { text: 'Change the description to "Accepted in its own workspace"', mode: 'do_it', skill: 'Update this project' });
+      const begin = page.getByTestId('assistant-plan-start');
+      await expect(begin).toBeVisible({ timeout: 60_000 });
+      const tab = await context.newPage();
+      await tab.goto('/overview');
+      await openWorkspace(tab, other.name);
+
+      // This application always names the workspace of the run. One that names the open workspace is refused by the server.
+      await page.route('**/agent-runs/*/accept-plan', (route) => route.continue({ headers: { ...route.request().headers(), 'x-workspace-id': other.id } }), { times: 1 });
+      await begin.click();
+      await expect(page.getByTestId('assistant-refusal')).toHaveText('This request was made in another workspace. Switch to that workspace, then do this again.');
+      await expect(runState(page)).toHaveAttribute('data-state', 'awaiting_approval');
+
+      const accepted = page.waitForRequest((request) => request.url().endsWith('/accept-plan'));
+      await begin.click();
+      expect((await accepted).headers()['x-workspace-id']).toBe(world.person.place.workspaceId);
+      await reaches(page, 'completed');
+      await expect(page.getByTestId('proposal-card')).toBeVisible();
     } finally {
       await other.remove();
     }

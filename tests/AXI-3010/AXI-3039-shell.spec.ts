@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NO_STACK, openAs, PASSWORD } from '../AXI-3009/harness/agents-local';
 import { endOpenRuns, reach, withSettings } from '../AXI-3006/harness/runs';
-import { addressOf, drawer, enter, inProject, openDrawer, WIDTH } from './harness/drawer';
+import { addressOf, drawer, enter, inProject, openDrawer, openProposal, proposeDescription, WIDTH } from './harness/drawer';
+import { appearanceOf, notSentenceCase } from './harness/appearance';
 import { lowContrast } from './harness/contrast';
 import { makeWorld, newestRun, type World } from './harness/world';
 
@@ -133,6 +134,28 @@ test.describe('Assistant drawer: the shell', { tag: ['@SI-089', '@SI-030'] }, ()
       expect(low).toEqual([]);
     });
   }
+
+  test('AXI-3039: nothing in it casts a shadow, only the marks of the assistant have the accent colour, and labels are in sentence case', async ({ page }) => {
+    await inProject(page, world);
+    await page.getByTestId('assistant-skill').click();
+    await expect(page.getByTestId('assistant-skill-choice').first()).toBeVisible();
+    const looks = async () => {
+      const { checked, shadows, accents, labels } = await appearanceOf(drawer(page));
+      expect(checked, 'what was looked at').toBeGreaterThan(40);
+      expect(shadows).toEqual([]);
+      expect(accents, 'the mark in the header is one of them').toContain('sparkles');
+      expect(accents.filter((name) => !['sparkles', 'crosshair'].includes(name))).toEqual([]);
+      expect(labels).toEqual(expect.arrayContaining(['Assistant', 'Send']));
+      expect(notSentenceCase(labels, ['Axiome', world.project.name, world.dataset.name])).toEqual([]);
+    };
+    await looks();
+    // With a proposal open, the drawer holds everything it can: steps, a change and its buttons.
+    await page.getByTestId('assistant-skill').click();
+    await expect(page.getByTestId('assistant-skill-choice')).toHaveCount(0);
+    await proposeDescription(page, 'words of the test');
+    await openProposal(page);
+    await looks();
+  });
 
   test('AXI-3039: without the right to use agents there is no button, and the shortcut does nothing', async ({ page, browser }) => {
     await openAs(page, 'member', '/rules');
