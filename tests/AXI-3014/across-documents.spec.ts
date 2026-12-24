@@ -86,7 +86,7 @@ test.describe('A report and the other documents of its study', { tag: ['@SI-088'
     await page.getByRole('button', { name: /Quoted with different values/ }).click();
     const compared = page.getByTestId('other-documents');
     await expect(compared).toContainText('Compared with the report: synopsis.docx (version 1).');
-    const serious = compared.getByTestId('document-disagreement').filter({ hasText: '7.3%' });
+    const serious = compared.getByTestId('document-disagreement').filter({ has: page.getByRole('heading', { name: 'Quoted as 4.9 and 7.3', exact: true }) });
     await expect(serious).toHaveCount(1);
     await expect(serious, 'the value of the report').toContainText('4.9%');
     await expect(serious.getByTestId('place-elsewhere').first()).toContainText('synopsis.docx (version 1)');
