@@ -72,6 +72,15 @@ test.describe('AXI-3210 — checking and updating quoted values', { tag: ['@SI-0
     await pane.getByRole('searchbox', { name: 'Find something to quote' }).fill(words);
     await pane.getByRole('button', { name: 'Search' }).click();
   };
+  /** The p-value behind the CRP decision; both decisions cite the analysis with CRP in its name. */
+  const choosePValue = async (word: WordWindow): Promise<string> => {
+    const stored = String(run.storedRows[0]!.pValue);
+    await search(word, 'crp');
+    const decision = word.pane.getByRole('listitem').filter({ hasText: DECISION.label });
+    await decision.getByRole('button', { name: 'Show the results behind it' }).click();
+    await decision.getByRole('button', { name: stored, exact: true }).first().click();
+    return stored;
+  };
   const checkOf = (root: string, { runId }: WordWindow) =>
     study.api.expectOk<QuoteCheck>('GET', `${root}/verification-runs/${runId}/quote-check`);
 
@@ -315,10 +324,7 @@ test.describe('AXI-3210 — checking and updating quoted values', { tag: ['@SI-0
     test.skip(!HAS_OBJECT_STORE, OBJECT_STORE_SKIP_REASON);
     test.setTimeout(100_000);
     const { word, root, pane, quoted } = await openReport(browser, 'CSR source unread', ' The arms differed on CRP, p-value ');
-    const stored = String(run.storedRows[0]!.pValue);
-    await search(word, 'crp');
-    await pane.getByRole('button', { name: 'Show the results behind it' }).click();
-    await pane.getByRole('button', { name: stored, exact: true }).first().click();
+    const stored = await choosePValue(word);
     await pane.getByRole('button', { name: `Insert ${stored}`, exact: true }).click();
     await expect(pane.getByText(/^Inserted in the document/)).toBeVisible();
     const files = await resultFiles(study, run);
@@ -357,12 +363,9 @@ test.describe('AXI-3210 — checking and updating quoted values', { tag: ['@SI-0
   }) => {
     test.setTimeout(110_000);
     const { word, root, pane, quoted } = await openReport(browser, 'CSR decision', ' The arms differed on CRP, p-value ');
-    const stored = String(run.storedRows[0]!.pValue);
-    await search(word, 'crp');
-    await pane.getByRole('button', { name: 'Show the results behind it' }).click();
-    await pane.getByRole('button', { name: stored, exact: true }).first().click();
+    const stored = await choosePValue(word);
     await pane.getByLabel('Decimals').selectOption('5');
-    await pane.getByRole('button', { name: `Insert ${stored}`, exact: true }).click();
+    await pane.getByRole('button', { name: `Insert ${stored}, decimals: 5`, exact: true }).click();
     await expect(pane.getByText(/^Inserted in the document/)).toBeVisible();
     const [value] = word.file.controls();
     // The same number, typed and not quoted, in the sentence before.
