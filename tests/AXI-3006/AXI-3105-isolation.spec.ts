@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { ELSEWHERE, HOME, inside, NO_STACK, openAs, PASSWORD, Person, signIn } from '../AXI-3009/harness/agents-local';
-import { administrator, API, approve, member, projectOf, proposalsOf, propose, runBody } from './harness/runs';
+import { makePerson, platformAt } from '../AXI-3010/harness/world';
+import { administrator, API, approve, listOf, member, projectOf, proposalsOf, propose, reach, read, runBody, start } from './harness/runs';
 
 /** AXI-3105 (NFR5, AC1): what one organisation did with agents does not exist for another one. */
 test.describe('Isolation of agent runs', { tag: ['@SI-081', '@SI-010'] }, () => {
@@ -92,8 +93,26 @@ test.describe('Isolation of agent runs', { tag: ['@SI-081', '@SI-010'] }, () => 
     expect(own.status()).toBe(200);
     expect(await own.text()).not.toContain('Isolation');
     const outsider = await Person.at('outsider', ELSEWHERE);
-    expect(REFUSED).toContain((await outsider.api.get(`${API}/agent-admin/runs/${runId}`)).status());
-    await Promise.all([admin.api.dispose(), outsider.api.dispose()]);
+    const { id: theirRun } = await start(outsider);
+    await reach(outsider, theirRun);
+    const platform = await platformAt(outsider.place);
+    const { who, id } = await makePerson(platform, outsider.place, 'Agent Administrator');
+    try {
+      const other = await Person.at(who, ELSEWHERE);
+      const seenBy = ({ api }: Person, run: string) => api.get(`${API}/agent-admin/runs/${run}`);
+      const listedFor = async ({ api }: Person) => listOf(await read<{ data: Array<{ id: string }> }>(api.get(`${API}/agent-admin/runs?limit=100`))).map((run) => run.id);
+      expect((await seenBy(other, theirRun)).status(), 'control: an administrator, of the other organisation').toBe(200);
+      expect(await listedFor(other)).toContain(theirRun);
+      expect((await seenBy(other, runId)).status(), 'a run of this organisation, for the other administrator').toBe(404);
+      expect(await listedFor(other)).not.toContain(runId);
+      expect((await seenBy(admin, theirRun)).status(), 'a run of the other organisation, for this administrator').toBe(404);
+      expect(await listedFor(admin)).not.toContain(theirRun);
+      await other.api.dispose();
+    } finally {
+      await platform.delete(`${API}/users/${id}`);
+      await Promise.all([admin, outsider].map((each) => each.api.dispose()));
+      await platform.dispose();
+    }
   });
 
   test('NFR5 (AXI-3105) — after all of that, the project is unchanged', async () => {
