@@ -40,6 +40,7 @@ validation: Verified", and "proven end to end" with it, are therefore proven wit
    `scripts/validation/statement/release.sh --docs-root <axiome-docs> --publish-root <folder>`. Without `--study`: a record of one study never counts.
    The script writes a record of the kind `test`; only the publishing workflow writes a `release`.
 2. Serve `<folder>` as `/r-equivalence` of the web server (a read-only mount on `/usr/share/nginx/html/r-equivalence`).
+   The web server must be able to read it: the script writes files for their owner only, so run `chmod -R a+rX <folder>`. Without it the server answers 403 and the step stays missing.
 3. Start the organization service with `REPORT_PASSPORT_TEST_RECORDS=allowed`. For test stacks only: never in a file for staging or production.
 
 The record is not a published statement and is in no repository.
@@ -124,4 +125,4 @@ R = `sas-runs.spec.ts`, E = `sas-run-edges.spec.ts`, P = `number-passport.spec.t
 | AXI-3221 | FR23 a record of the macro is read and used | R "a record of the macro…" (the record is written by the test) |Passed |
 | AXI-3221 | AC14 the macro run in SAS 9.4 M6 or later | None: needs a licensed SAS session, and none is available. The story stays In Review | Not possible here |
 | AXI-3303 | AC15, FR27, EC23 a table that is not its Axiome export is named on the card, in the PDF and on the certificate; a frozen version is unchanged | P "a changed Axiome table with a declared SAS run…", "an altered lineage file or that of another export…". Not shown end to end: an export of another workspace (UT-REPORT-3119-101, on a database) and one table exported twice (UT-REPORT-3303-004) |Passed |
-| AXI-3331 | AC16, FR28 a download is logged in the workspace that owns the report | `passport-download-audit.spec.ts` "a person of two workspaces downloads passports from the other one…" |Not run yet |
+| AXI-3331 | AC16, FR28 a download is logged in the workspace that owns the report | `passport-download-audit.spec.ts` "a person of two workspaces downloads passports from the other one…" | Passed twice on 2026-12-24 (axiome-back 4baedf42, axiome-front c0a0afe2, tests f2deedd), before the merge with AXI-3269 |
