@@ -43,6 +43,13 @@ const madeAt = (rtf: Buffer): Buffer => {
   return Buffer.from(text.replace('{\\info{', `{\\info${CREATED}{`), 'latin1');
 };
 
+/** An ignored group at the end of the RTF: the same numbers, other bytes. */
+export function editedByHand(rtf: Buffer): Buffer {
+  const edited = Buffer.from(rtf.toString('latin1').replace(/\}\s*$/, '{\\*\\edited by hand}}'), 'latin1');
+  expect(edited.equals(rtf), 'the file is another one').toBe(false);
+  return edited;
+}
+
 export const programOf = (name: string, table: string, steps = MEANS) =>
   `/* ${name}.sas */\n${steps}\n\nods rtf file="/out/${table}";\nproc report data=work.stats; run;\nods rtf close;\n`;
 const numbered = (lines: string[], from = 1, mark = ' ') => lines.map((line, at) => `${String(from + at).padEnd(11)}${mark === '+' ? '+' : ''}${line}`);

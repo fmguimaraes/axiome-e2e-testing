@@ -1,6 +1,6 @@
 # AXI-3017 — Number Passport
 
-Requirements: the feature doc of epic AXI-3017 in `axiome-docs`. All data is invented. Scenarios 1 to 12 and the SAS runs: @RESULT@
+Requirements: the feature doc of epic AXI-3017 in `axiome-docs`. All data is invented. Scenarios 1 to 13 and the SAS runs: @RESULT@
 
 ## Run
 
@@ -8,7 +8,9 @@ Requirements: the feature doc of epic AXI-3017 in `axiome-docs`. All data is inv
 `AGENTS_LOCAL_PASSWORD` of the stack. A reviewer approves the rule STAT-MANN-WHITNEY-U once on a new stack (Rules page); the tests launch the plan of the study themselves.
 bio-compute needs `BUILD_SHA`, or no run can name the version that made it. The PDF tests need `pdftotext`.
 
-**Test record.** Scenarios 1, 4, 5 and 6 also need a validation record of that very version under `/r-equivalence`. No full record can be made today:
+Scenarios 11 and 12 also need `AXIOME_AGENTS_DIR` (the SAS macro).
+
+**Test record.** Scenarios 1, 4, 5, 6 and 7 also need a validation record of that very version under `/r-equivalence`. No full record can be made today:
 the check of bio-compute finds 16 requirements without a linked test. These scenarios therefore use a **test record**: the unchanged `scripts/validation/statement/release.sh`,
 limited to one study (`--study …/studies/microbiote-igg4.json`, 6 methods), put by the test set-up where the full statement would be. It is not a published statement and is not in any
 repository. The step "Method validation: Verified", and "proven end to end" with it, are proven with a test record only.
@@ -18,17 +20,18 @@ repository. The step "Method validation: Verified", and "proven end to end" with
 | # | What a person sees | Stories and requirements | Items | Automation |
 | --- | --- | --- | --- | --- |
 | 1 | A number of an Axiome table leads to its cell, run, data and validation record (test record) | AXI-3118, AXI-3119, AXI-3122 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
-| 2 | A wrong number shows its cell and nothing beyond it, and the figures are the same twice | AXI-3118 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
+| 2 | A wrong number shows its cell and nothing beyond it, and the figures are the same twice | AXI-3118 (NFR3) | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 3 | A table changed after its export loses its run and its data | AXI-3119 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 4 | The plan of the study is used, an item is mapped with its departure, and the number is proven end to end (test record) | AXI-3120 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 5 | The card shows five verified steps within a second, and the header the three figures (test record) | AXI-3126, AXI-3124 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 6 | The passports of chosen numbers become a PDF, and a certificate carries the three figures (test record) | AXI-3130 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
-| 7 | A frozen version keeps its chain when the plan changes afterwards | AXI-3118 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
+| 7 | A frozen version keeps its chain when the plan changes afterwards (test record) | AXI-3118 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 8 | A run outside Axiome is declared, and is never shown as verified | AXI-3121 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 9 | A reader who may not open the study of a run sees that the step is verified and nothing of the run | AXI-3124 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 10 | A newer result of the same analysis puts a banner on the draft, an identical one does not | AXI-3128 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 11 | A table with an Axiome run and a declared SAS run lists both, and is never more proven than the weaker one | AXI-3118, AXI-3218 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 12 | A changed Axiome table with a declared SAS run says so on the card, in the PDF and on the certificate; a frozen version is unchanged | AXI-3303 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
+| 13 | An altered lineage file beside an untouched export, or a changed table without its lineage file, says nothing of a change and proves nothing | AXI-3303 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 
 ## SAS runs (AXI-3216 to AXI-3221)
 
@@ -43,19 +46,19 @@ R = `sas-runs.spec.ts`, E = `sas-run-edges.spec.ts`, P = `number-passport.spec.t
 | AXI-3216 | AC8, FR17 a complete log gives its facts | R "a complete log gives its program, date…" | @ |
 | AXI-3216 | AC8, EC10, EC11, EC14 a cut, diverted, foreign, double or unreadable log gives fewer facts | R "a log that is cut off, diverted…"; E "a log sent elsewhere", "saved from SAS Studio" | @ |
 | AXI-3216 | EC12 data lines, NOSOURCE | E "a program with data lines", "a run with NOSOURCE" | @ |
-| AXI-3216 | EC13 reads that cannot be named | R "PROC SQL". The other reasons take the same path; each is a unit test of the reader (`test_run_evidence.py`) | @ |
+| AXI-3216 | EC13 reads that cannot be named | R "PROC SQL". The other reasons take the same path: every procedure and form that EC13 names is a unit test of the reader (`test_run_evidence.py`) | @ |
 | AXI-3216 | NFR4 same files, same facts | E "the same files read again" | @ |
 | AXI-3216 | NFR5 300 logs in under 5 minutes | E "300 logs, 300 programs and 300 tables" | @ |
 | AXI-3216 | NFR6 no line of a log leaves the file | R "a patient value…", "a reading is kept…" (with the service logs), and the PDF | @ |
-| AXI-3217 | AC9, EC16 a failed reading leaves the tables usable | R "evidence that cannot be read…" | @ |
+| AXI-3217 | AC9, EC16 a failed reading leaves the tables usable | R "evidence that cannot be read…". Not shown end to end: an unread RTF file (UT-REPORT-3218-017 and 018) and a delivery too large for one reading (UT-REPORT-3217-002 and 006) | @ |
 | AXI-3217 | FR24 a reading is kept, never changed, not stored twice | R "a reading is kept…"; E "the same files read again" | @ |
 | AXI-3218 | AC10, FR18, D9 evidence that agrees backs a run, never verifies it | R "evidence that agrees backs a run…"; FR7 "the database refuses…" | @ |
 | AXI-3218 | AC11 one contradiction keeps it declared | R three tests: errors, date, changed table | @ |
 | AXI-3218 | AC12, FR21 the fourth figure is that of a count by hand | R "evidence that agrees…", the PDF, the certificate | @ |
 | AXI-3218 | AC12 a certificate issued before the change is unchanged | R "a certificate issued before the fourth figure existed…" (a certificate with the content of the earlier release is put into the test database) | @ |
-| AXI-3218 | EC17, NFR2 a frozen version keeps the evidence of its day | R "a certificate and its version keep…" | @ |
+| AXI-3218 | EC17, NFR2 a frozen version keeps the evidence of its day | R "a certificate and its version keep…" (a changed role). Not shown end to end: a file found to be a listing after the freeze (its dated part is checked on a database in `report-ingestion.livedb-spec.ts`) | @ |
 | AXI-3218 | FR19 the data only by D10, the plan and the method never | R "evidence that agrees…", "PROC SQL" | @ |
-| AXI-3218 | EC15 two files of one name | E "of two delivered files of one name" | @ |
+| AXI-3218 | EC15 two files of one name | E "of two delivered files of one name"; the original in another delivery: E "a changed table in a later delivery…" | @ |
 | AXI-3218 | EC18 log and program in different deliveries | E "a program that came in another delivery" | @ |
 | AXI-3218 | EC19 several logs | E "of several logs" | @ |
 | AXI-3219 | AC10, AC11, FR20, FR26 the card gives every check and the limit | R two tests of the card, and the PDF | @ |
@@ -64,8 +67,8 @@ R = `sas-runs.spec.ts`, E = `sas-run-edges.spec.ts`, P = `number-passport.spec.t
 | AXI-3219 | EC20 a macro that nobody calls | E "a program that only defines a macro" | @ |
 | AXI-3219 | EC21 the form says what is compared | E "the form says…" | @ |
 | AXI-3220 | AC13, FR22 registered only when confirmed, in that name | R "runs are registered when a person confirms them…" | @ |
-| AXI-3220 | FR22 changed since it was shown; EC22 already registered, namesake | R "a log whose files changed…", "a log that is cut off…" | @ |
+| AXI-3220 | FR22 changed since it was shown; EC22 already registered, namesake, the same log delivered again | R "a log whose files changed…", "a log that is cut off…"; E "a changed table in a later delivery…" | @ |
 | AXI-3220 | FR25 events, `logs` and `form` | R "runs are registered…"; P "a run outside Axiome is declared" | @ |
 | AXI-3221 | FR23 a record of the macro is read and used | R "a record of the macro…" (the record is written by the test) | @ |
 | AXI-3221 | AC14 the macro run in SAS 9.4 M6 or later | None: needs a licensed SAS session, and none is available. The story stays In Review | Not possible here |
-| AXI-3303 | AC15, FR27, EC23 a table that is not its Axiome export is named on the card, in the PDF and on the certificate; a frozen version is unchanged | P "a changed Axiome table with a declared SAS run…" | @ |
+| AXI-3303 | AC15, FR27, EC23 a table that is not its Axiome export is named on the card, in the PDF and on the certificate; a frozen version is unchanged | P "a changed Axiome table with a declared SAS run…", "an altered lineage file beside an untouched export…". Not shown end to end: a lineage file that Axiome never issued or another workspace did (UT-REPORT-3119-003), and two exports whose files were swapped (UT-REPORT-3303-004) | @ |

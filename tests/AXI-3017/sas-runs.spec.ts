@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { NO_STACK, PASSWORD, type Person } from '../AXI-3009/harness/agents-local';
 import { wordFileOf } from '../AXI-3013/harness/docx';
@@ -16,7 +17,7 @@ const LIMIT = 'The evidence was made outside Axiome and could have been edited b
 const RUN_CHECKS = ['log_complete', 'log_without_errors', 'execution_date', 'program_in_log', 'table_written', 'table_fingerprint'];
 const filesOf = (which: Case) => [`logs/${nameOf(which)}.log`, `programs/${nameOf(which)}.sas`, 'checksums.txt'];
 const report = (sentences = Object.values(SENTENCES)) => wordFileOf(...sentences);
-interface Certified { passportCoverage: Record<'inScope' | 'provenToTable' | 'provenEndToEnd' | 'declared' | 'backedByEvidence', number> & { incomplete: boolean } }
+interface Certified { certificateId: string; passportCoverage: Record<'inScope' | 'provenToTable' | 'provenEndToEnd' | 'declared' | 'backedByEvidence', number> & { incomplete: boolean } }
 const outcomesOf = (passport: Passport, step: string, outcome: string) => stepOf(passport, step).entries[0].evidenceReview!.checks.filter((check) => check.outcome === outcome);
 
 test.describe('SAS runs backed by their evidence', { tag: ['@SI-087', '@SI-088', '@SI-090', '@SI-093'] }, () => {
@@ -266,25 +267,27 @@ test.describe('SAS runs backed by their evidence', { tag: ['@SI-087', '@SI-088',
     const [{ id }] = await main.space.get<Named[]>('/certificates');
     const { content } = await main.space.get<{ content: Certified }>(`/certificates/${id}`);
     const { inScope, provenToTable, provenEndToEnd, declared, incomplete } = content.passportCoverage;
-    const old = { ...content, passportCoverage: { inScope, provenToTable, provenEndToEnd, declared, incomplete } };
+    const oldId = randomUUID();
+    const old = { ...content, certificateId: oldId, passportCoverage: { inScope, provenToTable, provenEndToEnd, declared, incomplete } };
     const contentHash = sha256(canonical(old));
-    const [stored] = rowsOf<Named>(`INSERT INTO report_certificates (id, space_id, run_id, document_id, document_version, delivery_id, delivery_version, content, content_hash, validity_token, issued_by, issued_at)
-      SELECT gen_random_uuid()::text, space_id, run_id, document_id, document_version, delivery_id, delivery_version, '${canonical(old).replaceAll("'", "''")}'::jsonb, '${contentHash}', gen_random_uuid()::text, issued_by, issued_at
+    rowsOf(`INSERT INTO report_certificates (id, space_id, run_id, document_id, document_version, delivery_id, delivery_version, content, content_hash, validity_token, issued_by, issued_at)
+      SELECT '${oldId}', space_id, run_id, document_id, document_version, delivery_id, delivery_version, '${canonical(old).replaceAll("'", "''")}'::jsonb, '${contentHash}', gen_random_uuid()::text, issued_by, issued_at
       FROM report_certificates WHERE id = '${id}' RETURNING jsonb_build_object('id', id)`);
 
-    const served = await main.space.get<{ content: Certified; contentHash: string }>(`/certificates/${stored.id}`);
+    const served = await main.space.get<{ content: Certified; contentHash: string }>(`/certificates/${oldId}`);
     expect(served.content).toEqual(old);
     expect(served.contentHash).toBe(contentHash);
     const file = (of: string, format: string) => person.api.get(main.space.path(`/certificates/${of}/file?format=${format}`));
-    expect(await (await file(stored.id, 'json')).text(), 'the file can still be checked against its own hash').toBe(canonical({ content: old, contentHash }));
+    expect(await (await file(oldId, 'json')).text(), 'the file can still be checked against its own hash').toBe(canonical({ content: old, contentHash }));
     const wordsOfCertificate = async (of: string) => {
       const path = info.outputPath(`${of}.pdf`);
       writeFileSync(path, await (await file(of, 'pdf')).body());
       return wordsOf(path);
     };
-    expect(await wordsOfCertificate(id)).toContain('Backed by evidence');
-    const printed = await wordsOfCertificate(stored.id);
+    expect(await wordsOfCertificate(id)).toMatch(/Backed by evidence.*The evidence was made outside Axiome and could have been edited before delivery\./);
+    const printed = await wordsOfCertificate(oldId);
     expect(printed).toContain(contentHash);
+    for (const figure of ['Proven end to end', 'Declared']) expect(printed).toContain(figure);
     expect(printed).not.toMatch(/backed by evidence/i);
   });
 

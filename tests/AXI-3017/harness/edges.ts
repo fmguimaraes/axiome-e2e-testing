@@ -1,5 +1,5 @@
 import { zipOf } from '../../AXI-3013/harness/zip';
-import { CASES, logOf, logWithRecord, MEANS, nameOf, programOf, sha256, tablesOf } from './sas';
+import { CASES, editedByHand, logOf, logWithRecord, MEANS, nameOf, programOf, sha256, tablesOf } from './sas';
 
 /** The edge cases of the evidence, one table each. SYNTHETIC like all SAS output here (`sas.ts`). */
 export const EDGES = {
@@ -69,6 +69,19 @@ export function edgeDelivery(): Buffer {
 /** The program of `otherDelivery`, which came on its own day with a table of its own (EC18). */
 export const lateProgram = (): Buffer =>
   zipOf({ 't_99_1_1_other.rtf': tablesOf()[CASES.agrees], [programPath('otherDelivery')]: Buffer.from(plain('otherDelivery')) });
+
+/** One run and its table; the same table changed afterwards, on its own; and the same log delivered again under another name. */
+export function threeDeliveries(): { original: Buffer; edited: Buffer; again: Buffer } {
+  const name = CASES.agrees;
+  const table = tablesOf()[name];
+  const program = programOf(nameOf('agrees'), name);
+  const log = Buffer.from(logOf(program, { table: name }));
+  return {
+    original: zipOf({ [name]: table, 'programs/run.sas': Buffer.from(program), 'logs/run.log': log }),
+    edited: zipOf({ [name]: editedByHand(table) }),
+    again: zipOf({ [name]: table, 'programs/run.sas': Buffer.from(program), 'logs/run_copy.log': log }),
+  };
+}
 
 /** NFR5 at full size: that many logs of about 5,000 lines, each with its program and its RTF table. */
 export function largeDelivery(count = 300): Buffer {

@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test';
 import { NO_STACK, PASSWORD, type Person } from '../AXI-3009/harness/agents-local';
 import { wordFileOf } from '../AXI-3013/harness/docx';
 import { ReportSpace, signatory } from '../AXI-3013/harness/reports';
-import { EDGES, edgeDelivery, FAILED_TRIES, largeDelivery, lateProgram, logPath, NAMESAKE, programPath, tableOf, type Edge } from './harness/edges';
+import { EDGES, edgeDelivery, FAILED_TRIES, largeDelivery, lateProgram, logPath, NAMESAKE, programPath, tableOf, threeDeliveries, type Edge } from './harness/edges';
 import { Evidence, openCard, passportOf, refresh, statuses, stepOf, type Checked, type Passport } from './harness/passport';
-import { DAY, HAS_MACRO, NO_MACRO, SENTENCES } from './harness/sas';
+import { CASES, DAY, HAS_MACRO, NO_MACRO, SENTENCES } from './harness/sas';
 import { HAS_DOCKER, NO_DOCKER, rowsOf } from './harness/stack';
 
 /** Epic AXI-3017, stories AXI-3216 to AXI-3220: the edge cases of the evidence. All SAS output is SYNTHETIC. */
@@ -71,6 +71,35 @@ test.describe('The edge cases of SAS evidence', { tag: ['@SI-087', '@SI-088', '@
     const own = await passportOf(main, SENTENCES.otherDate);
     expect(stepOf(own, 'run').status).toBe('corroborated');
     expect(outcomesOf(own)).toMatchObject({ table_written: ['not_shown', 'same_name'], table_fingerprint: ['confirmed'] });
+  });
+
+  test('FR19 FR22 EC15 EC22 AXI-3218 AXI-3220 — a changed table in a later delivery is not backed by the log of the original, and that log delivered again is not proposed', async () => {
+    const { original, edited, again } = threeDeliveries();
+    const space = await ReportSpace.open(person, 'One log, three deliveries');
+    const document = await space.addReport(wordFileOf(SENTENCES.agrees));
+    const first = new Evidence(space, (await space.addTables(original, 'first.zip')).id);
+    await first.until('read');
+    const run = await first.register('run.sas', CASES.agrees, ['logs/run.log', 'programs/run.sas'], DAY);
+    const seen = async (of: Evidence) => {
+      const at: Checked = { space, document, delivery: { id: of.deliveryId }, run: await space.verify(document.id, of.deliveryId) };
+      const state = async () => {
+        await refresh(at);
+        return stepOf(await passportOf(at, SENTENCES.agrees), 'run').entries[0].evidenceReview?.state;
+      };
+      await expect.poll(state, { timeout: 120_000, intervals: [2_000] }).toBe('read');
+      return passportOf(at, SENTENCES.agrees);
+    };
+    expect(stepOf(await seen(first), 'run').status, 'the table as the run wrote it').toBe('corroborated');
+
+    const later = new Evidence(space, (await space.addTables(edited, 'later.zip')).id);
+    await later.link(run, [await later.tableIdOf(CASES.agrees)]);
+    const changed = await seen(later);
+    expect(statuses(changed)).toMatchObject({ cell: 'verified', run: 'declared', snapshot: 'declared' });
+    expect(outcomesOf(changed).table_written).toEqual(['not_shown', 'same_name']);
+
+    const { proposals, notProposed } = await new Evidence(space, (await space.addTables(again, 'again.zip')).id).until('read');
+    expect(proposals).toEqual([]);
+    expect(notProposed).toEqual([{ path: 'logs/run_copy.log', reasons: ['already_registered'] }]);
   });
 
   test('FR18 EC19 AXI-3218 — of several logs, the checks are those of the one that supports the table best', async () => {

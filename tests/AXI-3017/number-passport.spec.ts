@@ -8,9 +8,9 @@ import { unzip, zipOf } from '../AXI-3013/harness/zip';
 import { certify, claimOf, Evidence, openCard, overviewOf, passportOf as passportIn, refresh, statuses, stepOf, type Checked as PassportRun } from './harness/passport';
 import { Analysis, launchPlan, privateStudy, readAsResult } from './harness/axiome-run';
 import { wordsOf } from './harness/pdf';
-import { DAY, HAS_MACRO, NO_MACRO, recordedRunOf } from './harness/sas';
+import { DAY, editedByHand, HAS_MACRO, NO_MACRO, recordedRunOf } from './harness/sas';
 
-/** Epic AXI-3017 (Number Passport). The whole set-up is real: a run in Axiome, its table, a report that quotes it. */
+/** Epic AXI-3017 (Number Passport). The set-up is real, a run in Axiome, its table and a report that quotes it, except the validation record: that is a test record (SCENARIOS.md). */
 interface Plan extends Named { items: Array<{ itemKey: string; text: string; state: string; targets: Array<{ kind: string; origin: string; deviationReason: string | null }> }> }
 interface Checked extends PassportRun { table: Table }
 
@@ -57,7 +57,7 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     await page.getByTestId('proof-document').getByRole('button', { name: number }).first().click();
   };
 
-  test('AC1 FR1 FR2 FR8 AXI-3118 AXI-3119 AXI-3122 — a number of an Axiome table leads to its cell, run, data and validation record', async () => {
+  test('AC1 FR1 FR2 FR8 AXI-3118 AXI-3119 AXI-3122 — a number of an Axiome table leads to its cell, run, data and validation record (test record)', async () => {
     const passport = await passportOf(main);
     expect(passport.steps.map(({ key }) => key)).toEqual(STEPS);
     expect(statuses(passport)).toEqual({ cell: 'verified', run: 'verified', snapshot: 'verified', plan_item: 'missing', method_validation: 'verified' });
@@ -67,7 +67,7 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     const statement = stepOf(passport, 'method_validation').entries[0].link!.url!;
     expect(statement).toContain('#stats-mann_whitney_u');
     const page = await person.api.get(statement);
-    expect(await page.text(), 'the published statement holds that section').toContain('id="stats-mann_whitney_u"');
+    expect(await page.text(), 'the test record holds that section').toContain('id="stats-mann_whitney_u"');
   });
 
   test('AC3 FR10 NFR3 EC5 AXI-3118 — a wrong number shows its cell and nothing beyond it, and the figures are the same twice', async () => {
@@ -91,7 +91,7 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     expect(stepOf(passport, 'run').entries[0].reason).toBe('lineage_hash_mismatch');
   });
 
-  test('FR3 FR4 EC2 AXI-3120 — the plan of the study is used, an item is mapped with its departure, and the number is proven end to end', async ({ page }) => {
+  test('FR3 FR4 EC2 AXI-3120 — the plan of the study is used, an item is mapped with its departure, and the number is proven end to end (test record)', async ({ page }) => {
     const { space } = main;
     const [launched] = await launchPlan(person, 'Main analysis plan');
     const sent = await eventsOf(page);
@@ -122,7 +122,7 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     expect(JSON.stringify([sent('analysis_plan_imported'), sent('plan_item_mapped')])).not.toMatch(/Mann|Age by arm|t-test/);
   });
 
-  test('AC1 AC3 NFR1 AXI-3126 AXI-3124 — the card shows five verified steps within a second, and the header the three figures', async ({ page }) => {
+  test('AC1 AC3 NFR1 AXI-3126 AXI-3124 — the card shows five verified steps within a second, and the header the three figures (test record)', async ({ page }) => {
     const sent = await eventsOf(page);
     await openNumber(page, main, /^0\.03/);
     const start = Date.now();
@@ -139,7 +139,7 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     await expect.poll(() => sent('number_passport_opened')).toHaveLength(1);
   });
 
-  test('AC5 FR13 FR14 AXI-3130 — the passports of chosen numbers become a PDF, and a certificate carries the three figures', async ({ page }, info) => {
+  test('AC5 FR13 FR14 AXI-3130 — the passports of chosen numbers become a PDF, and a certificate carries the three figures (test record)', async ({ page }, info) => {
     const sent = await eventsOf(page);
     await main.space.open(page, 'scientist', `/proof-map/${main.run.id}`);
     await page.getByRole('button', { name: /Export/ }).first().click();
@@ -241,9 +241,7 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     test.skip(!HAS_MACRO, NO_MACRO);
     const files = unzip(table);
     const name = Object.keys(files).find((each) => each.endsWith('.rtf'))!;
-    // An ignored group at the end of the RTF: the same numbers, other bytes.
-    const edited = Buffer.from(files[name].toString('latin1').replace(/\}\s*$/, '{\\*\\edited by hand}}'), 'latin1');
-    expect(edited.equals(files[name])).toBe(false);
+    const edited = editedByHand(files[name]);
     const evidenceFiles = recordedRunOf('t_age', name, edited);
     const changed = await checked('A changed Axiome table', zipOf({ ...files, [name]: edited, ...evidenceFiles }));
     expect(stepOf(await passportOf(changed), 'run').entries[0].reason).toBe('lineage_hash_mismatch');
@@ -279,6 +277,26 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     expect(frozen.frozen).not.toBeNull();
     await evidence.link(stated, []);
     expect((await passportOf(changed)).steps).toEqual(frozen.steps);
+  });
+
+  test('FR27 EC23 AXI-3303 — an altered lineage file beside an untouched export, or a changed table without its lineage file, says nothing of a change and proves nothing', async () => {
+    const files = unzip(table);
+    const nameOf = (end: string) => Object.keys(files).find((each) => each.endsWith(end))!;
+    const [name, lineage] = [nameOf('.rtf'), nameOf('.json')];
+    const cases = {
+      'An altered lineage file': { ...files, [lineage]: Buffer.concat([files[lineage], Buffer.from('\n')]) },
+      'No lineage file': { [name]: editedByHand(files[name]) },
+    };
+    for (const [title, delivered] of Object.entries(cases)) {
+      const at = await checked(title, zipOf(delivered));
+      expect(statuses(await passportOf(at)), title).toMatchObject({ cell: 'verified', run: 'missing', snapshot: 'missing' });
+      expect(stepOf(await passportOf(at), 'run').entries[0].reason, title).toBe('no_run_linked');
+      await new Evidence(at.space, at.delivery.id).register('t_age.sas', name, [], DAY);
+      await refresh(at);
+      const run = stepOf(await passportOf(at), 'run');
+      expect(run.status, title).toBe('declared');
+      expect(run.entries[0], title).not.toHaveProperty('exportMismatch');
+    }
   });
 
   test('AC6 FR15 AXI-3124 — a reader who may not open the study of a run sees that the step is verified and nothing of the run', async () => {
