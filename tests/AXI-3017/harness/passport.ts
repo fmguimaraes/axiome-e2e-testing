@@ -9,9 +9,10 @@ export interface Review {
   state: 'read' | 'not_read' | 'failed'; checks: Check[];
   log: { path: string; sasVersion: string | null; platform: string | null; startedAt: string | null; endedAt: string | null; errorCount: number; warningCount: number; procedures: string[] } | null;
 }
+export interface Target { kind: string; id: string | null; name: string | null; origin: string; deviationReason: string | null }
 export interface Entry {
   status: Status; reason: string | null; recordId: string | null; contentHash: string | null; actor: string | null; facts: Record<string, string>;
-  link: { url?: string } | null; evidenceReview?: Review; exportMismatch?: true;
+  link: { url?: string } | null; evidenceReview?: Review; exportMismatch?: true; recordType: string | null; planTargets?: Target[];
 }
 export interface Step { key: string; status: Status; redacted: boolean; entries: Entry[]; recordKind?: 'test' | 'not_stated' }
 export interface Passport { steps: Step[]; provenEndToEnd: boolean; frozen: unknown }

@@ -161,7 +161,7 @@ test.describe('The edge cases of a passport', { tag: ['@SI-088', '@SI-091', '@SI
     const text = execFileSync('pdftotext', ['-layout', path, '-']).toString();
     const solid = text.replace(/\s/g, '');
 
-    const words = { verified: 'Verified', declared: 'Declared', missing: 'Missing' };
+    const words = { verified: 'Verified', corroborated: 'Backed by evidence', declared: 'Declared', missing: 'Missing' };
     const names: Record<string, string> = { cell: 'Table cell', run: 'Analysis run', snapshot: 'Data snapshot', plan_item: 'Plan item', method_validation: 'Method' };
     for (const { key, status } of passport.steps) expect(text, key).toMatch(new RegExp(`^\\s*${names[key]}.*${words[status]}`, 'm'));
     expect(solid.match(/StepSHA-256:[0-9a-f]{64}/g)).toHaveLength(STEPS.length);

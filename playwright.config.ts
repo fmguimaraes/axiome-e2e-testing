@@ -842,6 +842,7 @@ export default defineConfig({
     {
       name: 'axi-3016-word-addin',
       testMatch: WORD_ADDIN_SPEC,
+      dependencies: ['reports-agents-local-prepare'],
       use: { ...devices['Desktop Chrome'], trace: 'off', video: 'off' },
     },
   ],
