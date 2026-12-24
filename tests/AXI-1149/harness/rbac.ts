@@ -36,6 +36,9 @@ import { approveSeededRules } from '../../AXI-1762/seeded-rule-approval';
  *
  * Rule permissions are resolved per user with a 60s gateway cache and no
  * invalidation, so each role state has its OWN user, assigned before first use.
+ *
+ * It ingests two datasets, so a spec that uses this fixture needs the compute service and a
+ * file store, and carries `@needs-compute`: axiome-back's own pipeline runs without either.
  */
 
 const FIXTURES_DIR = join(process.cwd(), 'tests', 'AXI-1474', 'fixtures');
@@ -142,14 +145,16 @@ export async function provisionRbac(topo: Topology): Promise<Rbac> {
   const h = wsHeader(WS_R);
   const PROJ_R = (await json(await admin.ctx.post(`${API}/projects`, { data: { name: `AXI1149 rp ${tag}`, workspaceId: WS_R }, headers: h }), 'project R')).id as string;
 
-  // 3. roles + users (created by radm so they carry NO inherited org departments)
+  // 3. roles + users (created by radm, so ORG_R is their only organization)
   const [roleNone, roleRules, roleShared] = await Promise.all([
     mkRole('none', ['dataset:read']),
     mkRole('rules', ['rule:read', 'rule:evaluate']),
     mkRole('shared', ['rule:read', 'rule:evaluate', 'rule:view_shared']),
   ]);
-  const [uNone, uRules, uShared] = await Promise.all([mkUser('unone'), mkUser('urules'), mkUser('ushared')]);
-  const uDan = await mkUser('udan', { organizationId: ORG_R });
+  // AXI-2735 FR9: a user joins a workspace on behalf of an organization it already belongs to.
+  const member = { organizationId: ORG_R };
+  const [uNone, uRules, uShared] = await Promise.all([mkUser('unone', member), mkUser('urules', member), mkUser('ushared', member)]);
+  const uDan = await mkUser('udan', member);
   await assign(uNone, roleNone);
   await assign(uRules, roleRules);
   await assign(uShared, roleShared);
@@ -230,7 +235,7 @@ export async function provisionRbac(topo: Topology): Promise<Rbac> {
     throw new Error(`the IMM-QC-01 clone did not reach in_review: ${inReview.status}`);
   }
   const roleApprover = await mkRole('approver', ['rule:read', 'rule:publish']);
-  const uAppr = await mkUser('uappr');
+  const uAppr = await mkUser('uappr', member);
   await assign(uAppr, roleApprover);
   await json(await admin.ctx.post(`${API}/workspaces/${WS_R}/members`, { data: { userId: uAppr.id, organizationId: ORG_R, role: 'editor' } }), 'member uappr');
   const approval = await json(

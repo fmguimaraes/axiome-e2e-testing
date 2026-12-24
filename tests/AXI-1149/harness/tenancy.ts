@@ -109,10 +109,10 @@ export async function provisionTopology(): Promise<Topology> {
   const password = `Tn!${tag}Zz9`;
   const owned: APIRequestContext[] = [adminCtx];
 
-  const mkUser = async (name: string, domain: string): Promise<Principal> => {
+  const mkUser = async (name: string, domain: string, organizationId: string): Promise<Principal> => {
     const email = `${name}-${tag}@${domain}.test`;
     const u = await json(
-      await adminCtx.post(`${API}/users`, { data: { email, password, firstName: name, lastName: 'AXI1149' } }),
+      await adminCtx.post(`${API}/users`, { data: { email, password, firstName: name, lastName: 'AXI1149', organizationId } }),
       `create user ${name}`,
     );
     const ctx = await login(email, password);
@@ -126,11 +126,12 @@ export async function provisionTopology(): Promise<Topology> {
   const addMember = async (ws: string, org: string, p: Principal, role: string) =>
     json(await adminCtx.post(`${API}/workspaces/${ws}/members`, { data: { userId: p.id, organizationId: org, role } }), `add ${p.email} ${role}`);
 
-  const [alice, carol, dave, bob] = await Promise.all([
-    mkUser('alice', 'tenant-a'), mkUser('carol', 'tenant-a'), mkUser('dave', 'tenant-a'), mkUser('bob', 'tenant-b'),
-  ]);
   const ORG_A = await mkOrg('A');
   const ORG_B = await mkOrg('B');
+  // A user joins a workspace on behalf of an organization it already belongs to (AXI-2735 FR9).
+  const [alice, carol, dave, bob] = await Promise.all([
+    mkUser('alice', 'tenant-a', ORG_A), mkUser('carol', 'tenant-a', ORG_A), mkUser('dave', 'tenant-a', ORG_A), mkUser('bob', 'tenant-b', ORG_B),
+  ]);
   const WS_A = await mkWs('WS-A', ORG_A);
   const WS_B = await mkWs('WS-B', ORG_B);
   const WS_C = await mkWs('WS-C', ORG_A);
@@ -165,7 +166,7 @@ export async function provisionTopology(): Promise<Topology> {
     admin, alice, carol, dave, bob,
     ORG_A, ORG_B, WS_A, WS_B, WS_C, PROJ_A, PROJ_B, SLICE_A, SLICE_B, DS_A, DS_B, DE_B, DD_B,
     async spare(name, into) {
-      const p = await mkUser(`${name}${Math.floor(Math.random() * 1e4)}`, 'tenant-a');
+      const p = await mkUser(`${name}${Math.floor(Math.random() * 1e4)}`, 'tenant-a', into?.org ?? ORG_A);
       if (into) await addMember(into.ws, into.org, p, into.role);
       return p;
     },

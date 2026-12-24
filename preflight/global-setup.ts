@@ -7,6 +7,12 @@ import { runPreflight, INFRA_FAULT_EXIT_CODE } from './preflight';
  * defect (FR10/FR28).
  */
 export default async function globalSetup(): Promise<void> {
+  // A project that brings its own database and drives no platform (AXI-1305) has nothing to
+  // check here. Set it only on a run limited to such a project.
+  if (process.env.E2E_NO_PLATFORM === '1') {
+    console.warn('E2E preflight skipped: E2E_NO_PLATFORM=1, this run drives no platform.');
+    return;
+  }
   const result = await runPreflight();
   if (result.ok) {
     return;
