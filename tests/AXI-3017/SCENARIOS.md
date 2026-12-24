@@ -52,7 +52,7 @@ R = `sas-runs.spec.ts`, E = `sas-run-edges.spec.ts`, P = `number-passport.spec.t
 | AXI-3218 | AC10, FR18, D9 evidence that agrees backs a run, never verifies it | R "evidence that agrees backs a run…"; FR7 "the database refuses…" | @ |
 | AXI-3218 | AC11 one contradiction keeps it declared | R three tests: errors, date, changed table | @ |
 | AXI-3218 | AC12, FR21 the fourth figure is that of a count by hand | R "evidence that agrees…", the PDF, the certificate | @ |
-| AXI-3218 | AC12 a certificate issued before the change is unchanged | None: a new stack holds no certificate of an earlier release. Shown by UT-REPORT-3218-031 in axiome-back | Not possible here |
+| AXI-3218 | AC12 a certificate issued before the change is unchanged | R "a certificate issued before the fourth figure existed…" (a certificate with the content of the earlier release is put into the test database) | @ |
 | AXI-3218 | EC17, NFR2 a frozen version keeps the evidence of its day | R "a certificate and its version keep…" | @ |
 | AXI-3218 | FR19 the data only by D10, the plan and the method never | R "evidence that agrees…", "PROC SQL" | @ |
 | AXI-3218 | EC15 two files of one name | E "of two delivered files of one name" | @ |
@@ -68,3 +68,4 @@ R = `sas-runs.spec.ts`, E = `sas-run-edges.spec.ts`, P = `number-passport.spec.t
 | AXI-3220 | FR25 events, `logs` and `form` | R "runs are registered…"; P "a run outside Axiome is declared" | @ |
 | AXI-3221 | FR23 a record of the macro is read and used | R "a record of the macro…" (the record is written by the test) | @ |
 | AXI-3221 | AC14 the macro run in SAS 9.4 M6 or later | None: needs a licensed SAS session, and none is available. The story stays In Review | Not possible here |
+| AXI-3303 | AC15, FR27, EC23 a table that is not its Axiome export is named on the card, in the PDF and on the certificate; a frozen version is unchanged | P "a changed Axiome table with a declared SAS run…" | @ |

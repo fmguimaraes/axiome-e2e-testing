@@ -6,6 +6,7 @@ import { eventsOf } from '../AXI-3013/harness/events';
 import { API, downloadOf, isPdf, read, ReportSpace, signatory, type Named } from '../AXI-3013/harness/reports';
 import { certify, Evidence, openCard, openCardAgain, overviewOf, passportOf, refresh, statuses, stepOf, type Checked, type Passport, type Proposals } from './harness/passport';
 import { CASES, DAY, evidenceDelivery, HAS_MACRO, nameOf, NO_MACRO, oneRun, PATIENT, SENTENCES, sha256, type Case } from './harness/sas';
+import { canonical } from './harness/canonical';
 import { container, HAS_DOCKER, logOfService, NO_DOCKER, refusalOf, rowsOf } from './harness/stack';
 import { wordsOf } from './harness/pdf';
 
@@ -15,6 +16,7 @@ const LIMIT = 'The evidence was made outside Axiome and could have been edited b
 const RUN_CHECKS = ['log_complete', 'log_without_errors', 'execution_date', 'program_in_log', 'table_written', 'table_fingerprint'];
 const filesOf = (which: Case) => [`logs/${nameOf(which)}.log`, `programs/${nameOf(which)}.sas`, 'checksums.txt'];
 const report = (sentences = Object.values(SENTENCES)) => wordFileOf(...sentences);
+interface Certified { passportCoverage: Record<'inScope' | 'provenToTable' | 'provenEndToEnd' | 'declared' | 'backedByEvidence', number> & { incomplete: boolean } }
 const outcomesOf = (passport: Passport, step: string, outcome: string) => stepOf(passport, step).entries[0].evidenceReview!.checks.filter((check) => check.outcome === outcome);
 
 test.describe('SAS runs backed by their evidence', { tag: ['@SI-087', '@SI-088', '@SI-090', '@SI-093'] }, () => {
@@ -256,6 +258,34 @@ test.describe('SAS runs backed by their evidence', { tag: ['@SI-087', '@SI-088',
     await refresh(next);
     expect(stepOf(await passportOf(next, SENTENCES.agrees), 'run').status).toBe('corroborated');
     expect(await passport('agrees')).toEqual(frozen);
+  });
+
+  test('AC12 FR21 AXI-3218 — a certificate issued before the fourth figure existed is still served as it was issued, without that figure', async ({}, info) => {
+    test.skip(!HAS_DOCKER, NO_DOCKER);
+    // The content of an earlier release is one without the figure; the row goes into the database, as no such release runs here.
+    const [{ id }] = await main.space.get<Named[]>('/certificates');
+    const { content } = await main.space.get<{ content: Certified }>(`/certificates/${id}`);
+    const { inScope, provenToTable, provenEndToEnd, declared, incomplete } = content.passportCoverage;
+    const old = { ...content, passportCoverage: { inScope, provenToTable, provenEndToEnd, declared, incomplete } };
+    const contentHash = sha256(canonical(old));
+    const [stored] = rowsOf<Named>(`INSERT INTO report_certificates (id, space_id, run_id, document_id, document_version, delivery_id, delivery_version, content, content_hash, validity_token, issued_by, issued_at)
+      SELECT gen_random_uuid()::text, space_id, run_id, document_id, document_version, delivery_id, delivery_version, '${canonical(old).replaceAll("'", "''")}'::jsonb, '${contentHash}', gen_random_uuid()::text, issued_by, issued_at
+      FROM report_certificates WHERE id = '${id}' RETURNING jsonb_build_object('id', id)`);
+
+    const served = await main.space.get<{ content: Certified; contentHash: string }>(`/certificates/${stored.id}`);
+    expect(served.content).toEqual(old);
+    expect(served.contentHash).toBe(contentHash);
+    const file = (of: string, format: string) => person.api.get(main.space.path(`/certificates/${of}/file?format=${format}`));
+    expect(await (await file(stored.id, 'json')).text(), 'the file can still be checked against its own hash').toBe(canonical({ content: old, contentHash }));
+    const wordsOfCertificate = async (of: string) => {
+      const path = info.outputPath(`${of}.pdf`);
+      writeFileSync(path, await (await file(of, 'pdf')).body());
+      return wordsOf(path);
+    };
+    expect(await wordsOfCertificate(id)).toContain('Backed by evidence');
+    const printed = await wordsOfCertificate(stored.id);
+    expect(printed).toContain(contentHash);
+    expect(printed).not.toMatch(/backed by evidence/i);
   });
 
   test('AC9 EC16 AXI-3217 AXI-3219 — evidence that cannot be read leaves the tables readable and the run declared, and the card says so', async ({ page }) => {
