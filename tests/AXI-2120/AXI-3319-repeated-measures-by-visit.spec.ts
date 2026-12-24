@@ -9,7 +9,6 @@ import { choose, chooseRadio, seedScope } from '../AXI-2308/harness/new-analysis
 import { compileTemplate, drainGoverned, submitGoverned } from '../AXI-2308/harness/opening-templates';
 import { allNodesRan, ingestAndAnchor, rowsOf, runTemplateQuestion } from '../AXI-2913/harness/template-question';
 import { NO_STACK, openAs, PASSWORD } from '../AXI-3009/harness/agents-local';
-import reference from './fixtures/axi3319-visits.r.json';
 
 /**
  * AXI-3319 and AXI-3318 (epic AXI-2120 — FR58-FR62, AC36-AC38; @SI-045, @SI-066, @SI-017, @SI-021): the mixed model for
@@ -20,7 +19,11 @@ import reference from './fixtures/axi3319-visits.r.json';
  */
 const METHOD = 'stats.mmrm';
 const QUESTION = 'At which visit does the score differ between the arms?';
-const VISITS = readFileSync(join(process.cwd(), 'tests', 'AXI-2120', 'fixtures', 'axi3319-visits.csv'), 'utf8').trim();
+const fixture = (name: string): string => readFileSync(join(process.cwd(), 'tests', 'AXI-2120', 'fixtures', name), 'utf8');
+const VISITS = fixture('axi3319-visits.csv').trim();
+const reference = JSON.parse(fixture('axi3319-visits.r.json')) as {
+  rows: Array<{ visit: string; group: string } & Record<'estimate' | 'degreesOfFreedom' | 'pValue', number>>;
+};
 /** One patient whose only score is missing: no value of the reference changes. */
 const NOT_MEASURED = 'P999,placebo,Week 4,,50,60,North';
 /** The largest relative difference from R that is accepted. */
