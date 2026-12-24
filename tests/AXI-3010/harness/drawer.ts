@@ -27,11 +27,17 @@ export async function enter(page: Page, { who }: Pick<World, 'who'>): Promise<vo
   await expect(page.getByTestId('assistant-toggle')).toBeVisible();
 }
 
+/** A request sent before the page has named its project goes without one, and the drawer shows it so. */
+export async function openAt(page: Page, world: World, path = ''): Promise<void> {
+  await page.goto(addressOf(world, path));
+  await openDrawer(page);
+  if (!path) await expect(chip(page, 'project')).toContainText(world.project.name);
+}
+
 /** Signed in, on the page of the project, with the drawer open. */
 export async function inProject(page: Page, world: World, path = ''): Promise<void> {
   await enter(page, world);
-  await page.goto(addressOf(world, path));
-  await openDrawer(page);
+  await openAt(page, world, path);
 }
 
 export interface Request { text: string; mode?: 'ask' | 'show_me' | 'do_it'; skill?: string }

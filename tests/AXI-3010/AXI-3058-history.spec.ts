@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NO_STACK, newWord, PASSWORD } from '../AXI-3009/harness/agents-local';
 import { endOpenRuns } from '../AXI-3006/harness/runs';
-import { addressOf, inProject, openDrawer, reaches, send, stepTexts } from './harness/drawer';
+import { inProject, openAt, reaches, send, stepTexts } from './harness/drawer';
 import { makeProject, makeWorld, removeProject, type World } from './harness/world';
 
 const past = (page: Page) => page.getByTestId('assistant-history-run');
@@ -66,8 +66,7 @@ test.describe('Assistant drawer: answers, sources and history', { tag: ['@SI-089
       const answer = await page.getByTestId('assistant-answer').innerText();
       expect(steps.length).toBeGreaterThan(0);
 
-      await page.goto(addressOf({ ...world, project: other }));
-      await openDrawer(page);
+      await openAt(page, { ...world, project: other });
       await send(page, { text: there });
       await reaches(page, 'completed');
       await page.getByTestId('assistant-history-toggle').click();
