@@ -205,9 +205,11 @@ test.describe('Agent runs: limits and switches', { tag: ['@SI-081', '@SI-010'] }
     const admin = await administrator();
     const { effectiveRunTokenCap } = (await settingsOf(admin)) as unknown as { effectiveRunTokenCap: number };
     await admin.api.dispose();
-    const never = await estimateOf(person, `never-run-${newWord().slice(0, 8)}`);
-    expect(never).toMatchObject({ basis: 'cap', tokens: effectiveRunTokenCap, sampleSize: 0, isEstimatedPrice: true });
-    expect(Number(never.costUsd)).toBeCloseTo(effectiveRunTokenCap / 10_000, 6);
+    // No test runs this skill, so it has no past in this organisation. It allows itself 200,000 tokens.
+    const never = await estimateOf(person, 'prepare-qc-report');
+    const most = Math.min(200_000, effectiveRunTokenCap);
+    expect(never).toMatchObject({ basis: 'cap', tokens: most, sampleSize: 0, isEstimatedPrice: true });
+    expect(Number(never.costUsd)).toBeCloseTo(most / 10_000, 6);
     const first = await waiting();
     await read(steer(person, first, 'accept-plan'));
     expect((await reach(person, first)).state).toBe('completed');

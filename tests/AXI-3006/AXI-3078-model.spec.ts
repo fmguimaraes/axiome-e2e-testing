@@ -72,7 +72,11 @@ test.describe('Agent runs: calls of the model', { tag: ['@SI-082', '@SI-081'] },
     expect([run.state, run.stateReason]).toEqual(['paused', 'model_unavailable']);
     const tries = ofType(await eventsOf(person, id), 'model_call');
     expect(tries.map(({ detail }) => [detail.attempt, detail.outcome])).toEqual([1, 2, 3, 4].map((attempt) => [attempt, 'failed']));
-    expect(Date.parse(tries[3].createdAt) - Date.parse(tries[0].createdAt), 'it waits between two tries').toBeGreaterThan(1_500);
+    // Each try itself takes the demo model 1.5 seconds. The waits after them are at least 0.5, 1 and 2 seconds.
+    const [first, second, third] = [1, 2, 3].map((next) => Date.parse(tries[next].createdAt) - Date.parse(tries[next - 1].createdAt));
+    expect(first, 'before the second try').toBeGreaterThan(1_900);
+    expect(second, 'before the third try').toBeGreaterThan(2_400);
+    expect(third, 'before the fourth try').toBeGreaterThan(3_400);
     await adminAt(page, `/agents/runs/${id}`);
     await expect(page.getByTestId('agent-run-state')).toContainText('The model did not answer');
     await expect(page.getByTestId('agent-run-model-calls').locator('tbody tr')).toHaveCount(4);
