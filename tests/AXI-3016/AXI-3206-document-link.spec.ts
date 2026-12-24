@@ -1,8 +1,7 @@
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
-import { ApiCaller, createReport, createStudy, type Person, type Study } from './harness/study';
+import { ApiCaller, createReport, createStudy, deliverTables, type Person, type Study } from './harness/study';
 import { WordFile } from './harness/wordFile';
 import { WordWindow } from './harness/wordWindow';
 
@@ -38,22 +37,16 @@ test.describe('AXI-3206 — a document tied to one report', { tag: ['@SI-010', '
     windows.push(word);
     return word;
   };
-  const chooseReport = async ({ pane }: WordWindow, name: string) => {
-    await pane.getByLabel('Project').selectOption({ label: study.projectName });
-    await pane.getByLabel('Study report space').selectOption({ label: name });
-    await pane.getByRole('button', { name: 'Tie this document to this report' }).click();
-  };
   const isTiedTo = (name: string) => `This document is the report ${name}, project ${study.projectName}.`;
 
   test('AC8 FR15 EC5 — a tied document is checked, and a copy of it reopens on its project without a choice', async ({ browser }) => {
     test.setTimeout(120_000);
     const root = await createReport(study, 'CSR one');
-    const tables = readFileSync(join(FIXTURES, 'tables-delivery-1.zip'));
-    await study.api.expectOk('POST', `${root}/deliveries`, tables, { 'x-file-name': 'tables.zip' });
+    await deliverTables(study, root, join(FIXTURES, 'tables-delivery-1.zip'));
     const word = await openWord(browser, WordFile.open(REPORT), study.writer);
     await expect(word.pane.getByLabel('Table delivery')).toHaveCount(0);
 
-    await chooseReport(word, 'CSR one');
+    await word.tieTo(study, 'CSR one');
     await expect(word.pane.getByText(isTiedTo('CSR one'))).toBeVisible();
     await expect(word.pane.getByText(/^Save the document/)).toBeVisible();
     expect(word.file.customXml()).toHaveLength(1);
@@ -72,7 +65,7 @@ test.describe('AXI-3206 — a document tied to one report', { tag: ['@SI-010', '
   test('AC8 FR16 — a tied document is refused by every other report, from Word and from the web app', async ({ browser }) => {
     const [own, other] = [await createReport(study, 'CSR two'), await createReport(study, 'CSR three')];
     const word = await openWord(browser, WordFile.open(REPORT), study.writer);
-    await chooseReport(word, 'CSR two');
+    await word.tieTo(study, 'CSR two');
     await expect(word.pane.getByText(isTiedTo('CSR two'))).toBeVisible();
     const send = (root: string, file: WordFile, headers: Record<string, string>) =>
       study.api.send<Refusal>('POST', `${root}/documents`, file.bytes(), headers);
@@ -107,10 +100,10 @@ test.describe('AXI-3206 — a document tied to one report', { tag: ['@SI-010', '
   test('AC8 EC6 FR15 — a second document of a report is a question to the writer, and an unused link can be undone', async ({ browser }) => {
     await createReport(study, 'CSR five');
     const first = await openWord(browser, WordFile.open(REPORT), study.writer);
-    await chooseReport(first, 'CSR five');
+    await first.tieTo(study, 'CSR five');
     await expect(first.pane.getByText(isTiedTo('CSR five'))).toBeVisible();
     const second = await openWord(browser, WordFile.open(REPORT), study.writer);
-    await chooseReport(second, 'CSR five');
+    await second.tieTo(study, 'CSR five');
     await expect(second.pane.getByRole('alert')).toContainText('CSR five already has its Word document.');
     expect(second.file.customXml()).toHaveLength(0);
 

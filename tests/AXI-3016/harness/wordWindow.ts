@@ -1,6 +1,6 @@
 import type { Browser, BrowserContext, Page } from '@playwright/test';
 import { fakeOffice } from './fakeOffice';
-import type { Person } from './study';
+import type { Person, Study } from './study';
 import type { WordFile } from './wordFile';
 
 /** Where the add-in is served: `npm run dev` in axiome-word-addin. */
@@ -27,6 +27,13 @@ export class WordWindow {
     await word.pane.goto(`${PANE_ORIGIN}/taskpane.html`);
     await word.signIn(person);
     return word;
+  }
+
+  /** Makes the open document the report of that report space. */
+  async tieTo({ projectName }: Study, report: string): Promise<void> {
+    await this.pane.getByLabel('Project').selectOption({ label: projectName });
+    await this.pane.getByLabel('Study report space').selectOption({ label: report });
+    await this.pane.getByRole('button', { name: 'Tie this document to this report' }).click();
   }
 
   close(): Promise<void> {

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
 import { apiUrl } from '../../../config/env';
 import { seedAdminEmail, seedAdminPassword } from '../../../preflight/preflight';
@@ -94,4 +95,18 @@ export async function createReport(study: Study, name: string): Promise<string> 
   const root = `/projects/${study.projectId}/report-spaces`;
   const { id } = await study.api.expectOk<{ id: string }>('POST', root, { name });
   return `${root}/${id}`;
+}
+
+/** Uploads a table package to a report space, and waits until the server has read it. */
+export async function deliverTables({ api }: Study, root: string, path: string): Promise<void> {
+  const file = readFileSync(path);
+  const { delivery } = await api.expectOk<{ delivery: { id: string } }>('POST', `${root}/deliveries`, file, {
+    'x-file-name': 'tables.zip',
+  });
+  await expect
+    .poll(
+      async () => (await api.expectOk<{ ingestionStatus: string }>('GET', `${root}/deliveries/${delivery.id}`)).ingestionStatus,
+      { timeout: 60_000 },
+    )
+    .toBe('ingested');
 }
