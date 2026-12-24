@@ -11,7 +11,9 @@ import { paragraphsOf } from './word-file';
 export const { ADDIN_SRC } = process.env;
 export const NO_ADDIN = 'set ADDIN_SRC to a checkout of axiome-word-addin with its dependencies installed; the gateway must admit https://localhost:3100 (CORS_ORIGINS)';
 export const PANE = 'https://localhost:3100';
-export const TENANT = 'http://localhost:3000';
+/** The address in the add-in's own `localhost` environment, and the one of the stack under test. */
+const BUILT_FOR = 'http://localhost:3000';
+export const TENANT = process.env.PANE_TENANT ?? BUILT_FOR;
 const SERVED = 'http://localhost:3100';
 
 /** Serves the pane as its own `localhost` environment. */
@@ -22,13 +24,27 @@ export async function servePane(): Promise<ChildProcess> {
   return server;
 }
 
-interface StandIn { word: { paragraphs: unknown; bytes: Uint8Array; selected: string | null; selectedParagraph: number | null } }
+interface StandIn { word: { paragraphs: unknown; bytes: Uint8Array; selected: string | null; selectedParagraph: number | null }; refused: string[] }
 
 const OFFICE = `
 const { FakeWord } = await import('${PANE}/src/test/fakeWord.ts');
 const word = new FakeWord();
 word.sliceSize = 65536;
-window.standIn = { word };
+const refused = [];
+window.standIn = { word, refused };
+/** Word of a document that is locked: what only reads or selects works, anything else is refused and written down. */
+const locked = (object) => object === null || typeof object !== 'object' || object instanceof Promise ? object : new Proxy(object, {
+  get(target, key) {
+    if (typeof key === 'symbol' || key === 'then' || key in target) {
+      const value = Reflect.get(target, key);
+      return typeof value === 'function' && !Array.isArray(target) ? (...given) => locked(value.apply(target, given)) : locked(value);
+    }
+    if (Array.isArray(target)) return undefined;
+    refused.push(String(key));
+    return () => { throw new Error('AccessDenied: ' + String(key)); };
+  },
+  set(_target, key) { refused.push(String(key)); throw new Error('AccessDenied: ' + String(key)); },
+});
 const ui = {
   displayDialogAsync(url, _size, done) {
     const handlers = {};
@@ -39,15 +55,16 @@ const ui = {
   messageParent: (message, { targetOrigin }) => window.opener.postMessage(message, targetOrigin),
 };
 const { document, requirements } = word.office.context;
-window.Word = word.word;
+const { run } = word.word;
+window.Word = { run: (work) => run((context) => work(locked(context))) };
 window.Office = {
   HostType: { Word: 'Word' }, EventType: { DialogMessageReceived: 'message', DialogEventReceived: 'event' },
   AsyncResultStatus: { Succeeded: 'succeeded' }, FileType: { Compressed: 'compressed' },
   context: { displayLanguage: 'en-US', document, requirements, ui }, onReady: async () => ({ host: 'Word' }),
 };`;
 
-/** The served pages wait for the stand-in, and send their behaviour events, which this environment leaves off. */
-const prepared = (body: Buffer) => Buffer.from(body.toString().replace(/"analyticsEnabled": ?false/, '"analyticsEnabled":true'));
+/** The served pages wait for the stand-in, know the stack under test, and send their behaviour events, which this environment leaves off. */
+const prepared = (body: Buffer) => Buffer.from(body.toString().replace(/"analyticsEnabled": ?false/, '"analyticsEnabled":true').replaceAll(BUILT_FOR, TENANT));
 
 async function route(context: BrowserContext): Promise<void> {
   // A page that the test answers itself counts as remote, and Chromium lets a remote page reach this computer only when allowed.
@@ -94,6 +111,10 @@ export class Pane {
     const { paragraphs, selected } = (window as unknown as { standIn: StandIn }).standIn.word;
     return { paragraphs, selected };
   });
+  /** The paragraph that is selected in Word, counted from the start of the document. */
+  selectedParagraph = () => this.page.evaluate(() => (window as unknown as { standIn: StandIn }).standIn.word.selectedParagraph);
+  /** What the pane tried to change in the document. */
+  refused = () => this.page.evaluate(() => (window as unknown as { standIn: StandIn }).standIn.refused);
 
   /** Through the add-in's own sign-in window. */
   async signIn(who: string, password = PASSWORD): Promise<Page> {
@@ -111,9 +132,9 @@ export class Pane {
     await list.selectOption(await wanted.getAttribute('value'));
   }
 
-  async verify(name = 'Verify'): Promise<void> {
+  async verify(name = 'Verify', limit = 120_000): Promise<void> {
     await this.page.getByRole('button', { name, exact: true }).first().click();
-    await expect(this.page.getByRole('button', { name: 'Re-check', exact: true }).first()).toBeEnabled({ timeout: 120_000 });
+    await expect(this.page.getByRole('button', { name: 'Re-check', exact: true }).first()).toBeEnabled({ timeout: limit });
   }
 
   results = (): Locator => this.page.getByRole('region', { name: 'Results' });

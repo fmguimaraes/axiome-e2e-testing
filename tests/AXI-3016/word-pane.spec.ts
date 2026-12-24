@@ -2,10 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 import type { ChildProcess } from 'node:child_process';
 import { ELSEWHERE, HOME, NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { eventsOf } from '../AXI-3013/harness/events';
+import { COPIES, longReport } from '../AXI-3013/harness/long-report';
 import { downloadOf, fixture, ReportSpace, signatory, type Named, type Run } from '../AXI-3013/harness/reports';
 import { unzip } from '../AXI-3013/harness/zip';
 import { ADDIN_SRC, NO_ADDIN, Pane, PANE, servePane, TENANT } from './harness/pane';
-import { DOCUMENT, edited, paragraphsOf, trackedChange } from './harness/word-file';
+import { DOCUMENT, edited, paragraphsOf, protectedCopy, trackedChange } from './harness/word-file';
 
 /** Epic AXI-3016 (Word add-in). The planted errors are listed in `tests/AXI-3013/files/PLANTED-ERRORS.txt`. */
 const DRAFT = fixture('report-draft-1.docx');
@@ -185,6 +186,64 @@ test.describe('Checking a report from Word', { tag: ['@SI-091', '@SI-093', '@SI-
     await page.context().setOffline(false);
     await page.getByRole('button', { name: 'Try to reconnect' }).click();
     await expect(pane.finding('63.1')).toBeVisible();
+  });
+
+  test('AXI-3065, NFR3 — a 300-page report is checked from Word, and a finding of its last pages is selected there', async ({ page }, info) => {
+    test.setTimeout(600_000);
+    const { space } = await study('300 pages');
+    const document = longReport();
+    const pane = await ready(page, space, document);
+    const start = Date.now();
+    await pane.verify('Verify', 400_000);
+    info.annotations.push({ type: 'measured', description: `${(Date.now() - start) / 1000} s from Verify to the results` });
+    const run = await newestRun(space);
+    await expect(pane.results()).toContainText(`${run.coverage.verified} of ${run.coverage.inScope} numbers verified`);
+    await expect(pane.results().locator('dd')).toHaveText(['verified', 'mismatch', 'unmatched', 'outOfScope'].map((name) => String(run.counts[name])));
+
+    const last = pane.findings().filter({ has: page.getByText('63.1', { exact: true }) }).last();
+    expect(await pane.click(last)).toMatch(/^ACR20 response at Week 24 was achieved by 63\.1% of patients/);
+    const total = paragraphsOf(document).length;
+    expect(await pane.selectedParagraph(), 'the same sentence stands in every copy: this is the last').toBeGreaterThan(((COPIES - 1) / COPIES) * total);
+  });
+
+  test('AXI-3070, EC2 — a protected document is checked and its findings are selected, and the pane changes nothing in it', async ({ page }) => {
+    const { space } = await study('Protected');
+    const pane = await ready(page, space, protectedCopy(DRAFT));
+    const before = await pane.inWord();
+    await pane.verify();
+    await expect(pane.findings()).toHaveCount(PLANTED.length + 1);
+    for (const number of ['63.1', '124']) expect(await pane.click(pane.finding(number)), number).toContain(number);
+    const accepted = pane.finding('77');
+    await pane.click(accepted);
+    await accepted.getByLabel('Justification').fill('Rounded up on purpose.');
+    await accepted.getByRole('button', { name: 'Accept', exact: true }).click();
+    await expect(accepted).toContainText(/Accepted on/);
+    expect((await pane.inWord()).paragraphs).toEqual(before.paragraphs);
+    expect(await pane.refused(), 'nothing was even tried').toEqual([]);
+  });
+
+  test('AXI-3070 AXI-3076 — selecting, accepting and checking again are counted, with ids only', async ({ page }) => {
+    const { space, tables } = await study('Axiomab counted');
+    const sent = await eventsOf(page);
+    const pane = await ready(page, space);
+    await pane.verify();
+    const { id: runId } = await newestRun(space);
+    const [report] = await space.get<Named[]>('/documents');
+    const target = { study_id: space.id, delivery_id: tables.id, document_id: report.id };
+    const claim = (await space.claims(runId)).find(({ text, status }) => text === '77' && status === 'mismatch')!;
+    const finding = pane.finding('77');
+    await pane.click(finding);
+    await finding.getByLabel('Justification').fill('Rounded up on purpose.');
+    await finding.getByRole('button', { name: 'Accept', exact: true }).click();
+    await expect(finding).toContainText(/Accepted on/);
+    await pane.write(edited(DRAFT, ['achieved by 63.1%', 'achieved by 61.3%']));
+    await pane.verify('Re-check');
+    const expected = { word_finding_selected: { ...target, finding_id: claim.id }, word_finding_accepted: { ...target, finding_id: claim.id }, word_recheck_started: target };
+    for (const [event, props] of Object.entries(expected)) {
+      await expect.poll(() => sent(event), event).toHaveLength(1);
+      expect((sent(event)[0] as { props?: object }).props, event).toEqual(props);
+    }
+    expect(JSON.stringify(Object.keys(expected).flatMap(sent))).not.toMatch(/axiomab|rounded up|report-draft|63\.1|@agents/i);
   });
 });
 

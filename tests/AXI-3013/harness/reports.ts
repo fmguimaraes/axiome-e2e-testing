@@ -32,10 +32,12 @@ export interface Outline {
 
 export async function read<T>(answer: Promise<APIResponse>, status?: number): Promise<T> {
   const response = await answer;
-  const said = `${response.url()}: ${response.status()} ${(await response.text()).slice(0, 500)}`;
+  const body = await response.text();
+  const said = `${response.url()}: ${response.status()} ${body.slice(0, 500)}`;
   if (status === undefined) expect(response.ok(), said).toBe(true);
   else expect(response.status(), said).toBe(status);
-  return (await response.json()) as T;
+  // The gateway answers `null`, nothing declared yet for example, with an empty body.
+  return (body === '' ? null : JSON.parse(body)) as T;
 }
 
 export const signatory = () => Person.at('scientist', HOME);
@@ -90,20 +92,20 @@ export class ReportSpace {
   outline = (documentId: string) => this.get<Outline>(`/documents/${documentId}/outline`);
   claims = (runId: string, query = '') => this.get<Claim[]>(`/verification-runs/${runId}/claims${query}`);
 
-  async verify(documentId: string, deliveryId: string): Promise<Run> {
+  async verify(documentId: string, deliveryId: string, limit = READING): Promise<Run> {
     const { id } = await this.post<Named>('/verification-runs', { documentId, deliveryId }, 202);
-    return this.untilVerified(id);
+    return this.untilVerified(id, limit);
   }
 
-  async untilVerified(id: string): Promise<Run> {
+  async untilVerified(id: string, limit = READING): Promise<Run> {
     const run = () => this.get<Run>(`/verification-runs/${id}`);
-    await expect.poll(async () => (await run()).status, { timeout: READING }).toMatch(/^(completed|failed)$/);
+    await expect.poll(async () => (await run()).status, { timeout: limit }).toMatch(/^(completed|failed)$/);
     const ended = await run();
     expect(ended.status).toBe('completed');
     return ended;
   }
 
-  open = (page: Page, who: string, rest = '') => openAs(page, who, this.page(rest));
+  open = (page: Page, who: string, rest = '', password?: string) => openAs(page, who, this.page(rest), password);
 }
 
 export const fixture = (name: string): Buffer => readFileSync(join(FILES, name));

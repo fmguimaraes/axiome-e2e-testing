@@ -1,14 +1,14 @@
-import { expect, request, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { inside, NO_STACK, PASSWORD, type Person } from '../AXI-3009/harness/agents-local';
+import { NO_STACK, PASSWORD, type Person } from '../AXI-3009/harness/agents-local';
 import {
   API, claimsIn, colleague, downloadOf, fixture, isPdf, ReportSpace, signatory, type Claim, type Named, type Run,
 } from '../AXI-3013/harness/reports';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
+import { agentOf, HAS_RUN_TOKENS, NO_RUN_TOKENS } from './harness/agent-run';
+import { identityOf, signatureOf, signOnPage, typeIdentity } from './harness/signing';
 
 /** Epic AXI-3015 (re-cut impact, sign-off, certificate). What the second delivery changes: `PLANTED-ERRORS.txt`. */
 interface TableRef { tableId: string; number: string | null }
@@ -20,12 +20,14 @@ interface ComparedTable { ordinal: number; change: string; new: TableRef | null;
 interface Cell { change: string; oldValue: string | null; newValue: string | null }
 interface AffectedClaim { text: string; state: string; before: { status: string }; after: { status: string; expectedValues: string[] } | null }
 interface Impact { isImpactComplete: boolean; sections: Array<{ path: string[]; sentences: Array<{ claims: AffectedClaim[] }> }> }
-interface Signoff { documentVersion: number; deliveryVersion: number; signedBy: string; signedAt: string; withdrawal: { reason: string } | null }
+/** Who signed, as it was at that moment, and what the signature means (FR20, FR21). */
+interface Mark { printedName: string; meaning: string; confirmationMethod: string; confirmedAt: string }
+interface Signoff extends Mark { documentVersion: number; deliveryVersion: number; signedBy: string; signedAt: string; withdrawal: { reason: string } | null }
 interface Section { sectionAnchor: string; path: string[]; contentHash: string; state: string; hasContent: boolean; signoff: Signoff | null }
 interface Overview { signableRunId: string | null; sections: Section[] }
 interface Certificate extends Named {
   isValid: boolean; contentHash: string; validityToken: string | null; invalidation: { reason: string } | null;
-  content: { openFindings: Array<{ text: string }>; acceptedFindings: Array<{ text: string; justification: string }>; sectionSignoffs: unknown[]; report: { sha256: string }; deliveries: unknown[]; verification: { resultHash: string } };
+  content: { openFindings: Array<{ text: string }>; acceptedFindings: Array<{ text: string; justification: string }>; sectionSignoffs: Array<Pick<Mark, 'printedName' | 'meaning'>>; issuerPrintedName: string; issuerMeaning: string; report: { sha256: string }; deliveries: unknown[]; verification: { resultHash: string } };
 }
 
 const ACR50 = 'ACR50 response at Week 24 was achieved by 45 patients';
@@ -75,20 +77,13 @@ test.describe('A new delivery, sign-offs and certificates', { tag: ['@SI-088', '
 
   const overview = (space: ReportSpace) => space.get<Overview>('/section-signoffs');
   const section = async (space: ReportSpace, heading: string) => (await overview(space)).sections.find(({ path }) => path.at(-1) === heading)!;
-  async function sign(space: ReportSpace, heading: string, status?: number): Promise<void> {
+  async function sign(space: ReportSpace, heading: string, status?: number): Promise<unknown> {
     const { signableRunId } = await overview(space);
     const { sectionAnchor, contentHash } = await section(space, heading);
-    await space.post('/section-signoffs', { runId: signableRunId, sectionAnchor, contentHash }, status);
+    return space.post('/section-signoffs', { runId: signableRunId, sectionAnchor, contentHash, meaning: 'approver', ...identityOf(space.person) }, status);
   }
   const openMismatches = async (space: ReportSpace, runId: string) =>
     (await space.claims(runId, '?status=mismatch')).filter(({ decision }) => decision?.kind !== 'accept').map(({ id }) => id);
-  const signOnPage = async (page: Page, heading: string) => {
-    await page.getByRole('button', { name: `Sign ${heading}` }).click();
-    const dialog = page.getByRole('dialog', { name: 'Sign off a section' });
-    await expect(dialog).toContainText('report version 1 against tables version 1');
-    await dialog.getByRole('button', { name: 'Sign this section' }).click();
-    await expect(dialog).toHaveCount(0);
-  };
 
   test('AXI-3020 AXI-3021 — a second delivery is compared cell by cell, and the sentences it makes wrong are listed', async () => {
     const { space } = await verifiedReport('Second delivery');
@@ -147,15 +142,19 @@ test.describe('A new delivery, sign-offs and certificates', { tag: ['@SI-088', '
     expect(again).toMatchObject({ isImpactComplete: true, unpairedOld: [], unpairedNew: [] });
   });
 
-  test('AXI-3024 AXI-3029 — a section is signed on the page, and a later delivery withdraws only the signature it affects', async ({ page }) => {
+  test('AC11 FR19 FR20 FR21 AXI-3270 AXI-3024 AXI-3029 — a section is signed on the page, and a later delivery withdraws only the signature it affects', async ({ page }) => {
     const { space } = await verifiedReport('Signatures');
     await space.open(page, 'scientist', '?tab=signoff');
-    await signOnPage(page, '7.1 Primary Endpoint');
-    await signOnPage(page, '8 Extent of Exposure');
+    await signOnPage(page, '7.1 Primary Endpoint', identityOf(person), 'Reviewer');
+    await signOnPage(page, '8 Extent of Exposure', identityOf(person), 'Author');
     const row = (heading: string) => page.getByTestId('signoff-row').filter({ hasText: heading });
     await expect(row('7.1 Primary Endpoint')).toHaveAttribute('data-state', 'signed');
-    await expect(row('7.1 Primary Endpoint')).toContainText('Sofia Scientist');
-    expect((await section(space, '8 Extent of Exposure')).signoff).toMatchObject({ documentVersion: 1, deliveryVersion: 1, signedBy: expect.any(String), signedAt: expect.any(String) });
+    await expect(row('7.1 Primary Endpoint').getByTestId('signature-mark')).toHaveText(signatureOf('Sofia Scientist', 'Reviewer'));
+    await expect(row('8 Extent of Exposure').getByTestId('signature-mark')).toHaveText(signatureOf('Sofia Scientist', 'Author'));
+    expect((await section(space, '8 Extent of Exposure')).signoff).toMatchObject({
+      documentVersion: 1, deliveryVersion: 1, signedBy: expect.any(String), signedAt: expect.any(String),
+      printedName: 'Sofia Scientist', meaning: 'author', confirmationMethod: 'password', confirmedAt: expect.any(String),
+    });
 
     await recutTo(space, (await space.addTables('tables-delivery-2.zip')).id);
     await expect.poll(async () => (await section(space, '7.1 Primary Endpoint')).state, { timeout: 60_000 }).toBe('withdrawn');
@@ -164,6 +163,7 @@ test.describe('A new delivery, sign-offs and certificates', { tag: ['@SI-088', '
     await expect(row('7.1 Primary Endpoint')).toHaveAttribute('data-state', 'withdrawn');
     await page.getByRole('button', { name: 'History of 7.1 Primary Endpoint' }).click();
     await expect(page.getByTestId('signoff-entry')).toContainText('Withdrawn.');
+    await expect(page.getByTestId('signoff-entry').getByTestId('signature-mark'), 'a withdrawn signature keeps its name and meaning').toHaveText(signatureOf('Sofia Scientist', 'Reviewer'));
     const { items } = (await (await person.api.get(`${API}/notifications?limit=20`)).json()) as { items: object[] };
     expect(JSON.stringify(items)).toContain('report_signoff_withdrawn');
   });
@@ -181,20 +181,17 @@ test.describe('A new delivery, sign-offs and certificates', { tag: ['@SI-088', '
   test('AXI-3023 — without the right, or as an agent, nobody signs or certifies', async () => {
     const { space, run } = await verifiedReport('Rights');
     const other = space.as(member);
-    await sign(other, '8 Extent of Exposure', 403);
-    await other.post('/certificates', { runId: run.id, openClaimIds: await openMismatches(space, run.id) }, 403);
+    const refusedSign = await sign(other, '8 Extent of Exposure', 403);
+    const refusedIssue = await other.post('/certificates', { runId: run.id, openClaimIds: await openMismatches(space, run.id), ...identityOf(member) }, 403);
+    expect(JSON.stringify([refusedSign, refusedIssue]), 'refused for the missing right, not for the password').not.toContain('SIGNING_');
 
-    test.skip(!process.env.BACK_SRC, 'set BACK_SRC and RABBITMQ_URL to ask the stack for the token of an agent run');
-    const me = (await (await person.api.get(`${API}/auth/me`)).json()) as Named;
-    const { organizationId, workspaceId, projectId } = person.place;
-    const script = join(dirname(fileURLToPath(import.meta.url)), 'harness', 'run-token.cjs');
-    const token = execFileSync('node', [script, me.id, organizationId, projectId, randomUUID()]).toString();
-    const agent = await request.newContext({ baseURL: process.env.API_BASE_URL, extraHTTPHeaders: { Authorization: `Bearer ${token}`, ...inside(organizationId, workspaceId) } });
-    const read = await agent.get(space.path('/documents'));
-    expect(read.status(), `the token itself is good: ${await read.text()}`).toBe(200);
+    test.skip(!HAS_RUN_TOKENS, NO_RUN_TOKENS);
+    const { api: agent } = await agentOf(person, randomUUID());
+    expect((await agent.get(space.path('/documents'))).status()).toBe(200);
     const { sectionAnchor, contentHash } = await section(space, '8 Extent of Exposure');
-    expect((await agent.post(space.path('/section-signoffs'), { data: { runId: run.id, sectionAnchor, contentHash } })).status()).toBe(403);
-    expect((await agent.post(space.path('/certificates'), { data: { runId: run.id } })).status()).toBe(403);
+    const identity = identityOf(person);
+    expect((await agent.post(space.path('/section-signoffs'), { data: { runId: run.id, sectionAnchor, contentHash, meaning: 'approver', ...identity } })).status()).toBe(403);
+    expect((await agent.post(space.path('/certificates'), { data: { runId: run.id, openClaimIds: await openMismatches(space, run.id), ...identity } })).status()).toBe(403);
     await agent.dispose();
     expect((await section(space, '8 Extent of Exposure')).state).toBe('unsigned');
   });
@@ -219,12 +216,14 @@ test.describe('A new delivery, sign-offs and certificates', { tag: ['@SI-088', '
     for (const { actor, at } of found[0].entries) expect({ actor, at }).toEqual({ actor: expect.any(String), at: expect.stringMatching(/^20/) });
   });
 
-  test('AXI-3026 AXI-3027 AXI-3029 — a certificate names what is open, can be checked by a link, and ends with a new delivery', async ({ page, browser }, info) => {
+  test('AC11 FR21 AXI-3270 AXI-3026 AXI-3027 AXI-3029 — a certificate names what is open, can be checked by a link, and ends with a new delivery', async ({ page, browser }, info) => {
     const { space, report, run } = await verifiedReport('Certificate');
     const [headache] = (await claimsIn(space, report.id, run.id, 'Headache was reported in 13 patients')).filter(({ text }) => text === '13');
     await space.post(`/verification-runs/${run.id}/claims/${headache.id}/decisions`, { kind: 'accept', justification: 'Counted by a medical reviewer.' });
-    const refused = await person.api.post(space.path('/certificates'), { data: { runId: run.id, openClaimIds: [] } });
+    const refused = await person.api.post(space.path('/certificates'), { data: { runId: run.id, openClaimIds: [], ...identityOf(person) } });
     expect([400, 409, 422]).toContain(refused.status());
+    expect(await refused.text(), 'refused for what is open, not for who asks').not.toContain('SIGNING_');
+    await sign(space, '8 Extent of Exposure');
 
     await space.open(page, 'scientist', '/certificates/new');
     const issue = page.getByRole('button', { name: 'Issue the certificate' });
@@ -232,6 +231,8 @@ test.describe('A new delivery, sign-offs and certificates', { tag: ['@SI-088', '
     const boxes = page.getByTestId('certificate-issue-page').getByRole('checkbox');
     await expect(boxes).toHaveCount(7);
     for (const box of await boxes.all()) await box.check();
+    await expect(issue, 'nobody has said who issues it').toBeDisabled();
+    await typeIdentity(page, identityOf(person));
     await issue.click();
     await expect(page.getByTestId('certificate-page')).toBeVisible({ timeout: 60_000 });
 
@@ -240,6 +241,11 @@ test.describe('A new delivery, sign-offs and certificates', { tag: ['@SI-088', '
     expect(certificate.content.openFindings.map(({ text }) => text)).toEqual(expect.arrayContaining(['63.1', '88.1', '77', '0.31', '-0.86', '124', '10.9']));
     expect(certificate.content.acceptedFindings).toEqual([expect.objectContaining({ text: '13', justification: 'Counted by a medical reviewer.' })]);
     expect(certificate.content.verification.resultHash).toBe(run.resultHash);
+    expect(certificate.content).toMatchObject({
+      issuerPrintedName: 'Sofia Scientist', issuerMeaning: 'issued_by', sectionSignoffs: [{ printedName: 'Sofia Scientist', meaning: 'approver' }],
+    });
+    const marks = page.getByTestId('certificate-page').getByTestId('signature-mark');
+    await expect(marks).toHaveText([signatureOf('Sofia Scientist', 'Approver'), signatureOf('Sofia Scientist', 'Issued by')]);
 
     const pdf = await downloadOf(page, () => page.getByRole('button', { name: /Download PDF/i }).click());
     const json = await downloadOf(page, () => page.getByRole('button', { name: /Download JSON/i }).click());
@@ -249,7 +255,10 @@ test.describe('A new delivery, sign-offs and certificates', { tag: ['@SI-088', '
     expect(text.replace(/\s/g, '')).toContain(certificate.contentHash);
     // The justification wraps inside its column of the page.
     for (const word of ['Counted by a', 'medical reviewer.']) expect(text).toContain(word);
+    expect(text).toMatch(/Issued by Sofia Scientist/);
+    expect(text.replace(/\s+/g, ' ')).toMatch(/Sofia Scientist.*approver/);
     expect(json.data.toString()).toContain(certificate.contentHash);
+    expect(json.data.toString()).toMatch(/"issuerPrintedName":\s*"Sofia Scientist"/);
     expect((await person.api.put(space.path(`/certificates/${id}`), { data: {} })).status(), 'nobody can change it').toBe(404);
 
     // Without signing in: the state and the hash, and nothing of the study.
@@ -257,7 +266,7 @@ test.describe('A new delivery, sign-offs and certificates', { tag: ['@SI-088', '
     await guest.goto(`/certificate-validity/${certificate.validityToken}`);
     await expect(guest.getByTestId('certificate-validity')).toContainText('This certificate is valid');
     await expect(guest.locator('main')).toContainText(certificate.contentHash);
-    for (const secret of ['AXB-301', space.name, 'Axiomab']) await expect(guest.locator('main')).not.toContainText(secret);
+    for (const secret of ['AXB-301', space.name, 'Axiomab', 'Sofia']) await expect(guest.locator('main')).not.toContainText(secret);
 
     await space.addTables('tables-delivery-2.zip');
     await guest.reload();

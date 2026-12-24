@@ -1,6 +1,7 @@
 # AXI-3016 — Word add-in and annotated copy
 
 Requirements: the feature doc of epic AXI-3016 in `axiome-docs`. All data is invented. Passed on the local agents stack on 2026-12-24.
+Scenarios 10 to 12 are written and not run yet.
 
 ## Run
 
@@ -22,3 +23,6 @@ Word is a stand-in (the add-in's own `FakeWord`), so this does not replace a try
 | 7 | After an edit, Re-check closes the corrected finding and keeps the accepted one | AXI-3076 | SI-091, SI-093, SI-010 | `word-pane.spec.ts` |
 | 8 | Without a connection the last results stay, to read only and without their numbers | AXI-3076 | SI-091, SI-093, SI-010 | `word-pane.spec.ts` |
 | 9 | The copy holds one comment for each finding, on its own sentence, and the text of the original | AXI-3080 | SI-018, SI-090, SI-093 | `word-pane.spec.ts` |
+| 10 | A 300-page report is checked from Word, and a finding of its last pages is selected there | AXI-3065, NFR3 | SI-091, SI-093, SI-010 | `word-pane.spec.ts` |
+| 11 | A protected document is checked and its findings are selected, and the pane changes nothing in it | AXI-3070, EC2 | SI-091, SI-093, SI-010 | `word-pane.spec.ts` |
+| 12 | Selecting, accepting and checking again are counted, with ids only | AXI-3070, AXI-3076 | SI-091, SI-093, SI-010 | `word-pane.spec.ts` |

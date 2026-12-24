@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { claimsIn, ReportSpace, type Claim, type Named, type Run, type Table } from '../../AXI-3013/harness/reports';
+import { identityOf } from '../../AXI-3015/harness/signing';
 
 /** AXI-3017: what the passport API answers, as the tests of the epic read it. */
 export type Status = 'verified' | 'corroborated' | 'declared' | 'missing';
@@ -24,8 +25,8 @@ export const statuses = ({ steps }: Passport) => Object.fromEntries(steps.map(({
 export const stepOf = ({ steps }: Passport, key: string) => steps.find((step) => step.key === key)!;
 export const overviewOf = ({ space, run }: Checked) => space.get<Overview>(`/verification-runs/${run.id}/passport`);
 export const refresh = ({ space, run }: Checked) => space.post(`/verification-runs/${run.id}/passport/refresh`);
-/** Every certificate of these tests is issued here: what a person must confirm to issue one is added in one place. */
-export const certify = ({ space, run }: Checked, openClaimIds: string[]) => space.post<Named>('/certificates', { runId: run.id, openClaimIds });
+/** Every certificate of these tests is issued here, with the address and the password of the person who issues it (AXI-3269). */
+export const certify = ({ space, run }: Checked, openClaimIds: string[]) => space.post<Named>('/certificates', { runId: run.id, openClaimIds, ...identityOf(space.person) });
 /** The first number of the sentence that has a passport: a dose or a week of the text is out of scope, and has none. */
 export async function claimOf({ space, document, run }: Checked, sentence: string): Promise<Claim> {
   const claims = await claimsIn(space, document.id, run.id, sentence);

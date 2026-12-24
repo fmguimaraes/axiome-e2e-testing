@@ -12,11 +12,24 @@ Results of 2026-12-24, all with axiome-back 96b9346f, axiome-front 92c82681 and 
 
 The whole run of 17:46 gave 46 passed, 1 failed, 1 skipped. The failure was in the data and in one assertion of the test of a log delivered again; it passed at 18:22. At 18:22 the first passport test failed: its helper asked for an export before the result of the run was registered (409). The helper waits since a5ff1c5.
 
+**Not run yet on the joined branches:** scenarios 15 to 19, and every other one since signing asks for address and password (AXI-3269).
+
+Results of the other branch, before the join, 2026-12-24, axiome-back d06e0548, axiome-front d1cf9d78. The preparation step (the signer's own password) passed in both runs and is not counted.
+
+| bio-compute | Validation record | Run | Passed | Failed | Skipped |
+| --- | --- | --- | --- | --- | --- |
+| c60725fd | the published record of that version | scenarios 1 to 10 of that file | 9 (1 to 9) | 1 (10) | 0 |
+| b40148e, without `BUILD_SHA` | none for that version | scenario 10 only | 1 | 0 | 0 |
+
+**No single version of bio-compute passes the whole file with a really published record.** c60725fd has one, but sends no hash of a run's output (that came with
+AXI-2961), and without it an identical result cannot be told from a new one: scenario 10 fails. The other version with a
+published record, d202fe85, is older and sends no hash either (read in the code, not run). The later code sends the hash, but has no published record, which scenarios 1, 4, 5, 6 and 7 need.
+
 ## Run
 
 `npx playwright test --project=reports-agents-local --workers=1 --trace off tests/AXI-3017`, with `BASE_URL`, `API_BASE_URL` and
 `AGENTS_LOCAL_PASSWORD` of the stack. A reviewer approves the rule STAT-MANN-WHITNEY-U once on a new stack (Rules page); the tests launch the plan of the study themselves.
-bio-compute needs `BUILD_SHA`, or no run can name the version that made it. The PDF tests need `pdftotext`.
+bio-compute needs `BUILD_SHA`, or no run can name the version that made it. c60725fd takes the key of the job tokens as `BIO_COMPUTE_JWT_SECRET`. The PDF tests need `pdftotext`.
 
 Scenarios 11 and 12 also need `AXIOME_AGENTS_DIR` (the SAS macro).
 
@@ -46,6 +59,8 @@ their commit). Both are tested against a real database in axiome-back: `record-k
 the others. `number-passport-record.spec.ts` (scenarios 1, 4, 5, 6 and 7) is one chain that needs the record; without it, its first test fails and the rest do not run.
 Each file makes its own analysis, run, table and report (`harness/number.ts`).
 
+**Scenario 18** changes the published records that the web server gives: `WEB_CONTAINER` is the name of its container.
+
 ## Scenarios
 
 | # | What a person sees | Stories and requirements | Items | Automation |
@@ -64,6 +79,11 @@ Each file makes its own analysis, run, table and report (`harness/number.ts`).
 | 12 | A changed Axiome table with a declared SAS run says so on the card, in the PDF and on the certificate; a frozen version is unchanged | AXI-3303 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 13 | An altered lineage file, or that of another export, beside an untouched export, or a changed table without its lineage file, says nothing of a change and proves nothing | AXI-3303 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 14 | A test record while the setting is off, or a record of one study, leaves the method step missing and says why; a version frozen before keeps its chain | AXI-3333 | SI-088, SI-091, SI-093 | `number-passport-record-refused.spec.ts` |
+| 15 | A table that rests on an Axiome run and on a declared one lists both, and the step reads “Declared”. | AXI-3118 (EC1) | SI-088, SI-091, SI-093 | `requirements.spec.ts` |
+| 16 | The chain of a frozen version is refused a change, and the next version takes it | AXI-3118 | SI-088, SI-091, SI-093 | `requirements.spec.ts` |
+| 17 | A person splits a plan document into items, and an item answered by two analyses lists both with the departure | AXI-3120 | SI-088, SI-091, SI-093 | `requirements.spec.ts` |
+| 18 | A method without a published record and records that cannot be read are two different gaps, and neither counts | AXI-3122 | SI-088, SI-091, SI-093 | `requirements.spec.ts` |
+| 19 | The PDF gives each step its status and its hash, and a declared run reads as declared | AXI-3130, AXI-3121 | SI-088, SI-091, SI-093 | `requirements.spec.ts` |
 
 ## SAS runs (AXI-3216 to AXI-3221)
 
