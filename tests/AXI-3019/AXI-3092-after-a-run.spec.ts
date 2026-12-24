@@ -73,7 +73,7 @@ test.describe('What the operator leaves at the end', { tag: ['@SI-089', '@SI-030
     for (const word of [secret, QUESTION, userId]) expect(JSON.stringify(tracked.map(({ props }) => props))).not.toContain(word);
   });
 
-  test('AXI-3092: a question without an analysis and one that is changed on the way, are each counted for what they are', async ({ page }) => {
+  test('AXI-3092: a question without an analysis and one that is changed on the way are each counted for what they are', async ({ page }) => {
     test.skip(!WITH_EVENTS, NO_EVENTS);
     const { person, study, open } = await begin();
     const notes = ['a', 'a', 'a', 'b', 'b', 'c'].map((note) => [newLetters(), note]);
