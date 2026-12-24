@@ -8,7 +8,7 @@ Results of 2026-12-24, all with axiome-back 96b9346f, axiome-front 92c82681 and 
 | --- | --- | --- | --- |
 | `sas-runs.spec.ts` | 17:46, whole folder | 29da873 (unchanged since) | all passed, 1 skipped (AC14) |
 | `sas-run-edges.spec.ts` | 18:22 | d5fa1a8 | 12 passed |
-| `number-passport.spec.ts` | 18:43 | a5ff1c5 | 13 passed |
+| `number-passport.spec.ts`, before its five tests with a record moved to `number-passport-record.spec.ts` | 18:43 | a5ff1c5 | 13 passed |
 
 The whole run of 17:46 gave 46 passed, 1 failed, 1 skipped. The failure was in the data and in one assertion of the test of a log delivered again; it passed at 18:22. At 18:22 the first passport test failed: its helper asked for an export before the result of the run was registered (409). The helper waits since a5ff1c5.
 
@@ -25,17 +25,21 @@ the check of bio-compute finds 16 requirements without a linked test. These scen
 limited to one study (`--study …/studies/microbiote-igg4.json`, 6 methods), put by the test set-up where the full statement would be. It is not a published statement and is not in any
 repository. The step "Method validation: Verified", and "proven end to end" with it, are proven with a test record only.
 
+**What runs without a record.** `number-passport.spec.ts` (scenarios 2, 3 and 8 to 13) needs no validation record, and each of its tests runs on its own: a failure stops none of
+the others. `number-passport-record.spec.ts` (scenarios 1, 4, 5, 6 and 7) is one chain that needs the record; without it, its first test fails and the rest do not run.
+Each file makes its own analysis, run, table and report (`harness/number.ts`).
+
 ## Scenarios
 
 | # | What a person sees | Stories and requirements | Items | Automation |
 | --- | --- | --- | --- | --- |
-| 1 | A number of an Axiome table leads to its cell, run, data and validation record (test record) | AXI-3118, AXI-3119, AXI-3122 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
+| 1 | A number of an Axiome table leads to its cell, run, data and validation record (test record) | AXI-3118, AXI-3119, AXI-3122 | SI-088, SI-091, SI-093 | `number-passport-record.spec.ts` |
 | 2 | A wrong number shows its cell and nothing beyond it, and the figures are the same twice | AXI-3118 (NFR3) | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 3 | A table changed after its export loses its run and its data | AXI-3119 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
-| 4 | The plan of the study is used, an item is mapped with its departure, and the number is proven end to end (test record) | AXI-3120 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
-| 5 | The card shows five verified steps within a second, and the header the three figures (test record) | AXI-3126, AXI-3124 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
-| 6 | The passports of chosen numbers become a PDF, and a certificate carries the three figures (test record) | AXI-3130 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
-| 7 | A frozen version keeps its chain when the plan changes afterwards (test record) | AXI-3118 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
+| 4 | The plan of the study is used, an item is mapped with its departure, and the number is proven end to end (test record) | AXI-3120 | SI-088, SI-091, SI-093 | `number-passport-record.spec.ts` |
+| 5 | The card shows five verified steps within a second, and the header the three figures (test record) | AXI-3126, AXI-3124 | SI-088, SI-091, SI-093 | `number-passport-record.spec.ts` |
+| 6 | The passports of chosen numbers become a PDF, and a certificate carries the three figures (test record) | AXI-3130 | SI-088, SI-091, SI-093 | `number-passport-record.spec.ts` |
+| 7 | A frozen version keeps its chain when the plan changes afterwards (test record) | AXI-3118 | SI-088, SI-091, SI-093 | `number-passport-record.spec.ts` |
 | 8 | A run outside Axiome is declared, and is never shown as verified | AXI-3121 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 9 | A reader who may not open the study of a run sees that the step is verified and nothing of the run | AXI-3124 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 10 | A newer result of the same analysis puts a banner on the draft, an identical one does not | AXI-3128 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
@@ -49,7 +53,7 @@ No real SAS log was available: every log, program and record is synthetic (`harn
 treats that wording, not that SAS writes it. They also need `AXIOME_AGENTS_DIR` (the macro) and `AGENTS_LOCAL_DOCKER=1` with
 `AGENTS_LOCAL_COMPOSE_PROJECT` for the tests that query the database or stop the reader. The result is that of the last run of the file, named at the top.
 
-R = `sas-runs.spec.ts`, E = `sas-run-edges.spec.ts`, P = `number-passport.spec.ts`.
+R = `sas-runs.spec.ts`, E = `sas-run-edges.spec.ts`, P = `number-passport.spec.ts` or `number-passport-record.spec.ts`.
 
 | Story | Criterion | End-to-end test | Result |
 | --- | --- | --- | --- |
