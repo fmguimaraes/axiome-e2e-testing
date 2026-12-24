@@ -96,12 +96,17 @@ export const newWord = (): string => `q${randomUUID().replaceAll('-', '')}`;
 /** The address as the application writes it. Without the workspace in it, a new session cannot open a project. */
 const inHome = (path: string) => (path.startsWith('/projects/') ? `/harbour-test-institute/harbour-workspace/arm-comparison-study${path}` : path);
 
+/** Who each page is signed in as: the sign-in page sends someone who already is straight on. */
+const signedIn = new WeakMap<Page, string>();
+
 export async function openAs(page: Page, who: string, path: string, password = PASSWORD): Promise<void> {
+  if (signedIn.get(page) === who) return void (await page.goto(inHome(path)));
   await page.goto('/login');
   await page.locator('input[type="email"]').fill(addressOf(who));
   await page.locator('input[type="password"]').fill(password);
   await page.locator('button[type="submit"]').click();
   await page.waitForURL((url) => !url.pathname.startsWith('/login'));
+  signedIn.set(page, who);
   await page.goto(inHome(path));
 }
 

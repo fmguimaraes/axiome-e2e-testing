@@ -32,10 +32,12 @@ export interface Outline {
 
 export async function read<T>(answer: Promise<APIResponse>, status?: number): Promise<T> {
   const response = await answer;
-  const said = `${response.url()}: ${response.status()} ${(await response.text()).slice(0, 500)}`;
+  const body = await response.text();
+  const said = `${response.url()}: ${response.status()} ${body.slice(0, 500)}`;
   if (status === undefined) expect(response.ok(), said).toBe(true);
   else expect(response.status(), said).toBe(status);
-  return (await response.json()) as T;
+  // The gateway answers `null`, nothing declared yet for example, with an empty body.
+  return (body === '' ? null : JSON.parse(body)) as T;
 }
 
 export const signatory = () => Person.at('scientist', HOME);

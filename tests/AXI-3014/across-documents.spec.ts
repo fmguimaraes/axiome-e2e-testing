@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { join } from 'node:path';
 import { NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
-import { FILES, ReportSpace, signatory, type Named, type Run } from '../AXI-3013/harness/reports';
+import { fixture, FILES, ReportSpace, signatory, type Named, type Run } from '../AXI-3013/harness/reports';
 import { Units } from '../AXI-3013/harness/units';
+import { zipOf } from '../AXI-3013/harness/zip';
 import { identityOf } from '../AXI-3015/harness/signing';
 
 /**
@@ -102,6 +103,34 @@ test.describe('A report and the other documents of its study', { tag: ['@SI-088'
     expect([403, 404]).toContain((await stranger.api.get(comparisonOf(space, run))).status());
     expect([403, 404]).toContain((await stranger.api.get(space.path('/documents?kind=study_document'))).status());
     await stranger.api.dispose();
+  });
+
+  test('AXI-3072 — a study document that could not be read is named with the reason, alone and beside one that was compared', async ({ page }) => {
+    const space = await ReportSpace.open(person, 'Unread plan');
+    const [report, delivery] = [await space.addReport('report-draft-1.docx'), await space.addTables('tables-delivery-1.zip')];
+    const others = () => space.get<Array<Named & { ingestionStatus: string }>>('/documents?kind=study_document');
+    const states = async () => (await others()).map(({ ingestionStatus }) => ingestionStatus).sort();
+    const damaged = zipOf({ '[Content_Types].xml': Buffer.from('<Types'), 'word/document.xml': Buffer.from('<w:document') });
+    expect((await space.send('/documents?kind=study_document', damaged, 'plan.docx')).ok()).toBe(true);
+    await expect.poll(states, { timeout: 120_000 }).toEqual(['failed']);
+
+    const shown = async (run: Run) => {
+      await space.open(page, 'scientist', `/proof-map/${run.id}`);
+      await page.getByRole('button', { name: 'Other documents not compared' }).click();
+      const left = page.getByTestId('documents-not-compared');
+      await expect(left).toContainText('plan.docx (version 1)');
+      await expect(left).toContainText('It could not be read.');
+      return page.getByTestId('other-documents');
+    };
+    const alone = await shown(await space.verify(report.id, delivery.id));
+    await expect(alone.getByRole('alert')).toContainText('was not compared with any other document');
+
+    expect((await space.send('/documents?kind=study_document', fixture('synopsis.docx'), 'synopsis.docx')).ok()).toBe(true);
+    await expect.poll(states, { timeout: 120_000 }).toEqual(['failed', 'ingested']);
+    const beside = await shown(await space.verify(report.id, delivery.id));
+    await expect(beside).toContainText('Compared with the report: synopsis.docx (version 1).');
+    await expect(beside.getByTestId('document-disagreement').first()).toBeVisible();
+    await expect(beside.getByRole('alert')).toHaveCount(0);
   });
 
   test('AXI-3072 — a second synopsis is a version of the first, and leaves the numbering of the report alone', async ({ page }) => {
