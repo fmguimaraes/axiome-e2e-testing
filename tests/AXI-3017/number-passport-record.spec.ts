@@ -124,7 +124,7 @@ test.describe('The passport of a number with its validation record', { tag: ['@S
     const file = await person.api.get(main.space.path(`/certificates/${id}/file?format=pdf`));
     writeFileSync(info.outputPath('certificate.pdf'), await file.body());
     expect(wordsOf(info.outputPath('certificate.pdf')), 'AC17 FR29').toContain(TEST_RECORD);
-    await main.space.open(page, 'scientist', `/certificates/${id}`);
+    await page.goto(main.space.page(`/certificates/${id}`));
     await expect(page.getByTestId('certificate-page')).toContainText(`2 of 3 numbers in scope: ${TEST_RECORD}.`);
     expect((await overviewOf(main)).frozen, 'the version is frozen by its certificate').not.toBeNull();
   });
