@@ -1,0 +1,34 @@
+Errors planted in report-draft-1.docx (AXB-301, synthetic)
+
+1. Section 1: digits swapped, and contradicts section 7.1 [value].
+   written:   ACR20 response at Week 24 was achieved by 63.1% of patients
+   supported: ACR20 response at Week 24 was achieved by 61.3% of patients
+2. Section 5: the percentage does not follow from its own counts [percentage_vs_n_over_n]. Corrected in draft 2.
+   written:   108 of 124 patients (88.1%)
+   supported: 108 of 124 patients (87.1%)
+3. Section 6: 76.42 rounded up [rounding].
+   written:   Mean body weight was 77 kg
+   supported: Mean body weight was 76 kg
+4. Section 7.2: a decrease told as an increase [direction].
+   written:   decreased from baseline by an LS mean of 0.58 in the Axiomab 100 mg arm and increased by an LS mean of 0.31
+   supported: decreased from baseline by an LS mean of 0.58 in the Axiomab 100 mg arm and decreased by an LS mean of 0.31
+5. Section 7.2: digits of the upper limit swapped [value]. Corrected in draft 2.
+   written:   (95% CI -1.22 to -0.86; p<0.001)
+   supported: (95% CI -1.22 to -0.68; p<0.001)
+6. Section 9.1: the size of the full analysis set used for a safety result [denominator].
+   written:   79 of 124 patients (64.2%)
+   supported: 79 of 123 patients (64.2%)
+7. Section 9.2: the placebo column quoted for the active arm (both numbers) [value].
+   written:   Headache was reported in 13 patients (10.9%) in the Axiomab 100 mg arm
+   supported: Headache was reported in 11 patients (8.9%) in the Axiomab 100 mg arm
+
+Section 10 also quotes a result of an earlier study (2.91 at Week 52): no table holds it.
+synopsis.docx: 9 patients (7.3%) with serious TEAEs; the tables say 6 (4.9%).
+
+tables-delivery-2.zip changes, all in the Axiomab 100 mg arm (percentages and totals follow):
+   Table 14.2.1: ACR50 responders 45 -> 46
+   Table 14.3.1: patients with a serious TEAE 6 -> 7
+   Table 14.3.2: nasopharyngitis 17 -> 18
+Sentences that were right against delivery 1 are then wrong in both drafts.
+
+l_16_2_1_discontinued.rtf is a listing: it is recognised and never read.
