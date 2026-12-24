@@ -21,12 +21,12 @@ const WHY = 'Counted by a medical reviewer.';
 /** A little slack for the clock of the stack. */
 const isBetween = (moment: string, from: number) => Date.parse(moment) > from - 5_000 && Date.parse(moment) < Date.now() + 5_000;
 
-/** The text of a PDF without its spaces, because a line can break anywhere. */
+/** The text of a PDF cell by cell, without its spaces, because a line can break anywhere. */
 async function wordsOfPdf(space: ReportSpace, rest: string, path: string): Promise<string> {
   const pdf = await space.person.api.get(space.path(rest));
   expect(pdf.status()).toBe(200);
   writeFileSync(path, await pdf.body());
-  return execFileSync('pdftotext', ['-layout', path, '-']).toString().replace(/\s+/g, '');
+  return execFileSync('pdftotext', ['-raw', path, '-']).toString().replace(/\s+/g, '');
 }
 
 test.describe('Operational cases: findings and certificates', () => {
