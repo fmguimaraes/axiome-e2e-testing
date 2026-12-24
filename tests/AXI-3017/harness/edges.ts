@@ -70,7 +70,10 @@ export function edgeDelivery(): Buffer {
 export const lateProgram = (): Buffer =>
   zipOf({ 't_99_1_1_other.rtf': tablesOf()[CASES.agrees], [programPath('otherDelivery')]: Buffer.from(plain('otherDelivery')) });
 
-/** One run and its table; the same table changed afterwards, on its own; and the same log delivered again under another name. */
+/**
+ * One run and its table; the same table changed afterwards, on its own; and the same log delivered again under another
+ * name, beside the changed table: a delivery whose files are all known is not a new one.
+ */
 export function threeDeliveries(): { original: Buffer; edited: Buffer; again: Buffer } {
   const name = CASES.agrees;
   const table = tablesOf()[name];
@@ -79,7 +82,7 @@ export function threeDeliveries(): { original: Buffer; edited: Buffer; again: Bu
   return {
     original: zipOf({ [name]: table, 'programs/run.sas': Buffer.from(program), 'logs/run.log': log }),
     edited: zipOf({ [name]: editedByHand(table) }),
-    again: zipOf({ [name]: table, 'programs/run.sas': Buffer.from(program), 'logs/run_copy.log': log }),
+    again: zipOf({ [name]: editedByHand(table), 'programs/run.sas': Buffer.from(program), 'logs/run_copy.log': log }),
   };
 }
 
