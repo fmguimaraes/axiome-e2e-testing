@@ -10,7 +10,7 @@ export const ENDED = ['completed', 'failed', 'cancelled'];
 
 export interface Run { id: string; state: string; stateReason: string | null; lastSeq: number }
 export interface RunEvent { seq: number; type: string; at: string; detail: Record<string, unknown> }
-interface Settings { enabled: boolean; runTokenCap: number | null }
+interface Settings { enabled: boolean; runTokenCap: number | null; monthlyTokenCap: number | null }
 
 export const administrator = () => Person.at('admin', HOME);
 export const member = () => Person.at('member', HOME);
@@ -66,12 +66,12 @@ export const projectOf = (person: Person) =>
 /** Changes the settings of the organisation, and puts them back whatever happens. */
 export async function withSettings(change: Partial<Settings>, act: () => Promise<void>): Promise<void> {
   const admin = await administrator();
-  const { enabled, runTokenCap } = await read<Settings>(admin.api.get(`${API}/agent-admin/settings`));
+  const { enabled, runTokenCap, monthlyTokenCap } = await read<Settings>(admin.api.get(`${API}/agent-admin/settings`));
   try {
     await read(admin.api.patch(`${API}/agent-admin/settings`, { data: change }));
     await act();
   } finally {
-    await read(admin.api.patch(`${API}/agent-admin/settings`, { data: { enabled, runTokenCap } }));
+    await read(admin.api.patch(`${API}/agent-admin/settings`, { data: { enabled, runTokenCap, monthlyTokenCap } }));
     await admin.api.dispose();
   }
 }

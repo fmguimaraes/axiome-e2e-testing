@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NO_STACK, newWord, PASSWORD } from '../AXI-3009/harness/agents-local';
-import { API, projectOf, proposalsOf } from '../AXI-3006/harness/runs';
+import { API, endOpenRuns, MAY_STOP, projectOf, proposalsOf } from '../AXI-3006/harness/runs';
+import { copyThatExpires, NO_RECORDS } from '../AXI-3008/harness/records';
 import { inProject, openDrawer, openProposal, proposeDescription } from './harness/drawer';
 import { makeWorld, newestRun, type World } from './harness/world';
 
@@ -15,6 +16,7 @@ test.describe('Assistant drawer: approvals in line', { tag: ['@SI-089'] }, () =>
   test.beforeAll(async () => {
     if (PASSWORD) world = await makeWorld();
   });
+  test.afterEach(() => world && endOpenRuns(world.person));
   test.afterAll(() => world?.close());
 
   const statusNow = async () => (await proposalsOf(world.person, (await newestRun(world.person)).id))[0].status;
@@ -83,6 +85,23 @@ test.describe('Assistant drawer: approvals in line', { tag: ['@SI-089'] }, () =>
     await expect(card).toContainText('What it would change has changed since, so it can no longer be approved.');
     await expect(card.getByTestId('proposal-approve')).toHaveCount(0);
     expect(await described()).toBe(byHand);
+  });
+
+  test('AXI-3053: a change nobody decided in time says so and cannot be approved', async ({ page }) => {
+    test.skip(!MAY_STOP, NO_RECORDS);
+    const before = await described();
+    await inProject(page, world);
+    await proposeDescription(page, `Never decided ${newWord()}`);
+    const { id } = (await proposalsOf(world.person, (await newestRun(world.person)).id))[0];
+    const [late, inTime] = [copyThatExpires(id, "- interval '1 minute'"), copyThatExpires(id, "+ interval '1 hour'")];
+    const own = page.getByTestId('assistant-proposal-page');
+    await page.goto(`/assistant/proposals/${inTime}`);
+    await expect(own.getByTestId('proposal-approve')).toBeEnabled();
+    await page.goto(`/assistant/proposals/${late}`);
+    await expect(own.getByTestId('proposal-state').first()).toHaveAttribute('data-state', 'expired');
+    await expect(own).toContainText('Nobody decided in time, so it can no longer be approved. Nothing was changed.');
+    await expect(own.getByTestId('proposal-approve')).toHaveCount(0);
+    expect(await described()).toBe(before);
   });
 
   test('AXI-3053: the card leads to the inbox, with the proposals of this request alone', async ({ page }) => {

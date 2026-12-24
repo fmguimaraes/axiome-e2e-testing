@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NO_STACK, newWord, PASSWORD } from '../AXI-3009/harness/agents-local';
+import { endOpenRuns } from '../AXI-3006/harness/runs';
 import { addressOf, inProject, openDrawer, reaches, send, stepTexts } from './harness/drawer';
 import { makeProject, makeWorld, removeProject, type World } from './harness/world';
 
@@ -14,6 +15,7 @@ test.describe('Assistant drawer: answers, sources and history', { tag: ['@SI-089
   test.beforeAll(async () => {
     if (PASSWORD) world = await makeWorld();
   });
+  test.afterEach(() => world && endOpenRuns(world.person));
   test.afterAll(() => world?.close());
 
   test('AXI-3058: an answer lists its sources, and each opens the page of what it names', async ({ page }) => {
@@ -27,6 +29,30 @@ test.describe('Assistant drawer: answers, sources and history', { tag: ['@SI-089
     await expect(page).toHaveURL(new RegExp(world.dataset.id));
     await expect(page.locator('main, #root').getByRole('heading', { name: world.dataset.name }).first()).toBeVisible();
     await expect(page.getByTestId('assistant-answer'), 'the answer stays beside the page').toBeVisible();
+  });
+
+  test('AXI-3058: an answer that rests on the memory of the project cites the item, and opens it', async ({ page }) => {
+    const word = newWord();
+    const cited = page.getByTestId('memory-citation');
+    const id = await world.person.addNote(`The scale of the pain was agreed as ${word}`);
+    try {
+      await expect.poll(async () => (await world.person.hits(word)).map((hit) => hit.id), { timeout: 30_000 }).toContain(id);
+      await inProject(page, world);
+      await send(page, { text: 'Which datasets does this project hold?' });
+      await reaches(page, 'completed');
+      await expect(page.getByTestId('assistant-sources')).toBeVisible();
+      await expect(cited, 'a question that does not ask for the memory').toHaveCount(0);
+
+      await send(page, { text: `What does the memory say about "${word}"?` });
+      await reaches(page, 'completed');
+      await expect(page.getByTestId('assistant-answer')).toContainText(word);
+      await expect(cited).toHaveCount(1);
+      await cited.getByRole('link').click();
+      await expect(page).toHaveURL(new RegExp(`${world.project.id}/knowledge\\?.*note=${id}`));
+      await expect(page.getByRole('dialog', { name: 'Note and its history' })).toContainText(word);
+    } finally {
+      await world.person.deleteNote(id);
+    }
   });
 
   test('AXI-3058: past requests are kept per project, and one opens again with its steps and its answer', async ({ page }) => {

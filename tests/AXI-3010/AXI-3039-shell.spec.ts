@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NO_STACK, openAs, PASSWORD } from '../AXI-3009/harness/agents-local';
-import { reach, withSettings } from '../AXI-3006/harness/runs';
+import { endOpenRuns, reach, withSettings } from '../AXI-3006/harness/runs';
 import { addressOf, drawer, enter, inProject, openDrawer, WIDTH } from './harness/drawer';
 import { lowContrast } from './harness/contrast';
 import { makeWorld, newestRun, type World } from './harness/world';
@@ -14,6 +14,7 @@ test.describe('Assistant drawer: the shell', { tag: ['@SI-089', '@SI-030'] }, ()
   test.beforeAll(async () => {
     if (PASSWORD) world = await makeWorld();
   });
+  test.afterEach(() => world && endOpenRuns(world.person));
   test.afterAll(() => world?.close());
 
   /** The right edge of the header, the menu, the page and the footer, and of anything fixed to the window. */

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NO_STACK, PASSWORD } from '../AXI-3009/harness/agents-local';
+import { endOpenRuns } from '../AXI-3006/harness/runs';
 import { drawer, inProject, reaches, send } from './harness/drawer';
 import { askGuide, guideMe, guideStep, highlighted, note, SECOND, STUDY } from './harness/guide';
 import { makeWorld, type World } from './harness/world';
@@ -16,6 +17,7 @@ test.describe('Assistant drawer: the spotlight', { tag: ['@SI-089', '@SI-030', '
   test.beforeAll(async () => {
     if (PASSWORD) world = await makeWorld();
   });
+  test.afterEach(() => world && endOpenRuns(world.person));
   test.afterAll(() => world?.close());
 
   test('AXI-3043 AXI-3050: the control of the step is highlighted and brought into view, and stays in use', async ({ page }) => {

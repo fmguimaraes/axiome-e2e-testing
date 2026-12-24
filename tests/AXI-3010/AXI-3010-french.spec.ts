@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { NO_STACK, newWord, PASSWORD } from '../AXI-3009/harness/agents-local';
+import { endOpenRuns } from '../AXI-3006/harness/runs';
 import { drawer, inProject, openProposal, reaches, runState, send, steps } from './harness/drawer';
 import { highlighted, note, STUDY } from './harness/guide';
 import { makeWorld, type World } from './harness/world';
@@ -16,6 +17,7 @@ test.describe('Assistant drawer: in French', { tag: ['@SI-089'] }, () => {
   test.beforeAll(async () => {
     if (PASSWORD) world = await makeWorld();
   });
+  test.afterEach(() => world && endOpenRuns(world.person));
   test.afterAll(() => world?.close());
 
   test('AXI-3039 AXI-3041 AXI-3047 AXI-3058: shell, context, steps, answer and history are in French', async ({ page }) => {
