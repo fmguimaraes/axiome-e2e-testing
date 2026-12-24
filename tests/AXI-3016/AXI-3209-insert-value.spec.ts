@@ -124,7 +124,7 @@ test.describe('AXI-3209 — inserting a quoted value', { tag: ['@SI-010', '@SI-0
       await expect(source).toContainText(text);
   });
 
-  test('EC9 EC2 — a protected document takes nothing, says why, and keeps no inserted value', async ({ browser }) => {
+  test('FR19 EC9 EC2 — a protected document takes nothing, says why, and keeps no inserted value', async ({ browser }) => {
     const { word, root, pane } = await openReport(browser, 'CSR protected');
     const before = word.file.paragraphs();
     word.file.isProtected = true;
