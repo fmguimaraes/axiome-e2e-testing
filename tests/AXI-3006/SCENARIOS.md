@@ -81,6 +81,7 @@ The title of each test begins with its criteria and its story, then says what is
 | AXI-3101 | FR10, FR13 | the platform administrator stops all agents on the page with a reason, and releases them; another one has no such button | AXI-3101-admin-pages | not run yet |
 | AXI-3101 | FR13 | agents are off in a new organisation until its administrator turns them on | AXI-3101-admin-pages | not run yet |
 | AXI-3101 | FR13 | without the right to administer agents the pages show nothing and the server answers nothing | AXI-3101-admin-pages | not run yet |
+| AXI-3101 | FR14 | a server that does not answer signs nobody out, and trying again opens the page | AXI-3101-admin-pages | not run yet |
 | AXI-3101 | FR14 | the list finds runs by state, person and project, and opens one with its log, calls, cost and state | AXI-3101-admin-pages | not run yet |
 | AXI-3101 | FR16 | a run that is over offers no pause, resume or cancel, and an open one those that fit its state | AXI-3101-admin-pages | not run yet |
 | AXI-3101 | FR18 | the rights about agents have a category of their own in the editor of a role, and no other choice brings one of them | AXI-3101-admin-pages | not run yet |

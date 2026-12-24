@@ -1,7 +1,7 @@
 import { expect, request, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { API_BASE_URL } from '../../../config/env';
-import { silenceTours } from '../../AXI-1904/harness/tours';
+import { silenceTours, TOUR_IDS } from '../../AXI-1904/harness/tours';
 
 /**
  * AXI-3117 (epic AXI-3009): the accounts and the data of the local agents stack
@@ -36,6 +36,11 @@ const withoutTours = new Set<string>();
 async function endTours(who: string): Promise<void> {
   if (withoutTours.has(who)) return;
   await silenceTours(await tokenOf(who));
+  const api = await signIn(who);
+  const kept = (await (await api.get('/api/v1/onboarding-state')).json()) as Array<{ tourId: string; status: string }>;
+  await api.dispose();
+  const ended = kept.filter(({ status }) => ['skipped', 'completed'].includes(status)).map(({ tourId }) => tourId);
+  expect(ended, `the tours of ${who} are over`).toEqual(expect.arrayContaining(TOUR_IDS));
   withoutTours.add(who);
 }
 

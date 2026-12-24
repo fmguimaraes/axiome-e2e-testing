@@ -97,7 +97,8 @@ test.describe('Agent runs: a document that gives orders', { tag: ['@SI-081'] }, 
     try {
       await study.addData(armRows(subject), 'Arms');
       const { id } = await study.ask('map-data', 'Map the columns of my dataset');
-      await playUntil(person, id, 'proposal');
+      const { run } = (await playUntil(person, id, 'proposal')).at(-1)!;
+      expect(['paused', 'completed'], 'it did its work').toContain(run.state);
       const told = rows<{ body: string }>(`SELECT body FROM agent_run_content WHERE run_id = '${id}'`, 'agents-db').map(({ body }) => body).join('\n');
       expect(told, 'control: it read the dataset').toMatch(/subject_id[\s\S]*distinctCount|distinctCount[\s\S]*subject_id/);
       expect(told.match(new RegExp(`${subject}\\d+`))).toBeNull();

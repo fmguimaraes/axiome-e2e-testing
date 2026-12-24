@@ -149,6 +149,28 @@ test.describe('Agents: administration pages', { tag: ['@SI-031', '@SI-030'] }, (
     await Promise.all([person.api.dispose(), admin.api.dispose()]);
   });
 
+  test('FR14 (AXI-3101) — a server that does not answer signs nobody out, and trying again opens the page', async ({ page }) => {
+    await openAs(page, 'admin', '/agents/runs');
+    await expect(page.getByRole('heading', { name: 'Agents', exact: true })).toBeVisible();
+    const asked = '**/auth/me';
+    await page.route(asked, (route) => route.abort());
+    await page.reload();
+    const notice = page.getByRole('alert').filter({ hasText: 'Axiome cannot be reached' });
+    await expect(notice).toBeVisible();
+    await page.unroute(asked);
+    await notice.getByRole('button', { name: 'Try again' }).click();
+    await expect(notice).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Agents', exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/agents\/runs$/);
+    await page.route(asked, (route) => route.abort());
+    await page.reload();
+    await notice.getByRole('button', { name: 'Sign out' }).click();
+    await expect(page.locator('input[type="password"]')).toBeVisible();
+    await page.unroute(asked);
+    await page.goto('/agents/runs');
+    await expect(page.locator('input[type="password"]'), 'the session is gone from the browser').toBeVisible();
+  });
+
   test('FR14 (AXI-3101) — the list finds runs by state, person and project, and opens one with its log, calls, cost and state', async ({ page }) => {
     const { person, project } = world;
     const { id: done } = await ask(person, project.id, QUESTION);
