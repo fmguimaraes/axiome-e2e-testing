@@ -257,7 +257,7 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     const { exportMismatch, evidenceReview } = stepOf(passport, 'run').entries[0];
     expect(exportMismatch).toBe(true);
     expect(evidenceReview!.checks.find(({ check }) => check === 'table_fingerprint')!.outcome, 'the SAS evidence itself agrees').toBe('confirmed');
-    const note = 'its file does not match what Axiome exported';
+    const note = 'is not one that Axiome exported from this workspace';
     await openCard(page, changed, /^0\.03/);
     await expect(page.getByTestId('passport-step-run')).toHaveAttribute('data-status', 'declared');
     await expect(page.getByTestId('passport-step-run')).toContainText(note);
@@ -270,11 +270,11 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
 
     const { id } = await changed.space.post<Named>('/certificates', { runId: changed.run.id, openClaimIds: [(await claimOf(changed, WRONG)).id] });
     const certificate = await changed.space.get<{ content: { passportCoverage: object } }>(`/certificates/${id}`);
-    expect(certificate.content.passportCoverage).toMatchObject({ exportMismatch: 2, backedByEvidence: 0 });
+    expect(certificate.content.passportCoverage).toMatchObject({ exportMismatch: 3, backedByEvidence: 0 });
     const file = await person.api.get(changed.space.path(`/certificates/${id}/file?format=pdf`));
     expect(file.ok()).toBe(true);
     writeFileSync(info.outputPath('certificate.pdf'), await file.body());
-    expect(wordsOf(info.outputPath('certificate.pdf'))).toContain(note);
+    expect(wordsOf(info.outputPath('certificate.pdf'))).toContain('3 of 3 numbers in scope. An Axiome lineage file stands beside their tables');
     const frozen = await passportOf(changed);
     expect(frozen.frozen).not.toBeNull();
     await evidence.link(stated, []);
