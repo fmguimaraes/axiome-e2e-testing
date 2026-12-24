@@ -118,6 +118,26 @@ test.describe('Changing the email address of an account', () => {
     expect(await mailsTo(email, RESET)).toEqual([]);
   });
 
+  test('FR18, FR20 — of a reset link and a confirmation at the same moment one counts and the other is refused', async () => {
+    const owner = await newAccount();
+    const { email, link } = await asked(owner);
+    await post('request-password-reset', { email: owner.email });
+    const reset = await tokenSentTo(owner.email, RESET);
+    const password = secret();
+
+    const [used, confirmed] = await Promise.all([
+      post('reset-password', { token: reset, newPassword: password }),
+      confirm(link),
+    ]);
+
+    // Mostly the confirmation wins, since the new password is hashed first.
+    const reached = [used.status(), confirmed.status()];
+    expect([[400, 200], [200, 400]], await used.text()).toContainEqual(reached);
+    const kept = used.ok() ? { email: owner.email, password } : { email, password: owner.password };
+    expect((await signIn(kept)).ok()).toBe(true);
+    expect((await signIn({ ...kept, password: used.ok() ? owner.password : password })).ok()).toBe(false);
+  });
+
   test('AC3, FR18, FR20 — confirmed, the new address counts, and old reset links, sessions and the link itself do not', async () => {
     const owner = await newAccount();
     await post('request-password-reset', { email: owner.email });
