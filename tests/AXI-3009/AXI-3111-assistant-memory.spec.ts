@@ -3,6 +3,7 @@ import { inProject, openProposal, reaches, send } from '../AXI-3010/harness/draw
 import { makePerson, makeProject, makeWorld, newestRun, platformAt, removeProject, type World } from '../AXI-3010/harness/world';
 import { API, propose, QUESTION, reach, start } from '../AXI-3006/harness/runs';
 import { approve, listed, outcomes, proposalOf, refused } from '../AXI-3008/harness/proposals';
+import { mark, saysItsOrigin } from '../AXI-3008/harness/marks';
 import { newWord, NO_STACK, PASSWORD, Person } from './harness/agents-local';
 import { noteWith, openMemory } from './harness/memory';
 
@@ -100,8 +101,10 @@ test.describe('The assistant and the memory of a project', { tag: ['@SI-084', '@
     await expect(card).toContainText(`Greenhouse 2 closed in May ${word}`);
     await card.getByTestId('proposal-approve').click();
     await expect.poll(found, { timeout: 30_000 }).toContain('Greenhouse 2');
+    const { id: runId } = await newestRun(world.person);
     await openMemory(page, world);
     await expect(noteWith(page, word)).toContainText('Proposed by the assistant, approved by Dora Drawer');
+    await saysItsOrigin(page, mark(noteWith(page, word)), { runId, approver: 'Dora Drawer' });
   });
 
   test('AXI-3106: neither a person nor the assistant finds in one project what another project of the same workspace holds', async () => {

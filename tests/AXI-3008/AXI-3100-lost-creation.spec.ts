@@ -1,9 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { inHome, NO_STACK, openAs, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { API, MAY_STOP, read } from '../AXI-3006/harness/runs';
-import { mark, saysItsOrigin, withMarksRead } from './harness/marks';
+import { mark, marksOfKind, saysItsOrigin, withMarksRead } from './harness/marks';
 import { proposalOf, proposalsRoot, proposeProtocol, refused, whoIs, withStudy } from './harness/proposals';
-import { holdStudy, NO_RECORDS } from './harness/records';
+import { approvedCopy, holdStudy, NO_RECORDS, sql } from './harness/records';
+import { addResult, approveMethod } from '../AXI-3019/harness/people';
+import { cancel, playUntil } from '../AXI-3019/harness/play';
+import { METHODS, SCORE } from '../AXI-3019/harness/planned';
+import { armRows, Study } from '../AXI-3019/harness/study';
 
 /** Longer than the ten seconds the platform waits for the answer to a protocol. */
 const LONGER_THAN_THE_ANSWER = 13;
@@ -63,5 +67,33 @@ test.describe('AXI-3008 what a lost change created', { tag: ['@SI-010', '@SI-092
       await expect(mark(page), 'the protocol of a person has none').toHaveCount(0);
       await scientist.api.post(`${API}/agent-runs/${runId}/cancel`);
     }));
+  });
+
+  test('AXI-3100: an analysis that a person made in the same study is not taken as what a lost launch created', async () => {
+    for (const method of METHODS) await approveMethod(method);
+    const scientist = await Person.scientist();
+    const { id: userId } = await whoIs(scientist);
+    const study = await Study.begin(scientist);
+    try {
+      const datasetId = await study.addData(armRows(), 'Arms');
+      const ofAPerson = await addResult(scientist, { projectId: study.id, datasetId }, 'Of a person', false);
+      await study.plan([SCORE]);
+      const { id: runId } = await study.ask('run-planned-analyses', 'Run the planned analyses');
+      const { proposal } = (await playUntil(scientist, runId, 'proposal')).at(-1)!;
+      expect(proposal!.toolId).toBe('studies.launch_question');
+      // Its browser and the platform were lost while they launched it, an hour ago.
+      const lost = approvedCopy(proposal!.id, userId, "+ interval '1 day'");
+      sql(`INSERT INTO agent_proposal_attempts (id, proposal_id, number, event, actor_id, created_at)
+        VALUES (gen_random_uuid(), '${lost}', 1, 'started', '${userId}', now() - interval '1 hour');`);
+      expect(await proposalOf(scientist, lost)).toMatchObject({ application: { state: 'unknown' } });
+      const outcome = { outcome: 'applied', note: 'I think it is this one.', entityId: ofAPerson };
+      await refused(await scientist.api.post(`${proposalsRoot(scientist)}/${lost}/application/outcome`, { data: outcome }), 400, 'AGENT_PROPOSAL_ENTITY_UNKNOWN');
+      expect(await proposalOf(scientist, lost), 'it can still be settled').toMatchObject({ status: 'approved', application: { state: 'unknown' } });
+      expect(await marksOfKind(scientist, 'analysis', [ofAPerson], study.id)).toEqual([]);
+      await cancel(scientist, runId);
+    } finally {
+      await study.remove();
+      await scientist.api.dispose();
+    }
   });
 });

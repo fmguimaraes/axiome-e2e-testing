@@ -42,6 +42,8 @@ Do not commit `test-results/`: a failure report may hold a sign-in token.
 | AXI-3104 | FR8, NFR1, AC1 | The provenance records of actions, proposal, decision and change, and what they link; read with SQL | AXI-3104-provenance | passed |
 | AXI-3108 | FR9, NFR3, AC4 | The mark on the pages of a study and of its protocol, with icon and words, before and after a person edits | AXI-3108-origin-mark | passed |
 | AXI-3108 | FR9, NFR3, AC4 | The mark on the pages of a dataset, a semantic profile, a plan with its questions, a version of the plan, and an analysis; none on what a person made | AXI-3108-marks-on-pages | written, not run yet |
+| AXI-3108 | FR9, AC4 | The mark on the card of a memory note that the assistant proposed and a person approved | AXI-3009/AXI-3111-assistant-memory | written, not run yet |
+| AXI-3100 | FR17 | An analysis of a person, in the same study, is refused as what a lost launch created; the outcome stays unknown and nothing is marked | AXI-3100-lost-creation | written, not run yet |
 | AXI-3108, AXI-3110 | FR9, FR10, AC4 | A drafted section: the mark on its page, and the run and the approver in the plain export and in the header of the Word file; nothing is stored after a rejection | AXI-3110-section-draft | written, not run yet |
 | AXI-3110 | FR10, AC4 | The mark in the sponsor preview and PDF, and in the audit report (manifest, Markdown, PDF) | AXI-3110-exports | passed |
 | AXI-3110 | FR10, AC4 | The export of a view (JSON, PDF), the package (manifest, PDF) and the publication (preview, PDF): before the approval, after it, and after a person edited | AXI-3110-study-exports | written, not run yet |
@@ -55,8 +57,6 @@ Do not commit `test-results/`: a failure report may hold a sign-in token.
 ## Not shown
 
 - FR8 (AXI-3104): no public route lists these provenance records; the replay only says that they agree.
-- FR9 (AXI-3108): the mark on the card of a memory note. No skill of the stack may propose a note, so no run
-  can make one. The unit tests UT-FE-ORIGIN-012 and UT-FE-ORIGIN-013 of `axiome-front` cover the card.
 - FR10 (AXI-3110): the mark of the analysis itself in the client report. The report is written when the run ends, which
   may be before or after the mark of the analysis; the test therefore marks the study before the run starts.
 - FR15 (AXI-3116): the event of an administrator who replays the run of another person. The gateway refuses the role
