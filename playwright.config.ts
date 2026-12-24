@@ -310,8 +310,8 @@ const AXI_3009_SPEC = /AXI-3009\/.+\.spec\.ts$/;
 // AXI-3105 (epic AXI-3006) — acceptance of the agent service on the same stack, with the same sign-in.
 const AXI_3006_SPEC = /AXI-3006\/.+\.spec\.ts$/;
 
-// AXI-3105 — the other agent epics (AXI-3007, 3008, 3010, 3011, 3019) on the same stack, one worker.
-const AGENT_EPICS_SPEC = /AXI-(3007|3008|3010|3011|3019)\/.+\.spec\.ts$/;
+// AXI-3105 — the other agent epics (AXI-3007, 3008, 3010, 3011, 3019), and the journeys across them, on the same stack, one worker.
+const AGENT_EPICS_SPEC = /(AXI-(3007|3008|3010|3011|3019)|AGENTS-JOURNEYS)\/.+\.spec\.ts$/;
 
 /**
  * Root Playwright configuration (AXI-1261 scaffold).

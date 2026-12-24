@@ -11,7 +11,7 @@ export const steps = (page: Page): Locator => page.getByTestId('assistant-step')
 const slug = (name: string) => name.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-');
 
 /** The address as the application writes it. */
-export const addressOf = ({ project }: World, path = '') =>
+export const addressOf = ({ project }: Pick<World, 'project'>, path = '') =>
   `/harbour-test-institute/harbour-workspace/${slug(project.name)}/projects/${project.id}${path}`;
 
 export async function openDrawer(page: Page): Promise<void> {

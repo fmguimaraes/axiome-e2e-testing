@@ -73,3 +73,12 @@ export async function packageOf(person: Person, snapshotId: string): Promise<{ m
 
 export const versionOf = async (person: Person, analysisId: string) =>
   listOf(await read<Named[]>(person.api.get(`${API}/view-analyses/${analysisId}/published-versions`)))[0].id;
+
+/** The audit report of one piece of evidence: its parts, as text. */
+export async function auditReport(person: Person, evidenceId: string): Promise<{ manifest: string; markdown: string; pdf: string }> {
+  const answer = await person.api.get(`${API}/view-analyses/evidences/${evidenceId}/versions/1/audit-report?includeSource=false`);
+  expect(answer.ok(), String(answer.status())).toBe(true);
+  const zip = await answer.body();
+  const text = (name: string) => fromZip(zip, name).toString('utf8');
+  return { manifest: text('*manifest.json'), markdown: text('*report.md'), pdf: textOfPdf(fromZip(zip, '*report.pdf')) };
+}

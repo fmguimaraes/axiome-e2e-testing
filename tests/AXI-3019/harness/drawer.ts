@@ -48,8 +48,9 @@ export async function agreeOnScreen(page: Page): Promise<string[]> {
   }
 }
 
-const ANSWER = { options: choose, checkpoint: approve, plan: startPlan };
-const SHOWN = { options: 'assistant-options', checkpoint: 'assistant-checkpoint', plan: 'assistant-plan-start' };
+/** What a person does with each card on which a run waits, and where that card is. */
+export const ANSWER = { options: choose, checkpoint: approve, plan: startPlan };
+export const SHOWN = { options: 'assistant-options', checkpoint: 'assistant-checkpoint', plan: 'assistant-plan-start' };
 
 async function nextCard(page: Page): Promise<keyof typeof ANSWER | 'over'> {
   let found: keyof typeof ANSWER | 'over' | undefined;

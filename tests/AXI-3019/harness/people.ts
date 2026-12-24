@@ -28,7 +28,7 @@ async function sendAndApprove(platform: Awaited<ReturnType<typeof signIn>>, id: 
   await person.api.dispose();
 }
 
-interface Evidence { id: string; currentVersion: { id: string } }
+export interface Evidence { id: string; currentVersion: { id: string } }
 
 /** An analysis of this dataset, signed or not. */
 export async function addResult(person: Person, at: { projectId: string; datasetId: string }, name: string, signed: boolean): Promise<string> {
@@ -46,8 +46,8 @@ export async function addResult(person: Person, at: { projectId: string; dataset
   return viewAnalysisId;
 }
 
-/** Signing needs evidence with an interpretation, both approved, and nobody approves his own. */
-async function sign(person: Person, projectId: string, viewAnalysisId: string, evidence: Evidence): Promise<void> {
+/** Writes the interpretation of this evidence. A colleague approves both: nobody approves his own. */
+export async function interpret(person: Person, projectId: string, evidence: Evidence): Promise<void> {
   const other = await administrator();
   const evidenceVersionId = evidence.currentVersion.id;
   await read(other.api.patch(`${API}/view-analyses/evidences/${evidence.id}/status`, { data: { status: 'approved' } }));
@@ -57,5 +57,10 @@ async function sign(person: Person, projectId: string, viewAnalysisId: string, e
   await read(person.api.post(`${root}/${id}/transition`, { data: { targetStatus: 'reviewed' } }));
   await read(other.api.post(`${root}/${id}/transition`, { data: { targetStatus: 'approved' } }));
   await other.api.dispose();
-  await read(person.api.post(`${API}/view-analyses/publish`, { data: { viewAnalysisId, evidenceVersionIds: [evidenceVersionId], decisionIds: [] } }));
+}
+
+/** Signing needs evidence with an interpretation, both approved. */
+async function sign(person: Person, projectId: string, viewAnalysisId: string, evidence: Evidence): Promise<void> {
+  await interpret(person, projectId, evidence);
+  await read(person.api.post(`${API}/view-analyses/publish`, { data: { viewAnalysisId, evidenceVersionIds: [evidence.currentVersion.id], decisionIds: [] } }));
 }
