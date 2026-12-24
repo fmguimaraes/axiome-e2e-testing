@@ -1,6 +1,6 @@
 # AXI-3017 — Number Passport
 
-Requirements: the feature doc of epic AXI-3017 in `axiome-docs`. All data is invented. Scenarios 1 to 13 and the SAS runs: @RESULT@
+Requirements: the feature doc of epic AXI-3017 in `axiome-docs`. All data is invented. Scenarios 1 to 12 and the SAS runs: 44 passed, 0 failed, 1 skipped (AC14) on 2026-12-24 at 17:18, with axiome-back 96b9346f, axiome-front 92c82681, axiome-agents 527d8bf and these tests at a3a13c8. Written after that run and not run yet: scenario 13, "a certificate issued before the fourth figure existed…" and "a changed table in a later delivery…".
 
 ## Run
 
@@ -37,38 +37,38 @@ repository. The step "Method validation: Verified", and "proven end to end" with
 
 No real SAS log was available: every log, program and record is synthetic (`harness/sas.ts`, `harness/edges.ts`). These tests show how Axiome
 treats that wording, not that SAS writes it. They also need `AXIOME_AGENTS_DIR` (the macro) and `AGENTS_LOCAL_DOCKER=1` with
-`AGENTS_LOCAL_COMPOSE_PROJECT` for the tests that query the database or stop the reader. Result of the run: @RESULT@
+`AGENTS_LOCAL_COMPOSE_PROJECT` for the tests that query the database or stop the reader. The result is that of the run named at the top.
 
 R = `sas-runs.spec.ts`, E = `sas-run-edges.spec.ts`, P = `number-passport.spec.ts`.
 
 | Story | Criterion | End-to-end test | Result |
 | --- | --- | --- | --- |
-| AXI-3216 | AC8, FR17 a complete log gives its facts | R "a complete log gives its program, date…" | @ |
-| AXI-3216 | AC8, EC10, EC11, EC14 a cut, diverted, foreign, double or unreadable log gives fewer facts | R "a log that is cut off, diverted…"; E "a log sent elsewhere", "saved from SAS Studio" | @ |
-| AXI-3216 | EC12 data lines, NOSOURCE | E "a program with data lines", "a run with NOSOURCE" | @ |
-| AXI-3216 | EC13 reads that cannot be named | R "PROC SQL". The other reasons take the same path: every procedure and form that EC13 names is a unit test of the reader (`test_run_evidence.py`) | @ |
-| AXI-3216 | NFR4 same files, same facts | E "the same files read again" | @ |
-| AXI-3216 | NFR5 300 logs in under 5 minutes | E "300 logs, 300 programs and 300 tables" | @ |
-| AXI-3216 | NFR6 no line of a log leaves the file | R "a patient value…", "a reading is kept…" (with the service logs), and the PDF | @ |
-| AXI-3217 | AC9, EC16 a failed reading leaves the tables usable | R "evidence that cannot be read…". Not shown end to end: an unread RTF file (UT-REPORT-3218-017 and 018) and a delivery too large for one reading (UT-REPORT-3217-002 and 006) | @ |
-| AXI-3217 | FR24 a reading is kept, never changed, not stored twice | R "a reading is kept…"; E "the same files read again" | @ |
-| AXI-3218 | AC10, FR18, D9 evidence that agrees backs a run, never verifies it | R "evidence that agrees backs a run…"; FR7 "the database refuses…" | @ |
-| AXI-3218 | AC11 one contradiction keeps it declared | R three tests: errors, date, changed table | @ |
-| AXI-3218 | AC12, FR21 the fourth figure is that of a count by hand | R "evidence that agrees…", the PDF, the certificate | @ |
-| AXI-3218 | AC12 a certificate issued before the change is unchanged | R "a certificate issued before the fourth figure existed…" (a certificate with the content of the earlier release is put into the test database) | @ |
-| AXI-3218 | EC17, NFR2 a frozen version keeps the evidence of its day | R "a certificate and its version keep…" (a changed role). Not shown end to end: a file found to be a listing after the freeze (its dated part is checked on a database in `report-ingestion.livedb-spec.ts`) | @ |
-| AXI-3218 | FR19 the data only by D10, the plan and the method never | R "evidence that agrees…", "PROC SQL" | @ |
-| AXI-3218 | EC15 two files of one name | E "of two delivered files of one name"; the original in another delivery: E "a changed table in a later delivery…" | @ |
-| AXI-3218 | EC18 log and program in different deliveries | E "a program that came in another delivery" | @ |
-| AXI-3218 | EC19 several logs | E "of several logs" | @ |
-| AXI-3219 | AC10, AC11, FR20, FR26 the card gives every check and the limit | R two tests of the card, and the PDF | @ |
-| AXI-3219 | FR21 the header has the fourth figure | R "the card says backed by evidence…" | @ |
-| AXI-3219 | EC16 evidence not read, or failed | R "evidence that cannot be read…" | @ |
-| AXI-3219 | EC20 a macro that nobody calls | E "a program that only defines a macro" | @ |
-| AXI-3219 | EC21 the form says what is compared | E "the form says…" | @ |
-| AXI-3220 | AC13, FR22 registered only when confirmed, in that name | R "runs are registered when a person confirms them…" | @ |
-| AXI-3220 | FR22 changed since it was shown; EC22 already registered, namesake, the same log delivered again | R "a log whose files changed…", "a log that is cut off…"; E "a changed table in a later delivery…" | @ |
-| AXI-3220 | FR25 events, `logs` and `form` | R "runs are registered…"; P "a run outside Axiome is declared" | @ |
-| AXI-3221 | FR23 a record of the macro is read and used | R "a record of the macro…" (the record is written by the test) | @ |
+| AXI-3216 | AC8, FR17 a complete log gives its facts | R "a complete log gives its program, date…" |Passed |
+| AXI-3216 | AC8, EC10, EC11, EC14 a cut, diverted, foreign, double or unreadable log gives fewer facts | R "a log that is cut off, diverted…"; E "a log sent elsewhere", "saved from SAS Studio" |Passed |
+| AXI-3216 | EC12 data lines, NOSOURCE | E "a program with data lines", "a run with NOSOURCE" |Passed |
+| AXI-3216 | EC13 reads that cannot be named | R "PROC SQL". The other reasons take the same path: every procedure and form that EC13 names is a unit test of the reader (`test_run_evidence.py`) |Passed |
+| AXI-3216 | NFR4 same files, same facts | E "the same files read again" |Passed |
+| AXI-3216 | NFR5 300 logs in under 5 minutes | E "300 logs, 300 programs and 300 tables" |Passed |
+| AXI-3216 | NFR6 no line of a log leaves the file | R "a patient value…", "a reading is kept…" (with the service logs), and the PDF |Passed |
+| AXI-3217 | AC9, EC16 a failed reading leaves the tables usable | R "evidence that cannot be read…". Not shown end to end: an unread RTF file (UT-REPORT-3218-017 and 018) and a delivery too large for one reading (UT-REPORT-3217-002 and 006) |Passed |
+| AXI-3217 | FR24 a reading is kept, never changed, not stored twice | R "a reading is kept…"; E "the same files read again" |Passed |
+| AXI-3218 | AC10, FR18, D9 evidence that agrees backs a run, never verifies it | R "evidence that agrees backs a run…"; FR7 "the database refuses…" |Passed |
+| AXI-3218 | AC11 one contradiction keeps it declared | R three tests: errors, date, changed table |Passed |
+| AXI-3218 | AC12, FR21 the fourth figure is that of a count by hand | R "evidence that agrees…", the PDF, the certificate |Passed |
+| AXI-3218 | AC12 a certificate issued before the change is unchanged | R "a certificate issued before the fourth figure existed…" (a certificate with the content of the earlier release is put into the test database) |Not run yet |
+| AXI-3218 | EC17, NFR2 a frozen version keeps the evidence of its day | R "a certificate and its version keep…" (a changed role). Not shown end to end: a file found to be a listing after the freeze (its dated part is checked on a database in `report-ingestion.livedb-spec.ts`) |Passed |
+| AXI-3218 | FR19 the data only by D10, the plan and the method never | R "evidence that agrees…", "PROC SQL" |Passed |
+| AXI-3218 | EC15 two files of one name | E "of two delivered files of one name"; the original in another delivery: E "a changed table in a later delivery…" |Passed; the last test named not run yet |
+| AXI-3218 | EC18 log and program in different deliveries | E "a program that came in another delivery" |Passed |
+| AXI-3218 | EC19 several logs | E "of several logs" |Passed |
+| AXI-3219 | AC10, AC11, FR20, FR26 the card gives every check and the limit | R two tests of the card, and the PDF |Passed |
+| AXI-3219 | FR21 the header has the fourth figure | R "the card says backed by evidence…" |Passed |
+| AXI-3219 | EC16 evidence not read, or failed | R "evidence that cannot be read…" |Passed |
+| AXI-3219 | EC20 a macro that nobody calls | E "a program that only defines a macro" |Passed |
+| AXI-3219 | EC21 the form says what is compared | E "the form says…" |Passed |
+| AXI-3220 | AC13, FR22 registered only when confirmed, in that name | R "runs are registered when a person confirms them…" |Passed |
+| AXI-3220 | FR22 changed since it was shown; EC22 already registered, namesake, the same log delivered again | R "a log whose files changed…", "a log that is cut off…"; E "a changed table in a later delivery…" |Passed; the last test named not run yet |
+| AXI-3220 | FR25 events, `logs` and `form` | R "runs are registered…"; P "a run outside Axiome is declared" |Passed |
+| AXI-3221 | FR23 a record of the macro is read and used | R "a record of the macro…" (the record is written by the test) |Passed |
 | AXI-3221 | AC14 the macro run in SAS 9.4 M6 or later | None: needs a licensed SAS session, and none is available. The story stays In Review | Not possible here |
-| AXI-3303 | AC15, FR27, EC23 a table that is not its Axiome export is named on the card, in the PDF and on the certificate; a frozen version is unchanged | P "a changed Axiome table with a declared SAS run…", "an altered lineage file beside an untouched export…". Not shown end to end: a lineage file that Axiome never issued or another workspace did (UT-REPORT-3119-003), and two exports whose files were swapped (UT-REPORT-3303-004) | @ |
+| AXI-3303 | AC15, FR27, EC23 a table that is not its Axiome export is named on the card, in the PDF and on the certificate; a frozen version is unchanged | P "a changed Axiome table with a declared SAS run…", "an altered lineage file beside an untouched export…". Not shown end to end: a lineage file that Axiome never issued or another workspace did (UT-REPORT-3119-003), and two exports whose files were swapped (UT-REPORT-3303-004) |Passed; the last test named not run yet |
