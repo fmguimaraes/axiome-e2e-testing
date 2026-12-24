@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 
 const DOCUMENT = 'word/document.xml';
+const CONTROL = /<w:sdt>.*?<w:tag w:val="([^"]*)"\/>.*?<w:sdtContent>(.*?)<\/w:sdtContent>/gs;
 const CUSTOM_XML = /^customXml\/item\d+\.xml$/;
 
 /** A .docx held in memory, with the parts of it that Office.js lets an add-in read and change. */
@@ -81,9 +82,27 @@ export class WordFile {
     );
   }
 
+  /** What the writer types behind these words. */
+  type(after: string, words: string): void {
+    const [known, longer] = [after, after + words].map((text) => toXmlText(text)) as [string, string];
+    const xml = this.documentXml();
+    if (!xml.includes(known)) throw new Error(`Not in one run of the document: ${after}`);
+    this.parts[DOCUMENT] = strToU8(xml.replace(known, () => longer));
+  }
+
+  /** Puts another text in one copy of a content control, as Word does for the pane or the writer. */
+  replaceInControl(tag: string, copy: number, text: string): void {
+    let seen = 0;
+    const xml = this.documentXml().replace(CONTROL, (control, itsTag: string, content: string) => {
+      if (itsTag !== tag || (seen += 1) !== copy) return control;
+      return control.replace(content, () => `<w:r><w:t xml:space="preserve">${toXmlText(text)}</w:t></w:r>`);
+    });
+    this.parts[DOCUMENT] = strToU8(xml);
+  }
+
   /** The content controls of the document, with the text they hold now. */
   controls(): { tag: string; text: string }[] {
-    const controls = this.documentXml().matchAll(/<w:sdt>.*?<w:tag w:val="([^"]*)"\/>.*?<w:sdtContent>(.*?)<\/w:sdtContent>/gs);
+    const controls = this.documentXml().matchAll(CONTROL);
     return [...controls].map(([, tag, content]) => ({ tag: tag!, text: textOf(content!) }));
   }
 

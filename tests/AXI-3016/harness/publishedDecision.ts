@@ -144,3 +144,12 @@ export async function publishAnalysis(study: Study, run: ComparisonRun, cited: C
     publishedBy: 'e2e-axi-3208',
   });
 }
+
+/** Takes the analysis back: what it published is no longer a source. */
+export async function unpublishAnalysis(study: Study, { analysisId }: ComparisonRun): Promise<void> {
+  const admin = await administrator(study);
+  const path = `/view-analyses/${analysisId}/published-versions?page=1&limit=20&status=published`;
+  const { data } = await admin.expectOk<{ data: { id: string }[] }>('GET', path);
+  expect(data).toHaveLength(1);
+  await admin.expectOk('PATCH', `/view-analyses/published-versions/${data[0]!.id}/unpublish`);
+}

@@ -9,6 +9,8 @@ export const PANE_ORIGIN = process.env.WORD_ADDIN_URL?.trim() || 'https://localh
 /** One Word with one document open and the Axiome pane beside it. */
 export class WordWindow {
   private dialog: Page | null = null;
+  /** The last verification the pane showed. */
+  runId: string | null = null;
 
   private constructor(
     private readonly context: BrowserContext,
@@ -36,11 +38,23 @@ export class WordWindow {
     await this.pane.getByRole('button', { name: 'Tie this document to this report' }).click();
   }
 
+  /** Checks the document as it is now against the newest delivery, and waits for the results. */
+  async verify(): Promise<void> {
+    const delivery = this.pane.getByLabel('Table delivery');
+    if (!(await delivery.inputValue())) await delivery.selectOption({ index: 1 });
+    const [answer] = await Promise.all([
+      this.pane.waitForResponse((response) => /\/verification-runs\/[^/]+\/quote-check$/.test(response.url())),
+      this.pane.getByRole('button', { name: /^(Verify|Re-check)$/ }).first().click(),
+    ]);
+    this.runId = answer.url().split('/').at(-2)!;
+    await this.pane.getByRole('button', { name: 'Re-check' }).first().waitFor();
+  }
+
   close(): Promise<void> {
     return this.context.close();
   }
 
-  private async signIn({ email, password }: Person): Promise<void> {
+  async signIn({ email, password }: Person): Promise<void> {
     const opened = this.context.waitForEvent('page');
     await this.pane.getByRole('button', { name: 'Sign in' }).click();
     this.dialog = await opened;
@@ -59,6 +73,8 @@ export class WordWindow {
       deleteXml: () => this.file.deleteCustomXml(args[0]!),
       assertEditable: () => this.file.assertEditable(),
       insertControl: () => this.file.insertControl(args[0]!, args[1]!, args[2]!),
+      textsInControls: () => this.file.controls().filter(({ tag }) => tag === args[0]).map(({ text }) => text),
+      replaceInControl: () => this.file.replaceInControl(args[0]!, Number(args[1]), args[2]!),
       tagAtCursor: () => this.file.tagAtCursor(),
       closeDialog: () => void this.dialog?.close(),
       messageParent: () => this.tellPane({ message: args[0], origin: args[1] }),

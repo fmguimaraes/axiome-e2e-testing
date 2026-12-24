@@ -78,7 +78,30 @@ export function fakeOffice(): void {
       });
       return around;
     };
+    /** One control of the body; its texts are read when Word is asked to, and changed at the sync. */
+    const toControl = (tag: string, copy: number, text: string) => {
+      const control: Record<string, unknown> = {
+        text,
+        getReviewedText: () => ({ value: text }),
+        select: () => undefined,
+        load: () => control,
+        insertText: (line: string) => {
+          later('assertEditable');
+          later('replaceInControl', tag, String(copy), line);
+        },
+      };
+      return control;
+    };
+    const getByTag = (tag: string) => {
+      const collection: { items: object[] } = { items: [] };
+      steps.push(async () => {
+        const texts = (await page.wordCall('textsInControls', tag)) as string[];
+        collection.items = texts.map((text, index) => toControl(tag, index + 1, text));
+      });
+      return { load: () => collection };
+    };
     return {
+      body: { contentControls: { getByTag } },
       getSelection: () => ({
         getRange: () => ({ parentContentControlOrNullObject: { load: loadAround } }),
         parentContentControlOrNullObject: { load: loadAround },
