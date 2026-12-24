@@ -14,13 +14,23 @@ test.describe('The log of a downloaded passport PDF', { tag: ['@SI-093', '@SI-01
   test.describe.configure({ timeout: 240_000 });
   let person: Person;
   let userId: string;
+  let secondWorkspace: string | undefined;
 
   test.beforeAll(async () => {
     if (!PASSWORD) return;
     person = await signatory();
     userId = (await read<Named>(person.api.get(`${API}/auth/me`))).id;
   });
-  test.afterAll(() => person?.api.dispose());
+  /** Other tests open pages that need no choice of workspace, so this shared person leaves the second one again. */
+  test.afterAll(async () => {
+    if (secondWorkspace) {
+      const platform = await signIn('platform', inside(person.place.organizationId, secondWorkspace));
+      const left = await platform.delete(`${API}/workspaces/${secondWorkspace}/members/${userId}`);
+      expect(left.ok(), await left.text()).toBe(true);
+      await platform.dispose();
+    }
+    await person?.api.dispose();
+  });
 
   /** The downloads of passports of this run in the log of one workspace, read as the platform administrator. */
   async function downloadsIn(workspaceId: string, runId: string): Promise<Entry[]> {
@@ -39,6 +49,7 @@ test.describe('The log of a downloaded passport PDF', { tag: ['@SI-093', '@SI-01
     const { id } = await read<Named>(platform.post(`${API}/workspaces`, { data }));
     const member = { userId, organizationId, roleId: WORKSPACE_ADMIN };
     await read(platform.post(`${API}/workspaces/${id}/members`, { data: member, headers: inside(organizationId, id) }));
+    secondWorkspace = id;
     await platform.dispose();
     return { workspaceId: id, api: await signIn('scientist', inside(organizationId, id)) };
   }
