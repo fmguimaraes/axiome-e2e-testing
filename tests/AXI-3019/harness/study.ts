@@ -194,3 +194,6 @@ export const armRows = (subject = newLetters()): Row[] => [
   ['subject_id', 'arm', 'score', 'age', 'dose_level'],
   ...Array.from({ length: 45 }, (_, i): Row => [`${subject}${i + 1}`, 'ABC'[i % 3], 10 + (i % 3) * 4 + ((i * 7) % 5) / 2, 30 + ((i * 13) % 41), 5 + ((i * 11) % 17)]),
 ];
+
+/** Free text, different for each subject: no measure and no groups, so no ready-made analysis fits. The platform reads up to 20 different values of a column as groups. */
+export const remarks = (): Row[] => [['subject_id', 'note'], ...Array.from({ length: 60 }, (): Row => [newLetters(), newLetters(12)])];

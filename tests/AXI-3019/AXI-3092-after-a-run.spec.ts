@@ -9,7 +9,7 @@ import { approveMethod } from './harness/people';
 import { answerOf, playUntil } from './harness/play';
 import { METHODS, SCORE } from './harness/planned';
 import { OPERATOR, skillOf } from './harness/skills';
-import { armRows, newLetters, TWO_DICTIONARIES } from './harness/study';
+import { armRows, newLetters, remarks, TWO_DICTIONARIES } from './harness/study';
 
 /** AXI-3092 (epic AXI-3019). Scenarios and how to run them: `tests/AXI-3019/SCENARIOS.md`. */
 const QUESTION = 'Does the score differ between the three arms?';
@@ -76,8 +76,7 @@ test.describe('What the operator leaves at the end', { tag: ['@SI-089', '@SI-030
   test('AXI-3092: a question without an analysis and one that is changed on the way are each counted for what they are', async ({ page }) => {
     test.skip(!WITH_EVENTS, NO_EVENTS);
     const { person, study, open } = await begin();
-    const notes = ['a', 'a', 'a', 'b', 'b', 'c'].map((note) => [newLetters(), note]);
-    await study.addData([['subject_id', 'note'], ...notes], 'Remarks');
+    await study.addData(remarks(), 'Remarks');
     await serveWithEvents(page);
     const tracked = trackedOn(page);
     const of = (name: string) => tracked.filter(({ event }) => event === name).map(({ props }) => props);

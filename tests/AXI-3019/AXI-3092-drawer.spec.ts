@@ -4,7 +4,7 @@ import { reaches, runState, send } from '../AXI-3010/harness/drawer';
 import { playUntil, prefer, proposals, questionsOf } from './harness/play';
 import { AtTheDrawer, agreeOnScreen } from './harness/drawer';
 import { callsOf, OPERATOR, skillOf } from './harness/skills';
-import { armRows, newLetters } from './harness/study';
+import { armRows, remarks } from './harness/study';
 
 /** AXI-3092 (epic AXI-3019). Scenarios and how to run them: `tests/AXI-3019/SCENARIOS.md`. */
 const QUESTION = 'Does the score differ between the three arms?';
@@ -54,8 +54,7 @@ test.describe('The operator in the drawer', { tag: ['@SI-089', '@SI-030'] }, () 
   });
 
   test('AXI-3092: when no analysis fits, the drawer says so, names the closest ones and who can still write one', async ({ page }) => {
-    const subject = newLetters();
-    const bare = await mine.study.addData([['subject_id', 'note'], ...['a', 'b', 'c'].map((note) => [`${subject}${note}`, note])], 'Remarks');
+    const bare = await mine.study.addData(remarks(), 'Remarks');
     const before = await mine.study.analyses();
     await mine.open(page);
     await send(page, { text: `${QUESTION} In the dataset Remarks.`, mode: 'do_it', skill: 'Match my question' });

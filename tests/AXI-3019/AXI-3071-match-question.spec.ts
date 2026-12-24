@@ -3,7 +3,7 @@ import { NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { read } from '../AXI-3006/harness/runs';
 import { answerOf, playUntil, prefer, proposals, questionsOf } from './harness/play';
 import { callsOf } from './harness/skills';
-import { newLetters, Study, unevenArms } from './harness/study';
+import { remarks, Study, unevenArms } from './harness/study';
 
 /** AXI-3071 (epic AXI-3019). Scenarios and how to run them: `tests/AXI-3019/SCENARIOS.md`. */
 const QUESTION = 'Does the score differ between the three arms?';
@@ -23,8 +23,7 @@ test.describe('Match my question', { tag: ['@SI-085', '@SI-083', '@SI-067', '@SI
     scientist = await Person.scientist();
     study = await Study.begin(scientist);
     good = await study.addData(unevenArms(), 'Arms');
-    const subject = newLetters();
-    bare = await study.addData([['subject_id', 'note'], ...['a', 'a', 'a', 'b', 'b', 'c'].map((note, at) => [`${subject}${at}`, note])], 'Remarks');
+    bare = await study.addData(remarks(), 'Remarks');
   });
   test.afterAll(async () => {
     await study?.remove();
