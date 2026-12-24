@@ -1,0 +1,14 @@
+<testsuites id="" name="" tests="5" failures="0" skipped="0" errors="0" time="85.16180600000001">
+<testsuite name="AXI-3008/AXI-3100-application.spec.ts" timestamp="2026-12-24T20:18:14.440Z" hostname="agent-epics-agents-local" tests="5" failures="0" skipped="0" time="83.967" errors="0">
+<testcase name="AXI-3008 an approved proposal is applied › AXI-3100: the approver makes the change once, however often it is asked for" classname="AXI-3008/AXI-3100-application.spec.ts" time="8.747">
+</testcase>
+<testcase name="AXI-3008 an approved proposal is applied › AXI-3100: an approver without the right changes nothing, which is recorded, and somebody with the right can apply it" classname="AXI-3008/AXI-3100-application.spec.ts" time="20.704">
+</testcase>
+<testcase name="AXI-3008 an approved proposal is applied › AXI-3100: a change that is already in place ends as unchanged: nothing is written or marked, and the run is told" classname="AXI-3008/AXI-3100-application.spec.ts" time="15.838">
+</testcase>
+<testcase name="AXI-3008 an approved proposal is applied › AXI-3089 AXI-3100: a rejection and its reason reach the run, which goes on without the change" classname="AXI-3008/AXI-3100-application.spec.ts" time="21.391">
+</testcase>
+<testcase name="AXI-3008 an approved proposal is applied › AXI-3100: when the answer to a change is lost, its outcome is unknown until a person settles it with a note" classname="AXI-3008/AXI-3100-application.spec.ts" time="17.287">
+</testcase>
+</testsuite>
+</testsuites>

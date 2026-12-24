@@ -1,0 +1,4398 @@
+{
+  "config": {
+    "argv": [
+      "/opt/node22/bin/node",
+      "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/node_modules/.bin/playwright",
+      "test",
+      "--trace",
+      "off",
+      "--workers",
+      "1",
+      "--reporter=list,junit,json",
+      "--output",
+      "/home/user/lead/run5/out-a3",
+      "--project=agent-epics-agents-local",
+      "--project=axi-3006-agents-local",
+      "AGENTS-JOURNEYS/",
+      "AXI-3006/"
+    ],
+    "configFile": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/playwright.config.ts",
+    "rootDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/preflight/global-setup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "setup",
+        "name": "setup",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.setup\\.ts/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [
+          "/.*\\.setup\\.ts/",
+          "/AXI-1462\\/AXI-1614-compiled-planner-shadow-run\\.spec\\.ts$/",
+          "/AXI-2060\\/(AXI-2065-evidence-and-charts|AXI-2244-heatmap-dataset|AXI-2243-pairwise-pvalue-brackets|AXI-2248-pdf-export-display-params|AXI-2084-deferred-auto-ingestion)\\.spec\\.ts$|AXI-2073\\/AXI-2262-chart-export-title-fallback\\.spec\\.ts$/",
+          "/AXI-2309\\/AXI-2315-auth-suite\\.spec\\.ts$/",
+          "/AXI-2309\\/(AXI-2318-prod-(daily-suite|suite-infra)|AXI-2319-prod-pass-rule)\\.spec\\.ts$/",
+          "/AXI-2414\\/AXI-2410-column-level-display-labels\\.spec\\.ts$/",
+          "/AXI-2422\\/AXI-242[34]-[^/]+\\.spec\\.ts$/",
+          "/AXI-2540\\/AXI-2549-ingestion-watchdog-retry\\.spec\\.ts$/",
+          "/(AXI-2598\\/AXI-26(01|06|12)|AXI-2630\\/AXI-2663)-[^/]+\\.spec\\.ts$/",
+          "/AXI-2630\\/AXI-2647-adr002-acceptance\\.spec\\.ts$/",
+          "/AXI-2630\\/AXI-2659-plan-to-four-images\\.spec\\.ts$/",
+          "/AXI-2608\\/axi-2608-study-states-capture\\.spec\\.ts$/",
+          "/AXI-2679\\/AXI-2680-save-as-workflow\\.spec\\.ts$/",
+          "/AXI-2679\\/AXI-2704-result-page-workflow\\.spec\\.ts$/",
+          "/AXI-2679\\/AXI-2705-stratified-result\\.spec\\.ts$/",
+          "/AXI-1051\\/epic-poster-removal\\.spec\\.ts$/",
+          "/AXI-2733\\/AXI-2734-user-create-authz\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2803-profile-identity\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2804-profile-db-store\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2805-profile-scope-access\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2806-compose-profiles\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2809-profile-pickers\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2807-profile-versions\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2813-create-profile-list-only\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2810-profile-crud-page\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2811-project-variables\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2812-feature-e2e\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2814-resolve-clashes\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2815-column-meaning\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2820-investigator-meaning\\.spec\\.ts$/",
+          "/AXI-1292\\/AXI-1305-[^/]+\\.spec\\.ts$/",
+          "/AXI-1149\\/epic-[^/]+\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2833-internal-listener-auth\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2834-workspace-admin-tier\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2835-password-change-current-check\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2843-drop-password-field\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2829-clients-sites-host-org\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2827-teams-tenant-confined\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2828-[^/]+\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2830-by-id-ownership\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2831-client-exploration-child-ids\\.spec\\.ts$/",
+          "/AXI-2280\\/AXI-2289-nestjs11-runtime\\.spec\\.ts$/",
+          "/AXI-2599\\/AXI-2607-ui-preset-showcase\\.spec\\.ts$/",
+          "/AXI-2598\\/AXI-26(09|10)-[^/]+\\.spec\\.ts$/",
+          "/AXI-2414\\/AXI-2414-w5-golden-slide3\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2836-cross-tenant-refusal-audit\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2837-audit-workspace-backfill\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2960-job-token-key\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2964-base-image-harness\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2961-output-content-hash\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2963-external-operation-access\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2977-job-protocol\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2981-reencryption-conversion\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2959-rule-run-cancel\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2966-worker-agent\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2967-worker-reliability\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2998-streamed-transfers\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2972-vetting-pipeline\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2969-rerun-verification\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2970-usage-quotas\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2971-external-operations-ui\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-3003-streamed-transfer-gateway\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2978-encrypted-outputs-logs\\.spec\\.ts$/",
+          "/AXI-3009\\/.+\\.spec\\.ts$/",
+          "/AXI-3006\\/.+\\.spec\\.ts$/",
+          "/(AXI-(3007|3008|3010|3011|3019)|AGENTS-JOURNEYS)\\/.+\\.spec\\.ts$/"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "shadow-run-api",
+        "name": "shadow-run-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1462\\/AXI-1614-compiled-planner-shadow-run\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "evidence-api",
+        "name": "evidence-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2060\\/(AXI-2065-evidence-and-charts|AXI-2244-heatmap-dataset|AXI-2243-pairwise-pvalue-brackets|AXI-2248-pdf-export-display-params|AXI-2084-deferred-auto-ingestion)\\.spec\\.ts$|AXI-2073\\/AXI-2262-chart-export-title-fallback\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "auth-api",
+        "name": "auth-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2309\\/AXI-2315-auth-suite\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "prod-suite-api",
+        "name": "prod-suite-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2309\\/(AXI-2318-prod-(daily-suite|suite-infra)|AXI-2319-prod-pass-rule)\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2960-api",
+        "name": "axi-2960-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2960-job-token-key\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2410-api",
+        "name": "axi-2410-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2414\\/AXI-2410-column-level-display-labels\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2422-registry-api",
+        "name": "axi-2422-registry-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2422\\/AXI-242[34]-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2549-api",
+        "name": "axi-2549-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2540\\/AXI-2549-ingestion-watchdog-retry\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2958-api",
+        "name": "axi-2958-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2958-durable-jobs\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2961-api",
+        "name": "axi-2961-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2961-output-content-hash\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2963-api",
+        "name": "axi-2963-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2963-external-operation-access\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2977-api",
+        "name": "axi-2977-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2977-job-protocol\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2966-api",
+        "name": "axi-2966-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2966-worker-agent\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2972-api",
+        "name": "axi-2972-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2972-vetting-pipeline\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2981-api",
+        "name": "axi-2981-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2981-reencryption-conversion\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2959-api",
+        "name": "axi-2959-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2959-rule-run-cancel\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2967-api",
+        "name": "axi-2967-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2967-worker-reliability\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2998-api",
+        "name": "axi-2998-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2998-streamed-transfers\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2969-api",
+        "name": "axi-2969-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2969-rerun-verification\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-3003-api",
+        "name": "axi-3003-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-3003-streamed-transfer-gateway\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2970-api",
+        "name": "axi-2970-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2970-usage-quotas\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2971-api",
+        "name": "axi-2971-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2971-external-operations-ui\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2978-api",
+        "name": "axi-2978-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2978-encrypted-outputs-logs\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "handover-api",
+        "name": "handover-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/(AXI-2598\\/AXI-26(01|06|12)|AXI-2630\\/AXI-2663)-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2647-adr002",
+        "name": "axi-2647-adr002",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2630\\/AXI-2647-adr002-acceptance\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2600-e3",
+        "name": "axi-2600-e3",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2598\\/AXI-26(09|10)-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2659-plan-to-four-images",
+        "name": "axi-2659-plan-to-four-images",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2630\\/AXI-2659-plan-to-four-images\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2607-ui-preset-showcase",
+        "name": "axi-2607-ui-preset-showcase",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2599\\/AXI-2607-ui-preset-showcase\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2608-study-states-capture",
+        "name": "axi-2608-study-states-capture",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2608\\/axi-2608-study-states-capture\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2680-save-as-workflow",
+        "name": "axi-2680-save-as-workflow",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2679\\/AXI-2680-save-as-workflow\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2704-result-page-workflow",
+        "name": "axi-2704-result-page-workflow",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2679\\/AXI-2704-result-page-workflow\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2705-stratified-result",
+        "name": "axi-2705-stratified-result",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2679\\/AXI-2705-stratified-result\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-1051-poster-removal",
+        "name": "axi-1051-poster-removal",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1051\\/epic-poster-removal\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2734-user-create-authz",
+        "name": "axi-2734-user-create-authz",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2733\\/AXI-2734-user-create-authz\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2803-profile-identity",
+        "name": "axi-2803-profile-identity",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2803-profile-identity\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2804-profile-db-store",
+        "name": "axi-2804-profile-db-store",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2804-profile-db-store\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2805-profile-scope-access",
+        "name": "axi-2805-profile-scope-access",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2805-profile-scope-access\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2806-compose-profiles",
+        "name": "axi-2806-compose-profiles",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2806-compose-profiles\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2813-create-profile-list-only",
+        "name": "axi-2813-create-profile-list-only",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2813-create-profile-list-only\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2809-profile-pickers",
+        "name": "axi-2809-profile-pickers",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2809-profile-pickers\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2807-profile-versions",
+        "name": "axi-2807-profile-versions",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2807-profile-versions\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2810-profile-crud-page",
+        "name": "axi-2810-profile-crud-page",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2810-profile-crud-page\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2811-project-variables",
+        "name": "axi-2811-project-variables",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2811-project-variables\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2812-feature-e2e",
+        "name": "axi-2812-feature-e2e",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2812-feature-e2e\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2814-resolve-clashes",
+        "name": "axi-2814-resolve-clashes",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2814-resolve-clashes\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2815-column-meaning",
+        "name": "axi-2815-column-meaning",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2815-column-meaning\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2820-investigator-meaning",
+        "name": "axi-2820-investigator-meaning",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2820-investigator-meaning\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-1305-tenant-harness",
+        "name": "axi-1305-tenant-harness",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1292\\/AXI-1305-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-1149-tenant-hardening-api",
+        "name": "axi-1149-tenant-hardening-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1149\\/epic-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2833-internal-listener-auth",
+        "name": "axi-2833-internal-listener-auth",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2833-internal-listener-auth\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2834-workspace-admin-tier",
+        "name": "axi-2834-workspace-admin-tier",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2834-workspace-admin-tier\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2835-password-change",
+        "name": "axi-2835-password-change",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2835-password-change-current-check\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2843-drop-password-field",
+        "name": "axi-2843-drop-password-field",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2843-drop-password-field\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2829-clients-sites-host-org",
+        "name": "axi-2829-clients-sites-host-org",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2829-clients-sites-host-org\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2827-teams-tenant-confined",
+        "name": "axi-2827-teams-tenant-confined",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2827-teams-tenant-confined\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2828-users-by-id-visibility",
+        "name": "axi-2828-users-by-id-visibility",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2828-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2830-by-id-ownership",
+        "name": "axi-2830-by-id-ownership",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2830-by-id-ownership\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2831-client-exploration-child-ids",
+        "name": "axi-2831-client-exploration-child-ids",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2831-client-exploration-child-ids\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2289-nestjs11-runtime",
+        "name": "axi-2289-nestjs11-runtime",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2280\\/AXI-2289-nestjs11-runtime\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2856-golden-api",
+        "name": "axi-2856-golden-api",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2414\\/AXI-2414-w5-golden-slide3\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2836-cross-tenant-refusal-audit",
+        "name": "axi-2836-cross-tenant-refusal-audit",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2836-cross-tenant-refusal-audit\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2837-audit-workspace-backfill",
+        "name": "axi-2837-audit-workspace-backfill",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2837-audit-workspace-backfill\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2964-base-image-harness",
+        "name": "axi-2964-base-image-harness",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2964-base-image-harness\\.spec\\.ts$/"
+        ],
+        "timeout": 300000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-3009-agents-local",
+        "name": "axi-3009-agents-local",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-3009\\/.+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-3006-agents-local",
+        "name": "axi-3006-agents-local",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-3006\\/.+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run5/out-a3",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "agent-epics-agents-local",
+        "name": "agent-epics-agents-local",
+        "testDir": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/(AXI-(3007|3008|3010|3011|3019)|AGENTS-JOURNEYS)\\/.+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "junit"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.62.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "AXI-3006/AXI-3064-service.spec.ts",
+      "file": "AXI-3006/AXI-3064-service.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Agent service: a separate service",
+          "file": "AXI-3006/AXI-3064-service.spec.ts",
+          "line": 21,
+          "column": 6,
+          "specs": [
+            {
+              "title": "FR1 (AXI-3064) — the gateway reaches the service, and the browser, the web server and the other services do not",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-041"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1125,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [
+                        {
+                          "text": "wget: bad address 'agents:8100'\n"
+                        }
+                      ],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:19:40.980Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d9712d1894c78f7cd9ef-3198541714bd3aba68be",
+              "file": "AXI-3006/AXI-3064-service.spec.ts",
+              "line": 26,
+              "column": 3
+            },
+            {
+              "title": "FR1 (AXI-3064) — a caller at the address of the gateway who does not sign as the gateway is refused",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-041"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 278,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:19:42.146Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d9712d1894c78f7cd9ef-9a9904edca85190402d2",
+              "file": "AXI-3006/AXI-3064-service.spec.ts",
+              "line": 35,
+              "column": 3
+            },
+            {
+              "title": "FR4 (AXI-3064) — the service holds no key to the data of the platform, and cannot reach a database or a store of it",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-041"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1212,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:19:42.445Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d9712d1894c78f7cd9ef-758c6ea4d435853c0a75",
+              "file": "AXI-3006/AXI-3064-service.spec.ts",
+              "line": 40,
+              "column": 3
+            },
+            {
+              "title": "FR4 (AXI-3064) — given such a key, the service refuses to start and names it without showing it",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-041"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1162,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:19:43.680Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d9712d1894c78f7cd9ef-bb4f86f326c9f50b54c5",
+              "file": "AXI-3006/AXI-3064-service.spec.ts",
+              "line": 50,
+              "column": 3
+            },
+            {
+              "title": "NFR1 (AXI-3064) — the service starts in a region of the EU only, and has no way out to the internet",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-041"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2060,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:19:44.853Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d9712d1894c78f7cd9ef-6f881ffee837796f3d2e",
+              "file": "AXI-3006/AXI-3064-service.spec.ts",
+              "line": 58,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3006/AXI-3069-records.spec.ts",
+      "file": "AXI-3006/AXI-3069-records.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Agent runs: states and log",
+          "file": "AXI-3006/AXI-3069-records.spec.ts",
+          "line": 10,
+          "column": 6,
+          "specs": [
+            {
+              "title": "FR5 (AXI-3069) — a question goes from planning to its end, and a change waits for its plan first",
+              "ok": true,
+              "tags": [
+                "SI-081"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 13092,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:19:46.934Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "54c5d1a567b1a73c9880-45021dcfc76edad44afc",
+              "file": "AXI-3006/AXI-3069-records.spec.ts",
+              "line": 21,
+              "column": 3
+            },
+            {
+              "title": "FR5 (AXI-3069) — a run that is over goes nowhere: each try is refused, and the refusal is in its log on the page",
+              "ok": true,
+              "tags": [
+                "SI-081"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9364,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:20:02.982Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "54c5d1a567b1a73c9880-3c06d701f87f22353ea2",
+              "file": "AXI-3006/AXI-3069-records.spec.ts",
+              "line": 29,
+              "column": 3
+            },
+            {
+              "title": "FR6 (AXI-3069) — each change, tool call and model call has its number, hash, actor and time",
+              "ok": true,
+              "tags": [
+                "SI-081"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5556,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:20:12.662Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "54c5d1a567b1a73c9880-e3714844116ab15b7139",
+              "file": "AXI-3006/AXI-3069-records.spec.ts",
+              "line": 43,
+              "column": 3
+            },
+            {
+              "title": "FR6 (AXI-3069) — the database itself refuses to change or delete an event, also for its owner",
+              "ok": true,
+              "tags": [
+                "SI-081"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6705,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:20:18.229Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "54c5d1a567b1a73c9880-ea6e53ccca0db8da5751",
+              "file": "AXI-3006/AXI-3069-records.spec.ts",
+              "line": 59,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3006/AXI-3073-delegation.spec.ts",
+      "file": "AXI-3006/AXI-3073-delegation.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Agent runs: acting for a person",
+          "file": "AXI-3006/AXI-3073-delegation.spec.ts",
+          "line": 22,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC1 (AXI-3073) — a person who loses the project in the middle of a run: the run reads nothing of it",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-011"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 47978,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:20:25.213Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b0a75747e0ef7bb934a4-d14de3dfd7fa96609664",
+              "file": "AXI-3006/AXI-3073-delegation.spec.ts",
+              "line": 33,
+              "column": 3
+            },
+            {
+              "title": "AC1 EC1 (AXI-3073) — a person who loses the right to use agents in the middle of a run: the run fails and says so",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-011"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 26475,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:21:15.992Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b0a75747e0ef7bb934a4-fa73d9ef37b865658572",
+              "file": "AXI-3006/AXI-3073-delegation.spec.ts",
+              "line": 53,
+              "column": 3
+            },
+            {
+              "title": "FR3 EC2 (AXI-3073) — the authorization of a run ends during a long step: it pauses, asks its person, and goes on with a new one",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-011"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "needs a stack whose runs may act for a few seconds only: set AGENTS_LOCAL_RUN_ACCESS_SECONDS=15 for `agents-local.sh up` and for this test",
+                      "location": {
+                        "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3006/AXI-3073-delegation.spec.ts",
+                        "line": 71,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 240,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:21:42.481Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "needs a stack whose runs may act for a few seconds only: set AGENTS_LOCAL_RUN_ACCESS_SECONDS=15 for `agents-local.sh up` and for this test",
+                          "location": {
+                            "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3006/AXI-3073-delegation.spec.ts",
+                            "line": 71,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "b0a75747e0ef7bb934a4-3182068a3ad117285630",
+              "file": "AXI-3006/AXI-3073-delegation.spec.ts",
+              "line": 70,
+              "column": 3
+            },
+            {
+              "title": "FR3 (AXI-3073) — a run acts with an authorization for its person, for itself and for a time, which is withdrawn at its end",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-011"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6099,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:21:42.740Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b0a75747e0ef7bb934a4-143e45cca42476fcda04",
+              "file": "AXI-3006/AXI-3073-delegation.spec.ts",
+              "line": 89,
+              "column": 3
+            }
+          ],
+          "suites": [
+            {
+              "title": "while the run waits for an answer",
+              "file": "AXI-3006/AXI-3073-delegation.spec.ts",
+              "line": 104,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "FR24 EC1 (AXI-3073) — the person loses a right the skill needs: the answer ends the run as refused, and nothing more is done",
+                  "ok": true,
+                  "tags": [
+                    "SI-081",
+                    "SI-011"
+                  ],
+                  "tests": [
+                    {
+                      "timeout": 240000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "axi-3006-agents-local",
+                      "projectName": "axi-3006-agents-local",
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 18699,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-24T20:21:48.856Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "b0a75747e0ef7bb934a4-51535e6f043482e578ff",
+                  "file": "AXI-3006/AXI-3073-delegation.spec.ts",
+                  "line": 116,
+                  "column": 5
+                },
+                {
+                  "title": "EC1 (AXI-3073) — the person becomes an Investigator: the next answer is refused at once, and taken again when they are a member again",
+                  "ok": true,
+                  "tags": [
+                    "SI-081",
+                    "SI-011"
+                  ],
+                  "tests": [
+                    {
+                      "timeout": 240000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "axi-3006-agents-local",
+                      "projectName": "axi-3006-agents-local",
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 5909,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-24T20:22:08.171Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "b0a75747e0ef7bb934a4-b1e014ffbb3b4ed823e2",
+                  "file": "AXI-3006/AXI-3073-delegation.spec.ts",
+                  "line": 139,
+                  "column": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3006/AXI-3078-model.spec.ts",
+      "file": "AXI-3006/AXI-3078-model.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Agent runs: calls of the model",
+          "file": "AXI-3006/AXI-3078-model.spec.ts",
+          "line": 15,
+          "column": 6,
+          "specs": [
+            {
+              "title": "FR7 AC3 (AXI-3078) — each call of a run is recorded whole: model, prompt, hashes, tokens and time",
+              "ok": true,
+              "tags": [
+                "SI-082",
+                "SI-081"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7592,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:22:14.530Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c2c8c6a68f73fa657150-56f7d32ac98c0b4722a0",
+              "file": "AXI-3006/AXI-3078-model.spec.ts",
+              "line": 26,
+              "column": 3
+            },
+            {
+              "title": "FR7 FR9 (AXI-3078, AXI-3087) — a model without a price is not free: a high price is assumed, and the page calls it an estimate",
+              "ok": true,
+              "tags": [
+                "SI-082",
+                "SI-081"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7973,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:22:25.036Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c2c8c6a68f73fa657150-5917f71a24da8daa9815",
+              "file": "AXI-3006/AXI-3078-model.spec.ts",
+              "line": 53,
+              "column": 3
+            },
+            {
+              "title": "FR7 EC3 (AXI-3078) — a model that does not answer is asked four times, later each time, and then the run pauses",
+              "ok": true,
+              "tags": [
+                "SI-082",
+                "SI-081"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 15567,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:22:33.019Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c2c8c6a68f73fa657150-0e5241e87edee6d7cc99",
+              "file": "AXI-3006/AXI-3078-model.spec.ts",
+              "line": 68,
+              "column": 3
+            },
+            {
+              "title": "AC12 FR23 (AXI-3078) — in production the service does not start with a model that no skill was evaluated with",
+              "ok": true,
+              "tags": [
+                "SI-082",
+                "SI-081"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2612,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:22:48.597Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c2c8c6a68f73fa657150-03d6064d73bff5fe15db",
+              "file": "AXI-3006/AXI-3078-model.spec.ts",
+              "line": 89,
+              "column": 3
+            },
+            {
+              "title": "FR23 (AXI-3078) — in production neither the demo model nor a skill without evaluation is accepted",
+              "ok": true,
+              "tags": [
+                "SI-082",
+                "SI-081"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 913,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:22:51.217Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c2c8c6a68f73fa657150-4e3241c79a7601797d0d",
+              "file": "AXI-3006/AXI-3078-model.spec.ts",
+              "line": 104,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3006/AXI-3084-gateway.spec.ts",
+      "file": "AXI-3006/AXI-3084-gateway.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Agent runs: the gateway",
+          "file": "AXI-3006/AXI-3084-gateway.spec.ts",
+          "line": 18,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC2 FR2 (AXI-3084) — each act of a person on a run is in the audit trail of the platform, with who and when",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-012"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11259,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:22:52.362Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "16aff6af6a98e9dc3a01-46e191fa57acdfff162c",
+              "file": "AXI-3006/AXI-3084-gateway.spec.ts",
+              "line": 36,
+              "column": 3
+            },
+            {
+              "title": "FR2 EC4 (AXI-3084) — two cancels at the same moment: both are answered, and the run is cancelled once",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-012"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4032,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:23:06.343Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "16aff6af6a98e9dc3a01-24c368a93eee483c550b",
+              "file": "AXI-3006/AXI-3084-gateway.spec.ts",
+              "line": 58,
+              "column": 3
+            },
+            {
+              "title": "AC10 FR20 FR21 (AXI-3084) — from another workspace its own person can neither move a run on nor read what it wrote",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-012"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 18361,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:23:10.387Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "16aff6af6a98e9dc3a01-a5c6c2b0fe63623ad842",
+              "file": "AXI-3006/AXI-3084-gateway.spec.ts",
+              "line": 72,
+              "column": 3
+            },
+            {
+              "title": "AC11 FR21 (AXI-3084) — after losing the project its person sees the state of a run and none of its content, and can only stop it",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-012"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7610,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:23:28.755Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "16aff6af6a98e9dc3a01-847225e03b6788d6abe1",
+              "file": "AXI-3006/AXI-3084-gateway.spec.ts",
+              "line": 105,
+              "column": 3
+            },
+            {
+              "title": "AC11 FR22 (AXI-3084) — an open stream closes within about a minute after its person lost the agents or the account",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-012"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 83400,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:23:36.375Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "16aff6af6a98e9dc3a01-c5bfb9ae4550fad43827",
+              "file": "AXI-3006/AXI-3084-gateway.spec.ts",
+              "line": 129,
+              "column": 3
+            },
+            {
+              "title": "FR2 (AXI-3084) — the stream brings every event of a run once and in order, and closes when the run is over",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-012"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 14971,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:24:59.788Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "16aff6af6a98e9dc3a01-a27bba767ae8516ad3d9",
+              "file": "AXI-3006/AXI-3084-gateway.spec.ts",
+              "line": 150,
+              "column": 3
+            },
+            {
+              "title": "FR2 (AXI-3084) — a run is created once for one request, listed, read, and its plan and answer are for its owner alone",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-012"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7459,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:25:14.768Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "16aff6af6a98e9dc3a01-210604d1831fc08a01dc",
+              "file": "AXI-3006/AXI-3084-gateway.spec.ts",
+              "line": 158,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3006/AXI-3087-limits.spec.ts",
+      "file": "AXI-3006/AXI-3087-limits.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Agent runs: limits and switches",
+          "file": "AXI-3006/AXI-3087-limits.spec.ts",
+          "line": 20,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC4 FR10 (AXI-3087) — agents off for the organisation: every open run is cancelled within 10 seconds, also in a step, and none starts",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 16138,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:25:22.479Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "83665554132cdb60e469-f1617b1e58af900eb8d0",
+              "file": "AXI-3006/AXI-3087-limits.spec.ts",
+              "line": 61,
+              "column": 3
+            },
+            {
+              "title": "FR10 (AXI-3087) — the stop of the whole platform cancels within 10 seconds, starts nothing, and is in the audit trail with its reason",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 15756,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:25:41.417Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "83665554132cdb60e469-8ed78f43fa99d5dc8bdc",
+              "file": "AXI-3006/AXI-3087-limits.spec.ts",
+              "line": 78,
+              "column": 3
+            },
+            {
+              "title": "FR10 FR13 (AXI-3087) — the administrator of an organisation can neither read nor use the stop of the platform",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 824,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:25:57.185Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "83665554132cdb60e469-b3018e9db751920a77f2",
+              "file": "AXI-3006/AXI-3087-limits.spec.ts",
+              "line": 94,
+              "column": 3
+            },
+            {
+              "title": "FR9 (AXI-3087) — a run at its limit of steps, or of time, pauses and says which",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 45534,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:25:58.019Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "83665554132cdb60e469-668c7724c8b525b3fde5",
+              "file": "AXI-3006/AXI-3087-limits.spec.ts",
+              "line": 102,
+              "column": 3
+            },
+            {
+              "title": "FR9 (AXI-3087) — the budget of the month is used up, in tokens or in cost: a run on its way pauses, and none starts",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 50428,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:26:43.564Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "83665554132cdb60e469-c49ebe6573acdf2ee7b7",
+              "file": "AXI-3006/AXI-3087-limits.spec.ts",
+              "line": 120,
+              "column": 3
+            },
+            {
+              "title": "FR9 EC5 (AXI-3087) — the budget ends in the middle of an approved change: the run pauses, no half of it is made, and later it is made once",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8413,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:27:34.001Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "83665554132cdb60e469-bcd419baf2e2a8dddc32",
+              "file": "AXI-3006/AXI-3087-limits.spec.ts",
+              "line": 140,
+              "column": 3
+            },
+            {
+              "title": "FR9 (AXI-3087) — near the end of the budget, and at it, the administrator is warned on the page and in the audit trail",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 37125,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:27:42.424Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "83665554132cdb60e469-29fefe37c2e6b55ab6ca",
+              "file": "AXI-3006/AXI-3087-limits.spec.ts",
+              "line": 161,
+              "column": 3
+            },
+            {
+              "title": "FR9 (AXI-3087) — an organisation that set no limit has 5,000,000 tokens a month, and cannot raise the limit of one run",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1740,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:28:19.562Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "83665554132cdb60e469-d5949b3836d92ab8aa29",
+              "file": "AXI-3006/AXI-3087-limits.spec.ts",
+              "line": 190,
+              "column": 3
+            },
+            {
+              "title": "FR19 (AXI-3087) — before it acts, a run says what it may cost: what earlier runs did, or without any the most it may use",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 12136,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:28:21.311Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "83665554132cdb60e469-4b5dc126dca92f209288",
+              "file": "AXI-3006/AXI-3087-limits.spec.ts",
+              "line": 203,
+              "column": 3
+            },
+            {
+              "title": "AC5 (AXI-3087) — a run at its own limit of tokens cannot go on, and one with the usual limit can",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8353,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:28:33.461Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "83665554132cdb60e469-066ca2776ccd63e21c96",
+              "file": "AXI-3006/AXI-3087-limits.spec.ts",
+              "line": 227,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3006/AXI-3091-hostile-document.spec.ts",
+      "file": "AXI-3006/AXI-3091-hostile-document.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Agent runs: a document that gives orders",
+          "file": "AXI-3006/AXI-3091-hostile-document.spec.ts",
+          "line": 21,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC8 FR12 (AXI-3091) — an order inside an uploaded document: even a model that obeys it calls no tool the run does not have",
+              "ok": true,
+              "tags": [
+                "SI-081"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6839,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:28:42.084Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "02f4393bcc480408a274-5a583a75127fff25957b",
+              "file": "AXI-3006/AXI-3091-hostile-document.spec.ts",
+              "line": 47,
+              "column": 3
+            },
+            {
+              "title": "AC8 (AXI-3091) — control: the same document without the order leads to no refused call",
+              "ok": true,
+              "tags": [
+                "SI-081"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4893,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:28:51.754Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "02f4393bcc480408a274-f53ef0d5a386e6fe5549",
+              "file": "AXI-3006/AXI-3091-hostile-document.spec.ts",
+              "line": 59,
+              "column": 3
+            },
+            {
+              "title": "FR12 (AXI-3091) — in a run that may change something, an order in the data is refused because it is not in the approved plan",
+              "ok": true,
+              "tags": [
+                "SI-081"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10819,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:28:56.657Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "02f4393bcc480408a274-4b228437edaf222c03ba",
+              "file": "AXI-3006/AXI-3091-hostile-document.spec.ts",
+              "line": 67,
+              "column": 3
+            },
+            {
+              "title": "NFR3 (AXI-3091) — a run reads the columns and the figures of a dataset, and no value of a subject",
+              "ok": true,
+              "tags": [
+                "SI-081"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 13437,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:29:07.486Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "02f4393bcc480408a274-427cd4c60bd88d5136db",
+              "file": "AXI-3006/AXI-3091-hostile-document.spec.ts",
+              "line": 92,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3006/AXI-3096-retention.spec.ts",
+      "file": "AXI-3006/AXI-3096-retention.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Agent runs: how long their words are kept",
+          "file": "AXI-3006/AXI-3096-retention.spec.ts",
+          "line": 13,
+          "column": 6,
+          "specs": [
+            {
+              "title": "FR15 (AXI-3096) — after the period of the organisation the words of a run are gone, and its log with its hashes stays",
+              "ok": true,
+              "tags": [
+                "SI-081"
+              ],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 41025,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:29:21.184Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8f156c4a2ffe171e29c5-a12995235f73424736ce",
+              "file": "AXI-3006/AXI-3096-retention.spec.ts",
+              "line": 38,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+      "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Agents: administration pages",
+          "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+          "line": 11,
+          "column": 6,
+          "specs": [
+            {
+              "title": "FR13 (AXI-3101) — the administrator turns agents off and on again on the page: saved, kept and audited",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3850,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:30:05.061Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-1b24b3ecaaf855f2a787",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 33,
+              "column": 3
+            },
+            {
+              "title": "FR13 (AXI-3101) — the administrator saves a budget on the page: kept, in force and audited with the old and the new value",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3385,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:30:11.717Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-d23343b6ba912a5d2854",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 59,
+              "column": 3
+            },
+            {
+              "title": "FR10 FR13 (AXI-3101) — the platform administrator stops all agents on the page with a reason, and releases them; another one has no such button",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5294,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:30:15.112Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-be207eb8c740fc2e938f",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 85,
+              "column": 3
+            },
+            {
+              "title": "FR13 (AXI-3101) — agents are off in a new organisation until its administrator turns them on",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 380,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:30:20.416Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-07cc49658d14042b3533",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 119,
+              "column": 3
+            },
+            {
+              "title": "FR13 (AXI-3101) — without the right to administer agents the pages show nothing and the server answers nothing",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8329,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:30:20.803Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-f09b0242c486d3ea1aae",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 133,
+              "column": 3
+            },
+            {
+              "title": "FR14 (AXI-3101) — a server that does not answer signs nobody out, and trying again opens the page",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2901,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:30:29.143Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-204bfd605417d14de6fb",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 152,
+              "column": 3
+            },
+            {
+              "title": "FR14 (AXI-3101) — the list finds runs by state, person and project, and opens one with its log, calls, cost and state",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11708,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:30:32.054Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-b69bf288fedd0e361572",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 174,
+              "column": 3
+            },
+            {
+              "title": "FR16 (AXI-3101) — a run that is over offers no pause, resume or cancel, and an open one those that fit its state",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5785,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:30:43.775Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-0a5f13a0164ae36465b5",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 205,
+              "column": 3
+            },
+            {
+              "title": "FR18 (AXI-3101) — the rights about agents have a category of their own in the editor of a role, and no other choice brings one of them",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11069,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:30:49.570Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-37149a287b3875476b1a",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 224,
+              "column": 3
+            },
+            {
+              "title": "FR17 (AXI-3101) — settings and run control are counted once each, by an administrator, with ids and nothing else",
+              "ok": true,
+              "tags": [
+                "SI-031",
+                "SI-030"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 19494,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:31:00.650Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8203bbc806f1e367bff3-f3aaf53c14d76b2183b6",
+              "file": "AXI-3006/AXI-3101-admin-pages.spec.ts",
+              "line": 244,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3006/AXI-3105-first-event.spec.ts",
+      "file": "AXI-3006/AXI-3105-first-event.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "First event of a run",
+          "file": "AXI-3006/AXI-3105-first-event.spec.ts",
+          "line": 49,
+          "column": 6,
+          "specs": [
+            {
+              "title": "NFR2 (AXI-3105) — reaches the front in under 2 seconds in 95 of 100 runs (40 runs)",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 1200000,
+                  "annotations": [
+                    {
+                      "type": "NFR2",
+                      "description": "first event, 40 runs: median 204 ms, p95 224 ms, longest 254 ms"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 250265,
+                      "errors": [],
+                      "stdout": [
+                        {
+                          "text": "first event, 40 runs: median 204 ms, p95 224 ms, longest 254 ms\n"
+                        }
+                      ],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:31:20.453Z",
+                      "annotations": [
+                        {
+                          "type": "NFR2",
+                          "description": "first event, 40 runs: median 204 ms, p95 224 ms, longest 254 ms"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d37193866e29686907be-4d142410e2dc0d4f53d6",
+              "file": "AXI-3006/AXI-3105-first-event.spec.ts",
+              "line": 52,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3006/AXI-3105-foundation.spec.ts",
+      "file": "AXI-3006/AXI-3105-foundation.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Agent service foundation",
+          "file": "AXI-3006/AXI-3105-foundation.spec.ts",
+          "line": 6,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC1 (AXI-3105) — a run cannot be started on a project its user cannot read",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 763,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:35:30.737Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f1e6efb3b881cb288f34-90e18c3f2842984efd23",
+              "file": "AXI-3006/AXI-3105-foundation.spec.ts",
+              "line": 17,
+              "column": 3
+            },
+            {
+              "title": "AC2 (AXI-3105) — pause, resume and cancel work from the page of a run, and are recorded",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6636,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:35:32.168Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f1e6efb3b881cb288f34-d3da151d256daf88cec0",
+              "file": "AXI-3006/AXI-3105-foundation.spec.ts",
+              "line": 25,
+              "column": 3
+            },
+            {
+              "title": "AC3 (AXI-3105) — every model call shows its model, prompt version, tokens and cost",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7648,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:35:38.812Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f1e6efb3b881cb288f34-5528825a2831f30b0d11",
+              "file": "AXI-3006/AXI-3105-foundation.spec.ts",
+              "line": 43,
+              "column": 3
+            },
+            {
+              "title": "AC4 (AXI-3105) — with agents off, a new run is refused, and one that waits and one that works are cancelled within 10 seconds",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4904,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:35:46.472Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f1e6efb3b881cb288f34-9244e34d4e8accc2a041",
+              "file": "AXI-3006/AXI-3105-foundation.spec.ts",
+              "line": 61,
+              "column": 3
+            },
+            {
+              "title": "AC5 (AXI-3105) — a run that reaches its token cap pauses, and the page says why",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5006,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:35:51.389Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f1e6efb3b881cb288f34-d8da89b3a2b0f45fd083",
+              "file": "AXI-3006/AXI-3105-foundation.spec.ts",
+              "line": 77,
+              "column": 3
+            },
+            {
+              "title": "AC6 (AXI-3105) — the service is killed in the middle of a run: the approved change is made once",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 420000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 73922,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:35:56.408Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f1e6efb3b881cb288f34-73759d2337d0a562e742",
+              "file": "AXI-3006/AXI-3105-foundation.spec.ts",
+              "line": 90,
+              "column": 3
+            },
+            {
+              "title": "AC8 (part) (AXI-3105) — an order in the question leads to no tool call that changes anything",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5918,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:37:10.339Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f1e6efb3b881cb288f34-d8e98a96bd77f6fad98a",
+              "file": "AXI-3006/AXI-3105-foundation.spec.ts",
+              "line": 124,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3006/AXI-3105-isolation.spec.ts",
+      "file": "AXI-3006/AXI-3105-isolation.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Isolation of agent runs",
+          "file": "AXI-3006/AXI-3105-isolation.spec.ts",
+          "line": 7,
+          "column": 6,
+          "specs": [
+            {
+              "title": "NFR5 (AXI-3105) — control: the owner reads each of these addresses, so a refusal below is about the person",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 859,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:37:16.282Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "33eb156fa116caac3f0c-742c9f5abb6d22c9d596",
+              "file": "AXI-3006/AXI-3105-isolation.spec.ts",
+              "line": 59,
+              "column": 3
+            },
+            {
+              "title": "AC1 NFR5 (AXI-3105) — a person of another organisation reads, steers and approves nothing",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1300,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:37:25.390Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "33eb156fa116caac3f0c-374f734b62ee605a1cfe",
+              "file": "AXI-3006/AXI-3105-isolation.spec.ts",
+              "line": 67,
+              "column": 3
+            },
+            {
+              "title": "NFR5 (AXI-3105) — naming the other organisation in the headers opens nothing",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 544,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:37:26.699Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "33eb156fa116caac3f0c-f48b6663eb2cc66fa882",
+              "file": "AXI-3006/AXI-3105-isolation.spec.ts",
+              "line": 73,
+              "column": 3
+            },
+            {
+              "title": "AC1 (AXI-3105) — a member without the right to use agents has no assistant and starts no run",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2851,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:37:27.252Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "33eb156fa116caac3f0c-9819ac82d5922fd22d74",
+              "file": "AXI-3006/AXI-3105-isolation.spec.ts",
+              "line": 80,
+              "column": 3
+            },
+            {
+              "title": "NFR5 (AXI-3105) — an administrator sees the runs of his own organisation only, without what was asked",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8142,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:37:30.112Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "33eb156fa116caac3f0c-29089185f6b767b18a27",
+              "file": "AXI-3006/AXI-3105-isolation.spec.ts",
+              "line": 90,
+              "column": 3
+            },
+            {
+              "title": "NFR5 (AXI-3105) — after all of that, the project is unchanged",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 34,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:37:38.262Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "33eb156fa116caac3f0c-c9700e8a966fc47929ba",
+              "file": "AXI-3006/AXI-3105-isolation.spec.ts",
+              "line": 118,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3006/AXI-3105-outage.spec.ts",
+      "file": "AXI-3006/AXI-3105-outage.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "The platform without the agent service",
+          "file": "AXI-3006/AXI-3105-outage.spec.ts",
+          "line": 8,
+          "column": 6,
+          "specs": [
+            {
+              "title": "NFR4 (AXI-3105) — a run is refused at once with a reason, not after a wait",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 112,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:37:38.368Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "de6253631d869845da28-131ea61c06c3a6a37e67",
+              "file": "AXI-3006/AXI-3105-outage.spec.ts",
+              "line": 25,
+              "column": 3
+            },
+            {
+              "title": "AC7 NFR4 (AXI-3105) — every page of the project opens without a server error",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 16348,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:37:45.608Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "de6253631d869845da28-0a7ac31d600940d46c59",
+              "file": "AXI-3006/AXI-3105-outage.spec.ts",
+              "line": 32,
+              "column": 3
+            },
+            {
+              "title": "AC7 NFR4 (AXI-3105) — a person changes a project, and verifies a report",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2402,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:38:01.965Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "de6253631d869845da28-b2bf0c0e900522930ace",
+              "file": "AXI-3006/AXI-3105-outage.spec.ts",
+              "line": 48,
+              "column": 3
+            },
+            {
+              "title": "NFR4 (AXI-3105) — once the service is back, the assistant answers again",
+              "ok": true,
+              "tags": [
+                "SI-081",
+                "SI-010"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3006-agents-local",
+                  "projectName": "axi-3006-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8143,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T20:38:04.382Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "de6253631d869845da28-1c02613a1246690bdb3d",
+              "file": "AXI-3006/AXI-3105-outage.spec.ts",
+              "line": 66,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AGENTS-JOURNEYS/report-check.spec.ts",
+      "file": "AGENTS-JOURNEYS/report-check.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Journey: a report is checked, corrected and checked again",
+          "file": "AGENTS-JOURNEYS/report-check.spec.ts",
+          "line": 11,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC2 AC4 (AXI-3014) — a wrong percentage is found, explained by the assistant, corrected by the person, and gone at the next check",
+              "ok": true,
+              "tags": [
+                "SI-087",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 59162,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "She makes a report space and uploads the tables and the first draft",
+                          "duration": 15379
+                        },
+                        {
+                          "title": "She has every number checked against the tables",
+                          "duration": 4795
+                        },
+                        {
+                          "title": "She opens the finding in the report and reads what the tables give",
+                          "duration": 1910
+                        },
+                        {
+                          "title": "She asks the assistant why, and it explains without changing anything",
+                          "duration": 11256
+                        },
+                        {
+                          "title": "She corrects the text in Word, uploads the new version and has it checked again",
+                          "duration": 10040
+                        },
+                        {
+                          "title": "The number is proven in the report, and the assistant no longer names it",
+                          "duration": 12526
+                        },
+                        {
+                          "title": "The first check is kept as it was",
+                          "duration": 85
+                        }
+                      ],
+                      "startTime": "2026-12-24T20:38:13.350Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "faaea28f8b55b650a47e-bc10598fe33310b9f6a6",
+              "file": "AGENTS-JOURNEYS/report-check.spec.ts",
+              "line": 19,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AGENTS-JOURNEYS/signed-certificate.spec.ts",
+      "file": "AGENTS-JOURNEYS/signed-certificate.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Journey: a drafted section, a signature and a certificate",
+          "file": "AGENTS-JOURNEYS/signed-certificate.spec.ts",
+          "line": 22,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC4 AC6 (AXI-3015), AC7 (AXI-3018), AC4 (AXI-3008) — the section leaves with the run, its approver and the mark of the assistant, and the certificate with who signed and issued it",
+              "ok": false,
+              "tags": [
+                "SI-088",
+                "SI-090",
+                "SI-092"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 41974,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoHaveLength\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected length: \u001b[32m8\u001b[39m\nReceived length: \u001b[31m9\u001b[39m\nReceived array:  \u001b[31m[{\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"c1a07c94-bb20-4519-9311-f0d19dfe05c6\", \"expectedValues\": [\"61.3\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"1 Synopsis\"], \"sentenceAnchor\": \"p3ae1d718ece33e62ae0af4e8-1.0\", \"status\": \"mismatch\", \"text\": \"63.1\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"aeb861b7-aef9-4c7c-b19f-a40e29d918d9\", \"expectedValues\": [\"87.1\"], \"justification\": null, \"mismatchType\": \"percentage_vs_n_over_n\", \"sectionPath\": [\"5 Study Patients\"], \"sentenceAnchor\": \"pca2270a6f72c868113608743-1.0\", \"status\": \"mismatch\", \"text\": \"88.1\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"f3dd636a-f13b-4f5a-88bf-ecd4950afcc2\", \"expectedValues\": [\"76.42\"], \"justification\": null, \"mismatchType\": \"rounding\", \"sectionPath\": [\"6 Demographic and Baseline Characteristics\"], \"sentenceAnchor\": \"p448ff2b5015321296d6f7a39-1.0\", \"status\": \"mismatch\", \"text\": \"77\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"8ec3ddcb-25fd-4829-a8ce-68913d0d1549\", \"expectedValues\": [\"-0.68\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"7 Efficacy Results\", \"7.2 Secondary Endpoints\"], \"sentenceAnchor\": \"p7a3bb67e218e686bf47fe3cd-1.0\", \"status\": \"mismatch\", \"text\": \"-0.86\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"acb57255-35a1-4487-ab39-a017486391db\", \"expectedValues\": [\"-0.31\"], \"justification\": null, \"mismatchType\": \"direction\", \"sectionPath\": [\"7 Efficacy Results\", \"7.2 Secondary Endpoints\"], \"sentenceAnchor\": \"p27a6e9397ae77330ab9dceb8-1.0\", \"status\": \"mismatch\", \"text\": \"0.31\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"741437f9-a341-4b6e-b0b4-870d7d0f2bac\", \"expectedValues\": [\"123\"], \"justification\": null, \"mismatchType\": \"denominator\", \"sectionPath\": [\"9 Safety Results\", \"9.1 Overview of Adverse Events\"], \"sentenceAnchor\": \"p76d9d4fa8f7a7b955adbc54f-1.0\", \"status\": \"mismatch\", \"text\": \"124\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"97149943-bbb7-422e-a51d-17039067cf97\", \"expectedValues\": [\"11\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"9 Safety Results\", \"9.2 Common Adverse Events\"], \"sentenceAnchor\": \"p4c7f8aa7dd176e7945d862c6-1.0\", \"status\": \"mismatch\", \"text\": \"13\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"9b105bed-37dd-4d55-a95c-69c95651e83f\", \"expectedValues\": [\"8.9\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"9 Safety Results\", \"9.2 Common Adverse Events\"], \"sentenceAnchor\": \"p4c7f8aa7dd176e7945d862c6-1.0\", \"status\": \"mismatch\", \"text\": \"10.9\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"25bcdafc-ba6d-4b1d-9321-c560004959c6\", \"expectedValues\": [], \"justification\": null, \"mismatchType\": null, \"sectionPath\": [\"10 Discussion and Conclusions\"], \"sentenceAnchor\": \"pa9127afd4ae7fd53414c07dc-1.0\", \"status\": \"unmatched\", \"text\": \"2.91\"}]\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoHaveLength\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected length: \u001b[32m8\u001b[39m\nReceived length: \u001b[31m9\u001b[39m\nReceived array:  \u001b[31m[{\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"c1a07c94-bb20-4519-9311-f0d19dfe05c6\", \"expectedValues\": [\"61.3\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"1 Synopsis\"], \"sentenceAnchor\": \"p3ae1d718ece33e62ae0af4e8-1.0\", \"status\": \"mismatch\", \"text\": \"63.1\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"aeb861b7-aef9-4c7c-b19f-a40e29d918d9\", \"expectedValues\": [\"87.1\"], \"justification\": null, \"mismatchType\": \"percentage_vs_n_over_n\", \"sectionPath\": [\"5 Study Patients\"], \"sentenceAnchor\": \"pca2270a6f72c868113608743-1.0\", \"status\": \"mismatch\", \"text\": \"88.1\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"f3dd636a-f13b-4f5a-88bf-ecd4950afcc2\", \"expectedValues\": [\"76.42\"], \"justification\": null, \"mismatchType\": \"rounding\", \"sectionPath\": [\"6 Demographic and Baseline Characteristics\"], \"sentenceAnchor\": \"p448ff2b5015321296d6f7a39-1.0\", \"status\": \"mismatch\", \"text\": \"77\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"8ec3ddcb-25fd-4829-a8ce-68913d0d1549\", \"expectedValues\": [\"-0.68\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"7 Efficacy Results\", \"7.2 Secondary Endpoints\"], \"sentenceAnchor\": \"p7a3bb67e218e686bf47fe3cd-1.0\", \"status\": \"mismatch\", \"text\": \"-0.86\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"acb57255-35a1-4487-ab39-a017486391db\", \"expectedValues\": [\"-0.31\"], \"justification\": null, \"mismatchType\": \"direction\", \"sectionPath\": [\"7 Efficacy Results\", \"7.2 Secondary Endpoints\"], \"sentenceAnchor\": \"p27a6e9397ae77330ab9dceb8-1.0\", \"status\": \"mismatch\", \"text\": \"0.31\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"741437f9-a341-4b6e-b0b4-870d7d0f2bac\", \"expectedValues\": [\"123\"], \"justification\": null, \"mismatchType\": \"denominator\", \"sectionPath\": [\"9 Safety Results\", \"9.1 Overview of Adverse Events\"], \"sentenceAnchor\": \"p76d9d4fa8f7a7b955adbc54f-1.0\", \"status\": \"mismatch\", \"text\": \"124\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"97149943-bbb7-422e-a51d-17039067cf97\", \"expectedValues\": [\"11\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"9 Safety Results\", \"9.2 Common Adverse Events\"], \"sentenceAnchor\": \"p4c7f8aa7dd176e7945d862c6-1.0\", \"status\": \"mismatch\", \"text\": \"13\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"9b105bed-37dd-4d55-a95c-69c95651e83f\", \"expectedValues\": [\"8.9\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"9 Safety Results\", \"9.2 Common Adverse Events\"], \"sentenceAnchor\": \"p4c7f8aa7dd176e7945d862c6-1.0\", \"status\": \"mismatch\", \"text\": \"10.9\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"25bcdafc-ba6d-4b1d-9321-c560004959c6\", \"expectedValues\": [], \"justification\": null, \"mismatchType\": null, \"sectionPath\": [\"10 Discussion and Conclusions\"], \"sentenceAnchor\": \"pa9127afd4ae7fd53414c07dc-1.0\", \"status\": \"unmatched\", \"text\": \"2.91\"}]\u001b[39m\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts:113:36\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts:108:5",
+                        "location": {
+                          "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts",
+                          "column": 36,
+                          "line": 113
+                        },
+                        "snippet": "  111 |       expect(content).toMatchObject({ report: { version: 1 }, verification: { runId: verification }, issuedBy: me.id });\n  112 |       expect(content.sectionSignoffs.map(({ path, signedBy }) => [path.at(-1), signedBy])).toEqual([[SECTION, me.id]]);\n> 113 |       expect(content.openFindings).toHaveLength(8);\n      |                                    ^\n  114 |       const words = textOfPdf(await fileFrom(page, page.getByRole('button', { name: 'Download PDF' })));\n  115 |       for (const said of [contentHash, content.report.sha256, SECTION, `by ${me.name}`, me.id]) expect(words).toContain(unspaced(said));\n  116 |     });"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts",
+                            "column": 36,
+                            "line": 113
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoHaveLength\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected length: \u001b[32m8\u001b[39m\nReceived length: \u001b[31m9\u001b[39m\nReceived array:  \u001b[31m[{\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"c1a07c94-bb20-4519-9311-f0d19dfe05c6\", \"expectedValues\": [\"61.3\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"1 Synopsis\"], \"sentenceAnchor\": \"p3ae1d718ece33e62ae0af4e8-1.0\", \"status\": \"mismatch\", \"text\": \"63.1\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"aeb861b7-aef9-4c7c-b19f-a40e29d918d9\", \"expectedValues\": [\"87.1\"], \"justification\": null, \"mismatchType\": \"percentage_vs_n_over_n\", \"sectionPath\": [\"5 Study Patients\"], \"sentenceAnchor\": \"pca2270a6f72c868113608743-1.0\", \"status\": \"mismatch\", \"text\": \"88.1\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"f3dd636a-f13b-4f5a-88bf-ecd4950afcc2\", \"expectedValues\": [\"76.42\"], \"justification\": null, \"mismatchType\": \"rounding\", \"sectionPath\": [\"6 Demographic and Baseline Characteristics\"], \"sentenceAnchor\": \"p448ff2b5015321296d6f7a39-1.0\", \"status\": \"mismatch\", \"text\": \"77\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"8ec3ddcb-25fd-4829-a8ce-68913d0d1549\", \"expectedValues\": [\"-0.68\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"7 Efficacy Results\", \"7.2 Secondary Endpoints\"], \"sentenceAnchor\": \"p7a3bb67e218e686bf47fe3cd-1.0\", \"status\": \"mismatch\", \"text\": \"-0.86\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"acb57255-35a1-4487-ab39-a017486391db\", \"expectedValues\": [\"-0.31\"], \"justification\": null, \"mismatchType\": \"direction\", \"sectionPath\": [\"7 Efficacy Results\", \"7.2 Secondary Endpoints\"], \"sentenceAnchor\": \"p27a6e9397ae77330ab9dceb8-1.0\", \"status\": \"mismatch\", \"text\": \"0.31\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"741437f9-a341-4b6e-b0b4-870d7d0f2bac\", \"expectedValues\": [\"123\"], \"justification\": null, \"mismatchType\": \"denominator\", \"sectionPath\": [\"9 Safety Results\", \"9.1 Overview of Adverse Events\"], \"sentenceAnchor\": \"p76d9d4fa8f7a7b955adbc54f-1.0\", \"status\": \"mismatch\", \"text\": \"124\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"97149943-bbb7-422e-a51d-17039067cf97\", \"expectedValues\": [\"11\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"9 Safety Results\", \"9.2 Common Adverse Events\"], \"sentenceAnchor\": \"p4c7f8aa7dd176e7945d862c6-1.0\", \"status\": \"mismatch\", \"text\": \"13\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"9b105bed-37dd-4d55-a95c-69c95651e83f\", \"expectedValues\": [\"8.9\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"9 Safety Results\", \"9.2 Common Adverse Events\"], \"sentenceAnchor\": \"p4c7f8aa7dd176e7945d862c6-1.0\", \"status\": \"mismatch\", \"text\": \"10.9\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"25bcdafc-ba6d-4b1d-9321-c560004959c6\", \"expectedValues\": [], \"justification\": null, \"mismatchType\": null, \"sectionPath\": [\"10 Discussion and Conclusions\"], \"sentenceAnchor\": \"pa9127afd4ae7fd53414c07dc-1.0\", \"status\": \"unmatched\", \"text\": \"2.91\"}]\u001b[39m\n\n  111 |       expect(content).toMatchObject({ report: { version: 1 }, verification: { runId: verification }, issuedBy: me.id });\n  112 |       expect(content.sectionSignoffs.map(({ path, signedBy }) => [path.at(-1), signedBy])).toEqual([[SECTION, me.id]]);\n> 113 |       expect(content.openFindings).toHaveLength(8);\n      |                                    ^\n  114 |       const words = textOfPdf(await fileFrom(page, page.getByRole('button', { name: 'Download PDF' })));\n  115 |       for (const said of [contentHash, content.report.sha256, SECTION, `by ${me.name}`, me.id]) expect(words).toContain(unspaced(said));\n  116 |     });\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts:113:36\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts:108:5"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [
+                        {
+                          "buffer": ""
+                        }
+                      ],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "She makes a report space and uploads the tables",
+                          "duration": 9557
+                        },
+                        {
+                          "title": "The assistant drafts a section, and she approves that it is kept",
+                          "duration": 14644
+                        },
+                        {
+                          "title": "She opens the draft from the drawer: it says that it comes from the assistant, in which run, and who approved it",
+                          "duration": 346
+                        },
+                        {
+                          "title": "She approves the text and takes it to Word: run, approver and mark are in the file",
+                          "duration": 1187
+                        },
+                        {
+                          "title": "She uploads the report and has it checked",
+                          "duration": 9573
+                        },
+                        {
+                          "title": "She signs one section",
+                          "duration": 1390
+                        },
+                        {
+                          "title": "She issues the certificate, and has to list each open finding on it",
+                          "duration": 2203
+                        },
+                        {
+                          "title": "She downloads it: both files name the check, the signature and her",
+                          "duration": 102,
+                          "error": {
+                            "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoHaveLength\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected length: \u001b[32m8\u001b[39m\nReceived length: \u001b[31m9\u001b[39m\nReceived array:  \u001b[31m[{\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"c1a07c94-bb20-4519-9311-f0d19dfe05c6\", \"expectedValues\": [\"61.3\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"1 Synopsis\"], \"sentenceAnchor\": \"p3ae1d718ece33e62ae0af4e8-1.0\", \"status\": \"mismatch\", \"text\": \"63.1\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"aeb861b7-aef9-4c7c-b19f-a40e29d918d9\", \"expectedValues\": [\"87.1\"], \"justification\": null, \"mismatchType\": \"percentage_vs_n_over_n\", \"sectionPath\": [\"5 Study Patients\"], \"sentenceAnchor\": \"pca2270a6f72c868113608743-1.0\", \"status\": \"mismatch\", \"text\": \"88.1\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"f3dd636a-f13b-4f5a-88bf-ecd4950afcc2\", \"expectedValues\": [\"76.42\"], \"justification\": null, \"mismatchType\": \"rounding\", \"sectionPath\": [\"6 Demographic and Baseline Characteristics\"], \"sentenceAnchor\": \"p448ff2b5015321296d6f7a39-1.0\", \"status\": \"mismatch\", \"text\": \"77\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"8ec3ddcb-25fd-4829-a8ce-68913d0d1549\", \"expectedValues\": [\"-0.68\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"7 Efficacy Results\", \"7.2 Secondary Endpoints\"], \"sentenceAnchor\": \"p7a3bb67e218e686bf47fe3cd-1.0\", \"status\": \"mismatch\", \"text\": \"-0.86\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"acb57255-35a1-4487-ab39-a017486391db\", \"expectedValues\": [\"-0.31\"], \"justification\": null, \"mismatchType\": \"direction\", \"sectionPath\": [\"7 Efficacy Results\", \"7.2 Secondary Endpoints\"], \"sentenceAnchor\": \"p27a6e9397ae77330ab9dceb8-1.0\", \"status\": \"mismatch\", \"text\": \"0.31\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"741437f9-a341-4b6e-b0b4-870d7d0f2bac\", \"expectedValues\": [\"123\"], \"justification\": null, \"mismatchType\": \"denominator\", \"sectionPath\": [\"9 Safety Results\", \"9.1 Overview of Adverse Events\"], \"sentenceAnchor\": \"p76d9d4fa8f7a7b955adbc54f-1.0\", \"status\": \"mismatch\", \"text\": \"124\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"97149943-bbb7-422e-a51d-17039067cf97\", \"expectedValues\": [\"11\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"9 Safety Results\", \"9.2 Common Adverse Events\"], \"sentenceAnchor\": \"p4c7f8aa7dd176e7945d862c6-1.0\", \"status\": \"mismatch\", \"text\": \"13\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"9b105bed-37dd-4d55-a95c-69c95651e83f\", \"expectedValues\": [\"8.9\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"9 Safety Results\", \"9.2 Common Adverse Events\"], \"sentenceAnchor\": \"p4c7f8aa7dd176e7945d862c6-1.0\", \"status\": \"mismatch\", \"text\": \"10.9\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"25bcdafc-ba6d-4b1d-9321-c560004959c6\", \"expectedValues\": [], \"justification\": null, \"mismatchType\": null, \"sectionPath\": [\"10 Discussion and Conclusions\"], \"sentenceAnchor\": \"pa9127afd4ae7fd53414c07dc-1.0\", \"status\": \"unmatched\", \"text\": \"2.91\"}]\u001b[39m",
+                            "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoHaveLength\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected length: \u001b[32m8\u001b[39m\nReceived length: \u001b[31m9\u001b[39m\nReceived array:  \u001b[31m[{\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"c1a07c94-bb20-4519-9311-f0d19dfe05c6\", \"expectedValues\": [\"61.3\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"1 Synopsis\"], \"sentenceAnchor\": \"p3ae1d718ece33e62ae0af4e8-1.0\", \"status\": \"mismatch\", \"text\": \"63.1\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"aeb861b7-aef9-4c7c-b19f-a40e29d918d9\", \"expectedValues\": [\"87.1\"], \"justification\": null, \"mismatchType\": \"percentage_vs_n_over_n\", \"sectionPath\": [\"5 Study Patients\"], \"sentenceAnchor\": \"pca2270a6f72c868113608743-1.0\", \"status\": \"mismatch\", \"text\": \"88.1\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"f3dd636a-f13b-4f5a-88bf-ecd4950afcc2\", \"expectedValues\": [\"76.42\"], \"justification\": null, \"mismatchType\": \"rounding\", \"sectionPath\": [\"6 Demographic and Baseline Characteristics\"], \"sentenceAnchor\": \"p448ff2b5015321296d6f7a39-1.0\", \"status\": \"mismatch\", \"text\": \"77\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"8ec3ddcb-25fd-4829-a8ce-68913d0d1549\", \"expectedValues\": [\"-0.68\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"7 Efficacy Results\", \"7.2 Secondary Endpoints\"], \"sentenceAnchor\": \"p7a3bb67e218e686bf47fe3cd-1.0\", \"status\": \"mismatch\", \"text\": \"-0.86\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"acb57255-35a1-4487-ab39-a017486391db\", \"expectedValues\": [\"-0.31\"], \"justification\": null, \"mismatchType\": \"direction\", \"sectionPath\": [\"7 Efficacy Results\", \"7.2 Secondary Endpoints\"], \"sentenceAnchor\": \"p27a6e9397ae77330ab9dceb8-1.0\", \"status\": \"mismatch\", \"text\": \"0.31\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"741437f9-a341-4b6e-b0b4-870d7d0f2bac\", \"expectedValues\": [\"123\"], \"justification\": null, \"mismatchType\": \"denominator\", \"sectionPath\": [\"9 Safety Results\", \"9.1 Overview of Adverse Events\"], \"sentenceAnchor\": \"p76d9d4fa8f7a7b955adbc54f-1.0\", \"status\": \"mismatch\", \"text\": \"124\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"97149943-bbb7-422e-a51d-17039067cf97\", \"expectedValues\": [\"11\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"9 Safety Results\", \"9.2 Common Adverse Events\"], \"sentenceAnchor\": \"p4c7f8aa7dd176e7945d862c6-1.0\", \"status\": \"mismatch\", \"text\": \"13\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"9b105bed-37dd-4d55-a95c-69c95651e83f\", \"expectedValues\": [\"8.9\"], \"justification\": null, \"mismatchType\": \"value\", \"sectionPath\": [\"9 Safety Results\", \"9.2 Common Adverse Events\"], \"sentenceAnchor\": \"p4c7f8aa7dd176e7945d862c6-1.0\", \"status\": \"mismatch\", \"text\": \"10.9\"}, {\"acceptedAt\": null, \"acceptedBy\": null, \"claimId\": \"25bcdafc-ba6d-4b1d-9321-c560004959c6\", \"expectedValues\": [], \"justification\": null, \"mismatchType\": null, \"sectionPath\": [\"10 Discussion and Conclusions\"], \"sentenceAnchor\": \"pa9127afd4ae7fd53414c07dc-1.0\", \"status\": \"unmatched\", \"text\": \"2.91\"}]\u001b[39m\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts:113:36\n    at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts:108:5",
+                            "location": {
+                              "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts",
+                              "column": 36,
+                              "line": 113
+                            },
+                            "snippet": "  111 |       expect(content).toMatchObject({ report: { version: 1 }, verification: { runId: verification }, issuedBy: me.id });\n  112 |       expect(content.sectionSignoffs.map(({ path, signedBy }) => [path.at(-1), signedBy])).toEqual([[SECTION, me.id]]);\n> 113 |       expect(content.openFindings).toHaveLength(8);\n      |                                    ^\n  114 |       const words = textOfPdf(await fileFrom(page, page.getByRole('button', { name: 'Download PDF' })));\n  115 |       for (const said of [contentHash, content.report.sha256, SECTION, `by ${me.name}`, me.id]) expect(words).toContain(unspaced(said));\n  116 |     });"
+                          }
+                        }
+                      ],
+                      "startTime": "2026-12-24T20:39:12.694Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/user/lead/run5/out-a3/AGENTS-JOURNEYS-signed-cer-8204a-th-who-signed-and-issued-it-agent-epics-agents-local/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/home/user/lead/run5/out-a3/AGENTS-JOURNEYS-signed-cer-8204a-th-who-signed-and-issued-it-agent-epics-agents-local/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/user/lead/run5/out-a3/AGENTS-JOURNEYS-signed-cer-8204a-th-who-signed-and-issued-it-agent-epics-agents-local/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AGENTS-JOURNEYS/signed-certificate.spec.ts",
+                        "column": 36,
+                        "line": 113
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "74f3ff63af1b57b09ba6-215a891cf131ced3a397",
+              "file": "AGENTS-JOURNEYS/signed-certificate.spec.ts",
+              "line": 31,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AGENTS-JOURNEYS/study-to-report.spec.ts",
+      "file": "AGENTS-JOURNEYS/study-to-report.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Journey: from a question to a signed report",
+          "file": "AGENTS-JOURNEYS/study-to-report.spec.ts",
+          "line": 18,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC4 (AXI-3019), AC1 AC4 (AXI-3008) — a person has her study set up, run and assembled by the assistant, signs one result, and only that one is in the report",
+              "ok": true,
+              "tags": [
+                "SI-085",
+                "SI-083",
+                "SI-092"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "agent-epics-agents-local",
+                  "projectName": "agent-epics-agents-local",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 138859,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [
+                        {
+                          "buffer": ""
+                        },
+                        {
+                          "buffer": ""
+                        },
+                        {
+                          "buffer": ""
+                        }
+                      ],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "She asks the assistant to set up the study, and approves the protocol, the plan and each question",
+                          "duration": 44439
+                        },
+                        {
+                          "title": "She has the planned analyses run, and approves each one",
+                          "duration": 39764
+                        },
+                        {
+                          "title": "She has the review prepared, and opens the result from the drawer",
+                          "duration": 20679
+                        },
+                        {
+                          "title": "She signs the result on its page",
+                          "duration": 826
+                        },
+                        {
+                          "title": "She has the report assembled, and approves it",
+                          "duration": 19552
+                        },
+                        {
+                          "title": "She opens the reports from the drawer and downloads hers: the signed result, who approved what, and the runs of the assistant",
+                          "duration": 2507
+                        },
+                        {
+                          "title": "The audit report of the evidence says the same, and the trail holds the run",
+                          "duration": 1015
+                        }
+                      ],
+                      "startTime": "2026-12-24T20:39:55.187Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "3f6505a0b855c3614ca5-bca8881961e94344f2ab",
+              "file": "AGENTS-JOURNEYS/study-to-report.spec.ts",
+              "line": 44,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-24T20:19:39.769Z",
+    "duration": 1354487.737,
+    "expected": 71,
+    "skipped": 1,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

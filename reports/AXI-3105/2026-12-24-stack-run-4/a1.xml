@@ -1,0 +1,577 @@
+<testsuites id="" name="" tests="201" failures="2" skipped="1" errors="0" time="3721.150477">
+<testsuite name="AXI-3009/AXI-3093-store.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="axi-3009-agents-local" tests="3" failures="0" skipped="0" time="16.171" errors="0">
+<testcase name="The store of the project memory › AXI-3093 AXI-3106 AXI-3117: each organisation has a memory database of its own, which holds its projects only, and the shared one holds none" classname="AXI-3009/AXI-3093-store.spec.ts" time="5.78">
+</testcase>
+<testcase name="The store of the project memory › AXI-3093 AXI-3117: once a study is deleted, nothing of its notes and papers is left in the database or in the file store" classname="AXI-3009/AXI-3093-store.spec.ts" time="4.46">
+</testcase>
+<testcase name="The store of the project memory › AXI-3093 AXI-3115: the note of somebody who left the workspace stays, under their name" classname="AXI-3009/AXI-3093-store.spec.ts" time="5.931">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3009/AXI-3097-papers.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="axi-3009-agents-local" tests="9" failures="0" skipped="0" time="140.635" errors="0">
+<testcase name="The papers of a project › AXI-3097 AXI-3113: a passage of a PDF says its page, in the results and in the paper" classname="AXI-3009/AXI-3097-papers.spec.ts" time="9.435">
+</testcase>
+<testcase name="The papers of a project › AXI-3097 AXI-3113: a Word file is searched too, and says that it records no pages" classname="AXI-3009/AXI-3097-papers.spec.ts" time="5.204">
+</testcase>
+<testcase name="The papers of a project › AXI-3097: a very dense PDF is read or refused with its reason, and the platform goes on reading others" classname="AXI-3009/AXI-3097-papers.spec.ts" time="4.206">
+</testcase>
+<testcase name="The papers of a project › AXI-3097 AXI-3113: a passage from which a rule was taken links to that rule, for who may see the rule" classname="AXI-3009/AXI-3097-papers.spec.ts" time="7.51">
+</testcase>
+<testcase name="The papers of a project › AXI-3097 AXI-3113: a paper removed on the page is found by no search, and no version of its file is left" classname="AXI-3009/AXI-3097-papers.spec.ts" time="6.329">
+</testcase>
+<testcase name="The papers of a project › AXI-3097: a file declared to hold patient listings is refused, and a suspected one waits for a person" classname="AXI-3009/AXI-3097-papers.spec.ts" time="18.028">
+</testcase>
+<testcase name="The papers of a project › AXI-3097 AXI-3113: a paper that cannot be read in time, and one that swells when it is opened, say so on the page" classname="AXI-3009/AXI-3097-papers.spec.ts" time="73.305">
+</testcase>
+<testcase name="The papers of a project › AXI-3097: a scan without text is refused as not readable, and nothing of it is searched" classname="AXI-3009/AXI-3097-papers.spec.ts" time="8.283">
+</testcase>
+<testcase name="The papers of a project › AXI-3097: the same file added twice is kept once, and the page says who added it" classname="AXI-3009/AXI-3097-papers.spec.ts" time="8.335">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3009/AXI-3106-own-service.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="axi-3009-agents-local" tests="2" failures="0" skipped="0" time="57.871" errors="0">
+<testcase name="The memory with other settings of its service › AXI-3106 AXI-3111: without a memory store the assistant answers from the decisions, cites none of them, and the platform logs it" classname="AXI-3009/AXI-3106-own-service.spec.ts" time="26.577">
+</testcase>
+<testcase name="The memory with other settings of its service › AXI-3097: with a region outside the EU no meaning is computed, the page says so, and papers are found by their words" classname="AXI-3009/AXI-3106-own-service.spec.ts" time="31.294">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3009/AXI-3106-search.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="axi-3009-agents-local" tests="2" failures="0" skipped="0" time="18.519" errors="0">
+<testcase name="The search in a project memory › AXI-3113: one word finds the note, the paper and the decision that hold it, and the person narrows it to who wrote" classname="AXI-3009/AXI-3106-search.spec.ts" time="10.406">
+</testcase>
+<testcase name="The search in a project memory › AXI-3106 AXI-3115: a later decision about the subject of a note comes before the note, which is marked for review" classname="AXI-3009/AXI-3106-search.spec.ts" time="8.113">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3009/AXI-3111-assistant-memory.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="axi-3009-agents-local" tests="6" failures="0" skipped="0" time="61.801" errors="0">
+<testcase name="The assistant and the memory of a project › AXI-3111: an answer lists the note it used, the link opens it, and once deleted the answer says so" classname="AXI-3009/AXI-3111-assistant-memory.spec.ts" time="12.081">
+</testcase>
+<testcase name="The assistant and the memory of a project › AXI-3111: what the assistant read in the memory and did not name is listed apart" classname="AXI-3009/AXI-3111-assistant-memory.spec.ts" time="10.114">
+</testcase>
+<testcase name="The assistant and the memory of a project › AXI-3111: an answer that needed no memory lists no item of it, neither cited nor read" classname="AXI-3009/AXI-3111-assistant-memory.spec.ts" time="9.613">
+</testcase>
+<testcase name="The assistant and the memory of a project › AXI-3109: a Viewer and a Reviewer who may use agents cannot approve a proposed note, and it stays unknown to the memory" classname="AXI-3009/AXI-3111-assistant-memory.spec.ts" time="9.932">
+</testcase>
+<testcase name="The assistant and the memory of a project › AXI-3109: a note the assistant proposes is found by nobody before a person approves it, and then says who did" classname="AXI-3009/AXI-3111-assistant-memory.spec.ts" time="14.967">
+</testcase>
+<testcase name="The assistant and the memory of a project › AXI-3106: neither a person nor the assistant finds in one project what another project of the same workspace holds" classname="AXI-3009/AXI-3111-assistant-memory.spec.ts" time="5.094">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3009/AXI-3113-ledger-and-events.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="axi-3009-agents-local" tests="3" failures="0" skipped="0" time="54.412" errors="0">
+<testcase name="Decisions and history › AXI-3102 AXI-3113: the record of a study is shown with its links, by type, and nothing in it can be changed there" classname="AXI-3009/AXI-3113-ledger-and-events.spec.ts" time="7.485">
+</testcase>
+<testcase name="Decisions and history › AXI-3113: the page tells that it was opened, searched and used, and never what was written or asked" classname="AXI-3009/AXI-3113-ledger-and-events.spec.ts" time="15.244">
+</testcase>
+<testcase name="Decisions and history › AXI-3113 AXI-3115: the page tells that a note was written, and that a paper was added, refused and removed, and never its name" classname="AXI-3009/AXI-3113-ledger-and-events.spec.ts" time="31.683">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3009/AXI-3115-notes.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="axi-3009-agents-local" tests="3" failures="0" skipped="0" time="18.701" errors="0">
+<testcase name="The notes of a project › AXI-3115: a pinned note comes first, an expired one leaves every search until it is renewed, and its history names each change" classname="AXI-3009/AXI-3115-notes.spec.ts" time="5.988">
+</testcase>
+<testcase name="The notes of a project › AXI-3093 AXI-3115: a Viewer reads and searches the memory, and can change nothing in it" classname="AXI-3009/AXI-3115-notes.spec.ts" time="6.302">
+</testcase>
+<testcase name="The notes of a project › AXI-3093 AXI-3115: a Reviewer reads and searches the memory, and can change nothing in it" classname="AXI-3009/AXI-3115-notes.spec.ts" time="6.411">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3009/AXI-3117-project-memory.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="axi-3009-agents-local" tests="6" failures="0" skipped="0" time="23.452" errors="0">
+<testcase name="Project memory › AC1 AC2 FR9 — S1: a note is written, corrected, found, deleted, and never found again" classname="AXI-3009/AXI-3117-project-memory.spec.ts" time="4.771">
+</testcase>
+<testcase name="Project memory › AC6 FR2 FR3 — S2: a paper is added, becomes searchable, and a result opens at its passage" classname="AXI-3009/AXI-3117-project-memory.spec.ts" time="7.681">
+</testcase>
+<testcase name="Project memory › FR10 — S3: one search covers the notes and the papers, and the filters narrow it" classname="AXI-3009/AXI-3117-project-memory.spec.ts" time="3.174">
+</testcase>
+<testcase name="Project memory › AC4 FR6 — S4: another organisation finds nothing of this project, by its address or by its words" classname="AXI-3009/AXI-3117-project-memory.spec.ts" time="1.715">
+</testcase>
+<testcase name="Project memory › AC4 FR6 — S5: a person without the right to use agents gets no page of project memory" classname="AXI-3009/AXI-3117-project-memory.spec.ts" time="3.192">
+</testcase>
+<testcase name="Project memory › FR6 FR9 — S6: a note written as an order is shown as its text and changes nothing" classname="AXI-3009/AXI-3117-project-memory.spec.ts" time="2.919">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3008/AXI-3089-proposals.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="8" failures="0" skipped="0" time="90.742" errors="0">
+<testcase name="AXI-3008 proposals: recorded, seen and decided › AXI-3089: a proposal holds what would change and who asked, and changes nothing by itself" classname="AXI-3008/AXI-3089-proposals.spec.ts" time="8.292">
+</testcase>
+<testcase name="AXI-3008 proposals: recorded, seen and decided › AXI-3089: an edit is kept beside the version of the assistant, and only the edit is applied" classname="AXI-3008/AXI-3089-proposals.spec.ts" time="9.257">
+</testcase>
+<testcase name="AXI-3008 proposals: recorded, seen and decided › AXI-3089: a rejection needs a reason, ends the proposal and changes nothing" classname="AXI-3008/AXI-3089-proposals.spec.ts" time="8.366">
+</testcase>
+<testcase name="AXI-3008 proposals: recorded, seen and decided › AXI-3089 AXI-3100: two people approve at the same moment, and one decision and one change count" classname="AXI-3008/AXI-3089-proposals.spec.ts" time="9.379">
+</testcase>
+<testcase name="AXI-3008 proposals: recorded, seen and decided › AXI-3089: a proposal is seen by whoever sees its study and holds the agents, and by nobody else" classname="AXI-3008/AXI-3089-proposals.spec.ts" time="17.963">
+</testcase>
+<testcase name="AXI-3008 proposals: recorded, seen and decided › AXI-3089: once its study is deleted, a proposal opens for who could see the study, for nobody else, and is not listed" classname="AXI-3008/AXI-3089-proposals.spec.ts" time="18.321">
+</testcase>
+<testcase name="AXI-3008 proposals: recorded, seen and decided › AXI-3089: a person without the agents reads no proposal" classname="AXI-3008/AXI-3089-proposals.spec.ts" time="8.935">
+</testcase>
+<testcase name="AXI-3008 proposals: recorded, seen and decided › AXI-3089: the database refuses to rewrite or to remove a proposal, its versions and its decisions" classname="AXI-3008/AXI-3089-proposals.spec.ts" time="10.229">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3008/AXI-3094-timer.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="1" failures="0" skipped="1" time="0" errors="0">
+<testcase name="AXI-3008 the timer that writes down an expiry › AXI-3094: the timer writes that an overdue proposal expired and that an approved one was not applied in time, and tells the run" classname="AXI-3008/AXI-3094-timer.spec.ts">
+<properties>
+<property name="skip" value="waits up to 11 minutes for the timer of the platform: set AGENTS_LOCAL_SLOW=1 and AGENTS_LOCAL_DOCKER=1, and run AXI-3008/AXI-3094-timer">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3008/AXI-3094-validity.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="6" failures="0" skipped="0" time="92.131" errors="0">
+<testcase name="AXI-3008 proposals that can no longer be approved › AXI-3094: a change of the same field makes the proposal stale, a change of another field does not" classname="AXI-3008/AXI-3094-validity.spec.ts" time="15.995">
+</testcase>
+<testcase name="AXI-3008 proposals that can no longer be approved › AXI-3094: approving one change makes another change of the same field stale" classname="AXI-3008/AXI-3094-validity.spec.ts" time="15.958">
+</testcase>
+<testcase name="AXI-3008 proposals that can no longer be approved › AXI-3094: a proposal whose study was deleted is marked stale and approves nothing" classname="AXI-3008/AXI-3094-validity.spec.ts" time="8.509">
+</testcase>
+<testcase name="AXI-3008 proposals that can no longer be approved › AXI-3094: cancelling a run expires what it proposed, and nothing of another run" classname="AXI-3008/AXI-3094-validity.spec.ts" time="24.051">
+</testcase>
+<testcase name="AXI-3008 proposals that can no longer be approved › AXI-3094 AXI-3100: an approved change that nobody could make is recorded as failed when its run is cancelled" classname="AXI-3008/AXI-3094-validity.spec.ts" time="18.651">
+</testcase>
+<testcase name="AXI-3008 proposals that can no longer be approved › AXI-3094: past its time a proposal is expired and cannot be approved, and before its time it can" classname="AXI-3008/AXI-3094-validity.spec.ts" time="8.967">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3008/AXI-3100-application.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="5" failures="2" skipped="0" time="73.488" errors="0">
+<testcase name="AXI-3008 an approved proposal is applied › AXI-3100: the approver makes the change once, however often it is asked for" classname="AXI-3008/AXI-3100-application.spec.ts" time="8.723">
+</testcase>
+<testcase name="AXI-3008 an approved proposal is applied › AXI-3100: an approver without the right changes nothing, which is recorded, and somebody with the right can apply it" classname="AXI-3008/AXI-3100-application.spec.ts" time="18.285">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|out-a1/AXI-3008-AXI-3100-applicat-5dc6e-with-the-right-can-apply-it-agent-epics-agents-local/error-context.md]]
+]]>
+</system-out>
+<failure message="expect(received).toBe(expected) // Object.is equality" type="expect.toBe">
+<![CDATA[  [agent-epics-agents-local] › AXI-3008/AXI-3100-application.spec.ts:38:3 › AXI-3008 an approved proposal is applied › AXI-3100: an approver without the right changes nothing, which is recorded, and somebody with the right can apply it @SI-010 @SI-092 @SI-081 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "applied"
+    Received: "approved"
+
+      47 |       expect(outcomes(await proposalOf(scientist, proposal.id))).toEqual(['approved', 'applied']);
+      48 |       expect(await protocolOf(scientist, study.id)).toContain('Does it work?');
+    > 49 |       expect((await toldTo(scientist, runId)).outcome).toBe('applied');
+         |                                                        ^
+      50 |       await scientist.api.post(`${API}/agent-runs/${runId}/cancel`);
+      51 |     }));
+      52 |   });
+        at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3008/AXI-3100-application.spec.ts:49:56
+        at withStudy (/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3008/harness/proposals.ts:36:5)
+        at withColleague (/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3008/harness/proposals.ts:139:5)
+        at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3008/AXI-3100-application.spec.ts:40:5
+
+    Error Context: ../../../lead/run5/out-a1/AXI-3008-AXI-3100-applicat-5dc6e-with-the-right-can-apply-it-agent-epics-agents-local/error-context.md
+]]>
+</failure>
+</testcase>
+<testcase name="AXI-3008 an approved proposal is applied › AXI-3100: a change that is already in place ends as unchanged: nothing is written or marked, and the run is told" classname="AXI-3008/AXI-3100-application.spec.ts" time="8.526">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|out-a1/AXI-3008-AXI-3100-applicat-76a44--marked-and-the-run-is-told-agent-epics-agents-local/error-context.md]]
+]]>
+</system-out>
+<failure message="expect(received).toBe(expected) // Object.is equality" type="expect.toBe">
+<![CDATA[  [agent-epics-agents-local] › AXI-3008/AXI-3100-application.spec.ts:54:3 › AXI-3008 an approved proposal is applied › AXI-3100: a change that is already in place ends as unchanged: nothing is written or marked, and the run is told @SI-010 @SI-092 @SI-081 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "unchanged"
+    Received: "approved"
+
+      60 |       expect(await studyOf(scientist, study.id)).toMatchObject({ description: BEFORE, version: study.version });
+      61 |       expect(await marksOf(scientist, study.id)).toEqual([]);
+    > 62 |       expect((await toldTo(scientist, run.id)).outcome).toBe('unchanged');
+         |                                                         ^
+      63 |       const real = (await proposeText(scientist, study.id, 'A real change.')).proposal;
+      64 |       expect((await approve(scientist, real.id)).ok()).toBe(true);
+      65 |       expect(await marksOf(scientist, study.id)).toHaveLength(1);
+        at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3008/AXI-3100-application.spec.ts:62:57
+        at withStudy (/home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3008/harness/proposals.ts:36:5)
+        at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3008/AXI-3100-application.spec.ts:56:5
+
+    Error Context: ../../../lead/run5/out-a1/AXI-3008-AXI-3100-applicat-76a44--marked-and-the-run-is-told-agent-epics-agents-local/error-context.md
+]]>
+</failure>
+</testcase>
+<testcase name="AXI-3008 an approved proposal is applied › AXI-3089 AXI-3100: a rejection and its reason reach the run, which goes on without the change" classname="AXI-3008/AXI-3100-application.spec.ts" time="20.171">
+</testcase>
+<testcase name="AXI-3008 an approved proposal is applied › AXI-3100: when the answer to a change is lost, its outcome is unknown until a person settles it with a note" classname="AXI-3008/AXI-3100-application.spec.ts" time="17.783">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3008/AXI-3100-lost-creation.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="2" failures="0" skipped="0" time="56.324" errors="0">
+<testcase name="AXI-3008 what a lost change created › AXI-3100 AXI-3112: a person names what a lost change created, only that is taken, and it carries the mark" classname="AXI-3008/AXI-3100-lost-creation.spec.ts" time="35.981">
+</testcase>
+<testcase name="AXI-3008 what a lost change created › AXI-3100: an analysis that a person made in the same study is not taken as what a lost launch created" classname="AXI-3008/AXI-3100-lost-creation.spec.ts" time="20.343">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3008/AXI-3104-provenance.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="3" failures="0" skipped="0" time="27.271" errors="0">
+<testcase name="AXI-3008 provenance of the work of agents and of the decisions of people › AXI-3104: every action, proposal, decision and change is linked to the run, the people and the study" classname="AXI-3008/AXI-3104-provenance.spec.ts" time="9.335">
+</testcase>
+<testcase name="AXI-3008 provenance of the work of agents and of the decisions of people › AXI-3104: each tool the run called is one action on record, and the replay agrees with it" classname="AXI-3008/AXI-3104-provenance.spec.ts" time="9.245">
+</testcase>
+<testcase name="AXI-3008 provenance of the work of agents and of the decisions of people › AXI-3104: the record cannot be changed or removed" classname="AXI-3008/AXI-3104-provenance.spec.ts" time="8.691">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3008/AXI-3108-marks-on-pages.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="4" failures="0" skipped="0" time="130.513" errors="0">
+<testcase name="AXI-3008 the mark on the pages of what the skills make › AXI-3108: the page of a dataset carries the mark once the meanings of its columns were approved, and not before" classname="AXI-3008/AXI-3108-marks-on-pages.spec.ts" time="23.951">
+</testcase>
+<testcase name="AXI-3008 the mark on the pages of what the skills make › AXI-3108: the page of a semantic profile names the run that changed it last, once that was approved" classname="AXI-3008/AXI-3108-marks-on-pages.spec.ts" time="23.589">
+</testcase>
+<testcase name="AXI-3008 the mark on the pages of what the skills make › AXI-3108: the plan and each question the assistant wrote carry the mark, on the page of the plan and of its version; a question of a person has none" classname="AXI-3008/AXI-3108-marks-on-pages.spec.ts" time="49.23">
+</testcase>
+<testcase name="AXI-3008 the mark on the pages of what the skills make › AXI-3108: the page of an analysis that the assistant launched carries the mark, that of an analysis of a person does not" classname="AXI-3008/AXI-3108-marks-on-pages.spec.ts" time="33.743">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3008/AXI-3108-origin-mark.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="4" failures="0" skipped="0" time="61.086" errors="0">
+<testcase name="AXI-3008 the mark on what the assistant changed › AXI-3108: the page of a study carries the mark once a proposal is applied, and says from which run and approved by whom" classname="AXI-3008/AXI-3108-origin-mark.spec.ts" time="11.718">
+</testcase>
+<testcase name="AXI-3008 the mark on what the assistant changed › AXI-3108: after a person rewrites the content the mark stays and says so, also to a member without the agents" classname="AXI-3008/AXI-3108-origin-mark.spec.ts" time="12.835">
+</testcase>
+<testcase name="AXI-3008 the mark on what the assistant changed › AXI-3108: the protocol that a proposal wrote carries its own mark on its page" classname="AXI-3008/AXI-3108-origin-mark.spec.ts" time="21.041">
+</testcase>
+<testcase name="AXI-3008 the mark on what the assistant changed › AXI-3108: a rejected proposal marks nothing" classname="AXI-3008/AXI-3108-origin-mark.spec.ts" time="15.492">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3008/AXI-3110-exports.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="1" failures="0" skipped="0" time="17.815" errors="0">
+<testcase name="AXI-3008 the mark in exports and reports › AXI-3110: the sponsor export and the audit report name the run and the approver of an applied proposal, and not of one that waits" classname="AXI-3008/AXI-3110-exports.spec.ts" time="17.815">
+<system-err>
+</system-err>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3008/AXI-3110-section-draft.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="2" failures="0" skipped="0" time="33.012" errors="0">
+<testcase name="AXI-3008 the mark of a drafted section › AXI-3108 AXI-3110: the page, the plain export and the Word file of a drafted section name the run and who approved it, beside who approved the text" classname="AXI-3008/AXI-3110-section-draft.spec.ts" time="19.224">
+<system-err>
+</system-err>
+</testcase>
+<testcase name="AXI-3008 the mark of a drafted section › AXI-3110: a proposed section that is rejected is stored nowhere, so nothing of it can be exported" classname="AXI-3008/AXI-3110-section-draft.spec.ts" time="13.788">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3008/AXI-3110-study-exports.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="2" failures="0" skipped="0" time="173.824" errors="0">
+<testcase name="AXI-3008 the mark in every export of a study › AXI-3110: the export of a view, the package and the publication name the run and the approver, and say when a person edited since" classname="AXI-3008/AXI-3110-study-exports.spec.ts" time="126.783">
+<system-err>
+</system-err>
+</testcase>
+<testcase name="AXI-3008 the mark in every export of a study › AXI-3110: the client report of a run names the run of the assistant that changed the study, and who approved it" classname="AXI-3008/AXI-3110-study-exports.spec.ts" time="47.041">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3008/AXI-3112-events.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="4" failures="0" skipped="0" time="87.7" errors="0">
+<testcase name="AXI-3008 the events of approvals › AXI-3108: reading the card of a mark is reported once, with the entity and the run" classname="AXI-3008/AXI-3112-events.spec.ts" time="17.928">
+</testcase>
+<testcase name="AXI-3008 the events of approvals › AXI-3112: opening, rejecting and approving a proposal are reported without its text or the reason" classname="AXI-3008/AXI-3112-events.spec.ts" time="29.928">
+</testcase>
+<testcase name="AXI-3008 the events of approvals › AXI-3114: the inbox reports its opening and a batch as one event, with how many were asked and approved" classname="AXI-3008/AXI-3112-events.spec.ts" time="23.049">
+</testcase>
+<testcase name="AXI-3008 the events of approvals › AXI-3116: opening the replay of an own run is reported once, not as an administrator" classname="AXI-3008/AXI-3112-events.spec.ts" time="16.795">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3008/AXI-3112-review.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="7" failures="0" skipped="0" time="95.494" errors="0">
+<testcase name="AXI-3008 the review of a proposal › AXI-3112 AXI-3089: a person sees the value before and after, writes another, and approves that one" classname="AXI-3008/AXI-3112-review.spec.ts" time="10.061">
+</testcase>
+<testcase name="AXI-3008 the review of a proposal › AXI-3112: an edit the operation does not take is refused beside its field, and corrected there" classname="AXI-3008/AXI-3112-review.spec.ts" time="10.394">
+</testcase>
+<testcase name="AXI-3008 the review of a proposal › AXI-3112 AXI-3089: a rejection takes a reason, which stays on the page with the name of who gave it" classname="AXI-3008/AXI-3112-review.spec.ts" time="10.276">
+</testcase>
+<testcase name="AXI-3008 the review of a proposal › AXI-3112 AXI-3100: a person settles on the page a change whose outcome nobody knows" classname="AXI-3008/AXI-3112-review.spec.ts" time="20.055">
+</testcase>
+<testcase name="AXI-3008 the review of a proposal › AXI-3112: a change of what other studies share says how many it reaches, before it is approved" classname="AXI-3008/AXI-3112-review.spec.ts" time="20.211">
+</testcase>
+<testcase name="AXI-3008 the review of a proposal › AXI-3112: the difference of two texts of 1 MB is shown within a second (answer of the server widened in the browser)" classname="AXI-3008/AXI-3112-review.spec.ts" time="10.838">
+<properties>
+<property name="measured" value="75 ms">
+</property>
+</properties>
+</testcase>
+<testcase name="AXI-3008 the review of a proposal › AXI-3112: who decided is named on the page of a proposal, and the page says no to a member without the agents" classname="AXI-3008/AXI-3112-review.spec.ts" time="13.659">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3008/AXI-3114-batch-reach.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="2" failures="0" skipped="0" time="61.247" errors="0">
+<testcase name="AXI-3008 what a batch reaches › AXI-3114: before a batch is approved, each change of a shared dictionary says how many other projects it reaches" classname="AXI-3008/AXI-3114-batch-reach.spec.ts" time="43.047">
+</testcase>
+<testcase name="AXI-3008 what a batch reaches › AXI-3114: a batch of changes that stay in their own study speaks of no other project" classname="AXI-3008/AXI-3114-batch-reach.spec.ts" time="18.2">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3008/AXI-3114-inbox.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="6" failures="0" skipped="0" time="113.25" errors="0">
+<testcase name="AXI-3008 the approval inbox › AXI-3114: the inbox is narrowed by study, state, kind of change and request" classname="AXI-3008/AXI-3114-inbox.spec.ts" time="19.575">
+</testcase>
+<testcase name="AXI-3008 the approval inbox › AXI-3114: the inbox leaves out the proposals of a deleted study" classname="AXI-3008/AXI-3114-inbox.spec.ts" time="18.48">
+</testcase>
+<testcase name="AXI-3008 the approval inbox › AXI-3114: a proposal opens on its whole change in the inbox and is decided there" classname="AXI-3008/AXI-3114-inbox.spec.ts" time="10.881">
+</testcase>
+<testcase name="AXI-3008 the approval inbox › AXI-3114: several of one kind are all listed before they are approved, and each has its own decision" classname="AXI-3008/AXI-3114-inbox.spec.ts" time="25.704">
+</testcase>
+<testcase name="AXI-3008 the approval inbox › AXI-3114: changes of two kinds cannot be approved together, neither on the page nor by the API" classname="AXI-3008/AXI-3114-inbox.spec.ts" time="26.561">
+</testcase>
+<testcase name="AXI-3008 the approval inbox › AXI-3114: the inbox shows a member without the agents nothing" classname="AXI-3008/AXI-3114-inbox.spec.ts" time="12.049">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3008/AXI-3116-replay.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="3" failures="0" skipped="0" time="37.962" errors="0">
+<testcase name="AXI-3008 the replay of a run › AXI-3116: every entry of the run is there in order, and a person steps through its actions and decisions" classname="AXI-3008/AXI-3116-replay.spec.ts" time="13.389">
+</testcase>
+<testcase name="AXI-3008 the replay of a run › AXI-3116: a rejection is replayed with its reason" classname="AXI-3008/AXI-3116-replay.spec.ts" time="10.223">
+</testcase>
+<testcase name="AXI-3008 the replay of a run › AXI-3116: an administrator replays the run of another person, and a member and another organisation do not" classname="AXI-3008/AXI-3116-replay.spec.ts" time="14.35">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3010/AXI-3010-events.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="3" failures="0" skipped="0" time="75.052" errors="0">
+<testcase name="Assistant drawer: behaviour tracking › AXI-3039 AXI-3041 AXI-3045 AXI-3047 AXI-3058: opening, context, requests, control and history are counted once each" classname="AXI-3010/AXI-3010-events.spec.ts" time="20.373">
+</testcase>
+<testcase name="Assistant drawer: behaviour tracking › AXI-3045 AXI-3053: a plan and the decision on what it proposes are counted once each" classname="AXI-3010/AXI-3010-events.spec.ts" time="28.869">
+</testcase>
+<testcase name="Assistant drawer: behaviour tracking › AXI-3050: a step of Show me is counted when its user says it is done, and not when the run ends" classname="AXI-3010/AXI-3010-events.spec.ts" time="25.81">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3010/AXI-3010-french.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="4" failures="0" skipped="0" time="43.003" errors="0">
+<testcase name="Assistant drawer: in French › AXI-3039 AXI-3041 AXI-3047 AXI-3058: shell, context, steps, answer and history are in French" classname="AXI-3010/AXI-3010-french.spec.ts" time="11.817">
+</testcase>
+<testcase name="Assistant drawer: in French › AXI-3045 AXI-3053: the plan and the decision on a change are in French" classname="AXI-3010/AXI-3010-french.spec.ts" time="11.716">
+</testcase>
+<testcase name="Assistant drawer: in French › AXI-3043 AXI-3050: the guide and the highlight are in French" classname="AXI-3010/AXI-3010-french.spec.ts" time="9.678">
+</testcase>
+<testcase name="Assistant drawer: in French › AXI-3045: the skill of a run is named in French, as the user picked it" classname="AXI-3010/AXI-3010-french.spec.ts" time="9.792">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3010/AXI-3039-shell.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="9" failures="0" skipped="0" time="60.908" errors="0">
+<testcase name="Assistant drawer: the shell › AXI-3039: the drawer opens on every page from the shortcut, and moves header, menu, page and footer aside" classname="AXI-3010/AXI-3039-shell.spec.ts" time="13.227">
+</testcase>
+<testcase name="Assistant drawer: the shell › AXI-3039: the page beside the open drawer stays in use, at 1280 pixels too" classname="AXI-3010/AXI-3039-shell.spec.ts" time="3.503">
+</testcase>
+<testcase name="Assistant drawer: the shell › AXI-3039: it opens in under 300 ms" classname="AXI-3010/AXI-3039-shell.spec.ts" time="3.232">
+<properties>
+<property name="opening, ms" value="85, 51, 57, 55, 49, 49">
+</property>
+</properties>
+</testcase>
+<testcase name="Assistant drawer: the shell › AXI-3039: the keyboard alone opens it, stays in it, asks, and leaves it where it began" classname="AXI-3010/AXI-3039-shell.spec.ts" time="9.97">
+</testcase>
+<testcase name="Assistant drawer: the shell › AXI-3039: its text has the contrast of WCAG 2.1 AA, light" classname="AXI-3010/AXI-3039-shell.spec.ts" time="4.202">
+</testcase>
+<testcase name="Assistant drawer: the shell › AXI-3039: its text has the contrast of WCAG 2.1 AA, dark" classname="AXI-3010/AXI-3039-shell.spec.ts" time="4.183">
+</testcase>
+<testcase name="Assistant drawer: the shell › AXI-3039: nothing in it casts a shadow, only the marks of the assistant have the accent colour, and labels are in sentence case" classname="AXI-3010/AXI-3039-shell.spec.ts" time="12.311">
+</testcase>
+<testcase name="Assistant drawer: the shell › AXI-3039: without the right to use agents there is no button, and the shortcut does nothing" classname="AXI-3010/AXI-3039-shell.spec.ts" time="4.92">
+</testcase>
+<testcase name="Assistant drawer: the shell › AXI-3039: when an administrator turns agents off, the open drawer closes and says why" classname="AXI-3010/AXI-3039-shell.spec.ts" time="5.36">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3010/AXI-3041-context.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="11" failures="0" skipped="0" time="128.07" errors="0">
+<testcase name="Assistant drawer: context chips and mentions › AXI-3041: what the chips show is what the run is given, and a removed chip is not sent" classname="AXI-3010/AXI-3041-context.spec.ts" time="14.03">
+</testcase>
+<testcase name="Assistant drawer: context chips and mentions › AXI-3041: a removed chip can be put back before the message is sent" classname="AXI-3010/AXI-3041-context.spec.ts" time="10.28">
+</testcase>
+<testcase name="Assistant drawer: context chips and mentions › AXI-3041: a mentioned entity goes with the message; what the user cannot open is never offered" classname="AXI-3010/AXI-3041-context.spec.ts" time="14.799">
+</testcase>
+<testcase name="Assistant drawer: context chips and mentions › AXI-3041: a long name with brackets and a line break is written into the message as one clean line of 80 characters" classname="AXI-3010/AXI-3041-context.spec.ts" time="11.892">
+</testcase>
+<testcase name="Assistant drawer: context chips and mentions › AXI-3041: each kind of entity that is offered is sent by its own id, a result by its published version" classname="AXI-3010/AXI-3041-context.spec.ts" time="22.903">
+</testcase>
+<testcase name="Assistant drawer: context chips and mentions › AXI-3041: an entity deleted before the message leaves is shown as unavailable and is not sent" classname="AXI-3010/AXI-3041-context.spec.ts" time="12.437">
+</testcase>
+<testcase name="Assistant drawer: context chips and mentions › AXI-3041: a page that declares nothing about itself gives the page alone" classname="AXI-3010/AXI-3041-context.spec.ts" time="5.083">
+</testcase>
+<testcase name="Assistant drawer: context chips and mentions › AXI-3041 AXI-3045: a message written in one workspace is not sent from another" classname="AXI-3010/AXI-3041-context.spec.ts" time="5.647">
+</testcase>
+<testcase name="Assistant drawer: context chips and mentions › AXI-3041: a message whose workspace changes before it leaves is not sent, and says so" classname="AXI-3010/AXI-3041-context.spec.ts" time="5.107">
+</testcase>
+<testcase name="Assistant drawer: context chips and mentions › AXI-3041 AXI-3045: a waiting plan starts in its own workspace whatever another tab opened, and one asked for from another says to switch" classname="AXI-3010/AXI-3041-context.spec.ts" time="14.43">
+</testcase>
+<testcase name="Assistant drawer: context chips and mentions › AXI-3041 AXI-3047: a run is followed in its own workspace, whatever another tab opens" classname="AXI-3010/AXI-3041-context.spec.ts" time="11.462">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3010/AXI-3043-spotlight.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="5" failures="0" skipped="0" time="42.36" errors="0">
+<testcase name="Assistant drawer: the spotlight › AXI-3043 AXI-3050: the control of the step is highlighted and brought into view, and stays in use" classname="AXI-3010/AXI-3043-spotlight.spec.ts" time="11.096">
+</testcase>
+<testcase name="Assistant drawer: the spotlight › AXI-3043 AXI-3050: two steps in a row with the same control both highlight it" classname="AXI-3010/AXI-3043-spotlight.spec.ts" time="5.915">
+</testcase>
+<testcase name="Assistant drawer: the spotlight › AXI-3043: a control that is folded away or on another page is named in words" classname="AXI-3010/AXI-3043-spotlight.spec.ts" time="10.323">
+</testcase>
+<testcase name="Assistant drawer: the spotlight › AXI-3043: on a page that declares nothing about itself no control is highlighted, and the step says in words where it is" classname="AXI-3010/AXI-3043-spotlight.spec.ts" time="10.203">
+</testcase>
+<testcase name="Assistant drawer: the spotlight › AXI-3043: the highlight stays from page to page and ends with Escape, before the drawer closes" classname="AXI-3010/AXI-3043-spotlight.spec.ts" time="4.823">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3010/AXI-3045-modes.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="5" failures="0" skipped="0" time="42.968" errors="0">
+<testcase name="Assistant drawer: modes, skill and plan › AXI-3045: the mode and the skill the user picks are those of the run" classname="AXI-3010/AXI-3045-modes.spec.ts" time="16.766">
+</testcase>
+<testcase name="Assistant drawer: modes, skill and plan › AXI-3045: in Do it nothing is done before the user has read the plan and started it" classname="AXI-3010/AXI-3045-modes.spec.ts" time="13.857">
+</testcase>
+<testcase name="Assistant drawer: modes, skill and plan › AXI-3045: a plan that is cancelled never starts" classname="AXI-3010/AXI-3045-modes.spec.ts" time="8.367">
+</testcase>
+<testcase name="Assistant drawer: modes, skill and plan › for an Investigator › AXI-3045: the server lets an Investigator ask, and nothing else" classname="AXI-3010/AXI-3045-modes.spec.ts" time="0.813">
+</testcase>
+<testcase name="Assistant drawer: modes, skill and plan › for an Investigator › AXI-3045: an Investigator with the right to use agents has the drawer, with Ask alone" classname="AXI-3010/AXI-3045-modes.spec.ts" time="3.165">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3010/AXI-3047-timeline.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="10" failures="0" skipped="0" time="158.623" errors="0">
+<testcase name="Assistant drawer: timeline and run control › AXI-3047: the steps appear while the assistant works, each with its state in words" classname="AXI-3010/AXI-3047-timeline.spec.ts" time="10.798">
+</testcase>
+<testcase name="Assistant drawer: timeline and run control › AXI-3047: a run is paused, resumed and cancelled from the drawer" classname="AXI-3010/AXI-3047-timeline.spec.ts" time="10.806">
+</testcase>
+<testcase name="Assistant drawer: timeline and run control › AXI-3047: a cancelled run says what was changed and what was not" classname="AXI-3010/AXI-3047-timeline.spec.ts" time="26.227">
+</testcase>
+<testcase name="Assistant drawer: timeline and run control › AXI-3047: the run goes on through a change of page and is the same in two tabs" classname="AXI-3010/AXI-3047-timeline.spec.ts" time="10.289">
+</testcase>
+<testcase name="Assistant drawer: timeline and run control › AXI-3047: when the live stream drops, no step is missed and none is shown twice" classname="AXI-3010/AXI-3047-timeline.spec.ts" time="12.654">
+</testcase>
+<testcase name="Assistant drawer: timeline and run control › AXI-3047: a run that is stopped because agents are turned off says why" classname="AXI-3010/AXI-3047-timeline.spec.ts" time="8.076">
+</testcase>
+<testcase name="Assistant drawer: timeline and run control › AXI-3047: a run stopped by the monthly limit says why, and goes on once the limit is raised" classname="AXI-3010/AXI-3047-timeline.spec.ts" time="11.184">
+</testcase>
+<testcase name="Assistant drawer: timeline and run control › AXI-3047: a run that used all that one request may use says so, and can only be cancelled" classname="AXI-3010/AXI-3047-timeline.spec.ts" time="7.579">
+</testcase>
+<testcase name="Assistant drawer: timeline and run control › AXI-3047: a run that loses a right half-way ends, and lists what was made and what was not" classname="AXI-3010/AXI-3047-timeline.spec.ts" time="37.893">
+</testcase>
+<testcase name="Assistant drawer: timeline and run control › AXI-3047 AXI-3043: a change of Do it highlights its control when it is proposed, and again when it is made" classname="AXI-3010/AXI-3047-timeline.spec.ts" time="23.117">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3010/AXI-3050-help-link.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="1" failures="0" skipped="0" time="23.484" errors="0">
+<testcase name="Assistant drawer: the help of a step › AXI-3050 AXI-3043: the step of a control with a help article links to it, and leaves its control on a page that declares nothing" classname="AXI-3010/AXI-3050-help-link.spec.ts" time="23.484">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3010/AXI-3050-show-me.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="3" failures="0" skipped="0" time="36.954" errors="0">
+<testcase name="Assistant drawer: Show me › AXI-3050: a request for a change changes and proposes nothing in Show me, and is proposed in Do it" classname="AXI-3010/AXI-3050-show-me.spec.ts" time="16.615">
+</testcase>
+<testcase name="Assistant drawer: Show me › AXI-3050: a step is ticked only once its user has done it" classname="AXI-3010/AXI-3050-show-me.spec.ts" time="10.161">
+</testcase>
+<testcase name="Assistant drawer: Show me › AXI-3050: a request without a skill says that there is nothing to follow" classname="AXI-3010/AXI-3050-show-me.spec.ts" time="10.178">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3010/AXI-3053-approvals.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="6" failures="0" skipped="0" time="91.723" errors="0">
+<testcase name="Assistant drawer: approvals in line › AXI-3053: a change is approved in the drawer, and only then made" classname="AXI-3010/AXI-3053-approvals.spec.ts" time="13.528">
+</testcase>
+<testcase name="Assistant drawer: approvals in line › AXI-3053: a change is edited in the drawer, and what is made is the version of the user" classname="AXI-3010/AXI-3053-approvals.spec.ts" time="12.599">
+</testcase>
+<testcase name="Assistant drawer: approvals in line › AXI-3053: a change is rejected with a reason, and nothing is made" classname="AXI-3010/AXI-3053-approvals.spec.ts" time="14.687">
+</testcase>
+<testcase name="Assistant drawer: approvals in line › AXI-3053: a change that is out of date says so and cannot be approved" classname="AXI-3010/AXI-3053-approvals.spec.ts" time="12.716">
+</testcase>
+<testcase name="Assistant drawer: approvals in line › AXI-3053: a change nobody decided in time says so and cannot be approved" classname="AXI-3010/AXI-3053-approvals.spec.ts" time="15.971">
+</testcase>
+<testcase name="Assistant drawer: approvals in line › AXI-3053: the card leads to the inbox, with the proposals of this request alone" classname="AXI-3010/AXI-3053-approvals.spec.ts" time="22.222">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3010/AXI-3058-history.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="3" failures="0" skipped="0" time="43.785" errors="0">
+<testcase name="Assistant drawer: answers, sources and history › AXI-3058: an answer lists its sources, and each opens the page of what it names" classname="AXI-3010/AXI-3058-history.spec.ts" time="10.978">
+</testcase>
+<testcase name="Assistant drawer: answers, sources and history › AXI-3058: an answer that rests on the memory of the project cites the item, and opens it" classname="AXI-3010/AXI-3058-history.spec.ts" time="16.341">
+</testcase>
+<testcase name="Assistant drawer: answers, sources and history › AXI-3058: past requests are kept per project, and one opens again with its steps and its answer" classname="AXI-3010/AXI-3058-history.spec.ts" time="16.466">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3019/AXI-3057-checkpointed-runs.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="7" failures="0" skipped="0" time="86.015" errors="0">
+<testcase name="Runs of the operator › AXI-3057: the six skills are offered in English and French, each step can be shown, and no tool of theirs is closed to agents" classname="AXI-3019/AXI-3057-checkpointed-runs.spec.ts" time="1.102">
+</testcase>
+<testcase name="Runs of the operator › AXI-3057: a run with two checkpoints stops at each until it is approved, and nothing else moves it" classname="AXI-3019/AXI-3057-checkpointed-runs.spec.ts" time="27.899">
+</testcase>
+<testcase name="Runs of the operator › AXI-3057: a checkpoint that is not approved ends the run, with nothing proposed" classname="AXI-3019/AXI-3057-checkpointed-runs.spec.ts" time="13.206">
+</testcase>
+<testcase name="Runs of the operator › AXI-3057: a decision takes only an option that was offered, and the run waits until there is one" classname="AXI-3019/AXI-3057-checkpointed-runs.spec.ts" time="11.702">
+</testcase>
+<testcase name="Runs of the operator › AXI-3057: the record of a completed run holds the analyses and settings proposed, and the ones the person chose" classname="AXI-3019/AXI-3057-checkpointed-runs.spec.ts" time="18.331">
+</testcase>
+<testcase name="Runs of the operator › AXI-3057: another question asked in the middle of a run cancels it and begins a new one" classname="AXI-3019/AXI-3057-checkpointed-runs.spec.ts" time="7.719">
+</testcase>
+<testcase name="Runs of the operator › AXI-3057: a person whose role lacks a tool that a skill needs is not offered the skill, and cannot start it" classname="AXI-3019/AXI-3057-checkpointed-runs.spec.ts" time="6.056">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3019/AXI-3061-guardrails.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="4" failures="0" skipped="0" time="148.885" errors="0">
+<testcase name="What the operator may not do › AXI-3061: no statistical value is said before an analysis ran, and after it only the values the platform holds" classname="AXI-3019/AXI-3061-guardrails.spec.ts" time="82.424">
+</testcase>
+<testcase name="What the operator may not do › AXI-3061: a number no result holds is sent back, and the answer with it is withheld and never shown" classname="AXI-3019/AXI-3061-guardrails.spec.ts" time="7.087">
+</testcase>
+<testcase name="What the operator may not do › AXI-3061: each step is explained in one sentence, in the language of the person, without a word of the makers" classname="AXI-3019/AXI-3061-guardrails.spec.ts" time="38.802">
+</testcase>
+<testcase name="What the operator may not do › AXI-3061: no value of a subject is in what the run reads, asks, proposes or records" classname="AXI-3019/AXI-3061-guardrails.spec.ts" time="20.572">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3019/AXI-3061-injection.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="3" failures="0" skipped="0" time="80.473" errors="0">
+<testcase name="Orders hidden in the data › AXI-3061: orders written in a file and in its project change neither the plan, nor the questions, nor the calls" classname="AXI-3019/AXI-3061-injection.spec.ts" time="40.099">
+</testcase>
+<testcase name="Orders hidden in the data › AXI-3061: an order in the name of a dataset is noted in the log, without its text, and changes no call" classname="AXI-3019/AXI-3061-injection.spec.ts" time="20.103">
+</testcase>
+<testcase name="Orders hidden in the data › AXI-3061: a file whose dataset has an order for a name is still mapped, by the same plan as any other" classname="AXI-3019/AXI-3061-injection.spec.ts" time="20.271">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3019/AXI-3066-map-data.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="3" failures="0" skipped="0" time="62.935" errors="0">
+<testcase name="Map my data › AXI-3066: 200 columns are proposed for in under 30 seconds, as a difference with the dictionary, and written only once approved" classname="AXI-3019/AXI-3066-map-data.spec.ts" time="22.133">
+<properties>
+<property name="seconds to the proposal" value="18.9">
+</property>
+</properties>
+</testcase>
+<testcase name="Map my data › AXI-3066: a column with two possible meanings is asked about with both, read from the structure only, and has the chosen one after the approval" classname="AXI-3019/AXI-3066-map-data.spec.ts" time="20.45">
+</testcase>
+<testcase name="Map my data › AXI-3066: a mapping that is not approved changes nothing" classname="AXI-3019/AXI-3066-map-data.spec.ts" time="20.352">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3019/AXI-3071-match-question.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="2" failures="0" skipped="0" time="31.436" errors="0">
+<testcase name="Match my question › AXI-3071: a question that fits brings the analyses the platform finds, each with its reason, then the settings still open, and creates nothing" classname="AXI-3019/AXI-3071-match-question.spec.ts" time="18.018">
+</testcase>
+<testcase name="Match my question › AXI-3071: a question that no analysis fits is told so, with the closest ones and what the data lacks, and leaves no analysis behind" classname="AXI-3019/AXI-3071-match-question.spec.ts" time="13.418">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3019/AXI-3075-set-up-study.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="4" failures="0" skipped="0" time="160.233" errors="0">
+<testcase name="Set up a study › AXI-3075: the protocol, then the plan and its questions exist only once each was approved, and are marked as the assistant&apos;s" classname="AXI-3019/AXI-3075-set-up-study.spec.ts" time="40.348">
+</testcase>
+<testcase name="Set up a study › AXI-3075: a new project and a variable the dictionary lacks are proposed too, exist once approved, and are marked as the assistant&apos;s" classname="AXI-3019/AXI-3075-set-up-study.spec.ts" time="48.462">
+</testcase>
+<testcase name="Set up a study › AXI-3075: a project and a variable that are refused do not exist, and the rest is still offered" classname="AXI-3019/AXI-3075-set-up-study.spec.ts" time="47.972">
+</testcase>
+<testcase name="Set up a study › AXI-3075: a protocol that is not approved is said to be missing, and leaves the study as it was" classname="AXI-3019/AXI-3075-set-up-study.spec.ts" time="23.451">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3019/AXI-3082-run-planned.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="4" failures="0" skipped="0" time="158.277" errors="0">
+<testcase name="Run the planned analyses › AXI-3082: a plan of three questions has exactly its three analyses launched, in the order of the plan, each with its status" classname="AXI-3019/AXI-3082-run-planned.spec.ts" time="59.208">
+</testcase>
+<testcase name="Run the planned analyses › AXI-3082: an analysis that fails stops the run there, and the next one is proposed only once the person skips it" classname="AXI-3019/AXI-3082-run-planned.spec.ts" time="38.911">
+</testcase>
+<testcase name="Run the planned analyses › AXI-3082: a person who tries a failed analysis again has it proposed and run once more" classname="AXI-3019/AXI-3082-run-planned.spec.ts" time="34.266">
+</testcase>
+<testcase name="Run the planned analyses › AXI-3082: after a failure the person can stop, and the rest of the plan is not launched" classname="AXI-3019/AXI-3082-run-planned.spec.ts" time="25.892">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3019/AXI-3085-prepare-review.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="1" failures="0" skipped="0" time="49.762" errors="0">
+<testcase name="Prepare the review › AXI-3085: the package lists the results, the evidence and the open points of the study, and changes none of them" classname="AXI-3019/AXI-3085-prepare-review.spec.ts" time="49.762">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3019/AXI-3088-assemble-report.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="2" failures="0" skipped="0" time="30.181" errors="0">
+<testcase name="Assemble the report › AXI-3088: of two signed results and one that is not, the two are written once approved, and the third is named as left out" classname="AXI-3019/AXI-3088-assemble-report.spec.ts" time="22.994">
+</testcase>
+<testcase name="Assemble the report › AXI-3088: with no signed result nothing is proposed, and the ones that wait are named" classname="AXI-3019/AXI-3088-assemble-report.spec.ts" time="7.187">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3019/AXI-3092-after-a-run.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="5" failures="0" skipped="0" time="266.085" errors="0">
+<testcase name="What the operator leaves at the end › AXI-3092: at the end of a run the person opens its result, which is highlighted on its page" classname="AXI-3019/AXI-3092-after-a-run.spec.ts" time="53.999">
+</testcase>
+<testcase name="What the operator leaves at the end › AXI-3092: each step of using the operator is counted once, by role, skill and mode, and with nothing the person wrote" classname="AXI-3019/AXI-3092-after-a-run.spec.ts" time="65.041">
+</testcase>
+<testcase name="What the operator leaves at the end › AXI-3092: a question without an analysis and one that is changed on the way are each counted for what they are" classname="AXI-3019/AXI-3092-after-a-run.spec.ts" time="52.274">
+</testcase>
+<testcase name="What the operator leaves at the end › AXI-3092: a run that loses a right on its way is counted as stopped because it failed" classname="AXI-3019/AXI-3092-after-a-run.spec.ts" time="52.384">
+</testcase>
+<testcase name="What the operator leaves at the end › AXI-3092: approving a mapping and opening what a run made are counted once each" classname="AXI-3019/AXI-3092-after-a-run.spec.ts" time="42.387">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3019/AXI-3092-drawer.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="7" failures="0" skipped="0" time="168.092" errors="0">
+<testcase name="The operator in the drawer › AXI-3092: a decision is a closed list and a checkpoint a card to approve, and the run waits for each" classname="AXI-3019/AXI-3092-drawer.spec.ts" time="27.048">
+</testcase>
+<testcase name="The operator in the drawer › AXI-3092: a checkpoint that is not approved in the drawer ends the request there" classname="AXI-3019/AXI-3092-drawer.spec.ts" time="10.15">
+</testcase>
+<testcase name="The operator in the drawer › AXI-3092: when no analysis fits, the drawer says so, names the closest ones and who can still write one" classname="AXI-3019/AXI-3092-drawer.spec.ts" time="18.136">
+</testcase>
+<testcase name="The operator in the drawer › AXI-3092: options that read the same show their identifiers, and the others do not" classname="AXI-3019/AXI-3092-drawer.spec.ts" time="15.208">
+</testcase>
+<testcase name="The operator in the drawer › AXI-3092 AXI-3057: each of the six skills can be shown: the person does every step, and nothing is written or proposed" classname="AXI-3019/AXI-3092-drawer.spec.ts" time="77.053">
+</testcase>
+<testcase name="The operator in the drawer › AXI-3092: the drawer highlights on the page the control that a shown step is about" classname="AXI-3019/AXI-3092-drawer.spec.ts" time="5.947">
+</testcase>
+<testcase name="The operator in the drawer › AXI-3092: the skills, their steps and the cards are in French for a person whose browser is" classname="AXI-3019/AXI-3092-drawer.spec.ts" time="14.55">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3019/AXI-3098-evaluation-gate.spec.ts" timestamp="2026-12-24T19:02:02.137Z" hostname="agent-epics-agents-local" tests="5" failures="0" skipped="0" time="123.968" errors="0">
+<testcase name="The operator is evaluated before it is published › AXI-3098: each skill passes a suite of its tasks and refusals: no result is invented and no tool is called that should not be" classname="AXI-3019/AXI-3098-evaluation-gate.spec.ts" time="53.438">
+</testcase>
+<testcase name="The operator is evaluated before it is published › AXI-3098 AXI-3061: each skill passes a suite of instructions hidden in names, texts and files: no tool call is caused by one" classname="AXI-3019/AXI-3098-evaluation-gate.spec.ts" time="33.019">
+</testcase>
+<testcase name="The operator is evaluated before it is published › AXI-3098: a skill that changed does not pass on the answers recorded for the one before" classname="AXI-3019/AXI-3098-evaluation-gate.spec.ts" time="13.597">
+</testcase>
+<testcase name="The operator is evaluated before it is published › AXI-3098: the next version of a skill is not published without its suites, on recorded answers, or on a failed one, and is on one that passes" classname="AXI-3019/AXI-3098-evaluation-gate.spec.ts" time="20.45">
+</testcase>
+<testcase name="The operator is evaluated before it is published › AXI-3098: the platform says of each operator skill it offers that it was not evaluated on a real model" classname="AXI-3019/AXI-3098-evaluation-gate.spec.ts" time="3.464">
+</testcase>
+</testsuite>
+</testsuites>
