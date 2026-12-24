@@ -17,7 +17,7 @@ import { apiUrl } from '../../../config/env';
  * registry.ts`'s `TOUR_SPECS` (10 tours: orientation, workspace-data,
  * comparability-gate, subjects-datasets, evidence-decisions, graph-rules,
  * help, admin, charts-views, collaboration) as of front `origin/main`
- * 1b21b6d. The two repos are separate checkouts with no shared package, so
+ * 1b21b6d, and `organization` and `investigator`, added since. The two repos are separate checkouts with no shared package, so
  * this list cannot be imported from the registry at test time — it is
  * restated here ONCE (not per spec file) specifically so a future tour
  * addition only needs one file updated, and so the next person who touches
@@ -39,6 +39,8 @@ export const TOUR_IDS = [
   'help',
   'admin',
   'collaboration',
+  'organization',
+  'investigator',
 ];
 
 export async function silenceTours(accessToken: string): Promise<void> {

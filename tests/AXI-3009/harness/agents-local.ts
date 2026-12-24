@@ -1,6 +1,7 @@
 import { expect, request, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { API_BASE_URL } from '../../../config/env';
+import { silenceTours } from '../../AXI-1904/harness/tours';
 
 /**
  * AXI-3117 (epic AXI-3009): the accounts and the data of the local agents stack
@@ -16,13 +17,26 @@ interface Named { id: string; name: string }
 interface Place { organizationId: string; workspaceId: string; projectId: string }
 export interface Hit { layer: string; type: string; id: string; excerpt: string }
 
-export async function signIn(who: string, headers: Record<string, string> = {}): Promise<APIRequestContext> {
+async function tokenOf(who: string): Promise<string> {
   const door = await request.newContext({ baseURL: API_BASE_URL });
   const answer = await door.post('/api/v1/auth/login', { data: { email: `${who}@agents.local`, password: PASSWORD } });
   expect(answer.ok(), `sign-in of ${who}: ${answer.status()}`).toBe(true);
   const { accessToken } = (await answer.json()) as { accessToken: string };
   await door.dispose();
-  return request.newContext({ baseURL: API_BASE_URL, extraHTTPHeaders: { Authorization: `Bearer ${accessToken}`, ...headers } });
+  return accessToken;
+}
+
+export async function signIn(who: string, headers: Record<string, string> = {}): Promise<APIRequestContext> {
+  return request.newContext({ baseURL: API_BASE_URL, extraHTTPHeaders: { Authorization: `Bearer ${await tokenOf(who)}`, ...headers } });
+}
+
+/** On a new stack the tour of a first visit starts on its own and leaves the page that a test opened. Once for each person is enough. */
+const withoutTours = new Set<string>();
+
+async function endTours(who: string): Promise<void> {
+  if (withoutTours.has(who)) return;
+  await silenceTours(await tokenOf(who));
+  withoutTours.add(who);
 }
 
 async function findIn(api: APIRequestContext, path: string, name: string): Promise<string> {
@@ -106,6 +120,7 @@ export async function openAs(page: Page, who: string, path: string): Promise<voi
 }
 
 async function signInOnPage(page: Page, who: string): Promise<void> {
+  await endTours(who);
   await page.goto('/login');
   await page.locator('input[type="email"]').fill(`${who}@agents.local`);
   await page.locator('input[type="password"]').fill(PASSWORD);
