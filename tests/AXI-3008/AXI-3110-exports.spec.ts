@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { NO_STACK, newWord, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { API, listOf, read } from '../AXI-3006/harness/runs';
-import { fromZip, hasReaders, NO_READERS, previewOf, sponsorPdf, textOfPdf, versionOf, type Named } from './harness/exports';
+import { auditReport, hasReaders, NO_READERS, previewOf, sponsorPdf, versionOf, type Named } from './harness/exports';
 import { administrator, approve, change, proposeText, studyOf, whoIs } from './harness/proposals';
 
 /** The published analysis of the study that the stack is seeded with. */
@@ -10,14 +10,6 @@ async function publishedOf(person: Person): Promise<{ versionId: string; evidenc
   const { id } = analyses.find(({ name }) => name === 'Score by arm')!;
   const [evidence] = listOf(await read<Named[]>(person.api.get(`${API}/view-analyses/${id}/evidences`)));
   return { versionId: await versionOf(person, id), evidenceId: evidence.id };
-}
-
-async function auditReport(person: Person, evidenceId: string): Promise<{ manifest: string; markdown: string; pdf: string }> {
-  const answer = await person.api.get(`${API}/view-analyses/evidences/${evidenceId}/versions/1/audit-report?includeSource=false`);
-  expect(answer.ok(), String(answer.status())).toBe(true);
-  const zip = await answer.body();
-  const text = (name: string) => fromZip(zip, name).toString('utf8');
-  return { manifest: text('*manifest.json'), markdown: text('*report.md'), pdf: textOfPdf(fromZip(zip, '*report.pdf')) };
 }
 
 test.describe('AXI-3008 the mark in exports and reports', { tag: ['@SI-018', '@SI-092'] }, () => {
