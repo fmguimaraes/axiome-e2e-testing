@@ -53,6 +53,7 @@ test.describe('Decisions and history', { tag: ['@SI-084', '@SI-089', '@SI-016'] 
       const events = trackedOn(page, 'project_memory_');
       await openMemory(page, world);
       await searchOnPage(page, word);
+      await expect(page.getByTestId('memory-hit')).toContainText([word]);
       await page.getByRole('button', { name: 'Close the search' }).click();
       await noteWith(page, word).getByRole('link', { name: 'History' }).click();
       await expect(page.getByTestId('memory-note-version')).toHaveCount(1);

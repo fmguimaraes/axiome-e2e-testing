@@ -6,7 +6,8 @@ import { memoryOf, noteWith, openMemory } from './harness/memory';
 /** AXI-3115, AXI-3093 (epic AXI-3009): the notes of a project, for who may change them and for who only reads them. */
 const READERS = {
   Viewer: '00000000-0000-0000-0000-000000000100',
-  Reviewer: '00000000-0000-0000-0000-000000000103',
+  // The platform's Reviewer; it is seeded under the name Sponsor Viewer.
+  Reviewer: '00000000-0000-0000-0000-000000000101',
 };
 
 test.describe('The notes of a project', { tag: ['@SI-084', '@SI-089', '@SI-010'] }, () => {

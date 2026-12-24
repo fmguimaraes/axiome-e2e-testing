@@ -35,15 +35,16 @@ interface Question {
  * The skills as their owners wrote them, in the newest version of each: what the application says of a skill is
  * compared with the files, not with another answer of the application.
  */
-const SKILLS = join(process.env.AXIOME_AGENTS_DIR ?? resolve('../../axiome-agents'), 'src/skills/system');
-export const HAS_MANIFESTS = existsSync(SKILLS);
-export const NO_MANIFESTS = `reads the skills of axiome-agents: set AXIOME_AGENTS_DIR (${SKILLS} is missing)`;
+const AGENTS = process.env.AXIOME_AGENTS_DIR ?? resolve('../../axiome-agents');
+const SKILL_FOLDERS = ['src/skills/system', 'src/drafting/skills'].map((folder) => join(AGENTS, folder));
+export const HAS_MANIFESTS = SKILL_FOLDERS.every((folder) => existsSync(folder));
+export const NO_MANIFESTS = `reads the skills of axiome-agents: set AXIOME_AGENTS_DIR (${SKILL_FOLDERS.join(', ')})`;
 interface SkillManifest { id: string; title: { en: string }; allowed_tools: string[] }
 
 export function skillsWith(toolId: string): SkillManifest[] {
-  const newest = (folder: string) => readdirSync(join(SKILLS, folder)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1)!;
-  return readdirSync(SKILLS)
-    .map((folder) => JSON.parse(readFileSync(join(SKILLS, folder, newest(folder)), 'utf8')) as SkillManifest)
+  const newest = (folder: string) => readdirSync(folder).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1)!;
+  return SKILL_FOLDERS.flatMap((all) => readdirSync(all).map((folder) => join(all, folder)))
+    .map((folder) => JSON.parse(readFileSync(join(folder, newest(folder)), 'utf8')) as SkillManifest)
     .filter(({ allowed_tools: tools }) => tools.includes(toolId));
 }
 

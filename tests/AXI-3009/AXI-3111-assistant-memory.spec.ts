@@ -27,7 +27,7 @@ test.describe('The assistant and the memory of a project', { tag: ['@SI-084', '@
     await expect(page.getByTestId('assistant-answer')).toContainText('Batch 3 reads low');
     const runId = (await newestRun(world.person)).id;
     const cited = page.getByTestId('assistant-sources').getByTestId('memory-citation');
-    await expect(cited).toHaveText(['Working note']);
+    await expect(cited).toHaveText([/^Working note, \d{4}-\d{2}-\d{2}$/]);
     await expect(page.getByTestId('assistant-memory-not-cited')).toHaveCount(0);
     await cited.getByRole('link').click();
     await expect(page.getByRole('dialog', { name: 'Note and its history' })).toContainText(word);
