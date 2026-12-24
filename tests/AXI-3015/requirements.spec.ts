@@ -46,21 +46,24 @@ test.describe('What a new delivery and a signature must also hold to', { tag: ['
     const [table] = await space.get<ComparedTable[]>(`/recuts/${recut.id}/tables`);
     expect(table).toMatchObject({ change: 'changed', cellCounts: { added: 2, removed: 2, moved: 2, changed: 1 } });
     const { cells } = await space.get<{ cells: Cell[] }>(`/recuts/${recut.id}/tables/${table.ordinal}`);
-    const said = (row: string) => cells.filter(({ rowPath }) => rowPath.at(-1) === row).map(({ change, oldValue, newValue }) => [change, oldValue, newValue]);
-    expect(said('Death')).toEqual([['added', null, '0 (0.0)'], ['added', null, '2 (10.0)']]);
-    expect(said(deviation[0])).toEqual([['removed', '0 (0.0)', null], ['removed', '1 (5.0)', null]]);
-    expect(said(consent[0]), 'the fewest rows that explain the new order').toEqual([['moved', '3 (30.0)', '3 (30.0)'], ['moved', '5 (25.0)', '5 (25.0)']]);
-    expect(said(lost[0])).toEqual([['changed', '4 (20.0)', '6 (30.0)']]);
+    /** By column: the cells come in the order of their labels, not in the order they are printed. */
+    const said = (row: string) => Object.fromEntries(cells.filter(({ rowPath }) => rowPath.at(-1) === row)
+      .map(({ change, columnPath, oldValue, newValue }) => [columnPath.at(-1), [change, oldValue, newValue]]));
+    const [placebo, active] = REASONS.columns;
+    expect(said('Death')).toEqual({ [placebo]: ['added', null, '0 (0.0)'], [active]: ['added', null, '2 (10.0)'] });
+    expect(said(deviation[0])).toEqual({ [placebo]: ['removed', '0 (0.0)', null], [active]: ['removed', '1 (5.0)', null] });
+    expect(said(consent[0]), 'the fewest rows that explain the new order').toEqual({ [placebo]: ['moved', '3 (30.0)', '3 (30.0)'], [active]: ['moved', '5 (25.0)', '5 (25.0)'] });
+    expect(said(lost[0])).toEqual({ [active]: ['changed', '4 (20.0)', '6 (30.0)'] });
 
     await space.open(page, 'scientist', `/recuts/${recut.id}`);
     await page.getByRole('button', { name: /Table 14\.1\.2/ }).first().click();
-    const row = (text: string) => page.getByTestId('changed-cell').filter({ hasText: text });
-    await expect(row('Death').last()).toContainText('Old value none');
-    await expect(row('Death').last()).toContainText('2 (10.0)');
-    await expect(row('Death').last()).toContainText('Added');
-    await expect(row(deviation[0]).last()).toContainText('New value none');
-    await expect(row(deviation[0]).last()).toContainText('Removed');
-    await expect(row(consent[0]).first()).toContainText('Moved, same value');
+    const row = (label: string, column = active) => page.getByTestId('changed-cell').filter({ hasText: label }).filter({ hasText: column });
+    await expect(row('Death')).toContainText('Old value none');
+    await expect(row('Death')).toContainText('2 (10.0)');
+    await expect(row('Death')).toContainText('Added');
+    await expect(row(deviation[0])).toContainText('New value none');
+    await expect(row(deviation[0])).toContainText('Removed');
+    await expect(row(consent[0])).toContainText('Moved, same value');
   });
 
   test('NFR1, AXI-3020 — two deliveries of 300 tables are compared in under two minutes, twice with the same result', async ({}, info) => {
