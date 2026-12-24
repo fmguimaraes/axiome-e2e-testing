@@ -7,6 +7,8 @@ Requirements: `axiome-docs`, the feature docs named below. All data is invented.
 `npx playwright test --project=reports-agents-local tests/AXI-3223`, with `BASE_URL`, `API_BASE_URL` and
 `AGENTS_LOCAL_PASSWORD` of the local agents stack. `FRONT_COMMIT` is the full commit the pages were built from, given at
 build time as `BUILD_SHA`, or `unknown` when it was not given. Without it, the tests of the version are skipped.
+`FRONT_VERSION` is the version given as `APP_VERSION`; leave it out when none was given.
+`AGENTS_LOCAL_DOCKER=1` and `AGENTS_LOCAL_COMPOSE_PROJECT` allow the tests that stop the agents service or read its store.
 The password tests leave accounts behind in the stack. `email-change.spec.ts` needs a server that sends its mail to a local
 catcher: `MAILS_URL` answers with the messages as JSON, and `SQL_COMMAND` runs one query on the database of the user service.
 Without them these tests are skipped. No real mail is sent. The last of them uses up the rate limit of one minute.

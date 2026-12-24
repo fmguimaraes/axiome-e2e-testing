@@ -5,7 +5,7 @@ import { API, downloadOf, fixture, type Named, read, ReportSpace, signatory } fr
 import { packageHash, sha256 } from './harness/planted';
 
 /** AXI-3264: uploads (Report-Document-Ingestion FR20) and certificate downloads (Report-Certificate FR18) in the audit log. */
-interface Entry { action: string; resource: string; resourceId: string; userId: string; workspaceId: string; changes: Record<string, unknown> | null }
+interface Entry { action: string; resource: string; resourceId: string; userId: string; workspaceId: string; changes: Record<string, unknown> | null; createdAt?: string; timestamp?: string }
 
 const WORKSPACE_ADMIN = '00000000-0000-0000-0000-000000000104';
 const EXPECT_SOON = { timeout: 30_000 };
@@ -31,6 +31,20 @@ test.describe('What the audit log says about report documents', () => {
     await platform.dispose();
     return logs;
   }
+
+  /** The entries about uploaded deliveries in the log of one workspace. */
+  async function uploadsIn(workspaceId: string): Promise<Entry[]> {
+    const platform = await signIn('platform', inside(person.place.organizationId, workspaceId));
+    const at = `${API}/audit-logs?workspaceId=${workspaceId}&resource=table_delivery&limit=100`;
+    const { logs } = await read<{ logs: Entry[] }>(platform.get(at));
+    await platform.dispose();
+    return logs;
+  }
+
+  const madeJustNow = (entry: Entry) => {
+    const age = Date.now() - Date.parse(entry.timestamp ?? entry.createdAt ?? '');
+    expect(Math.abs(age), 'the entry says when').toBeLessThan(300_000);
+  };
 
   /** The one entry about this object, whole. */
   async function entryOf(resourceId: string, action: string, resource: string): Promise<Entry> {
@@ -78,6 +92,7 @@ test.describe('What the audit log says about report documents', () => {
       const entry = await entryOf(id, `${resource}.uploaded`, resource);
       expect(entry).toMatchObject({ userId, workspaceId: person.place.workspaceId });
       expect(entry.changes).toEqual({ projectId: person.place.projectId, spaceId: space.id, sha256: hash });
+      madeJustNow(entry);
       expect(JSON.stringify(entry)).not.toContain(file);
     }
   });
@@ -91,6 +106,7 @@ test.describe('What the audit log says about report documents', () => {
       const entry = await entryOf(id, 'export.downloaded', `report-verification-certificate-${format}`);
       expect(entry).toMatchObject({ userId, workspaceId: person.place.workspaceId });
       expect(entry.changes).toEqual({ projectId: person.place.projectId, spaceId: space.id, sha256: sha256(file.data) });
+      madeJustNow(entry);
       expect(JSON.stringify(entry)).not.toContain(file.name);
     }
   });
@@ -118,7 +134,9 @@ test.describe('What the audit log says about report documents', () => {
     // Same file in the right workspace: once its entry is there, an entry of the refused one would be too.
     const tables = await space.addTables('tables-delivery-1.zip');
     await entryOf(tables.id, 'table_delivery.uploaded', 'table_delivery');
-    expect(await entriesOf(tables.id, second.workspaceId)).toEqual([]);
+    const ofThisSpace = (await uploadsIn(person.place.workspaceId)).filter((entry) => entry.changes?.spaceId === space.id);
+    expect(ofThisSpace.map((entry) => entry.resourceId)).toEqual([tables.id]);
+    expect(await uploadsIn(second.workspaceId)).toEqual([]);
     await second.api.dispose();
   });
 });
