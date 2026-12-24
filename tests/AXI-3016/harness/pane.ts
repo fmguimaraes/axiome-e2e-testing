@@ -1,0 +1,129 @@
+import { expect, type BrowserContext, type Locator, type Page } from '@playwright/test';
+import { spawn, type ChildProcess } from 'node:child_process';
+import { join } from 'node:path';
+import { PASSWORD } from '../../AXI-3009/harness/agents-local';
+import { paragraphsOf } from './word-file';
+
+/**
+ * The real pane of the Word add-in against the real gateway. Only Word is a stand-in: `office.js` is
+ * replaced by the add-in's own `FakeWord`, which searches and selects under Word's limits.
+ */
+export const { ADDIN_SRC } = process.env;
+export const NO_ADDIN = 'set ADDIN_SRC to a checkout of axiome-word-addin with its dependencies installed; the gateway must admit https://localhost:3100 (CORS_ORIGINS)';
+export const PANE = 'https://localhost:3100';
+export const TENANT = 'http://localhost:3000';
+const SERVED = 'http://localhost:3100';
+
+/** Serves the pane as its own `localhost` environment. */
+export async function servePane(): Promise<ChildProcess> {
+  const server = spawn(process.execPath, [join(ADDIN_SRC!, 'node_modules/vite/bin/vite.js'), '--mode', 'localhost'], { cwd: ADDIN_SRC, stdio: 'ignore' });
+  const answers = () => fetch(`${SERVED}/taskpane.html`).then(({ ok }) => ok, () => false);
+  await expect.poll(answers, { timeout: 60_000 }).toBe(true);
+  return server;
+}
+
+interface StandIn { word: { paragraphs: unknown; bytes: Uint8Array; selected: string | null; selectedParagraph: number | null } }
+
+const OFFICE = `
+const { FakeWord } = await import('${PANE}/src/test/fakeWord.ts');
+const word = new FakeWord();
+word.sliceSize = 65536;
+window.standIn = { word };
+const ui = {
+  displayDialogAsync(url, _size, done) {
+    const handlers = {};
+    const opened = window.open(url);
+    window.addEventListener('message', ({ data, origin, source }) => { if (source === opened) handlers.message?.({ message: data, origin }); });
+    done({ status: 'succeeded', value: { addEventHandler: (type, handler) => { handlers[type] = handler; }, close: () => opened.close() } });
+  },
+  messageParent: (message, { targetOrigin }) => window.opener.postMessage(message, targetOrigin),
+};
+const { document, requirements } = word.office.context;
+window.Word = word.word;
+window.Office = {
+  HostType: { Word: 'Word' }, EventType: { DialogMessageReceived: 'message', DialogEventReceived: 'event' },
+  AsyncResultStatus: { Succeeded: 'succeeded' }, FileType: { Compressed: 'compressed' },
+  context: { displayLanguage: 'en-US', document, requirements, ui }, onReady: async () => ({ host: 'Word' }),
+};`;
+
+/** The served pages wait for the stand-in, and send their behaviour events, which this environment leaves off. */
+const prepared = (body: Buffer) => Buffer.from(body.toString().replace(/"analyticsEnabled": ?false/, '"analyticsEnabled":true'));
+
+async function route(context: BrowserContext): Promise<void> {
+  // A page that the test answers itself counts as remote, and Chromium lets a remote page reach this computer only when allowed.
+  await context.grantPermissions(['local-network-access'], { origin: PANE });
+  await context.route('**/office.js', (asked) => asked.fulfill({ contentType: 'text/javascript', body: '' }));
+  await context.route(`${PANE}/stand-in.js`, (asked) => asked.fulfill({ contentType: 'text/javascript', body: OFFICE }));
+  await context.route(`${PANE}/**`, async (asked) => {
+    const url = asked.request().url();
+    if (url.endsWith('/stand-in.js')) return asked.fallback();
+    const answer = await fetch(url.replace(PANE, SERVED));
+    const type = answer.headers.get('content-type') ?? '';
+    let body = Buffer.from(await answer.arrayBuffer());
+    if (type.includes('javascript')) body = prepared(body);
+    if (type.includes('html')) body = Buffer.from(body.toString().replace('<head>', '<head><script type="module" src="/stand-in.js"></script>'));
+    return asked.fulfill({ status: answer.status, contentType: type, body });
+  });
+}
+
+export class Pane {
+  /** Every address the pane and its sign-in window asked for. */
+  readonly asked: string[] = [];
+  private constructor(readonly page: Page) {}
+
+  static async open(page: Page, document: Buffer): Promise<Pane> {
+    const pane = new Pane(page);
+    page.context().on('request', (request) => pane.asked.push(request.url()));
+    await route(page.context());
+    await page.setViewportSize({ width: 360, height: 900 });
+    await page.goto(`${PANE}/taskpane.html`);
+    await pane.write(document);
+    return pane;
+  }
+
+  /** What the writer has on screen in Word from now on. */
+  async write(document: Buffer): Promise<void> {
+    await this.page.waitForFunction(() => 'standIn' in window);
+    await this.page.evaluate(({ paragraphs, bytes }) => {
+      const { word } = (window as unknown as { standIn: StandIn }).standIn;
+      Object.assign(word, { paragraphs, bytes: Uint8Array.from(atob(bytes), (each) => each.charCodeAt(0)) });
+    }, { paragraphs: paragraphsOf(document), bytes: document.toString('base64') });
+  }
+
+  inWord = () => this.page.evaluate(() => {
+    const { paragraphs, selected } = (window as unknown as { standIn: StandIn }).standIn.word;
+    return { paragraphs, selected };
+  });
+
+  /** Through the add-in's own sign-in window. */
+  async signIn(who: string, password = PASSWORD): Promise<Page> {
+    const [dialog] = await Promise.all([this.page.waitForEvent('popup'), this.page.getByRole('button', { name: 'Sign in' }).click()]);
+    await dialog.getByLabel('Email').fill(`${who}@agents.local`);
+    await dialog.getByLabel('Password').fill(password);
+    await dialog.getByRole('button', { name: 'Sign in' }).click();
+    return dialog;
+  }
+
+  async choose(label: string, option: string | RegExp): Promise<void> {
+    const list = this.page.getByLabel(label);
+    const wanted = list.locator('option').filter({ hasText: option });
+    await expect(wanted).toHaveCount(1);
+    await list.selectOption(await wanted.getAttribute('value'));
+  }
+
+  async verify(name = 'Verify'): Promise<void> {
+    await this.page.getByRole('button', { name, exact: true }).first().click();
+    await expect(this.page.getByRole('button', { name: 'Re-check', exact: true }).first()).toBeEnabled({ timeout: 120_000 });
+  }
+
+  results = (): Locator => this.page.getByRole('region', { name: 'Results' });
+  findings = (): Locator => this.page.getByRole('region', { name: 'Findings' }).locator('li');
+  finding = (number: string): Locator => this.findings().filter({ has: this.page.getByText(number, { exact: true }) }).first();
+
+  /** Opens the finding, and answers with what Word has selected then. */
+  async click(finding: Locator): Promise<string | null> {
+    await finding.locator('button[aria-expanded]').click();
+    await expect(finding.getByText('Selected in the document.')).toBeVisible();
+    return (await this.inWord()).selected;
+  }
+}

@@ -1,0 +1,221 @@
+import { expect, test, type Page } from '@playwright/test';
+import type { ChildProcess } from 'node:child_process';
+import { ELSEWHERE, HOME, NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
+import { eventsOf } from '../AXI-3013/harness/events';
+import { downloadOf, fixture, ReportSpace, signatory, type Named, type Run } from '../AXI-3013/harness/reports';
+import { unzip } from '../AXI-3013/harness/zip';
+import { ADDIN_SRC, NO_ADDIN, Pane, PANE, servePane, TENANT } from './harness/pane';
+import { DOCUMENT, edited, paragraphsOf, trackedChange } from './harness/word-file';
+
+/** Epic AXI-3016 (Word add-in). The planted errors are listed in `tests/AXI-3013/files/PLANTED-ERRORS.txt`. */
+const DRAFT = fixture('report-draft-1.docx');
+const PLANTED = ['63.1', '88.1', '77', '0.31', '-0.86', '124', '13', '10.9'];
+
+test.describe('Checking a report from Word', { tag: ['@SI-091', '@SI-093', '@SI-010'] }, () => {
+  test.skip(!PASSWORD, NO_STACK);
+  test.skip(!ADDIN_SRC, NO_ADDIN);
+  test.describe.configure({ timeout: 240_000 });
+  let person: Person;
+  let server: ChildProcess;
+
+  test.beforeAll(async () => {
+    if (!PASSWORD || !ADDIN_SRC) return;
+    [person, server] = [await signatory(), await servePane()];
+  });
+  test.afterAll(async () => {
+    server?.kill();
+    await person?.api.dispose();
+  });
+
+  /** A study with tables only: the report comes from Word. */
+  async function study(title: string): Promise<{ space: ReportSpace; tables: Named }> {
+    const space = await ReportSpace.open(person, title);
+    return { space, tables: await space.addTables('tables-delivery-1.zip') };
+  }
+
+  async function ready(page: Page, space: ReportSpace, document = DRAFT): Promise<Pane> {
+    const pane = await Pane.open(page, document);
+    await pane.signIn('scientist');
+    await expect(page.getByText('Signed in as scientist@agents.local')).toBeVisible();
+    await pane.choose('Project', HOME.project);
+    await pane.choose('Study report space', space.name);
+    await pane.choose('Table delivery', /^v1/);
+    return pane;
+  }
+
+  const newestRun = async (space: ReportSpace) => {
+    const answer = await space.get<Run[] | { data: Run[] }>('/verification-runs');
+    return (Array.isArray(answer) ? answer : answer.data)[0];
+  };
+
+  test('AXI-3060 — a writer signs in, picks the study and its tables, and nothing is asked of any other address', async ({ page }) => {
+    const { space } = await study('Signing in');
+    const pane = await Pane.open(page, DRAFT);
+    await expect(page.getByText(`only ever be sent to ${new URL(TENANT).host}`)).toBeVisible();
+    const dialog = await pane.signIn('scientist', 'not-the-password');
+    await expect(dialog.getByText('Email or password not recognised.')).toBeVisible();
+    await dialog.getByLabel('Password').fill(PASSWORD);
+    await Promise.all([dialog.waitForEvent('close'), dialog.getByRole('button', { name: 'Sign in' }).click()]);
+    await expect(page.getByText('Signed in as scientist@agents.local')).toBeVisible();
+
+    await pane.choose('Project', HOME.project);
+    await pane.choose('Study report space', space.name);
+    await pane.choose('Table delivery', /^v1/);
+    await expect(page.getByText(`This document will be checked against ${space.name}, delivery v1.`)).toBeVisible();
+    await pane.verify();
+    expect([...new Set(pane.asked.map((url) => new URL(url).origin))].filter((origin) => !origin.includes('officeapis')).sort()).toEqual([TENANT, PANE].sort());
+    expect(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie])).toEqual([0, 0, '']);
+  });
+
+  test('AXI-3060 — somebody of another company sees nothing of this study, and its ids are unknown to them', async ({ page }) => {
+    const { space, tables } = await study('Not theirs');
+    const pane = await Pane.open(page, DRAFT);
+    await pane.signIn('outsider');
+    await expect(page.getByLabel('Project').locator('option').filter({ hasText: ELSEWHERE.project })).toHaveCount(1);
+    await expect(page.getByLabel('Project').locator('option').filter({ hasText: HOME.project })).toHaveCount(0);
+    const stranger = await Person.outsider();
+    const refusals = [];
+    for (const rest of ['', `/deliveries/${tables.id}`]) refusals.push((await stranger.api.get(space.path(rest))).status());
+    const madeUp = await stranger.api.get(space.path().replace(space.id, '00000000-0000-4000-8000-000000000000'));
+    expect(refusals).toEqual([madeUp.status(), madeUp.status()]);
+    expect(madeUp.status()).toBe(404);
+    await stranger.api.dispose();
+  });
+
+  test('AXI-3065 — Verify checks the open document, with the coverage and counts of the web Proof Map', async ({ page, browser }) => {
+    const { space } = await study('Verify');
+    const pane = await ready(page, space);
+    await pane.verify();
+    const run = await newestRun(space);
+    const { verified, inScope } = run.coverage;
+    await expect(pane.results()).toContainText(`${verified} of ${inScope} numbers verified`);
+    await expect(pane.results().locator('dd')).toHaveText(['verified', 'mismatch', 'unmatched', 'outOfScope'].map((name) => String(run.counts[name])));
+    await expect(pane.results()).not.toContainText('tracked changes');
+
+    const web = await (await browser.newContext()).newPage();
+    await space.open(web, 'scientist', `/proof-map/${run.id}`);
+    const filter = web.getByRole('group', { name: 'Filter by status' });
+    for (const [name, label] of [['verified', 'Verified'], ['mismatch', 'Mismatch'], ['unmatched', 'Unmatched']] as const)
+      await expect(filter.getByRole('button', { name: new RegExp(label) })).toContainText(String(run.counts[name]), { timeout: 60_000 });
+    await web.context().close();
+  });
+
+  test('AXI-3065 — a document with tracked changes is checked as if they were accepted, and the pane says so', async ({ page }) => {
+    const { space } = await study('Tracked');
+    const document = edited(DRAFT, ['achieved by 63.1%', `achieved by ${trackedChange('63.1', '61.3')}%`]);
+    const pane = await ready(page, space, document);
+    await pane.verify();
+    await expect(pane.results()).toContainText('It was checked as if they were all accepted.');
+    await expect(pane.finding('88.1')).toBeVisible();
+    await expect(pane.finding('63.1')).toHaveCount(0);
+  });
+
+  test('AXI-3070 — each finding selects its own sentence in Word and shows its cell, type and rule, and Word is not changed', async ({ page }) => {
+    const { space } = await study('Findings');
+    const sent = await eventsOf(page);
+    const pane = await ready(page, space);
+    await pane.verify();
+    const before = await pane.inWord();
+    await expect(pane.findings()).toHaveCount(PLANTED.length + 1);
+    for (const number of PLANTED) {
+      const finding = pane.finding(number);
+      const selected = await pane.click(finding);
+      expect(selected, number).toContain(number.replace('-', ''));
+      for (const fact of ['In the report', 'Source table', 'Cell', 'Rule']) await expect(finding.getByText(fact, { exact: true }), `${fact} of ${number}`).toBeVisible();
+      await finding.locator('button[aria-expanded]').click();
+    }
+    const wrong = pane.finding('63.1');
+    expect(await pane.click(wrong)).toMatch(/^ACR20 response at Week 24 was achieved by 63\.1% of patients.*\.$/);
+    for (const text of ['Mismatch: value', '61.3', 'Table 14.2.1']) await expect(wrong).toContainText(text);
+    expect((await pane.inWord()).paragraphs).toEqual(before.paragraphs);
+
+    for (const name of ['word_addin_opened', 'word_signed_in', 'word_verification_started', 'word_finding_selected']) await expect.poll(() => sent(name), name).not.toHaveLength(0);
+    expect(JSON.stringify(['word_verification_started', 'word_finding_selected'].flatMap(sent))).not.toMatch(/63\.1|ACR20|Axiomab|docx/);
+  });
+
+  test('AXI-3070 — an accepted difference keeps its reason, for the web too', async ({ page }) => {
+    const { space } = await study('Accepting');
+    const pane = await ready(page, space);
+    await pane.verify();
+    const finding = pane.finding('77');
+    await pane.click(finding);
+    await finding.getByRole('button', { name: 'Accept', exact: true }).click();
+    await expect(finding).toContainText('Write a justification to accept a finding.');
+    await finding.getByLabel('Justification').fill('Rounded up on purpose.');
+    await finding.getByRole('button', { name: 'Accept', exact: true }).click();
+    await expect(finding).toContainText(/Accepted on/);
+    const claims = await space.claims((await newestRun(space)).id);
+    expect(claims.filter(({ decision }) => decision).map(({ text, decision }) => [text, decision!.kind, decision!.justification])).toEqual([['77', 'accept', 'Rounded up on purpose.']]);
+  });
+
+  test('AXI-3076 — after an edit, Re-check closes the corrected finding and keeps the accepted one', async ({ page }) => {
+    const { space } = await study('Re-check');
+    const pane = await ready(page, space);
+    await pane.verify();
+    const accepted = pane.finding('77');
+    await pane.click(accepted);
+    await accepted.getByLabel('Justification').fill('Rounded up on purpose.');
+    await accepted.getByRole('button', { name: 'Accept', exact: true }).click();
+    await expect(accepted).toContainText(/Accepted on/);
+
+    await pane.write(edited(DRAFT, ['achieved by 63.1%', 'achieved by 61.3%']));
+    const stale = pane.finding('63.1');
+    await stale.locator('button[aria-expanded]').click();
+    await expect(stale).toContainText('Not found in the document. The text may have changed since the check.');
+    await pane.verify('Re-check');
+    await expect(pane.results()).toContainText('report version 2 against delivery version 1');
+    await expect(pane.finding('63.1')).toHaveCount(0);
+    await expect(pane.findings()).toHaveCount(PLANTED.length);
+    await pane.click(accepted);
+    await expect(accepted).toContainText('Rounded up on purpose.');
+    await expect(accepted).toContainText('Kept from an earlier version of the report.');
+  });
+
+  test('AXI-3076 — without a connection the last results stay, to read only and without their numbers', async ({ page }) => {
+    const { space } = await study('Offline');
+    const pane = await ready(page, space);
+    await pane.verify();
+    await page.context().setOffline(true);
+    await expect(page.getByText(/You are offline\. Results as of .*read-only/)).toBeVisible();
+    await expect(pane.findings()).toHaveCount(PLANTED.length + 1);
+    await expect(page.getByRole('button', { name: 'Re-check', exact: true }).first()).toBeDisabled();
+    await expect(pane.findings().getByText('63.1', { exact: true })).toHaveCount(0);
+    await pane.findings().first().locator('button[aria-expanded]').click();
+    await expect(pane.findings().first().getByRole('button', { name: 'Accept', exact: true })).toBeDisabled();
+    await page.context().setOffline(false);
+    await page.getByRole('button', { name: 'Try to reconnect' }).click();
+    await expect(pane.finding('63.1')).toBeVisible();
+  });
+});
+
+test.describe('The annotated copy, where Word takes no add-in', { tag: ['@SI-018', '@SI-090', '@SI-093'] }, () => {
+  test.skip(!PASSWORD, NO_STACK);
+  test.describe.configure({ timeout: 240_000 });
+
+  test('AXI-3080 — the copy holds one comment for each finding, on its own sentence, and the text of the original', async ({ page }) => {
+    const person = await signatory();
+    const space = await ReportSpace.open(person, 'Annotated');
+    const report = await space.addReport('report-draft-1.docx');
+    const run = await space.verify(report.id, (await space.addTables('tables-delivery-1.zip')).id);
+    const sent = await eventsOf(page);
+    await space.open(page, 'scientist', `/proof-map/${run.id}`);
+    await page.getByRole('button', { name: /^Export/ }).click();
+    const dialog = page.getByRole('dialog', { name: 'Export this verification' });
+    const copy = await downloadOf(page, () => dialog.getByRole('button', { name: 'Word (.docx)' }).click());
+    expect(copy.name).toMatch(/annotated.*\.docx$/);
+    await expect(dialog.getByTestId('annotation-outcome')).toBeVisible();
+
+    const files = unzip(copy.data);
+    const comments = [...files['word/comments.xml'].toString().matchAll(/<w:comment [^>]*w:id="(\d+)".*?<\/w:comment>/gs)];
+    expect(comments).toHaveLength(run.counts.mismatch + run.counts.unmatched);
+    const sentenceOf = (id: string) => files[DOCUMENT].toString().match(new RegExp(`<w:commentRangeStart w:id="${id}"/>(.*?)<w:commentRangeEnd w:id="${id}"/>`, 's'))![1].replace(/<[^>]*>/g, '');
+    const { paragraphs } = await space.outline(report.id);
+    const sentences = paragraphs.flatMap(({ sentences: own }) => own);
+    const wanted = (await space.claims(run.id)).filter(({ status }) => ['mismatch', 'unmatched'].includes(status)).map(({ sentenceAnchor }) => sentences.find(({ anchor }) => anchor === sentenceAnchor)!.text);
+    expect(comments.map(([, id]) => sentenceOf(id).trim()).sort()).toEqual(wanted.map((text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')).sort());
+    expect(comments.find(([, id]) => sentenceOf(id).includes('63.1'))![0].replace(/<[^>]*>/g, '')).toContain('61.3');
+    expect(paragraphsOf(copy.data)).toEqual(paragraphsOf(DRAFT));
+    await expect.poll(() => sent('report_annotated_copy_exported')).toHaveLength(1);
+    await person.api.dispose();
+  });
+});
