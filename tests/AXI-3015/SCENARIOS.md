@@ -2,7 +2,7 @@
 
 Requirements: the feature doc of epic AXI-3015 in `axiome-docs`. Automation: `recut-and-signoff.spec.ts`, `requirements.spec.ts`, `signing-identity.spec.ts`.
 All data is invented. Passed on the local agents stack on 2026-12-24.
-Scenarios 9 to 19 are written and not run yet. Scenarios 4, 6 and 8 changed with AXI-3270 (address, password, meaning, name)
+Scenarios 9 to 20 are written and not run yet. Scenarios 4, 6 and 8 changed with AXI-3270 (address, password, meaning, name)
 and were not run since: they need the services of AXI-3269 and AXI-3273 and the pages of AXI-3270.
 
 ## Run
@@ -13,7 +13,7 @@ agent part of scenario 6 and for scenario 12, which also reads the audit log wit
 
 Signing needs a password that the holder chose. The project `reports-agents-local-prepare` runs first and lets the seeded
 scientist change the password and change it back, by the ordinary route. Don't add `--no-deps` on a fresh stack. No other test
-may sign in as the scientist in that moment. Scenarios 13 to 19 make an account of their own each, with an invented password.
+may sign in as the scientist in that moment. Scenarios 13 to 20 make an account of their own each, with an invented password, and delete it.
 
 ## Scenarios
 
@@ -34,7 +34,8 @@ may sign in as the scientist in that moment. Scenarios 13 to 19 make an account 
 | 13 | A password that an administrator gave does not sign: the person is sent to change it, and then signs (EC8) | AXI-3269, AXI-3270 | SI-010, SI-011, SI-088, SI-090, SI-093 | `signing-identity.spec.ts`, first test |
 | 14 | A wrong password signs nothing and logs nobody out; address, password and meaning are asked for every time and nothing typed is kept (AC10) | AXI-3270 | SI-010, SI-011, SI-088, SI-090, SI-093 | `signing-identity.spec.ts`, second test |
 | 15 | Without address or password, or with those of another account, nothing is signed | AXI-3269 | SI-010, SI-011, SI-088, SI-090, SI-093 | `signing-identity.spec.ts`, third test |
-| 16 | Five refusals pause signing for the account; signing in and reading go on, and the workspace administrators are told (FR22) | AXI-3269, AXI-3270 | SI-010, SI-011, SI-088, SI-090, SI-093 | `signing-identity.spec.ts`, fourth test |
-| 17 | Whoever finds a session open can change neither the address nor the password, a reset link does not help, and nothing is signed | AXI-3273, AXI-3269 | SI-010, SI-011, SI-088, SI-090, SI-093 | `signing-identity.spec.ts`, fifth test |
-| 18 | A signature keeps the name the person had when they signed (AC11) | AXI-3269 | SI-010, SI-011, SI-088, SI-090, SI-093 | `signing-identity.spec.ts`, seventh test |
-| 19 | An account without a last name is told so, and signs once the profile has one (EC6) | AXI-3269, AXI-3270 | SI-010, SI-011, SI-088, SI-090, SI-093 | `signing-identity.spec.ts`, sixth test |
+| 16 | Five refusals pause signing for the account; signing in and reading go on, and the workspace administrators are told (FR22) | AXI-3269, AXI-3270 | SI-010, SI-011, SI-088, SI-090, SI-093 | `signing-identity.spec.ts`, fourth test; it also checks that the pause lasts 15 minutes |
+| 17 | Whoever finds a session open can change neither the address nor the password, a reset link does not help, and nothing is signed | AXI-3273, AXI-3269 | SI-010, SI-011, SI-088, SI-090, SI-093 | `signing-identity.spec.ts`, sixth test |
+| 18 | A signature keeps the name the person had when they signed (AC11) | AXI-3269 | SI-010, SI-011, SI-088, SI-090, SI-093 | `signing-identity.spec.ts`, eighth test |
+| 19 | An account without a last name is told so, and signs once the profile has one (EC6) | AXI-3269, AXI-3270 | SI-010, SI-011, SI-088, SI-090, SI-093 | `signing-identity.spec.ts`, seventh test |
+| 20 | Wrong passwords at a change of password or address count with those of signing; during the pause the profile page refuses both and says until when, while signing in, reading and "Forgot password" go on (FR22) | AXI-3269, AXI-3270 | SI-010, SI-011, SI-088, SI-090, SI-093 | `signing-identity.spec.ts`, fifth test |

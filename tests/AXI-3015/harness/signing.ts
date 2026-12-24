@@ -66,12 +66,26 @@ const WORKSPACE_ADMIN = '00000000-0000-0000-0000-000000000104';
 const SCIENTIST = 'Scientist with agents';
 export const NEW_NAME = { firstName: 'Nora', lastName: 'Newcomer' };
 
+/** The accounts of this worker that still exist. */
+const newcomers: string[] = [];
+
+/** Deletes them, as a platform administrator may. Their reports stay: no route deletes a report space. */
+export async function removeNewcomers(): Promise<void> {
+  const { place: { workspaceId }, api } = await Person.at('platform', HOME);
+  for (const userId of newcomers.splice(0)) {
+    expect.soft((await api.delete(`${API}/workspaces/${workspaceId}/members/${userId}`)).ok(), 'the member is removed').toBe(true);
+    expect.soft((await api.delete(`${API}/users/${userId}`)).ok(), 'the account is deleted').toBe(true);
+  }
+  await api.dispose();
+}
+
 /** A person with the rights to sign, whose password was given by the administrator. No other test uses the account. */
 export async function newcomer(password: string, name: Partial<typeof NEW_NAME> = NEW_NAME): Promise<Person> {
   const who = `signer-${randomUUID()}`;
   const { place: { organizationId, workspaceId }, api } = await Person.at('platform', HOME);
   const post = (path: string, data: object) => api.post(`${API}${path}`, { data });
   const { id: userId } = await read<Named>(post('/users', { email: addressOf(who), password, ...name, organizationId }), 201);
+  newcomers.push(userId);
   await read(post(`/workspaces/${workspaceId}/members`, { userId, organizationId, roleId: WORKSPACE_ADMIN }), 201);
   const roleId = await findIn(api, '/roles?includeUnused=true', SCIENTIST);
   expect((await post(`/users/${userId}/roles`, { roleId, organizationId })).status(), 'the role is given').toBe(204);

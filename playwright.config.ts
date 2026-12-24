@@ -793,15 +793,18 @@ export default defineConfig({
     {
       name: 'axi-3009-agents-local',
       testMatch: AXI_3009_SPEC,
+      dependencies: ['reports-agents-local-prepare'],
       use: { ...devices['Desktop Chrome'], locale: 'en-GB', trace: 'off', actionTimeout: 20_000 },
     },
     // AXI-3105 (epic AXI-3006) — one worker only: these tests switch agents off and stop the service.
     {
       name: 'axi-3006-agents-local',
       testMatch: AXI_3006_SPEC,
+      dependencies: ['reports-agents-local-prepare'],
       use: { ...devices['Desktop Chrome'], locale: 'en-GB', trace: 'off', actionTimeout: 20_000 },
     },
-    // A password that the seed gave does not sign: the seeded signer makes it their own first.
+    // A password that the seed gave does not sign: the seeded signer makes it their own first. For a moment it is
+    // another one, so every project that signs in as that person waits for this one.
     {
       name: 'reports-agents-local-prepare',
       testMatch: REPORTS_PREPARE,

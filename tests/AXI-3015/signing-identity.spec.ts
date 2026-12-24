@@ -1,12 +1,12 @@
 import { expect, test, type APIResponse } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
-import { addressOf, NO_STACK, PASSWORD, signIn, type Person } from '../AXI-3009/harness/agents-local';
+import { addressOf, NO_STACK, openAs, PASSWORD, signIn, type Person } from '../AXI-3009/harness/agents-local';
 import { API, read, ReportSpace, signatory } from '../AXI-3013/harness/reports';
-import { changePassword, identityOf, inventedPassword, NEW_NAME, newcomer, sendSignature, signatureOf, signOnPage, type Identity } from './harness/signing';
+import { changePassword, identityOf, inventedPassword, NEW_NAME, newcomer, removeNewcomers, sendSignature, signatureOf, signOnPage, type Identity } from './harness/signing';
 
 /**
  * AXI-3269, AXI-3270, AXI-3273: a signature is given by the holder of the account and by nobody else who is at its session.
- * Every test makes an account of its own: refused signatures pause the account they are tried with.
+ * Every test makes an account of its own, and deletes it: refused passwords pause the account they are tried with.
  */
 const HEADING = '8 Extent of Exposure';
 const NAME = 'Nora Newcomer';
@@ -16,6 +16,7 @@ interface Refusal { message: string; details: { code: string; pausedUntil?: stri
 test.describe('Who signs is confirmed for every signature', { tag: ['@SI-010', '@SI-011', '@SI-088', '@SI-090', '@SI-093'] }, () => {
   test.skip(!PASSWORD, NO_STACK);
   test.describe.configure({ timeout: 300_000 });
+  test.afterEach(removeNewcomers);
 
   /** A checked report of a new person. `isOwn`: the person has replaced the password the administrator gave. */
   async function toSign(title: string, { isOwn = true, name = NEW_NAME as Partial<typeof NEW_NAME> } = {}): Promise<{ space: ReportSpace; person: Person; password: string }> {
@@ -93,11 +94,11 @@ test.describe('Who signs is confirmed for every signature', { tag: ['@SI-010', '
     for (let refused = 1; refused <= 5; refused += 1)
       expect((await refusalOf(await attempt(space, identityOf(person, inventedPassword())))).code, `refusal ${refused}`).toBe('SIGNING_WRONG_CREDENTIALS');
 
+    const fifth = Date.now();
     const { code, pausedUntil } = await refusalOf(await attempt(space, identityOf(person, password)));
     expect(code, 'the right password comes too late').toBe('SIGNING_PAUSED');
-    const minutes = (Date.parse(pausedUntil!) - Date.now()) / 60_000;
-    expect(minutes).toBeGreaterThan(5);
-    expect(minutes).toBeLessThanOrEqual(15.5);
+    const seconds = (Date.parse(pausedUntil!) - fifth) / 1000;
+    expect(Math.abs(seconds - 15 * 60), `the pause ends 15 minutes after the fifth refusal, not ${seconds} seconds`).toBeLessThan(20);
 
     // Signing in and reading go on.
     await space.open(page, person.who, '?tab=signoff', password);
@@ -110,6 +111,44 @@ test.describe('Who signs is confirmed for every signature', { tag: ['@SI-010', '
       .filter(({ kind, actorId }) => kind === 'signing_paused' && actorId === id);
     await expect.poll(async () => (await notices()).length, { timeout: 30_000 }).toBe(1);
     await administrator.api.dispose();
+  });
+
+  test('FR22 AXI-3269 AXI-3270 — wrong passwords on the profile page count with those of signing; the page says until when, and the rest goes on', async ({ page }) => {
+    const { space, person, password } = await toSign('Paused on the profile');
+    const guess = () => ({ currentPassword: inventedPassword() });
+    const attempts = [
+      () => person.api.post(`${API}/auth/change-password`, { data: { ...guess(), newPassword: inventedPassword() } }),
+      () => person.api.patch(`${API}/auth/profile`, { data: { ...guess(), email: `taken-${randomUUID()}@agents.local` } }),
+    ];
+    for (const send of [...attempts, ...attempts]) expect((await send()).status(), 'a wrong password').toBe(400);
+
+    await openAs(page, person.who, '/profile', password);
+    const own = inventedPassword();
+    const change = async (current: string) => {
+      await page.getByPlaceholder('Enter current password').fill(current);
+      await page.getByPlaceholder('Enter new password').fill(own);
+      await page.getByPlaceholder('Confirm new password').fill(own);
+      await page.getByRole('button', { name: 'Change Password' }).click();
+    };
+    const until = /You cannot change your password or email address, or sign, until .*\d{2}:\d{2}/;
+    const reason = page.getByText('Too many wrong passwords were typed.');
+    await change(inventedPassword());
+    await expect(reason, 'the fifth').toContainText('Current password is incorrect.');
+    await expect(reason).toContainText(until);
+    await change(password);
+    await expect(reason, 'the right password comes too late').not.toContainText('incorrect');
+    await expect(reason).toContainText(until);
+
+    await page.getByLabel('Email', { exact: true }).fill(`other-${randomUUID()}@agents.local`);
+    await page.getByLabel(/Current password, to change your email/).fill(password);
+    await page.getByRole('button', { name: 'Save Changes' }).click();
+    await expect(reason, 'said for the address as well').toHaveCount(2);
+    expect((await refusalOf(await attempt(space, identityOf(person, password)))).code).toBe('SIGNING_PAUSED');
+
+    // Signing in, reading and asking for a reset link go on; the password is still the old one.
+    await (await signIn(person.who, {}, password)).dispose();
+    expect((await sectionOf(space)).state).toBe('unsigned');
+    expect((await person.api.post(`${API}/auth/request-password-reset`, { data: { email: addressOf(person.who) } })).ok()).toBe(true);
   });
 
   test('FR19 AC10 AXI-3273 — whoever finds a session open cannot make the account theirs and sign with it', async () => {
@@ -135,6 +174,11 @@ test.describe('Who signs is confirmed for every signature', { tag: ['@SI-010', '
 
     await (await signIn(person.who, {}, password)).dispose();
     expect((await attempt(space, identityOf(person, password))).status(), 'the holder still signs').toBe(201);
+
+    // The refusals above were about the password: with the right one the holder may ask for another address.
+    const asked = await session.patch(`${API}/auth/profile`, { data: { email: theirs, currentPassword: password } });
+    expect(asked.status(), 'the right password is accepted').toBe(200);
+    expect((await read<{ email: string }>(session.get(`${API}/auth/me`))).email, 'the new address must be confirmed first').toBe(addressOf(person.who));
   });
 
   test('FR19 EC6 AXI-3269 AXI-3270 — an account without a last name is told so, and signs once the profile has one', async ({ page }) => {
