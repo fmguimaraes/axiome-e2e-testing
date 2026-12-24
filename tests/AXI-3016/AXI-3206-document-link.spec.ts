@@ -39,7 +39,7 @@ test.describe('AXI-3206 — a document tied to one report', { tag: ['@SI-010', '
   };
   const isTiedTo = (name: string) => `This document is the report ${name}, project ${study.projectName}.`;
 
-  test('AC8 FR15 EC5 — a tied document is checked, and a copy of it reopens on its project without a choice', async ({ browser }) => {
+  test('AC8 FR15 EC5 — a tied document is checked, and a copy of it reopens on its project and is its next version', async ({ browser }) => {
     test.setTimeout(120_000);
     const root = await createReport(study, 'CSR one');
     await deliverTables(study, root, join(FIXTURES, 'tables-delivery-1.zip'));
@@ -60,6 +60,9 @@ test.describe('AXI-3206 — a document tied to one report', { tag: ['@SI-010', '
     await expect(again.pane.getByLabel('Table delivery')).toBeVisible();
     await expect(again.pane.getByLabel('Project')).toHaveCount(0);
     await expect(again.pane.getByRole('button', { name: /Untie/ })).toHaveCount(0);
+    again.file.type('1 Synopsis', ' (revised)');
+    await again.verify();
+    await expect(again.pane.getByRole('region', { name: 'Results' })).toContainText('report version 2 against delivery version 1');
   });
 
   test('AC8 FR16 — a tied document is refused by every other report, from Word and from the web app', async ({ browser }) => {
@@ -116,5 +119,27 @@ test.describe('AXI-3206 — a document tied to one report', { tag: ['@SI-010', '
     expect(first.file.customXml()).toHaveLength(0);
     const stale = await openWord(browser, second.file.copy(), study.writer);
     await expect(stale.pane.getByLabel('Project')).toBeVisible();
+  });
+
+  test('FR15 EC6 — a document that was never used gives way to the new one, and one that was checked does not', async ({ browser }) => {
+    test.setTimeout(90_000);
+    const root = await createReport(study, 'CSR six');
+    await deliverTables(study, root, join(FIXTURES, 'tables-delivery-1.zip'));
+    const unused = await openWord(browser, WordFile.open(REPORT), study.writer);
+    await unused.tieTo(study, 'CSR six');
+    await expect(unused.pane.getByText(isTiedTo('CSR six'))).toBeVisible();
+    const second = await openWord(browser, WordFile.open(REPORT), study.writer);
+    await second.tieTo(study, 'CSR six');
+    const replace = 'That document was never used: replace it with this one';
+
+    await second.pane.getByRole('button', { name: replace }).click();
+
+    await expect(second.pane.getByText(isTiedTo('CSR six'))).toBeVisible();
+    expect(second.file.customXml()).not.toEqual(unused.file.customXml());
+    await second.verify();
+    const third = await openWord(browser, WordFile.open(REPORT), study.writer);
+    await third.tieTo(study, 'CSR six');
+    await expect(third.pane.getByRole('button', { name: 'Yes, this file continues that report' })).toBeVisible();
+    await expect(third.pane.getByRole('button', { name: replace })).toHaveCount(0);
   });
 });
