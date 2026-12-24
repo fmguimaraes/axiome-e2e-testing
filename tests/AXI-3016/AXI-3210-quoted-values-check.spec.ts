@@ -325,7 +325,7 @@ test.describe('AXI-3210 — checking and updating quoted values', { tag: ['@SI-0
     test.setTimeout(100_000);
     const { word, root, pane, quoted } = await openReport(browser, 'CSR source unread', ' The arms differed on CRP, p-value ');
     const stored = await choosePValue(word);
-    await pane.getByRole('button', { name: `Insert ${stored}`, exact: true }).click();
+    await pane.getByRole('button', { name: `Insert ${stored}, decimals: 3`, exact: true }).click();
     await expect(pane.getByText(/^Inserted in the document/)).toBeVisible();
     const files = await resultFiles(study, run);
     await files.remove();
