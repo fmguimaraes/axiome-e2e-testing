@@ -1,13 +1,26 @@
 # AXI-3017 — Number Passport
 
-Requirements: the feature doc of epic AXI-3017 in `axiome-docs`. All data is invented. Passed on the local agents stack on 2026-12-24.
+Requirements: the feature doc of epic AXI-3017 in `axiome-docs`. All data is invented.
 Scenarios 11 to 15 are written and not run yet.
+
+## Results
+
+Local agents stack, 2026-12-24, axiome-back d06e0548, axiome-front d1cf9d78. The preparation step (the signer's own password) passed in both runs and is not counted.
+
+| bio-compute | Validation record | Run | Passed | Failed | Skipped |
+| --- | --- | --- | --- | --- | --- |
+| c60725fd | the published record of that version | scenarios 1 to 10 | 9 (1 to 9) | 1 (10) | 0 |
+| b40148e, without `BUILD_SHA` | none for that version | scenario 10 only | 1 | 0 | 0 |
+
+**No single version of bio-compute passes the whole file with a really published record.** c60725fd has one, but sends no hash of a run's output (that came with
+AXI-2961), and without it an identical result cannot be told from a new one: scenario 10 fails. The other version with a
+published record, d202fe85, is older and sends no hash either (read in the code, not run). The later code sends the hash, but has no published record, which scenarios 1, 4, 5, 6 and 7 need.
 
 ## Run
 
 `npx playwright test --project=reports-agents-local --workers=1 --trace off tests/AXI-3017`, with `BASE_URL`, `API_BASE_URL` and
 `AGENTS_LOCAL_PASSWORD` of the stack. A reviewer approves the rule STAT-MANN-WHITNEY-U once on a new stack (Rules page); the tests launch the plan of the study themselves.
-bio-compute needs `BUILD_SHA`, or no run can name the version that made it.
+bio-compute needs `BUILD_SHA`, or no run can name the version that made it. c60725fd takes the key of the job tokens as `BIO_COMPUTE_JWT_SECRET`.
 Scenario 14 changes the published records that the web server gives: `WEB_CONTAINER` is the name of its container.
 
 ## Scenarios
