@@ -1,0 +1,73 @@
+<testsuites id="" name="" tests="2" failures="2" skipped="0" errors="0" time="25.246713">
+<testsuite name="AXI-3019/AXI-3071-match-question.spec.ts" timestamp="2026-12-24T15:26:01.790Z" hostname="agent-epics-agents-local" tests="2" failures="2" skipped="0" time="18.123" errors="0">
+<testcase name="Match my question › AXI-3071: a question that fits brings the analyses the platform finds, each with its reason, then the settings still open, and creates nothing" classname="AXI-3019/AXI-3071-match-question.spec.ts" time="18.049">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|out-s1/AXI-3019-AXI-3071-match-qu-8166e-ll-open-and-creates-nothing-agent-epics-agents-local/error-context.md]]
+
+[[ATTACHMENT|out-s1/AXI-3019-AXI-3071-match-qu-8166e-ll-open-and-creates-nothing-agent-epics-agents-local/error-context.md]]
+]]>
+</system-out>
+<failure message="the question names two columns, and the platform found them" type="expect.toMatch">
+<![CDATA[  [agent-epics-agents-local] › AXI-3019/AXI-3071-match-question.spec.ts:36:3 › Match my question › AXI-3071: a question that fits brings the analyses the platform finds, each with its reason, then the settings still open, and creates nothing @SI-085 @SI-083 @SI-067 @SI-068 
+
+    Error: the question names two columns, and the platform found them
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /Settled by your question: [^\n]*→ (score|arm)/
+    Received string:  "**Demo model.** This text follows a script. No AI model wrote it.·
+    The analysis you chose: “Change then compare” [template B14].·
+    The platform could not read your question just now, so nothing was settled from it.·
+    Chosen by you: Measurement compared → age, Visits defined by → arm, Change measured as → difference, Groups defined by → arm, Comparison → compare_change·
+    Still open: Visits compared, Groups compared, Reference group·
+    Nothing was created. Open the analysis plan and add your question with this analysis."
+
+      53 |     expect(text).toContain(offered[0].label.en);
+      54 |     for (const part of ['Chosen by you', 'Still open', 'Nothing was created']) expect(text).toContain(part);
+    > 55 |     expect(text, 'the question names two columns, and the platform found them').toMatch(/Settled by your question: [^\n]*→ (score|arm)/);
+         |                                                                                 ^
+      56 |     const settings = asked.slice(asked.indexOf(analysis) + 1).flatMap(({ items }) => items);
+      57 |     expect(settings.length, 'an open setting is asked, with its possible values').toBeGreaterThan(0);
+      58 |     for (const { text: setting } of settings) expect(text.match(/Settled by your question: (.*)/)![1], 'what is settled is not asked').not.toContain(`${setting.en.match(/“(.+)”/)![1]} →`);
+        at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3019/AXI-3071-match-question.spec.ts:55:81
+
+    Error Context: ../../../lead/run2/out-s1/AXI-3019-AXI-3071-match-qu-8166e-ll-open-and-creates-nothing-agent-epics-agents-local/error-context.md
+
+    Error Context: ../../../lead/run2/out-s1/AXI-3019-AXI-3071-match-qu-8166e-ll-open-and-creates-nothing-agent-epics-agents-local/error-context.md
+]]>
+</failure>
+</testcase>
+<testcase name="Match my question › AXI-3071: a question that no analysis fits is told so, with the closest ones and what the data lacks, and leaves no analysis behind" classname="AXI-3019/AXI-3071-match-question.spec.ts" time="0.074">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|out-s1/AXI-3019-AXI-3071-match-qu-3e797-d-leaves-no-analysis-behind-agent-epics-agents-local/error-context.md]]
+
+[[ATTACHMENT|out-s1/AXI-3019-AXI-3071-match-qu-3e797-d-leaves-no-analysis-behind-agent-epics-agents-local/error-context.md]]
+]]>
+</system-out>
+<failure message="expect(received).toBe(expected) // Object.is equality" type="expect.toBe">
+<![CDATA[  [agent-epics-agents-local] › AXI-3019/AXI-3071-match-question.spec.ts:65:3 › Match my question › AXI-3071: a question that no analysis fits is told so, with the closest ones and what the data lacks, and leaves no analysis behind @SI-085 @SI-083 @SI-067 @SI-068 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "unmatched"
+    Received: "matched"
+
+      65 |   test('AXI-3071: a question that no analysis fits is told so, with the closest ones and what the data lacks, and leaves no analysis behind', async () => {
+      66 |     const { route, templates } = await matches(bare);
+    > 67 |     expect(route).toBe('unmatched');
+         |                   ^
+      68 |     const before = await study.analyses();
+      69 |     const { id } = await study.ask('match-question', `${QUESTION} In the dataset Remarks.`);
+      70 |     const stops = await playUntil(scientist, id, 'end', prefer('compare-groups', bare));
+        at /home/user/_worktrees/axiome-e2e-testing-agents-e2e/tests/AXI-3019/AXI-3071-match-question.spec.ts:67:19
+
+    Error Context: ../../../lead/run2/out-s1/AXI-3019-AXI-3071-match-qu-3e797-d-leaves-no-analysis-behind-agent-epics-agents-local/error-context.md
+
+    Error Context: ../../../lead/run2/out-s1/AXI-3019-AXI-3071-match-qu-3e797-d-leaves-no-analysis-behind-agent-epics-agents-local/error-context.md
+]]>
+</failure>
+</testcase>
+</testsuite>
+</testsuites>
