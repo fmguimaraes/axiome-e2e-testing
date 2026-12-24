@@ -155,6 +155,6 @@ test.describe('Two groups compared inside strata (AXI-3317)', { tag: ['@SI-045',
     await tab.click();
     const numbers = page.getByTestId('rp-numbers');
     for (const shown of ['oddsRatio', '2.16', '5.41', '0.0199']) await expect(numbers).toContainText(shown);
-    await expect(page.getByTestId('rp-numbers-in-words')).toContainText(`Rows left out: ${WITHOUT_SITE} with a missing value, 0 of other groups, ${ACTIVE_ONLY} in strata with one group or one outcome only.`);
+    await expect(page.getByTestId('rp-numbers-in-words')).toContainText(`Of the rows in scope, left out: ${WITHOUT_SITE} with a missing value, 0 of other groups, ${ACTIVE_ONLY} in strata with one group or one outcome only.`);
   });
 });

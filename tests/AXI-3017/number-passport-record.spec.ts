@@ -6,7 +6,7 @@ import { downloadOf, isPdf, type Named } from '../AXI-3013/harness/reports';
 import { certify, claimOf, overviewOf, refresh, statuses, stepOf } from './harness/passport';
 import { Analysis, launchPlan } from './harness/axiome-run';
 import { wordsOf } from './harness/pdf';
-import { numberIn, STEPS, WRONG, Passports, type Checked } from './harness/number';
+import { FROZEN_FILE, numberIn, RIGHT, STEPS, TEST_RECORD, WRONG, Passports, type Checked } from './harness/number';
 
 interface Plan extends Named { items: Array<{ itemKey: string; text: string; state: string; targets: Array<{ kind: string; origin: string; deviationReason: string | null }> }> }
 
@@ -44,6 +44,7 @@ test.describe('The passport of a number with its validation record', { tag: ['@S
     expect(stepOf(passport, 'run').entries[0]).toMatchObject({ recordId: ruleRunId, facts: { operationId: 'stats.mann_whitney_u' }, contentHash: expect.any(String) });
     expect(stepOf(passport, 'snapshot').entries[0]).toMatchObject({ recordId: expect.any(String), contentHash: expect.stringMatching(/[0-9a-f]{64}/) });
     expect(stepOf(passport, 'plan_item').entries[0].reason, 'EC8').toBe('no_plan_imported');
+    expect(stepOf(passport, 'method_validation').recordKind, 'AC17 FR29: a test record always says so').toBe('test');
     const statement = stepOf(passport, 'method_validation').entries[0].link!.url!;
     expect(statement).toContain('#stats-mann_whitney_u');
     const page = await person.api.get(statement);
@@ -77,6 +78,7 @@ test.describe('The passport of a number with its validation record', { tag: ['@S
     expect(Object.values(statuses(passport))).toEqual(STEPS.map(() => 'verified'));
     expect(passport.provenEndToEnd).toBe(true);
     expect((await overviewOf(main)).coverage).toEqual({ inScope: 3, provenToTable: 2, provenEndToEnd: 2, declared: 0, backedByEvidence: 0 });
+    expect((await overviewOf(main)).methodRecords, 'AC17 FR29').toEqual({ test: 2, notStated: 0 });
     for (const name of ['analysis_plan_imported', 'plan_item_mapped']) await expect.poll(() => sent(name), name).toHaveLength(1);
     expect(JSON.stringify([sent('analysis_plan_imported'), sent('plan_item_mapped')])).not.toMatch(/Mann|Age by arm|t-test/);
   });
@@ -90,6 +92,9 @@ test.describe('The passport of a number with its validation record', { tag: ['@S
     expect(Date.now() - start).toBeLessThan(1000);
     for (const step of STEPS) await expect(page.getByTestId(`passport-step-${step}`)).toHaveAttribute('data-status', 'verified');
     await expect(page.getByTestId('passport-step-plan_item')).toContainText('Mann-Whitney instead of a t-test');
+    await expect(page.getByTestId('passport-step-method_validation')).toContainText(TEST_RECORD);
+    await expect(page.getByTestId('passport-summary')).toContainText(TEST_RECORD);
+    await expect(page.getByTestId('coverage-method-records')).toHaveText(`Validation of the method, 2 of 3 numbers in scope: ${TEST_RECORD}.`);
     await expect(page.getByTestId('coverage-provenToTable').getByText('2', { exact: true })).toBeVisible();
     await expect(page.getByTestId('coverage-provenEndToEnd').getByText('2', { exact: true })).toBeVisible();
     await expect(page.getByTestId('coverage-declared').getByText('0', { exact: true })).toBeVisible();
@@ -110,11 +115,17 @@ test.describe('The passport of a number with its validation record', { tag: ['@S
     const words = wordsOf(info.outputPath('passports.pdf'));
     for (const step of ['Table cell', 'Analysis run', 'Data snapshot', 'Plan item', 'Method validation']) expect(words).toContain(`${step} Verified`);
     expect(words.match(/Step SHA-256: [0-9a-f]{64}/g)?.length, 'a hash for each step of each number').toBe(STEPS.length * 3);
+    expect(words, 'AC17 FR29').toContain(TEST_RECORD);
     await expect.poll(() => sent('number_passport_exported')).toHaveLength(1);
 
     const wrong = await claimOf(main, WRONG);
     const { id } = await certify(main, [wrong.id]);
     expect(JSON.stringify(await main.space.get(`/certificates/${id}`))).toMatch(/"provenEndToEnd":2/);
+    const file = await person.api.get(main.space.path(`/certificates/${id}/file?format=pdf`));
+    writeFileSync(info.outputPath('certificate.pdf'), await file.body());
+    expect(wordsOf(info.outputPath('certificate.pdf')), 'AC17 FR29').toContain(TEST_RECORD);
+    await main.space.open(page, 'scientist', `/certificates/${id}`);
+    await expect(page.getByTestId('certificate-page')).toContainText(`2 of 3 numbers in scope: ${TEST_RECORD}.`);
     expect((await overviewOf(main)).frozen, 'the version is frozen by its certificate').not.toBeNull();
   });
 
@@ -124,6 +135,8 @@ test.describe('The passport of a number with its validation record', { tag: ['@S
     await main.space.put(`/plans/${plan.id}/items/${mapped.itemKey}/mapping`, { targets: [] });
     await person.api.post(main.space.path(`/verification-runs/${main.run.id}/passport/refresh`));
     expect((await overviewOf(main)).coverage.provenEndToEnd).toBe(2);
+    if (!FROZEN_FILE) return;
+    const path = main.space.path(`/verification-runs/${main.run.id}/claims/${(await claimOf(main, RIGHT)).id}/passport`);
+    writeFileSync(FROZEN_FILE, JSON.stringify({ path, passport: await numberIn(main) }));
   });
-
 });

@@ -20,10 +20,22 @@ bio-compute needs `BUILD_SHA`, or no run can name the version that made it. The 
 
 Scenarios 11 and 12 also need `AXIOME_AGENTS_DIR` (the SAS macro).
 
-**Test record.** Scenarios 1, 4, 5, 6 and 7 also need a validation record of that very version under `/r-equivalence`. No full record can be made today:
-the check of bio-compute finds 16 requirements without a linked test. These scenarios therefore use a **test record**: the unchanged `scripts/validation/statement/release.sh`,
-limited to one study (`--study …/studies/microbiote-igg4.json`, 6 methods), put by the test set-up where the full statement would be. It is not a published statement and is not in any
-repository. The step "Method validation: Verified", and "proven end to end" with it, are proven with a test record only.
+**Test record.** Scenarios 1, 4, 5, 6 and 7 also need a validation record of the very version of bio-compute that runs, and a backend that accepts test records. "Method
+validation: Verified", and "proven end to end" with it, are therefore proven with a **test record** only, and every screen, PDF and certificate says so (AXI-3333). To give a stack one:
+
+1. In a clean checkout of axiome-bio-compute at the commit the stack runs (its `BUILD_SHA`; the commit must contain AXI-3333, or the record states no kind and is refused):
+   `scripts/validation/statement/release.sh --docs-root <axiome-docs> --publish-root <folder>`. Without `--study`: a record of one study never counts.
+   The script writes a record of the kind `test`; only the publishing workflow writes a `release`.
+2. Serve `<folder>` as `/r-equivalence` of the web server (a read-only mount on `/usr/share/nginx/html/r-equivalence`).
+3. Start the organization service with `REPORT_PASSPORT_TEST_RECORDS=allowed`. For test stacks only: never in a file for staging or production.
+
+The record is not a published statement and is in no repository.
+
+**A record that must not count.** Scenario 14 runs on the same stack started again: with the setting left out (`PASSPORT_REFUSED_RECORD=only_test_record`), then with the setting on and a record of
+one study, made with `--study` (`PASSPORT_REFUSED_RECORD=only_study_record`). `PASSPORT_FROZEN_FILE`, the same path for the run of `number-passport-record.spec.ts` and the one after it, lets
+the second read the version that the first froze.
+Not tested in a browser: a published release (only the publishing workflow can make one, and a test must not forge one) and the two old records without a kind (no engine of today has
+their commit). Both are tested against a real database in axiome-back: `record-kind.livedb-spec.ts`, UT-REPORT-3333-101 and 103.
 
 **What runs without a record.** `number-passport.spec.ts` (scenarios 2, 3 and 8 to 13) needs no validation record, and each of its tests runs on its own: a failure stops none of
 the others. `number-passport-record.spec.ts` (scenarios 1, 4, 5, 6 and 7) is one chain that needs the record; without it, its first test fails and the rest do not run.
@@ -46,6 +58,7 @@ Each file makes its own analysis, run, table and report (`harness/number.ts`).
 | 11 | A table with an Axiome run and a declared SAS run lists both, and is never more proven than the weaker one | AXI-3118, AXI-3218 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 12 | A changed Axiome table with a declared SAS run says so on the card, in the PDF and on the certificate; a frozen version is unchanged | AXI-3303 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
 | 13 | An altered lineage file, or that of another export, beside an untouched export, or a changed table without its lineage file, says nothing of a change and proves nothing | AXI-3303 | SI-088, SI-091, SI-093 | `number-passport.spec.ts` |
+| 14 | A test record while the setting is off, or a record of one study, leaves the method step missing and says why; a version frozen before keeps its chain | AXI-3333 | SI-088, SI-091, SI-093 | `number-passport-record-refused.spec.ts` |
 
 ## SAS runs (AXI-3216 to AXI-3221)
 

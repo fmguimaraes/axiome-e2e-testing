@@ -9,6 +9,9 @@ export const STEPS = ['cell', 'run', 'snapshot', 'plan_item', 'method_validation
 export const RIGHT = 'The mean difference in age between the arms was 0.03.';
 export const P_VALUE = 'The p-value for age was 0.853.';
 export const WRONG = 'The mean difference in age between the arms at the end was 0.05.';
+/** Where a run leaves its frozen passport, for a later run on the same stack with another setting (SCENARIOS.md). */
+export const FROZEN_FILE = process.env.PASSPORT_FROZEN_FILE;
+export const TEST_RECORD = 'Test record, not a published one';
 export interface Checked extends PassportRun { table: Table }
 
 /** A real run in Axiome, its table, and a checked report that quotes it. Each file has its own; nothing here needs a validation record. */
