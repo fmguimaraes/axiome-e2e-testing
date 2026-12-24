@@ -1,0 +1,42 @@
+services:
+  user-service:
+    mem_limit: 512m
+    memswap_limit: 512m
+  biocompute:
+    mem_limit: 1500m
+    memswap_limit: 1500m
+  agents:
+    mem_limit: 512m
+    memswap_limit: 512m
+  unit-host:
+    mem_limit: 1024m
+    memswap_limit: 1024m
+  web:
+    mem_limit: 128m
+    memswap_limit: 128m
+  gateway:
+    mem_limit: 512m
+    memswap_limit: 512m
+  organization-service:
+    mem_limit: 1408m
+    memswap_limit: 1408m
+    environment:
+      NODE_OPTIONS: --max-old-space-size=768
+  event-service:
+    mem_limit: 384m
+    memswap_limit: 384m
+  rabbitmq:
+    mem_limit: 384m
+    memswap_limit: 384m
+  redis:
+    mem_limit: 128m
+    memswap_limit: 128m
+  mongodb:
+    mem_limit: 512m
+    memswap_limit: 512m
+  agents-db:
+    mem_limit: 256m
+    memswap_limit: 256m
+  agents-egress:
+    mem_limit: 128m
+    memswap_limit: 128m

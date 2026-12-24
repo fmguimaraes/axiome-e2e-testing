@@ -7,10 +7,10 @@ import { holdStudy, NO_RECORDS, rows } from './harness/records';
 const protocolOf = async (person: Person, projectId: string) =>
   JSON.stringify(await read<unknown>(person.api.get(`${API}/projects/${projectId}/study/protocol`)));
 
-/** What the run was told of the decision on its proposal. */
+/** What the run was told in the end of its proposal. An approval is not the end: its outcome follows. */
 async function toldTo(person: Person, runId: string): Promise<Record<string, unknown>> {
   const heard = async () => (await eventsOf(person, runId)).filter(({ type }) => type === 'proposal_decided');
-  await expect.poll(async () => (await heard()).length, { timeout: 30_000 }).toBeGreaterThan(0);
+  await expect.poll(async () => (await heard()).at(-1)?.detail.outcome ?? 'approved', { timeout: 30_000 }).not.toBe('approved');
   return (await heard()).at(-1)!.detail;
 }
 

@@ -82,7 +82,8 @@ test.describe('Which tools a role may use', { tag: ['@SI-083', '@SI-010'] }, () 
     await takingAway('projects.update', async (take) => {
       await take();
       await scientist.api.post(`${API}/agent-runs/${id}/accept-plan`);
-      await reach(scientist, id);
+      const ended = await reach(scientist, id);
+      expect([ended.state, ended.stateReason]).toEqual(['failed', 'permission_refused: skill_tools_missing']);
       expect(namesOf(await eventsOf(scientist, id))).not.toContain('projects.update');
       expect(await proposalsOf(scientist, id)).toEqual([]);
     });

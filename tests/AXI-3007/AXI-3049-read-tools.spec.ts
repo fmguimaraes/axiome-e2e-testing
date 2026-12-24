@@ -8,7 +8,8 @@ import { callsOf, goOn, namesOf, seen, withProject } from './harness/tools';
 /** AXI-3049 (epic AXI-3007). Scenarios and how to run them: `tests/AXI-3007/SCENARIOS.md`. */
 test.describe('The read tools of agents', { tag: ['@SI-083', '@SI-010'] }, () => {
   test.skip(!PASSWORD, NO_STACK);
-  test.describe.configure({ timeout: 170_000 });
+  // The seeded report may have to be checked first, which can take two minutes.
+  test.describe.configure({ timeout: 300_000 });
   let scientist: Person;
 
   test.beforeAll(async () => {
