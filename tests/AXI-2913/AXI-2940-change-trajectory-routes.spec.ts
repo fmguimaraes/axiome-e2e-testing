@@ -263,7 +263,7 @@ const WIZARD_RUNS = '/api/v1/guided-analysis/wizard-runs';
 const slot = (name: string, value: unknown) => ({ slot: name, value, provenance: 'decided', answeredAt: new Date().toISOString() });
 let launched: any;
 
-function b14WizardLaunch(templateId: string, planSteps: unknown[], extra: unknown[] = []) {
+function b14WizardLaunch(templateId: string, planSteps: unknown[]) {
   return api.post(WIZARD_RUNS, {
     projectId: t.projectId,
     dataset,
@@ -271,7 +271,7 @@ function b14WizardLaunch(templateId: string, planSteps: unknown[], extra: unknow
     intent: 'compare_groups',
     intentSource: 'chosen',
     templateId,
-    slots: [slot('outcome', 'crp'), slot('visitColumn', 'visit'), slot('visits', ['W0', 'W12']), slot('groupingColumn', 'arm'), slot('referenceGroup', ['placebo']), ...extra],
+    slots: [slot('outcome', 'crp'), slot('visitColumn', 'visit'), slot('visits', ['W0', 'W12']), slot('groupingColumn', 'arm'), slot('referenceGroup', ['placebo'])],
     ...(planSteps.length > 0 ? { planSteps } : {}),
   }, t.headers);
 }
@@ -422,15 +422,7 @@ test.describe.serial('AXI-2940 FR98 B14 classifies the change by a cited Feature
     expect(JSON.stringify(replayed.params)).toBe(JSON.stringify(original.params));
   });
 
-  test('AXI-2940.15 A19-10 FR99 — a baseline-adjusted (ANCOVA) analysis is refused by name at save: its reference came from the design pair', async () => {
-    test.setTimeout(300_000);
-    const res = await b14WizardLaunch('B14', [], [slot('method', 'baseline_adjusted')]);
-    expect(res.body.ok, JSON.stringify(res.body)).toBe(true);
-    await drainGoverned(api, t, res.body.runId);
-    const evidenceId = await firstEvidenceId(res.body.viewAnalysisId);
-    const saved = await api.post('/api/v1/workflows', { source: { kind: 'evidence', id: evidenceId } }, t.headers);
-    expect(JSON.stringify(saved.body)).toContain('WORKFLOW_STEP_NOT_REPLAYABLE');
-    expect(JSON.stringify(saved.body)).toContain("from the plan's design pair");
-  });
+  // AXI-2940.15 (the ANCOVA refused at save) is retired: FR139 removed that refusal. The step now saves
+  // and replays; see AXI-3197-b14-ancova-workflow-replay.spec.ts.
 });
 
