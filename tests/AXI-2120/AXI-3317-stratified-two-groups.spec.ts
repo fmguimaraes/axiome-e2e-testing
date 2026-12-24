@@ -22,14 +22,15 @@ const COUNTS: Array<[site: string, activeYes: number, activeNo: number, placeboY
 const R = { statistic: 5.41929685779195, pValue: 0.0199153786828351, oddsRatio: 2.16774758983348, ciLow: 1.12734113404969, ciHigh: 4.1683297728598 };
 const ACTIVE_ONLY = 3;
 const WITHOUT_SITE = 2;
+const WITHOUT_DOSE = 4;
 const QUESTION = 'Does the response differ between the arms, inside each site?';
 const DECLARED = { groupingColumn: 'arm', referenceGroup: ['placebo'], categoricalOutcome: 'response', outcomePositiveLevel: ['yes'] };
 
-/** One line for each patient. The site East has the active arm only, so it compares nothing; two patients have no site. */
+/** One line for each patient. The site East has the active arm only, so it compares nothing; two patients have no site and four, who have one, no dose level. */
 function patients(): string {
   const people = COUNTS.flatMap(([site, ...counts]) => counts.flatMap((n, at) => Array<string>(n).fill(`${at < 2 ? 'active' : 'placebo'},${at % 2 ? 'no' : 'yes'},${site}`)));
   people.push(...Array<string>(ACTIVE_ONLY).fill('active,yes,East'), ...Array<string>(WITHOUT_SITE).fill('placebo,no,'));
-  const lines = people.map((person, at) => `P${String(at + 1).padStart(3, '0')},${person},${30 + ((at * 7) % 41)},${at % 3 ? 'late' : 'early'},${['one', 'two', 'three'][at % 3]}`);
+  const lines = people.map((person, at) => `P${String(at + 1).padStart(3, '0')},${person},${30 + ((at * 7) % 41)},${at % 3 ? 'late' : 'early'},${at < WITHOUT_DOSE ? '' : ['one', 'two', 'three'][at % 3]}`);
   return ['patient_id,arm,response,site,age,enrolment,dose_level', ...lines].join('\n');
 }
 
@@ -65,6 +66,14 @@ test.describe('Two groups compared inside strata (AXI-3317)', { tag: ['@SI-045',
     expectR(row);
     expect(row).toMatchObject({ group1Level: 'placebo', group2Level: 'active', degreesOfFreedom: 1, nStrata: 3, nStrataExcluded: 1, n1: 98, n2: 90, nPositive1: 27, nPositive2: 46 });
     expect(result.results.find(({ operationId }) => operationId === METHOD)!.summary).toMatchObject({ nExcluded: WITHOUT_SITE, nInExcludedStrata: ACTIVE_ONLY });
+  });
+
+  test('AC34 FR56 — a patient without a dose level is counted, also when the run keeps two of the three levels', async () => {
+    const result = await run({ ...DECLARED, groupingColumn: 'dose_level', groups: ['one', 'two'], referenceGroup: ['one'], strataColumns: ['site'] });
+    expect(allNodesRan(result), JSON.stringify(result.nodeStatuses)).toBe(true);
+    // The four without a dose level, and the one of the two without a site who has one of the kept levels.
+    const { summary } = result.results.find(({ operationId }) => operationId === METHOD)!;
+    expect(summary).toMatchObject({ nExcluded: WITHOUT_DOSE + 1, nOtherGroup: 0 });
   });
 
   test('FR57 — without strata there is no stratified test', async () => {
@@ -146,5 +155,6 @@ test.describe('Two groups compared inside strata (AXI-3317)', { tag: ['@SI-045',
     await tab.click();
     const numbers = page.getByTestId('rp-numbers');
     for (const shown of ['oddsRatio', '2.16', '5.41', '0.0199']) await expect(numbers).toContainText(shown);
+    await expect(page.getByTestId('rp-numbers-in-words')).toContainText(`Rows left out: ${WITHOUT_SITE} with a missing value, 0 of other groups, ${ACTIVE_ONLY} in strata with one group or one outcome only.`);
   });
 });
