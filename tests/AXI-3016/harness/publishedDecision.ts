@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
 import { approveSeededRules } from '../../AXI-1762/seeded-rule-approval';
+import { type StoredFiles, storedFiles } from './objectStore';
 import { addApprover, administrator, type ApiCaller, type Study } from './study';
 
 const COMPARISON = { rule: 'STAT-MANN-WHITNEY-U', operationId: 'stats.mann_whitney_u' };
@@ -88,6 +89,10 @@ async function storedResult(api: ApiCaller, analysisId: string, runId: string) {
   return { resultSnapshotId: result.id, storedRows: rows };
 }
 
+/** What holds the rows of the run. */
+export const resultFiles = ({ workspaceId }: Study, { runId }: ComparisonRun): Promise<StoredFiles> =>
+  storedFiles(workspaceId, (key) => key.includes(`/rule-runs/${runId}/`) && key.endsWith('.parquet'));
+
 export interface CitedDecision {
   decisionId: string;
   evidenceVersionId: string;
@@ -129,10 +134,20 @@ function chartOf({ datasetId, resultSnapshotId }: ComparisonRun) {
 }
 
 /** Another member reviews the writer's decision, then approves it. */
-export async function approveDecision(study: Study, { decisionId }: CitedDecision): Promise<void> {
-  const path = `/workspaces/${study.workspaceId}/decisions/${decisionId}/transition`;
+export const approveDecision = (study: Study, cited: CitedDecision): Promise<void> => approveDecisions(study, [cited]);
+
+export async function approveDecisions(study: Study, cited: CitedDecision[]): Promise<void> {
   const approver = await addApprover(study);
-  for (const targetStatus of ['reviewed', 'approved']) await approver.expectOk('POST', path, { targetStatus });
+  for (const { decisionId } of cited) {
+    const path = `/workspaces/${study.workspaceId}/decisions/${decisionId}/transition`;
+    for (const targetStatus of ['reviewed', 'approved']) await approver.expectOk('POST', path, { targetStatus });
+  }
+}
+
+/** A member who may approve takes the approval back. */
+export async function withdrawDecision(study: Study, { decisionId }: CitedDecision): Promise<void> {
+  const path = `/workspaces/${study.workspaceId}/decisions/${decisionId}/transition`;
+  await (await addApprover(study)).expectOk('POST', path, { targetStatus: 'deprecated' });
 }
 
 /** Publishes the analysis with these approved decisions. Writers may not publish. */

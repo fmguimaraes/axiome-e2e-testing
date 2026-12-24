@@ -109,6 +109,14 @@ export async function addApprover({ workspaceId, organizationId }: Study): Promi
   return ApiCaller.signIn(person, workspaceId);
 }
 
+/** Another project of the same workspace, which the writer can open too. */
+export async function createSecondProject(study: Study): Promise<Study> {
+  const projectName = `Other ${study.projectName}`;
+  const project = { name: projectName, workspaceId: study.workspaceId };
+  const { id: projectId } = await (await administrator(study)).expectOk<{ id: string }>('POST', '/projects', project);
+  return { ...study, projectId, projectName };
+}
+
 /** A report space of the project, and its root path. */
 export async function createReport(study: Study, name: string): Promise<string> {
   const root = `/projects/${study.projectId}/report-spaces`;
@@ -117,8 +125,8 @@ export async function createReport(study: Study, name: string): Promise<string> 
 }
 
 /** Uploads a table package to a report space, and waits until the server has read it. */
-export async function deliverTables({ api }: Study, root: string, path: string): Promise<void> {
-  const file = readFileSync(path);
+export async function deliverTables({ api }: Study, root: string, tables: string | Uint8Array): Promise<string> {
+  const file = typeof tables === 'string' ? readFileSync(tables) : tables;
   const { delivery } = await api.expectOk<{ delivery: { id: string } }>('POST', `${root}/deliveries`, file, {
     'x-file-name': 'tables.zip',
   });
@@ -128,4 +136,5 @@ export async function deliverTables({ api }: Study, root: string, path: string):
       { timeout: 60_000 },
     )
     .toBe('ingested');
+  return delivery.id;
 }
