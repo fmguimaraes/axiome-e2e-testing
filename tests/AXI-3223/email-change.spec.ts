@@ -32,7 +32,7 @@ async function open(page: Page, path: string, ready: Locator): Promise<void> {
   let loads = 0;
   await expect(async () => {
     loads += 1;
-    if (loads > 1) console.warn(`${path} stayed blank and was loaded again: load ${loads}`);
+    if (loads > 1) console.warn(`${path.split('?')[0]} stayed blank and was loaded again: load ${loads}`);
     await page.goto(path);
     await expect(ready).toBeVisible({ timeout: 60_000 });
   }).toPass({ timeout: 180_000 });
