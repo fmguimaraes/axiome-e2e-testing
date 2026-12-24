@@ -103,7 +103,7 @@ export class ReportSpace {
     return ended;
   }
 
-  open = (page: Page, who: string, rest = '') => openAs(page, who, this.page(rest));
+  open = (page: Page, who: string, rest = '', password?: string) => openAs(page, who, this.page(rest), password);
 }
 
 export const fixture = (name: string): Buffer => readFileSync(join(FILES, name));

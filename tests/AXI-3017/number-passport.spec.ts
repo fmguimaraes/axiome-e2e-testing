@@ -4,6 +4,7 @@ import { wordFileOf } from '../AXI-3013/harness/docx';
 import { eventsOf } from '../AXI-3013/harness/events';
 import { colleague, downloadOf, isPdf, signatory, type Named } from '../AXI-3013/harness/reports';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
+import { identityOf } from '../AXI-3015/harness/signing';
 import { Analysis, launchPlan, privateStudy } from './harness/axiome-run';
 import { checkedReport, claimOf, overviewOf, passportOf, refresh, statuses, stepOf, STEPS, type Checked, type Plan } from './harness/passports';
 
@@ -135,7 +136,7 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     await expect.poll(() => sent('number_passport_exported')).toHaveLength(1);
 
     const wrong = await claimOf(main, WRONG);
-    const { id } = await main.space.post<Named>('/certificates', { runId: main.run.id, openClaimIds: [wrong.id] });
+    const { id } = await main.space.post<Named>('/certificates', { runId: main.run.id, openClaimIds: [wrong.id], ...identityOf(person) });
     expect(JSON.stringify(await main.space.get(`/certificates/${id}`))).toMatch(/"provenEndToEnd":2/);
     expect((await overviewOf(main)).frozen, 'the version is frozen by its certificate').not.toBeNull();
   });

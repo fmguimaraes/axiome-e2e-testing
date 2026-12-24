@@ -16,16 +16,18 @@ interface Named { id: string; name: string }
 interface Place { organizationId: string; workspaceId: string; projectId: string }
 export interface Hit { layer: string; type: string; id: string; excerpt: string }
 
-export async function signIn(who: string, headers: Record<string, string> = {}): Promise<APIRequestContext> {
+export const addressOf = (who: string) => `${who}@agents.local`;
+
+export async function signIn(who: string, headers: Record<string, string> = {}, password = PASSWORD): Promise<APIRequestContext> {
   const door = await request.newContext({ baseURL: API_BASE_URL });
-  const answer = await door.post('/api/v1/auth/login', { data: { email: `${who}@agents.local`, password: PASSWORD } });
+  const answer = await door.post('/api/v1/auth/login', { data: { email: addressOf(who), password } });
   expect(answer.ok(), `sign-in of ${who}: ${answer.status()}`).toBe(true);
   const { accessToken } = (await answer.json()) as { accessToken: string };
   await door.dispose();
   return request.newContext({ baseURL: API_BASE_URL, extraHTTPHeaders: { Authorization: `Bearer ${accessToken}`, ...headers } });
 }
 
-async function findIn(api: APIRequestContext, path: string, name: string): Promise<string> {
+export async function findIn(api: APIRequestContext, path: string, name: string): Promise<string> {
   const answer = await api.get(`/api/v1${path}`);
   expect(answer.ok(), `${path}: ${answer.status()}`).toBe(true);
   const body = (await answer.json()) as Named[] | { data: Named[] };
@@ -38,16 +40,16 @@ export const inside = (organizationId: string, workspaceId: string) => ({ 'X-Org
 
 /** One person at work in one project, through the public API. */
 export class Person {
-  private constructor(readonly api: APIRequestContext, readonly place: Place) {}
+  private constructor(readonly who: string, readonly api: APIRequestContext, readonly place: Place) {}
 
-  static async at(who: string, names: typeof HOME): Promise<Person> {
+  static async at(who: string, names: typeof HOME, password = PASSWORD): Promise<Person> {
     const platform = await signIn('platform');
     const organizationId = await findIn(platform, `/organizations?search=${encodeURIComponent(names.organization)}`, names.organization);
     const workspaceId = await findIn(platform, `/workspaces?ownerOrganizationId=${organizationId}&limit=100`, names.workspace);
     await platform.dispose();
-    const api = await signIn(who, inside(organizationId, workspaceId));
+    const api = await signIn(who, inside(organizationId, workspaceId), password);
     const projectId = await findIn(api, `/projects?workspaceId=${workspaceId}&limit=100`, names.project);
-    return new Person(api, { organizationId, workspaceId, projectId });
+    return new Person(who, api, { organizationId, workspaceId, projectId });
   }
 
   static scientist = () => Person.at('scientist', HOME);
@@ -94,10 +96,10 @@ export const newWord = (): string => `q${randomUUID().replaceAll('-', '')}`;
 /** The address as the application writes it. Without the workspace in it, a new session cannot open a project. */
 const inHome = (path: string) => (path.startsWith('/projects/') ? `/harbour-test-institute/harbour-workspace/arm-comparison-study${path}` : path);
 
-export async function openAs(page: Page, who: string, path: string): Promise<void> {
+export async function openAs(page: Page, who: string, path: string, password = PASSWORD): Promise<void> {
   await page.goto('/login');
-  await page.locator('input[type="email"]').fill(`${who}@agents.local`);
-  await page.locator('input[type="password"]').fill(PASSWORD);
+  await page.locator('input[type="email"]').fill(addressOf(who));
+  await page.locator('input[type="password"]').fill(password);
   await page.locator('button[type="submit"]').click();
   await page.waitForURL((url) => !url.pathname.startsWith('/login'));
   await page.goto(inHome(path));

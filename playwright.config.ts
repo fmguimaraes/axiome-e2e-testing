@@ -312,6 +312,8 @@ const AXI_3006_SPEC = /AXI-3006\/.+\.spec\.ts$/;
 
 // AXI-3012 to AXI-3018 — report verification and its evaluation on the same stack, with the same sign-in.
 const REPORTS_SPEC = /AXI-301[2-8]\/.+\.spec\.ts$/;
+// AXI-3270: not named *.setup.ts, which the projects of the demo stack would run.
+const REPORTS_PREPARE = /AXI-3015\/harness\/own-password\.prepare\.ts$/;
 
 /**
  * Root Playwright configuration (AXI-1261 scaffold).
@@ -799,11 +801,18 @@ export default defineConfig({
       testMatch: AXI_3006_SPEC,
       use: { ...devices['Desktop Chrome'], locale: 'en-GB', trace: 'off', actionTimeout: 20_000 },
     },
+    // A password that the seed gave does not sign: the seeded signer makes it their own first.
+    {
+      name: 'reports-agents-local-prepare',
+      testMatch: REPORTS_PREPARE,
+      use: { trace: 'off' },
+    },
     // Epics AXI-3012 to AXI-3018. Each spec makes its own report space. A trace would hold a token.
     // CHROMIUM_PATH: a browser that is already installed, where Playwright's own can't be downloaded.
     {
       name: 'reports-agents-local',
       testMatch: REPORTS_SPEC,
+      dependencies: ['reports-agents-local-prepare'],
       expect: { timeout: 20_000 },
       use: {
         ...devices['Desktop Chrome'],

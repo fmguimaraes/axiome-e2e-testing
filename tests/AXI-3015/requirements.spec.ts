@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { Client } from 'pg';
 import { NO_STACK, PASSWORD, type Person } from '../AXI-3009/harness/agents-local';
@@ -7,6 +7,7 @@ import { fixture, ReportSpace, signatory, type Claim, type Named } from '../AXI-
 import { manyTables, packageOf, type PrintedTable } from '../AXI-3013/harness/tables';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
 import { agentOf, HAS_RUN_TOKENS, NO_RUN_TOKENS } from './harness/agent-run';
+import { identityOf, signOnPage, typeIdentity } from './harness/signing';
 
 /** The requirements of epic AXI-3015 that no scenario of `recut-and-signoff.spec.ts` reaches. */
 const AUDIT_DB = process.env.REPORTS_DATABASE_URL ?? '';
@@ -91,13 +92,6 @@ test.describe('What a new delivery and a signature must also hold to', { tag: ['
     expect(JSON.stringify(Object.keys(props).flatMap(sent))).not.toMatch(/axiomab|exposure|endpoint|ACR|\.rtf|@agents/i);
   }
 
-  const sign = async (page: Page, heading: string) => {
-    await page.getByRole('button', { name: `Sign ${heading}` }).click();
-    const dialog = page.getByRole('dialog', { name: 'Sign off a section' });
-    await dialog.getByRole('button', { name: 'Sign this section' }).click();
-    await expect(dialog).toHaveCount(0);
-  };
-
   test('AXI-3022 AXI-3029 — opening an impact, confirming a pair, signing and certifying are counted, with ids and counts only', async ({ page }) => {
     const id = expect.stringMatching(UUID);
     const space = await ReportSpace.open(person, 'Axiomab counted');
@@ -107,10 +101,11 @@ test.describe('What a new delivery and a signature must also hold to', { tag: ['
     const sent = await eventsOf(page);
 
     await space.open(page, 'scientist', '?tab=signoff');
-    await sign(page, '8 Extent of Exposure');
+    await signOnPage(page, '8 Extent of Exposure', identityOf(person));
     const open = (await space.get<Claim[]>(`/verification-runs/${run.id}/claims?status=mismatch`)).length;
     await space.open(page, 'scientist', '/certificates/new');
     for (const box of await page.getByTestId('certificate-issue-page').getByRole('checkbox').all()) await box.check();
+    await typeIdentity(page, identityOf(person));
     await page.getByRole('button', { name: 'Issue the certificate' }).click();
     await expect(page.getByTestId('certificate-page')).toBeVisible({ timeout: 60_000 });
 
