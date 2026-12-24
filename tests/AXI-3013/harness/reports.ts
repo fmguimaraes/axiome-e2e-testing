@@ -90,14 +90,14 @@ export class ReportSpace {
   outline = (documentId: string) => this.get<Outline>(`/documents/${documentId}/outline`);
   claims = (runId: string, query = '') => this.get<Claim[]>(`/verification-runs/${runId}/claims${query}`);
 
-  async verify(documentId: string, deliveryId: string): Promise<Run> {
+  async verify(documentId: string, deliveryId: string, limit = READING): Promise<Run> {
     const { id } = await this.post<Named>('/verification-runs', { documentId, deliveryId }, 202);
-    return this.untilVerified(id);
+    return this.untilVerified(id, limit);
   }
 
-  async untilVerified(id: string): Promise<Run> {
+  async untilVerified(id: string, limit = READING): Promise<Run> {
     const run = () => this.get<Run>(`/verification-runs/${id}`);
-    await expect.poll(async () => (await run()).status, { timeout: READING }).toMatch(/^(completed|failed)$/);
+    await expect.poll(async () => (await run()).status, { timeout: limit }).toMatch(/^(completed|failed)$/);
     const ended = await run();
     expect(ended.status).toBe('completed');
     return ended;

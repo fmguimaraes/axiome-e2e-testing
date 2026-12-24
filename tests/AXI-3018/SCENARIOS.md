@@ -1,6 +1,7 @@
 # AXI-3018 — Verified drafting
 
 Requirements: the feature doc of epic AXI-3018 in `axiome-docs`. All data is invented. Passed on the local agents stack on 2026-12-24.
+Scenarios 12 to 18 are written and not run yet.
 
 ## Run
 
@@ -23,3 +24,10 @@ Requirements: the feature doc of epic AXI-3018 in `axiome-docs`. All data is inv
 | 9 | The model is told no value of a table outside the written sentences | AXI-3142 | SI-085, SI-086, SI-092 | `recorded-drafting.spec.ts` |
 | 10 | Two runs on the same tables state the same numbers, also when the model gives its order another way | AXI-3142 | SI-085, SI-086, SI-092 | `recorded-drafting.spec.ts` |
 | 11 | The drafting suite passes, and a suite that fails stops the publication and is named | AXI-3143 | SI-085, SI-086, SI-092 | `recorded-drafting.spec.ts` |
+| 12 | A copy is worded on its page: conditions are kept with the version, only its own sentence types are listed, and the events hold ids and counts only | AXI-3135 | SI-089, SI-090, SI-093 | `requirements.spec.ts` |
+| 13 | An arm without patients gives no sentence, and the list says that it does not apply | AXI-3137 | SI-089, SI-090, SI-093 | `requirements.spec.ts` |
+| 14 | A template without French offers English only | AXI-3137 | SI-089, SI-090, SI-093 | `requirements.spec.ts` |
+| 15 | One cell that cannot be read leaves its sentence out by name, and every other sentence stands | AXI-3139 | SI-089, SI-090, SI-093 | `requirements.spec.ts` |
+| 16 | A section written from forty tables is drafted and checked within five minutes | AXI-3139, AXI-3142 | SI-089, SI-090, SI-093 | `requirements.spec.ts` |
+| 17 | A run whose text fails its check is tried once more, then stops: no text, no proposal, and the check is named | AXI-3142, AXI-3144 | SI-089, SI-090, SI-093 | `requirements.spec.ts` |
+| 18 | The second upload of a drafted report says how many sentences still hold their link | AXI-3145 | SI-089, SI-090, SI-093 | `requirements.spec.ts` |

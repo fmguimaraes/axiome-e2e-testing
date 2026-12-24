@@ -1,14 +1,13 @@
-import { expect, request, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { inside, NO_STACK, PASSWORD, type Person } from '../AXI-3009/harness/agents-local';
+import { NO_STACK, PASSWORD, type Person } from '../AXI-3009/harness/agents-local';
 import {
   API, claimsIn, colleague, downloadOf, fixture, isPdf, ReportSpace, signatory, type Claim, type Named, type Run,
 } from '../AXI-3013/harness/reports';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
+import { agentOf, HAS_RUN_TOKENS, NO_RUN_TOKENS } from './harness/agent-run';
 
 /** Epic AXI-3015 (re-cut impact, sign-off, certificate). What the second delivery changes: `PLANTED-ERRORS.txt`. */
 interface TableRef { tableId: string; number: string | null }
@@ -184,14 +183,9 @@ test.describe('A new delivery, sign-offs and certificates', { tag: ['@SI-088', '
     await sign(other, '8 Extent of Exposure', 403);
     await other.post('/certificates', { runId: run.id, openClaimIds: await openMismatches(space, run.id) }, 403);
 
-    test.skip(!process.env.BACK_SRC, 'set BACK_SRC and RABBITMQ_URL to ask the stack for the token of an agent run');
-    const me = (await (await person.api.get(`${API}/auth/me`)).json()) as Named;
-    const { organizationId, workspaceId, projectId } = person.place;
-    const script = join(dirname(fileURLToPath(import.meta.url)), 'harness', 'run-token.cjs');
-    const token = execFileSync('node', [script, me.id, organizationId, projectId, randomUUID()]).toString();
-    const agent = await request.newContext({ baseURL: process.env.API_BASE_URL, extraHTTPHeaders: { Authorization: `Bearer ${token}`, ...inside(organizationId, workspaceId) } });
-    const read = await agent.get(space.path('/documents'));
-    expect(read.status(), `the token itself is good: ${await read.text()}`).toBe(200);
+    test.skip(!HAS_RUN_TOKENS, NO_RUN_TOKENS);
+    const { api: agent } = await agentOf(person, randomUUID());
+    expect((await agent.get(space.path('/documents'))).status()).toBe(200);
     const { sectionAnchor, contentHash } = await section(space, '8 Extent of Exposure');
     expect((await agent.post(space.path('/section-signoffs'), { data: { runId: run.id, sectionAnchor, contentHash } })).status()).toBe(403);
     expect((await agent.post(space.path('/certificates'), { data: { runId: run.id } })).status()).toBe(403);

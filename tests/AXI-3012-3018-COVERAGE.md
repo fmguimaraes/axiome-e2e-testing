@@ -6,7 +6,10 @@ says by which test. Remove a row when its test passes, in the same commit.
 
 ## To add
 
-| Epic | Story | Criterion without an end-to-end test |
+The tests of these rows are written, but have not passed yet: `requirements.spec.ts` of each epic, `word-pane.spec.ts` for AXI-3016.
+Scenario 11 of AXI-3017 (AXI-3118) waits for the join with axiome-back branch `claude/project-thread-4j5wnr`.
+
+| Epic | Story | Criterion whose test has not passed yet |
 | --- | --- | --- |
 | AXI-3013 | AXI-3123 | A table with decimal commas |
 | AXI-3013 | AXI-3125 | A password-protected report is refused with its reason |

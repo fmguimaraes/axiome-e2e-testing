@@ -4,23 +4,10 @@ import { approve, proposalsOf, reach, start } from '../AXI-3006/harness/runs';
 import { eventsOf } from '../AXI-3013/harness/events';
 import { API, downloadOf, fixture, isZip, read, ReportSpace, signatory, type Named } from '../AXI-3013/harness/reports';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
+import { draftIn, SYSTEM, sentencesOf, templatePath, templatesPath, textsOf, type Check, type Draft, type Links, type Template } from './harness/drafting';
 
 /** Epic AXI-3018 (verified drafting), on the demo model: it chooses the section, the platform writes and checks every sentence. */
-interface DraftClaim { text: string; source: { cellId: string; number: string } }
-interface Sentence { id: string; text: string; type: string; claims: DraftClaim[] }
-interface Draft extends Named {
-  version: number; status: string; usage: string; contentHash: string; heading: string; omitted: Array<{ patternKey: string; reason: string }>;
-  paragraphs: Array<{ subsectionKey: string; sentences: Sentence[] }> | null; lastCheck: Check | null;
-}
-interface Check { passed: boolean; failures: Array<{ type: string; claimText: string | null }> }
-interface Pattern { key: string; text: { en: string } }
-interface Template extends Named { version: number; name: string; origin: string; contentHash: string; content: { subsections: Array<{ patterns: Pattern[] }> }; sentenceTypes: string[] }
-interface Links { sentences: Array<{ sentenceId: string; status: string; claims: DraftClaim[] }> }
-
-const SYSTEM = 'system:study_patients';
 const DOCUMENT = 'word/document.xml';
-const sentencesOf = (draft: Draft) => (draft.paragraphs ?? []).flatMap(({ sentences }) => sentences);
-const textsOf = (draft: Draft) => draft.paragraphs!.map(({ subsectionKey, sentences }) => ({ subsectionKey, sentences: sentences.map(({ text }) => text) }));
 
 test.describe('Drafting a results section', { tag: ['@SI-089', '@SI-090', '@SI-093'] }, () => {
   test.skip(!PASSWORD, NO_STACK);
@@ -40,18 +27,14 @@ test.describe('Drafting a results section', { tag: ['@SI-089', '@SI-090', '@SI-0
     await person?.api.dispose();
   });
 
-  const draftOf = async (templateId = SYSTEM, language = 'en') => {
-    const { id } = await space.post<Named>('/section-drafts', { deliveryId: delivery.id, templateId, language });
-    return space.get<Draft>(`/section-drafts/${id}`);
-  };
-  const templates = `${API}/projects`;
-  const template = (id: string, rest = '') => `${templates}/${person.place.projectId}/section-templates/${encodeURIComponent(id)}${rest}`;
+  const draftOf = (templateId?: string, language?: string) => draftIn(space, delivery.id, templateId, language);
+  const template = (id: string, rest?: string) => templatePath(person, id, rest);
 
   test('AXI-3135 — a copy is edited in versions, the shipped template never changes, and a bad pattern is refused by name', async () => {
     const administrator = await Person.at('platform', HOME);
     const shipped = await read<Template>(administrator.api.get(template(SYSTEM)));
     const name = `Study patients ${Date.now()}`;
-    const copy = await read<Template>(administrator.api.post(template('').replace(/\/$/, ''), { data: { sourceTemplateId: SYSTEM, name } }));
+    const copy = await read<Template>(administrator.api.post(templatesPath(person), { data: { sourceTemplateId: SYSTEM, name } }));
     const edited = structuredClone(shipped.content);
     const [pattern] = edited.subsections[0].patterns;
     const save = (content: Template['content'], basedOnVersion = 1) => administrator.api.post(template(copy.id, '/versions'), { data: { basedOnVersion, content } });
