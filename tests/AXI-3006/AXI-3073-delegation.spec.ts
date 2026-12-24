@@ -7,8 +7,8 @@ import { withLeaver } from './harness/people';
 import { adminAt, administrator, API, ask, changesOf, endOpenRuns, eventsOf, MAY_STOP, ofType, reach, read, steer, thinking, type Run } from './harness/runs';
 
 const LONG = 'Rehearse a long step';
-const SHORT_TOKEN = Number(process.env.AGENTS_LOCAL_RUN_TOKEN_SECONDS ?? 0);
-const NO_SHORT_TOKEN = 'needs a stack whose runs may act for a few seconds only: set AGENTS_LOCAL_RUN_TOKEN_SECONDS=15 for `agents-local.sh up` and for this test';
+const SHORT_TOKEN = Number(process.env.AGENTS_LOCAL_RUN_ACCESS_SECONDS ?? 0);
+const NO_SHORT_TOKEN = 'needs a stack whose runs may act for a few seconds only: set AGENTS_LOCAL_RUN_ACCESS_SECONDS=15 for `agents-local.sh up` and for this test';
 
 const show = (owner: Person, id: string, visibility: 'public' | 'private') =>
   read(owner.api.patch(`${API}/projects/${id}/visibility`, { data: { visibility } }));

@@ -21,8 +21,8 @@ One test (FR3, EC2) needs a stack whose runs may act for 15 seconds only. It is 
 other tests of AXI-3073 with a long step are skipped with it:
 
 ```bash
-AGENTS_LOCAL_RUN_TOKEN_SECONDS=15 ../axiome-infra/scripts/agents-local.sh up
-AGENTS_LOCAL_RUN_TOKEN_SECONDS=15 npx playwright test --trace off --workers 1 --project=axi-3006-agents-local -g EC2
+AGENTS_LOCAL_RUN_ACCESS_SECONDS=15 ../axiome-infra/scripts/agents-local.sh up
+AGENTS_LOCAL_RUN_ACCESS_SECONDS=15 npx playwright test --trace off --workers 1 --project=axi-3006-agents-local -g EC2
 ../axiome-infra/scripts/agents-local.sh up   # as before
 ```
 
