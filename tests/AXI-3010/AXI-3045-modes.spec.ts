@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { inside, NO_STACK, openAs, PASSWORD, signIn } from '../AXI-3009/harness/agents-local';
-import { API, projectOf, proposalsOf, runBody } from '../AXI-3006/harness/runs';
+import { API, endOpenRuns, projectOf, proposalsOf, runBody } from '../AXI-3006/harness/runs';
 import { inProject, openDrawer, reaches, runState, send } from './harness/drawer';
 import { makePerson, makeWorld, newestRun, platformAt, ROLE, type Newcomer, type World } from './harness/world';
 
@@ -15,6 +15,7 @@ test.describe('Assistant drawer: modes, skill and plan', { tag: ['@SI-089'] }, (
   test.beforeAll(async () => {
     if (PASSWORD) world = await makeWorld();
   });
+  test.afterEach(() => world && endOpenRuns(world.person));
   test.afterAll(() => world?.close());
 
   test('AXI-3045: the mode and the skill the user picks are those of the run', async ({ page }) => {

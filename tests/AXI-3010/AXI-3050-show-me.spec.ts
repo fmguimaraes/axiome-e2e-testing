@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { NO_STACK, PASSWORD } from '../AXI-3009/harness/agents-local';
-import { eventsOf, projectOf, proposalsOf } from '../AXI-3006/harness/runs';
+import { endOpenRuns, eventsOf, projectOf, proposalsOf } from '../AXI-3006/harness/runs';
 import { inProject, proposeDescription, reaches, send } from './harness/drawer';
 import { FIRST, guideMe, guideStep, highlighted, SECOND } from './harness/guide';
 import { makeWorld, newestRun, type World } from './harness/world';
@@ -14,6 +14,7 @@ test.describe('Assistant drawer: Show me', { tag: ['@SI-089', '@SI-037'] }, () =
   test.beforeAll(async () => {
     if (PASSWORD) world = await makeWorld();
   });
+  test.afterEach(() => world && endOpenRuns(world.person));
   test.afterAll(() => world?.close());
 
   test('AXI-3050: a request for a change changes and proposes nothing in Show me, and is proposed in Do it', async ({ page }) => {

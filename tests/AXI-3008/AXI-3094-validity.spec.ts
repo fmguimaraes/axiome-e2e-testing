@@ -1,24 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { randomUUID } from 'node:crypto';
 import { NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { API, MAY_STOP, read, reach } from '../AXI-3006/harness/runs';
 import { approve, BEFORE, change, outcomes, proposalOf, proposeProtocol, proposeText, refused, studyOf, withColleague, withoutRight, withStudy } from './harness/proposals';
-import { NO_RECORDS, rows, sql } from './harness/records';
+import { copyThatExpires, NO_RECORDS, rows } from './harness/records';
 
 const cancel = (person: Person, runId: string) => read(person.api.post(`${API}/agent-runs/${runId}/cancel`));
-
-/** Nobody can wait seven days: the same proposal of the same run again, whose time ends then. */
-function copyThatExpires(id: string, when: string): string {
-  const copy = randomUUID();
-  const kept = 'workspace_id, project_id, target_kind, target_id, tool_id, tool_version, run_id, requested_by, dry_run_result, target_fingerprint, model_id, skill_id, skill_version';
-  sql(`BEGIN;
-    INSERT INTO agent_proposals (id, idempotency_key, created_at, expires_at, ${kept})
-      SELECT '${copy}', '${copy}', now() - interval '8 days', now() ${when}, ${kept} FROM agent_proposals WHERE id = '${id}';
-    INSERT INTO agent_proposal_versions (id, proposal_id, author, input, content_hash, created_by)
-      SELECT gen_random_uuid(), '${copy}', author, input, content_hash, created_by FROM agent_proposal_versions WHERE proposal_id = '${id}';
-    COMMIT;`);
-  return copy;
-}
 
 test.describe('AXI-3008 proposals that can no longer be approved', { tag: ['@SI-092', '@SI-081'] }, () => {
   test.skip(!PASSWORD, NO_STACK);

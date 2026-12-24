@@ -27,20 +27,27 @@ database, a copy of the skill files) and never touches the stack. Its scorecards
 
 | Story | ACs and FRs | What is shown | Spec | Result on 2026-12-24 |
 |---|---|---|---|---|
-| AXI-3028 | FR1, FR4, FR11 | A skill with all it declares; each version by its number; the export; no address changes a skill; an unknown skill starts nothing | skill-api | passed |
+| AXI-3028 | FR1, FR4 | A skill with all it declares; each version by its number; the export; no address changes a skill; an unknown skill starts nothing | skill-api | passed |
 | AXI-3028 | FR1, FR4, FR12, FR16, AC4, AC8 | Incomplete manifests are refused by field; a published version cannot change; a draft is in no list; a new file is offered after a restart; a retired one is offered to nobody and stays readable | skill-lifecycle | passed |
 | AXI-3030 | FR6 (system part) | Two organisations are offered the same system skills, read only; no scope but system is accepted | skill-api, skill-lifecycle | passed. The workspace part (AC6, EC3) is not built |
-| AXI-3031 | FR7, AC3 | No suite, a low score, a recorded run or another skill's scorecard publish nothing; a passing one does and is linked; a changed tool asks for another evaluation; production refuses to offer unevaluated skills | skill-lifecycle | passed, with invented scorecards |
-| AXI-3032 | FR8, AC2, AC5 | A pack given to a role on the page, turned off and on with its roles kept, the pack for everyone, unknown packs and roles, a person who does not administer, a role deleted while a pack has it | role-packs | passed, but for one: **failed** |
-| AXI-3033 | FR2, FR3, FR5, FR14, EC1, AC1 (restriction) | Only the tools of the skill are used; skill and version on the run and in its log; a tool taken away; the stop at a question and at a step to confirm; missing inputs; a pack turned off during a run | skill-runs, skill-lifecycle | passed. The refusal of a tool outside the skill is not shown: the demo model never asks for one |
+| AXI-3031 | FR3, EC2, AC2 | No suite, a low score, a recorded run or another skill's scorecard publish nothing; a passing one does and is linked; a changed tool asks for another evaluation; production refuses to offer unevaluated skills | skill-lifecycle | passed, with invented scorecards |
+| AXI-3032 | FR8, AC4 | A pack given to a role on the page, turned off and on with its roles kept, the pack for everyone, unknown packs and roles, a person who does not administer, a role deleted while a pack has it | role-packs | passed, but for one: **failed** |
+| AXI-3033 | FR2, FR5, FR14, EC1, AC1 (restriction) | Only the tools of the skill are used; skill and version on the run and in its log; a tool taken away; the stop at a question and at a step to confirm; missing inputs; a pack turned off during a run | skill-runs, skill-lifecycle | passed |
+| AXI-3033 | FR2, AC1 | The model asks for a tool that the role may use and the skill does not have: refused with `tool_not_offered`, never called, and the answer says so | skill-runs | written, not run yet |
 | AXI-3034 | FR9, FR10, FR12, EC1 | The picker, a skill that is closed with its reason, a run with the chosen skill, the page of a skill and its versions, a past run whose skill is no longer offered, the drawer pushing the application left | skill-picker | passed |
+| AXI-3032 | FR15 | Saving roles, turning a pack off and on: one event each, with the number of roles and never which | role-packs | written, not run yet |
+| AXI-3034 | FR15 | Opening the picker, choosing, running and reading a skill: one event each, with id, version, scope and counts, and no word of the request | skill-picker | written, not run yet |
 | AXI-3037 | FR13, AC5 | The three skills run from the drawer, with the counts of the platform's own verification; their texts in English and French | medical-writer | passed, but for one: **failed** |
 
-Two tests fail because of the product, and stay as they are until it is corrected:
+Two tests failed in the last recorded run because of the product. It is corrected since; run them again before you
+change their result:
 
-- `AXI-3032: a pack can still be turned off after one of its roles was deleted`: the pack keeps the deleted
-  role, and the gateway then refuses each change of the pack that sends it back, "Turn off" included.
-- `AXI-3037 AXI-3034: in French, the drawer names the skill a request used in French`: the drawer makes the
+- `AXI-3032: a pack can still be turned off after one of its roles was deleted`: the pack kept the deleted
+  role, and the gateway then refused each change of the pack that sent it back, "Turn off" included.
+- `AXI-3037 AXI-3034: in French, the drawer names the skill a request used in French`: the drawer made the
   name from the identifier of the skill and not from its title.
 
-Not shown: the events of FR15 (this build sends none); the quality of the answers (the demo model is a script).
+The two tests of FR15 need the application built with `VITE_ANALYTICS_ENABLED=true`: set
+`AGENTS_LOCAL_FRONT_WITH_EVENTS` to its `dist` folder. Without it, they are skipped.
+
+Not shown: the quality of the answers (the demo model is a script).

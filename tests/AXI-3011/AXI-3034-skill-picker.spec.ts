@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { NO_STACK, openAs, PASSWORD } from '../AXI-3009/harness/agents-local';
+import { newWord, NO_STACK, openAs, PASSWORD } from '../AXI-3009/harness/agents-local';
 import { reach } from '../AXI-3006/harness/runs';
+import { NO_EVENTS, serveWithEvents, trackedOn, WITH_EVENTS } from '../AXI-3019/harness/drawer';
 import { givePack, openDrawer, skillOf, takePack, withoutTool, Writer } from './harness/writer';
 
 /** AXI-3034 (epic AXI-3011). Scenarios and how to run them: `tests/AXI-3011/SCENARIOS.md`. */
@@ -86,6 +87,34 @@ test.describe('Skill picker and skill page', { tag: ['@SI-085', '@SI-089'] }, ()
     await expect(used).toHaveText(`Skill used: Update this project ${skill.version}`);
     await used.click();
     await expect(page.getByTestId('assistant-skill-page').getByRole('heading', { level: 1 })).toHaveText(skill.title.en);
+  });
+
+  test('AXI-3034 AXI-3033: opening the picker, choosing, running and reading a skill are counted once each, without a word of the request', async ({ page }) => {
+    test.skip(!WITH_EVENTS, NO_EVENTS);
+    await serveWithEvents(page);
+    const tracked = trackedOn(page, 'skill_');
+    const skill = await skillOf(writer.person, 'update-this-project');
+    const count = (await writer.skills()).length;
+    const word = newWord();
+    await openDrawer(page, writer);
+    await page.getByTestId('assistant-skill').click();
+    await choiceOf(page, skill.title.en).click();
+    await page.getByTestId('assistant-message').fill(`What is ${word}?`);
+    await page.getByTestId('assistant-send').click();
+    await expect(page.getByTestId('assistant-run-state')).toHaveAttribute('data-state', 'completed', { timeout: 60_000 });
+    await page.getByTestId('assistant-run-skill').click();
+    await expect(page.getByTestId('assistant-skill-page').getByRole('heading', { level: 1 })).toHaveText(skill.title.en);
+    await expect.poll(() => tracked.map(({ event }) => event), { timeout: 30_000 }).toContain('skill_detail_opened');
+
+    const facts = { skill_id: skill.id, skill_version: skill.version, scope: 'system' };
+    expect(tracked.map(({ event, actor_role: role, props }) => ({ event, role, props }))).toEqual([
+      { event: 'skill_picker_opened', role: 'analyst', props: { skill_count: count } },
+      { event: 'skill_selected', role: 'analyst', props: facts },
+      { event: 'skill_run_started', role: 'analyst', props: { ...facts, mode: 'ask', input_count: skill.inputs.length } },
+      { event: 'skill_detail_opened', role: 'analyst', props: facts },
+    ]);
+    const sent = JSON.stringify(tracked);
+    for (const secret of [word, writer.who, skill.title.en, skill.description.en]) expect(sent).not.toContain(secret);
   });
 
   test('AXI-3034: the page of a skill gives its inputs, steps, tools, evaluation and versions, and opens an older version', async ({ page }) => {

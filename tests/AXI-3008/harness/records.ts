@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { execFileSync, spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 
 /** What the databases of the stack on this machine hold. Only with AGENTS_LOCAL_DOCKER=1. */
@@ -41,4 +42,17 @@ export function holdStudy(id: string, seconds: number): { held: Promise<unknown>
   const held = once(child.stdout, 'data');
   child.stdin.end(`BEGIN; SELECT 'held' FROM organization_svc.projects WHERE id = '${id}' FOR UPDATE; SELECT pg_sleep(${seconds}); ROLLBACK;`);
   return { held, over };
+}
+
+/** Nobody can wait seven days: the same proposal of the same run again, whose time ends then. */
+export function copyThatExpires(id: string, when: string): string {
+  const copy = randomUUID();
+  const kept = 'workspace_id, project_id, target_kind, target_id, tool_id, tool_version, run_id, requested_by, dry_run_result, target_fingerprint, model_id, skill_id, skill_version';
+  sql(`BEGIN;
+    INSERT INTO agent_proposals (id, idempotency_key, created_at, expires_at, ${kept})
+      SELECT '${copy}', '${copy}', now() - interval '8 days', now() ${when}, ${kept} FROM agent_proposals WHERE id = '${id}';
+    INSERT INTO agent_proposal_versions (id, proposal_id, author, input, content_hash, created_by)
+      SELECT gen_random_uuid(), '${copy}', author, input, content_hash, created_by FROM agent_proposal_versions WHERE proposal_id = '${id}';
+    COMMIT;`);
+  return copy;
 }

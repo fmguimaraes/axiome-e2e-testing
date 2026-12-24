@@ -70,3 +70,17 @@ export async function openProposal(page: Page): Promise<Locator> {
 
 /** Title and status of each step, as they are read on the screen. */
 export const stepTexts = (page: Page): Promise<string[]> => steps(page).allInnerTexts();
+
+export const chip = (page: Page, kind: string): Locator => page.getByTestId(`assistant-chip-${kind}`);
+export const message = (page: Page): Locator => page.getByTestId('assistant-message');
+export const removeFrom = (which: Locator) => which.getByRole('button', { name: /^Remove from the context/ }).click();
+const longestWord = (name: string) => name.split(' ').sort((one, two) => two.length - one.length)[0];
+
+/** Types `@` and one word of the name at the end of the message, and takes the entity that is offered: of this kind, when one is given. */
+export async function mention(page: Page, name: string, kind?: string, word = longestWord(name)): Promise<void> {
+  await message(page).press('End');
+  await message(page).pressSequentially(`@${word}`);
+  const list = page.getByTestId('assistant-mention-list');
+  const offered = kind ? list.getByTestId(`assistant-mention-${kind}`) : list.getByRole('option');
+  await offered.filter({ hasText: name }).first().click();
+}

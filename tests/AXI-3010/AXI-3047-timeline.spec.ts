@@ -1,8 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { newWord, NO_STACK, PASSWORD } from '../AXI-3009/harness/agents-local';
-import { endOpenRuns, withSettings } from '../AXI-3006/harness/runs';
+import { HOME, newWord, NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
+import { API, approve, endOpenRuns, proposalsOf, runOf, withSettings } from '../AXI-3006/harness/runs';
+import { WORKSPACE_APPROVER, withoutRight } from '../AXI-3008/harness/proposals';
 import { drawer, inProject, openDrawer, openProposal, reaches, runState, send, steps, stepTexts } from './harness/drawer';
-import { makeProject, makeWorld, newestRun, removeProject, type World } from './harness/world';
+import { highlighted } from './harness/guide';
+import { AGENTS_ROLE, makePerson, makeProject, makeWorld, newestRun, platformAt, removeProject, type World } from './harness/world';
 
 const STEP = 'assistant-step';
 const ASK = 'Which datasets does this project hold?';
@@ -19,27 +21,34 @@ const watchStatuses = (page: Page) => page.evaluate((id) => {
   new MutationObserver(look).observe(document.body, { subtree: true, childList: true, attributes: true });
 }, STEP);
 
-/** Notes every control that is highlighted from now on. */
-const watchHighlights = (page: Page) => page.evaluate(() => {
-  const lit: string[] = [];
-  Object.assign(window, { lit });
-  const look = () => document.querySelectorAll('[data-assistant-spotlight]').forEach((control) => lit.push(control.textContent ?? ''));
-  new MutationObserver(look).observe(document.body, { subtree: true, childList: true, attributes: true });
-});
+const checkpoint = (page: Page) => page.getByTestId('assistant-question-approve');
 
-/** Up to its first change, approved, and on to the checkpoint that follows it. */
-async function setUpStudy(page: Page): Promise<void> {
+/** Up to the first change it proposes, on which it waits. */
+async function proposeProtocol(page: Page): Promise<void> {
   await send(page, { text: 'Set up the study for "Does the score at week 12 differ between the two arms?"', mode: 'do_it', skill: 'Set up a study' });
   await page.getByTestId('assistant-question-option').first().click({ timeout: 60_000 });
   await page.getByTestId('assistant-question-send').click();
-  await page.getByTestId('assistant-question-approve').click({ timeout: 60_000 });
+  await checkpoint(page).click({ timeout: 60_000 });
   await page.getByTestId('assistant-plan-start').click({ timeout: 60_000 });
   // It holds by itself, says why, and goes on by itself once the change is decided.
   await reaches(page, 'paused');
   await expect(runState(page)).toContainText('What it proposed waits for a decision. It goes on by itself once everything is decided.');
+}
+
+/** Up to its first change, approved, and on to the checkpoint that follows it. */
+async function setUpStudy(page: Page): Promise<void> {
+  await proposeProtocol(page);
   const card = await openProposal(page);
   await card.getByTestId('proposal-approve').click();
-  await expect(page.getByTestId('assistant-question-approve')).toBeVisible({ timeout: 60_000 });
+  await expect(checkpoint(page)).toBeVisible({ timeout: 60_000 });
+}
+
+/** The change this run waits for, approved by somebody else. */
+async function approveNext(person: Person, runId: string): Promise<void> {
+  const open = async () => (await proposalsOf(person, runId)).filter(({ status }) => status === 'proposed');
+  await expect.poll(async () => (await open()).length, { timeout: 60_000 }).toBe(1);
+  const answer = await approve(person, (await open())[0].id);
+  expect(answer.ok(), await answer.text()).toBe(true);
 }
 
 /** AXI-3047 (epic AXI-3010): the timeline and the run's controls. Scenarios and how to run them: `tests/AXI-3010/SCENARIOS.md`. */
@@ -51,6 +60,7 @@ test.describe('Assistant drawer: timeline and run control', { tag: ['@SI-089'] }
   test.beforeAll(async () => {
     if (PASSWORD) world = await makeWorld();
   });
+  test.afterEach(() => world && endOpenRuns(world.person));
   test.afterAll(() => world?.close());
 
   test('AXI-3047: the steps appear while the assistant works, each with its state in words', async ({ page }) => {
@@ -161,16 +171,83 @@ test.describe('Assistant drawer: timeline and run control', { tag: ['@SI-089'] }
     });
   });
 
-  test('AXI-3047 AXI-3043: a step of Do it that is tied to a control highlights it', async ({ page }) => {
+  test('AXI-3047: a run stopped by the monthly limit says why, and goes on once the limit is raised', async ({ page }) => {
+    await inProject(page, world);
+    await send(page, { text: ASK });
+    await expect(steps(page)).not.toHaveCount(0);
+    await withSettings({ monthlyTokenCap: 1 }, async () => {
+      await reaches(page, 'paused', 30_000);
+      await expect(runState(page)).toContainText('The monthly limit of your organization for the assistant is reached. You can resume once an administrator raises it');
+      await page.getByTestId('assistant-run-resume').click();
+      await expect(page.getByTestId('assistant-run').getByTestId('assistant-refusal')).toHaveText('The spending limit set for the assistant is reached. An administrator can raise it.');
+      await expect(runState(page)).toHaveAttribute('data-state', 'paused');
+    });
+    await page.getByTestId('assistant-run-resume').click();
+    await reaches(page, 'completed');
+  });
+
+  test('AXI-3047: a run that used all that one request may use says so, and can only be cancelled', async ({ page }) => {
+    await inProject(page, world);
+    await withSettings({ runTokenCap: 1 }, async () => {
+      await send(page, { text: ASK });
+      await reaches(page, 'paused');
+    });
+    await expect(runState(page)).toContainText('It has read and written as much as one request may, so it cannot go on. What was done is kept.');
+    // The limit is raised again for others: what one request may use never grows.
+    await expect(page.getByTestId('assistant-run-cancel')).toBeVisible();
+    await expect(page.getByTestId('assistant-run-resume')).toHaveCount(0);
+    await page.getByTestId('assistant-run-cancel').click();
+    await reaches(page, 'cancelled');
+  });
+
+  test('AXI-3047: a run that loses a right half-way ends, and lists what was made and what was not', async ({ page }) => {
+    const { place } = world.person;
+    const platform = await platformAt(place);
+    const { who, id } = await makePerson(platform, place, AGENTS_ROLE, WORKSPACE_APPROVER);
     const project = await makeProject(world.person, `Drawer ${newWord()}`, [world.dataset.id]);
+    const theirs = await Person.at(who, { ...HOME, project: project.name });
+    try {
+      await inProject(page, { ...world, who, project });
+      await proposeProtocol(page);
+      const { id: runId } = await newestRun(theirs);
+      await approveNext(world.person, runId);
+      // With the right, it reads on and proposes the next change.
+      await checkpoint(page).click({ timeout: 60_000 });
+      await expect(page.getByTestId('proposal-card')).toHaveCount(2, { timeout: 60_000 });
+      await reaches(page, 'paused');
+      await withoutRight('sap:read', async () => {
+        await approveNext(world.person, runId);
+        await reaches(page, 'failed');
+      });
+      await expect(runState(page)).toContainText('You no longer have access to something it was using.');
+      expect((await runOf(theirs, runId)).stateReason).toMatch(/^permission_refused/);
+      await expect(page.getByTestId('assistant-outcome-made').locator('dd')).toHaveCount(2);
+      await expect(page.getByTestId('assistant-outcome-notMade')).toContainText(/question/i);
+      expect((await proposalsOf(world.person, runId)).map(({ status }) => status)).toEqual(['applied', 'applied']);
+    } finally {
+      await endOpenRuns(theirs);
+      await removeProject(world.person, project.id);
+      await platform.delete(`${API}/users/${id}`);
+      for (const api of [theirs.api, platform]) await api.dispose();
+    }
+  });
+
+  test('AXI-3047 AXI-3043: a change of Do it highlights its control when it is proposed, and again when it is made', async ({ page }) => {
+    const project = await makeProject(world.person, `Drawer ${newWord()}`, [world.dataset.id]);
+    const study = page.locator('[data-assistant-spotlight][data-tour="project-nav.study-link"]');
     try {
       await inProject(page, { ...world, project });
-      await watchHighlights(page);
-      await setUpStudy(page);
-      const lit = await page.evaluate(() => (window as unknown as { lit: string[] }).lit);
+      await proposeProtocol(page);
+      await expect(study, 'when it is proposed').toBeVisible();
+      await page.getByTestId('assistant-spotlight-clear').click();
+      await expect(highlighted(page)).toHaveCount(0);
+      const card = await openProposal(page);
+      await expect(highlighted(page), 'nothing shows it again before it is made').toHaveCount(0);
+      await card.getByTestId('proposal-approve').click();
+      await expect(page.getByTestId('proposal-state')).toHaveAttribute('data-state', 'applied', { timeout: 30_000 });
+      await expect(study, 'when it is made').toBeVisible();
       await page.getByTestId('assistant-run-cancel').click();
       await reaches(page, 'cancelled');
-      expect(lit, 'the controls that were highlighted while the skill set the study up').not.toEqual([]);
     } finally {
       await endOpenRuns(world.person);
       await removeProject(world.person, project.id);

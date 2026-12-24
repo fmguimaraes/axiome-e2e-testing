@@ -1,12 +1,10 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { ELSEWHERE, NO_STACK, newWord, openAs, PASSWORD } from '../AXI-3009/harness/agents-local';
-import { API, reach } from '../AXI-3006/harness/runs';
-import { inProject, openDrawer, reaches, send } from './harness/drawer';
+import { expect, test, type Page } from '@playwright/test';
+import { ELSEWHERE, NO_STACK, newWord, openAs, PASSWORD, type Person } from '../AXI-3009/harness/agents-local';
+import { API, endOpenRuns, listOf, reach, read } from '../AXI-3006/harness/runs';
+import { AtTheDrawer } from '../AXI-3019/harness/drawer';
+import { addResult } from '../AXI-3019/harness/people';
+import { chip, inProject, mention, message, openDrawer, reaches, removeFrom, send } from './harness/drawer';
 import { makeProject, makeWorkspace, makeWorld, newestRun, removeProject, type World } from './harness/world';
-
-const chip = (page: Page, kind: string): Locator => page.getByTestId(`assistant-chip-${kind}`);
-const message = (page: Page): Locator => page.getByTestId('assistant-message');
-const removeFrom = (which: Locator) => which.getByRole('button', { name: /^Remove from the context/ }).click();
 
 async function openWorkspace(page: Page, name: string): Promise<void> {
   const switcher = page.getByTestId('scope-dropdown-workspace');
@@ -15,12 +13,17 @@ async function openWorkspace(page: Page, name: string): Promise<void> {
   await expect(switcher).toContainText(name);
 }
 
-/** Types `@` and one word of the name at the end of the message, and takes the entity that is offered. */
-async function mention(page: Page, name: string): Promise<void> {
-  const word = name.split(' ').sort((one, two) => two.length - one.length)[0];
-  await message(page).press('End');
-  await message(page).pressSequentially(`@${word}`);
-  await page.getByTestId('assistant-mention-list').getByRole('option').filter({ hasText: name }).first().click();
+interface Template { id: string; label: string }
+
+/** A template of the catalogue, with a word of its name that offers it: only five of a kind are shown. */
+async function findTemplate({ api }: Person): Promise<{ template: Template; word: string }> {
+  const { data } = await read<{ data: Template[] }>(api.get(`${API}/analysis-templates?page=1&limit=20`));
+  const offeredBy = (word: string) => data.filter(({ label }) => label.toLowerCase().includes(word.toLowerCase()));
+  const isAlone = ({ label }: Template) => data.filter((other) => other.label.includes(label)).length === 1;
+  const found = data.filter(isAlone).flatMap((template) => template.label.split(' ')
+    .filter((word) => /^[a-z]{4,}$/i.test(word) && offeredBy(word).slice(0, 5).includes(template)).map((word) => ({ template, word })));
+  expect(found.length, 'the stack holds a template that can be named').toBeGreaterThan(0);
+  return found[0];
 }
 
 /** AXI-3041 (epic AXI-3010): what the assistant is told. Scenarios and how to run them: `tests/AXI-3010/SCENARIOS.md`. */
@@ -32,6 +35,7 @@ test.describe('Assistant drawer: context chips and mentions', { tag: ['@SI-089',
   test.beforeAll(async () => {
     if (PASSWORD) world = await makeWorld();
   });
+  test.afterEach(() => world && endOpenRuns(world.person));
   test.afterAll(() => world?.close());
 
   test('AXI-3041: what the chips show is what the run is given, and a removed chip is not sent', async ({ page }) => {
@@ -84,6 +88,46 @@ test.describe('Assistant drawer: context chips and mentions', { tag: ['@SI-089',
     await openAs(owner, 'outsider', '/projects');
     await expect(owner.getByText(ELSEWHERE.project).first()).toBeVisible();
     await owner.context().close();
+  });
+
+  test('AXI-3041: each kind of entity that is offered is sent by its own id, a result by its published version', async ({ page }) => {
+    test.setTimeout(300_000); // a dataset is loaded and two analyses are made
+    const mine = await AtTheDrawer.begin();
+    const { person, study } = mine;
+    const other = await makeProject(person, `Beside ${newWord()}`);
+    try {
+      const [{ datasetId }] = listOf(await read<{ data: Array<{ datasetId: string }> }>(person.api.get(`${study.at}/datasets`)));
+      const [dataset, open, signed] = ['Data', 'Open', 'Signed'].map((name) => `${name} ${newWord()}`);
+      await read(person.api.patch(`${API}/workspaces/${person.place.workspaceId}/datasets/${datasetId}/metadata`, { data: { displayName: dataset } }));
+      const at = { projectId: study.id, datasetId };
+      const analysis = await addResult(person, at, open, false);
+      const published = await addResult(person, at, signed, true);
+      const [version] = listOf(await read<{ data: Array<{ id: string }> }>(person.api.get(`${API}/view-analyses/${published}/published-versions?status=published&page=1&limit=1`)));
+      const { template, word } = await findTemplate(person);
+
+      await mine.open(page);
+      await message(page).fill('Look at ');
+      await message(page).pressSequentially(`@${open.split(' ')[1]}`);
+      const list = page.getByTestId('assistant-mention-list');
+      await expect(list.getByTestId('assistant-mention-analysis')).toHaveCount(1);
+      await expect(list.getByTestId('assistant-mention-report'), 'an analysis nobody has signed is no result').toHaveCount(0);
+      await message(page).fill('Look at ');
+      await mention(page, dataset, 'dataset');
+      await mention(page, open, 'analysis');
+      await mention(page, signed, 'report');
+      await mention(page, template.label, 'template', word);
+      await mention(page, other.name, 'project');
+      await expect(chip(page, 'mention')).toHaveCount(5);
+      await page.getByTestId('assistant-send').click();
+      await reaches(page, 'completed');
+      expect((await newestRun(person)).pageContext.mentions).toEqual([
+        { type: 'dataset', id: datasetId }, { type: 'analysis', id: analysis }, { type: 'report', id: version.id },
+        { type: 'template', id: template.id }, { type: 'project', id: other.id },
+      ]);
+    } finally {
+      await removeProject(person, other.id);
+      await mine.end();
+    }
   });
 
   test('AXI-3041: an entity deleted before the message leaves is shown as unavailable and is not sent', async ({ page }) => {
