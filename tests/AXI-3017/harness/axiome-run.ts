@@ -62,11 +62,11 @@ export class Analysis {
     return ruleRunId;
   }
 
-  /** “Table for report checking (ZIP)” of the result page. */
+  /** “Table for report checking (ZIP)” of the result page. A run is marked as succeeded just before its result is registered; until then the export answers 409. */
   async tableOf(ruleRunId: string): Promise<Buffer> {
-    const answer = await this.person.api.get(`${API}/projects/${this.projectId}/rule-runs/${ruleRunId}/exports/csv?lineage=true`);
-    expect(answer.ok(), `${answer.status()}`).toBe(true);
-    return answer.body();
+    const ask = () => this.person.api.get(`${API}/projects/${this.projectId}/rule-runs/${ruleRunId}/exports/csv?lineage=true`);
+    await expect.poll(async () => (await ask()).status(), { timeout: 30_000, message: 'the result of the run can be exported' }).toBe(200);
+    return (await ask()).body();
   }
 
   close = () => this.person.api.dispose();
