@@ -17,6 +17,7 @@ feature doc of its epic (axiome-docs, `05 - product/features/`); here are IDs on
 - **`GAP:`** nothing proves the criterion, or not all of it; how to show it on the local stack follows.
 - **`CANNOT:`** the local stack cannot show it, for the reason that follows. A row can name tests and still
   be a GAP or a CANNOT: the tests prove the rest of the criterion.
+- A story whose own file says `**Status: not started` has no rows; the check prints it as left out.
 - **`all rows of this story`** (or epic): the criterion that everything is validated. It is what the worst
   of those rows is.
 
