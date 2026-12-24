@@ -84,7 +84,8 @@ test.describe('What the operator leaves at the end', { tag: ['@SI-089', '@SI-030
     await page.getByTestId('proposal-toggle').click();
     await page.getByTestId('proposal-approve').click();
     await expect.poll(() => of('operator_mapping_approved'), { timeout: 30_000 }).toMatchObject([{ skill_id: 'map-data', mode: 'do_it', edited: false }]);
-    await card(page, 'sources').getByRole('link').first().click();
+    await reaches(page, 'completed');
+    for (const _ of ['opened', 'opened again']) await card(page, 'made').getByRole('link').first().click();
     await expect.poll(() => of('operator_result_opened'), { timeout: 30_000 }).toMatchObject([{ skill_id: 'map-data', mode: 'do_it' }]);
     expect(JSON.stringify(tracked.map(({ props }) => props))).not.toMatch(/biomarker|marker|Arms/);
   });
