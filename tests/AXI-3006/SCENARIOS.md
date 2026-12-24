@@ -49,7 +49,7 @@ The title of each test begins with its criteria and its story, then says what is
 | AXI-3073 | AC1, EC1 | a person who loses the right to use agents in the middle of a run: the run fails and says so | AXI-3073-delegation | not run yet |
 | AXI-3073 | FR3, EC2 | the authorization of a run ends during a long step: it pauses, asks its person, and goes on with a new one | AXI-3073-delegation | not run yet |
 | AXI-3073 | FR3 | a run acts with an authorization for its person, for itself and for a time, which is withdrawn at its end | AXI-3073-delegation | not run yet |
-| AXI-3073 | FR24, AC13, EC1 | a person who loses a right the skill needs while the run waits: the answer ends the run as refused, with the reason | AXI-3073-delegation | not run yet |
+| AXI-3073 | FR24, AC13, EC1 | a person who loses a right that the skill or the accepted plan needs while the run waits: the answer ends the run as refused, with the reason | AXI-3073-delegation, AXI-3044 | not run yet |
 | AXI-3073 | EC1 | a person who is made an Investigator while the run waits is held to it at once | AXI-3073-delegation | not run yet |
 | AXI-3078 | FR7, AC3 | each call of a run is recorded whole: model, prompt, hashes, tokens and time | AXI-3078-model | not run yet |
 | AXI-3078, AXI-3087 | FR7, FR9 | a model without a price is not free: a high price is assumed, and the page calls it an estimate | AXI-3078-model | not run yet |
