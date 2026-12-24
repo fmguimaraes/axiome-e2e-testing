@@ -21,6 +21,14 @@ const WHY = 'Counted by a medical reviewer.';
 /** A little slack for the clock of the stack. */
 const isBetween = (moment: string, from: number) => Date.parse(moment) > from - 5_000 && Date.parse(moment) < Date.now() + 5_000;
 
+/** The text of a PDF without its spaces, because a line can break anywhere. */
+async function wordsOfPdf(space: ReportSpace, rest: string, path: string): Promise<string> {
+  const pdf = await space.person.api.get(space.path(rest));
+  expect(pdf.status()).toBe(200);
+  writeFileSync(path, await pdf.body());
+  return execFileSync('pdftotext', ['-layout', path, '-']).toString().replace(/\s+/g, '');
+}
+
 test.describe('Operational cases: findings and certificates', () => {
   test.skip(!PASSWORD, NO_STACK);
   test.describe.configure({ timeout: 300_000 });
@@ -55,8 +63,9 @@ test.describe('Operational cases: findings and certificates', () => {
     }).toPass({ timeout: 60_000 });
     await accepted.click();
     const shown = page.getByTestId('claim-decision');
-    await expect(shown).toContainText(/^Accepted by /);
-    await expect(shown).toContainText(String(new Date(decision!.decidedAt).getFullYear()));
+    const day = new Date(decision!.decidedAt);
+    await expect(shown).toContainText(/^Accepted by Sofia/);
+    await expect(shown).toContainText(new RegExp(`(?<!\\d)${day.getDate()}(?!\\d)[^\\d]*${day.getFullYear()}`));
   });
 
   test('FR16, OQ-16 — a number that is pointed to another cell is judged again against that cell', async () => {
@@ -73,7 +82,7 @@ test.describe('Operational cases: findings and certificates', () => {
     expect(await numberIn(study, HEADACHE, '13')).toMatchObject({ status: 'verified', mismatchType: null, source: { cellId: right.cellId }, decision: { kind: 'reassign', decidedBy: userId } });
   });
 
-  test('FR18, OQ-17 — the QC report gives place, type, status, decision and person of every finding', async () => {
+  test('FR18, OQ-17 — the QC report gives place, type, status, decision and person of every finding, in both files', async ({}, info) => {
     const study = await checked('QC report');
     await decide(study, await numberIn(study, HEADACHE, '13'), { kind: 'accept', justification: WHY });
     const { space, run } = study;
@@ -90,6 +99,22 @@ test.describe('Operational cases: findings and certificates', () => {
     expect(accepted['Decided by']).toContain('Sofia');
     expect(accepted['Decided at']).toMatch(/^20\d\d-\d\d-\d\d \d\d:\d\d UTC$/);
     expect(rows.filter((row) => row.Decision === 'Open')).toHaveLength(mismatches.length - 1);
+
+    const lost = rowsOf(await file.body(), 'Unmatched');
+    const unmatched = await space.claims(run.id, '?status=unmatched');
+    expect(unmatched.length, 'the draft has a number without a source').toBeGreaterThan(0);
+    expect(lost.map((row) => row.Number).sort()).toEqual(unmatched.map(({ text }) => text).sort());
+    for (const row of lost) {
+      for (const column of ['Location', 'Sentence', 'Status', 'Reason']) expect(row[column], `${column} of ${row.Number}`).toMatch(/\S/);
+      expect(row.Decision).toBe('Open');
+    }
+
+    // The PDF has one card for each finding, with a line for each column that is not empty.
+    const text = await wordsOfPdf(space, `/verification-runs/${run.id}/qc-report?format=pdf`, info.outputPath('qc-report.pdf'));
+    for (const row of [...rows, ...lost]) {
+      const card = Object.entries(row).filter(([, value]) => value !== '').map(([column, value]) => column + value).join('');
+      expect(text, `the card of ${row.Number}`).toContain(card.replace(/\s+/g, ''));
+    }
   });
 
   test('FR18, OQ-17 — after the tables were read again the QC report is refused, until the report is checked again', async () => {
@@ -144,12 +169,14 @@ test.describe('Operational cases: findings and certificates', () => {
     expect(content.openFindings.map(({ status }) => status).sort()).toEqual([...Array(mismatch - 1).fill('mismatch'), ...Array(unmatched).fill('unmatched')]);
     expect(isBetween(content.issuedAt as string, from)).toBe(true);
 
-    const pdf = await person.api.get(space.path(`/certificates/${id}/file?format=pdf`));
-    expect(pdf.status()).toBe(200);
-    writeFileSync(info.outputPath('certificate.pdf'), await pdf.body());
-    const text = execFileSync('pdftotext', ['-layout', info.outputPath('certificate.pdf'), '-']).toString().replace(/\s+/g, '');
+    const open = (await space.claims(run.id)).filter(({ status, decision }) => ['mismatch', 'unmatched'].includes(status) && decision === null);
+    expect(content.openFindings.map(({ claimId }) => claimId).sort()).toEqual(open.map((claim) => claim.id).sort());
+
+    const text = await wordsOfPdf(space, `/certificates/${id}/file?format=pdf`, info.outputPath('certificate.pdf'));
     const { verified, inScope } = run.coverage;
-    const said = ['AXB-301', hashes.report, hashes.tables, run.verifierVersion, run.conventionsHash, run.resultHash, `${verified}of${inScope}`, 'ExtentofExposure', 'Sofia', contentHash];
+    const counted = `Verified${verified}Mismatch${mismatch}Nosourcefound${unmatched}Outofscope${run.counts.outOfScope}`;
+    const findings = [`Openfindings(${open.length})`, 'Acceptedfindings(1)', WHY.replace(/\s+/g, '')];
+    const said = ['AXB-301', hashes.report, hashes.tables, run.verifierVersion, run.conventionsHash, run.resultHash, `${verified}of${inScope}`, 'ExtentofExposure', `Issued${content.issuedAt}bySofia`, contentHash, counted, ...findings];
     for (const part of said) expect(text).toContain(part);
   });
 

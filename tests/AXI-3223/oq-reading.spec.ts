@@ -5,12 +5,14 @@ import { MAY_STOP, NO_DOCKER, reach, start } from '../AXI-3006/harness/runs';
 import { API, fixture, type Named, read, ReportSpace, signatory } from '../AXI-3013/harness/reports';
 import { unzip } from '../AXI-3013/harness/zip';
 import { contentOfRun } from './harness/agent-store';
-import { check, NO_CONVENTIONS, packageHash, sha256, TABLES, tableOf, tablesWith, weeklyTable } from './harness/planted';
+import { check, type Judged, NO_CONVENTIONS, packageHash, sha256, TABLES, tableOf, tablesWith, weeklyTable } from './harness/planted';
+import { contentOf, routesThatWrite, tryEachWrite } from './harness/writes';
 
 /** AXI-3223: what the operational cases on reading reports and tables did not show yet (Report-Document-Ingestion). */
 interface StoredFile { id: string; path: string; sha256: string; isListing: boolean }
 interface Delivery extends Named { version: number; packageSha256: string; uploadedBy: string; uploadedAt: string; files: StoredFile[] }
 
+const BACK = process.env.BACK_SRC ?? '';
 const LISTING = 'l_16_2_1_discontinued.rtf';
 const VIEWER = '00000000-0000-0000-0000-000000000100';
 const READING_RIGHTS = ['organization:read', 'workspace:read', 'project:read', 'sap:read'];
@@ -56,6 +58,7 @@ test.describe('Operational cases: reading reports and tables', () => {
   });
 
   test('FR16, OQ-01, OQ-08 — a Viewer reads the space, and every way to write in it is refused', async () => {
+    test.skip(!BACK, 'set BACK_SRC to the source of the back: it holds the list of all routes');
     const checked = await check(await ReportSpace.open(person, 'Viewer'));
     const { report, tables, run } = checked;
     await checked.space.put('/conventions', { conventions: NO_CONVENTIONS });
@@ -64,31 +67,19 @@ test.describe('Operational cases: reading reports and tables', () => {
     const readable = ['', '/documents', `/documents/${report.id}/outline`, `/deliveries/${tables.id}/tables`, `/verification-runs/${run.id}/claims`, '/conventions'];
     for (const rest of readable) await space.get(rest, 200);
 
-    const state = async () => Promise.all(['/documents', `/deliveries/${tables.id}`, '/verification-runs', '/conventions'].map((rest) => checked.space.get(rest)));
-    const before = await state();
+    const before = await contentOf(checked);
     const { files } = await space.get<Delivery>(`/deliveries/${tables.id}`);
-    const [finding] = await space.claims(run.id, '?status=mismatch');
-    const { conventions } = await space.get<{ conventions: object }>('/conventions');
+    const [finding] = (await space.claims(run.id, '?status=mismatch')) as Judged[];
     const table = await tableOf(space, tables.id, '14.1.3');
-    const mapping = { headerRowCount: 1, rowLabelColumns: [0], columns: [{ column: 1, labelPath: ['Other'], statistics: [] }] };
-    const refused = {
-      report: await space.send('/documents', fixture('report-draft-2.docx'), 'draft-2.docx'),
-      tables: await space.send('/deliveries', fixture('tables-delivery-2.zip'), 'tables-2.zip'),
-      'reading the report again': await reader.api.post(space.path(`/documents/${report.id}/ingest`)),
-      'reading the tables again': await reader.api.post(space.path(`/deliveries/${tables.id}/ingest`)),
-      listing: await reader.api.patch(space.path(`/deliveries/${tables.id}/files/${files[0].id}`), { data: { listingConfirmed: true } }),
-      mapping: await reader.api.post(space.path(`/deliveries/${tables.id}/tables/${table.id}/mapping`), { data: mapping }),
-      conventions: await reader.api.put(space.path('/conventions'), { data: { conventions } }),
-      verification: await reader.api.post(space.path('/verification-runs'), { data: { documentId: report.id, deliveryId: tables.id } }),
-      decision: await reader.api.post(space.path(`/verification-runs/${run.id}/claims/${finding.id}/decisions`), { data: { kind: 'accept', justification: 'No.' } }),
-    };
-    const answers = Object.fromEntries(Object.entries(refused).map(([what, answer]) => [what, answer.status()]));
-    expect(answers).toEqual(Object.fromEntries(Object.keys(refused).map((what) => [what, 403])));
-    expect(await state(), 'nothing changed').toEqual(before);
+    const answers = await tryEachWrite(space, { checked, finding, fileId: files[0].id, table });
+    expect(Object.keys(answers).sort(), 'every route of the API that writes in a space').toEqual(routesThatWrite(BACK));
+    const said = Object.fromEntries(Object.entries(answers).map(([route, answer]) => [route, answer.status()]));
+    expect(said).toEqual(Object.fromEntries(Object.keys(answers).map((route) => [route, 403])));
+    expect(await contentOf(checked), 'nothing changed').toEqual(before);
     await reader.api.dispose();
   });
 
-  test('FR6, OQ-05 — a cell carries its unit, its footnote and its position in the file', async () => {
+  test('FR6, OQ-05 — a cell of an RTF table carries its unit, its footnote and its position in the file', async () => {
     const space = await ReportSpace.open(person, 'Cells');
     const demographics = await tableOf(space, (await space.addTables(TABLES)).id, '14.1.2');
     const age = demographics.cells.find(({ raw }) => raw === '54.6 (11.8)')!;
@@ -137,6 +128,8 @@ test.describe('Operational cases: reading reports and tables', () => {
     const excerpts = async (word: string) => (await person.hits(word)).map(({ excerpt }) => excerpt).join('\n');
     await expect.poll(() => excerpts(known), { timeout: 60_000 }).toContain(known);
     expect(await excerpts(secret)).not.toContain(secret);
+    const sources = (await person.hits(secret)).map((hit) => hit.id);
+    for (const source of [listing.id, id]) expect(sources, 'no hit comes from the listing').not.toContain(source);
     await person.deleteNote(note);
 
     const { id: runId } = await start(person, 'do_it', 'draft-results-section', 'Draft the study patients section');
@@ -144,7 +137,7 @@ test.describe('Operational cases: reading reports and tables', () => {
     await read(person.api.post(`${API}/agent-runs/${runId}/accept-plan`));
     expect((await reach(person, runId)).state).toBe('completed');
     const given = contentOfRun(runId);
-    expect(given, 'the run did read this space').toContain(space.id);
+    expect(given, 'the run did read this delivery').toContain(id);
     for (const word of [secret, 'SYN-000', 'Lack of efficacy', 'Patients Discontinued from the Study']) expect(given).not.toContain(word);
   });
 });

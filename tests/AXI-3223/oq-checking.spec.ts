@@ -65,7 +65,7 @@ test.describe('Operational cases: checking numbers', () => {
       expect(number).toMatchObject({ ruleId: expect.stringMatching(/^rule\./), ruleVersion: expect.stringMatching(/\S/) });
       for (const cell of number.candidateCellIds) expect(cells.has(cell), `${cell} is a cell of the delivery`).toBe(true);
       if (number.source) expect(number.candidateCellIds).toContain(number.source.cellId);
-      if (number.status === 'verified') expect(number.candidateCellIds, number.text).not.toHaveLength(0);
+      if (['verified', 'mismatch'].includes(number.status)) expect(number.candidateCellIds, number.text).not.toHaveLength(0);
     }
     expect((await numberIn(draft, 'mean DAS28-CRP at Week 52 was 2.91', '2.91')).candidateCellIds, 'none was found').toEqual([]);
 
@@ -115,7 +115,9 @@ test.describe('Operational cases: checking numbers', () => {
     expect(named.run.conventionsHash).not.toBe(before.run.conventionsHash);
     expect(await age(named)).toMatchObject({ status: 'mismatch', mismatchType: 'population', expectedValues: ['54.3'] });
     expect(await weight(named), 'nothing was said about the decimal sign').toMatchObject({ status: 'mismatch' });
-    expect(await weight(await checkWith({ populations, decimalSeparator: 'comma' }))).toMatchObject({ status: 'verified' });
+    const withComma = await checkWith({ populations, decimalSeparator: 'comma' });
+    expect(withComma.run.conventionsHash).not.toBe(named.run.conventionsHash);
+    expect(await weight(withComma)).toMatchObject({ status: 'verified' });
   });
 
   test('FR8, OQ-13 — a number that stands in two tables with the same value is verified, and both cells are named', async () => {
@@ -126,11 +128,15 @@ test.describe('Operational cases: checking numbers', () => {
     expect(new Set(age.candidateCellIds).size).toBe(2);
   });
 
-  test('FR12, OQ-15 — the Proof Map shows how many mismatches there are of each type', async ({ page }) => {
+  test('FR12, OQ-15 — the Proof Map shows how many numbers have each status, and how many mismatches there are of each type', async ({ page }) => {
     await draft.space.open(page, 'scientist', `/proof-map/${draft.run.id}`);
+    const { verified, mismatch, unmatched, outOfScope } = draft.run.counts;
+    const counts = { Verified: verified, Mismatch: mismatch, Unmatched: unmatched, 'Out of scope': outOfScope };
+    const said = (of: Record<string, number>) => Object.entries(of).map(([label, count]) => new RegExp(`^${label}\\s*${count}$`));
+    await expect(page.getByRole('group', { name: 'Filter by status' }).getByRole('button')).toHaveText(said(counts));
     const types = page.getByRole('group', { name: 'Filter mismatches by type' });
     const planted = { Value: 4, Rounding: 1, Denominator: 1, 'Percentage vs n/N': 1, Direction: 1 };
-    await expect(types.getByRole('button')).toHaveText(Object.entries(planted).map(([type, count]) => new RegExp(`^${type}\\s*${count}$`)));
+    await expect(types.getByRole('button')).toHaveText(said(planted));
     const mismatches = Object.values(planted).reduce((sum, count) => sum + count, 0);
     expect(mismatches).toBe(draft.run.counts.mismatch);
   });
