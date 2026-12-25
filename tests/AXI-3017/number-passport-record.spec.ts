@@ -78,7 +78,7 @@ test.describe('The passport of a number with its validation record', { tag: ['@S
     expect(Object.values(statuses(passport))).toEqual(STEPS.map(() => 'verified'));
     expect(passport.provenEndToEnd).toBe(true);
     expect((await overviewOf(main)).coverage).toEqual({ inScope: 3, provenToTable: 2, provenEndToEnd: 2, declared: 0, backedByEvidence: 0 });
-    expect((await overviewOf(main)).methodRecords, 'AC17 FR29').toEqual({ test: 2, notStated: 0 });
+    expect((await overviewOf(main)).methodRecords, 'AC17 FR29').toEqual({ test: 2 });
     for (const name of ['analysis_plan_imported', 'plan_item_mapped']) await expect.poll(() => sent(name), name).toHaveLength(1);
     expect(JSON.stringify([sent('analysis_plan_imported'), sent('plan_item_mapped')])).not.toMatch(/Mann|Age by arm|t-test/);
   });

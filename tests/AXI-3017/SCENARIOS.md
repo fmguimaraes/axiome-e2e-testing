@@ -53,8 +53,8 @@ known differences of `stats.cutoff_maxstat`; the script goes on, and the record 
 **A record that must not count.** Scenario 14 runs on the same stack started again: with the setting left out (`PASSPORT_REFUSED_RECORD=only_test_record`), then with the setting on and a record of
 one study, made with `--study` (`PASSPORT_REFUSED_RECORD=only_study_record`). `PASSPORT_FROZEN_FILE`, the same path for the run of `number-passport-record.spec.ts` and the one after it, lets
 the second read the version that the first froze.
-Not tested in a browser: a published release (only the publishing workflow can make one, and a test must not forge one) and the two old records without a kind (no engine of today has
-their commit). Both are tested against a real database in axiome-back: `record-kind.livedb-spec.ts`, UT-REPORT-3333-101 and 103.
+Not tested in a browser: a published release (only the publishing workflow can make one, and a test must not forge one) and a record without a kind, which never counts (no engine of today has the
+commit of the two old ones). Both are tested against a real database in axiome-back: `record-kind.livedb-spec.ts`, UT-REPORT-3333-101 and 103.
 
 **What runs without a record.** `number-passport.spec.ts` (scenarios 2, 3 and 8 to 13) needs no validation record, and each of its tests runs on its own: a failure stops none of
 the others. `number-passport-record.spec.ts` (scenarios 1, 4, 5, 6 and 7) is one chain that needs the record; without it, its first test fails and the rest do not run.
