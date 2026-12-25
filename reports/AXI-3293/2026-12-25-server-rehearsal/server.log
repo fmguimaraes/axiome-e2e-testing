@@ -1,0 +1,223 @@
+
+==> Steps 1 to 4: the platform, without agents
+time="2026-12-25T06:12:41Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== Updating BACKEND_IMAGE_TAG=one in /tmp/tmp.VZZqQmDP5J/settings.txt ===
+WARN: SSM_PARAMETER_PREFIX not set — skipping .env refresh (only BACKEND_IMAGE_TAG was updated).
+=== docker compose pull gateway user-service organization-service event-service ===
+=== docker compose up -d --no-deps --wait rabbitmq redis mongo ===
+time="2026-12-25T06:13:12Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== migrate: running, the containers that serve are not touched ===
+time="2026-12-25T06:13:13Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+time="2026-12-25T06:13:13Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose up -d --no-deps gateway user-service organization-service event-service ===
+time="2026-12-25T06:13:22Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+MIGRATION_FACTS: SERVICE=organization-service SCHEMA_VERSION=20261225100300_axi3218_evidence_part_history APPLIED=356 PRE_COUNTS=0 POST_COUNTS=0
+MIGRATION_FACTS: SERVICE=user-service SCHEMA_VERSION=20261224210000_axi3269_password_check_refusals APPLIED=33 PRE_COUNTS=0 POST_COUNTS=0
+=== Roll complete: backend -> one ===
+=== Updating BIOCOMPUTE_IMAGE_TAG=one in /tmp/tmp.VZZqQmDP5J/settings.txt ===
+WARN: SSM_PARAMETER_PREFIX not set — skipping .env refresh (only BIOCOMPUTE_IMAGE_TAG was updated).
+=== docker compose pull biocompute ===
+=== docker compose up -d biocompute ===
+time="2026-12-25T06:13:24Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== Roll complete: biocompute -> one ===
+=== Updating FRONTEND_IMAGE_TAG=one in /tmp/tmp.VZZqQmDP5J/settings.txt ===
+WARN: SSM_PARAMETER_PREFIX not set — skipping .env refresh (only FRONTEND_IMAGE_TAG was updated).
+=== docker compose pull frontend ===
+=== docker compose up -d frontend ===
+time="2026-12-25T06:13:25Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== Roll complete: frontend -> one ===
+PASS  Step 4: the platform is ready: {"status":"ready","timestamp":"2026-12-25T06:13:40.755Z","services":[{"service":"user","status":"ok","timestamp":"2026-12-25T06:13:40.750Z"},{"service":"event","status":"ok","timestamp":"2026-12-25T06:13:40.748Z"},{"service":"organization","status":"ok","timestamp":"2026-12-25T06:13:40.751Z"}]}
+PASS  Step 4: agent routes say that the agents are away: an agent route answers 503
+
+==> Step 5: files and settings
+PASS  Step 5: no required setting is missing: OK: every required setting is there
+
+==> Steps 6 and 7: agents, reports, memory databases
+=== Updating REPORTS_IMAGE_TAG=one in /tmp/tmp.VZZqQmDP5J/settings.txt ===
+WARN: SSM_PARAMETER_PREFIX not set — skipping .env refresh (only REPORTS_IMAGE_TAG was updated).
+time="2026-12-25T06:13:43Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull unit-host ===
+=== docker compose up -d unit-host ===
+time="2026-12-25T06:13:44Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== Roll complete: reports -> one ===
+=== Updating AGENTS_IMAGE_TAG=one in /tmp/tmp.VZZqQmDP5J/settings.txt ===
+WARN: SSM_PARAMETER_PREFIX not set — skipping .env refresh (only AGENTS_IMAGE_TAG was updated).
+time="2026-12-25T06:13:44Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull agents agents-db agents-egress ===
+=== docker compose up -d agents agents-db agents-egress ===
+time="2026-12-25T06:13:44Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== Roll complete: agents -> one ===
+=== Updating BACKEND_IMAGE_TAG=one in /tmp/tmp.VZZqQmDP5J/settings.txt ===
+WARN: SSM_PARAMETER_PREFIX not set — skipping .env refresh (only BACKEND_IMAGE_TAG was updated).
+time="2026-12-25T06:13:56Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull gateway user-service organization-service event-service ===
+=== docker compose up -d --no-deps --wait rabbitmq redis mongo ===
+time="2026-12-25T06:13:56Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== migrate: running, the containers that serve are not touched ===
+time="2026-12-25T06:13:57Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+time="2026-12-25T06:13:58Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== memory-migrate: running, the containers that serve are not touched ===
+time="2026-12-25T06:14:02Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+time="2026-12-25T06:14:02Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose up -d --no-deps gateway user-service organization-service event-service ===
+time="2026-12-25T06:14:04Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+MIGRATION_FACTS: SERVICE=organization-service SCHEMA_VERSION=20261225100300_axi3218_evidence_part_history APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+MIGRATION_FACTS: SERVICE=user-service SCHEMA_VERSION=20261224210000_axi3269_password_check_refusals APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+=== Roll complete: backend -> one ===
+PASS  AC2, step 6: agents-check.sh passes for each service:   PASS  agents are off where nobody turned them on
+time="2026-12-25T06:14:29Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+time="2026-12-25T06:14:38Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+time="2026-12-25T06:14:45Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+time="2026-12-25T06:14:55Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+    Harbour Test Institute: Harbour workspace
+    Second Test Company: Second workspace
+    scientist@agents.local
+    admin@agents.local
+    member@agents.local
+    reviewer@agents.local
+    outsider@agents.local
+    Waiting for a reviewer: STAT-MANN-WHITNEY-U, STAT-CORRELATION-MATRIX
+    Scores by arm: 48 rows
+    Cytokines over time: 192 rows
+    Main analysis plan, version 1, with 3 questions
+    One published result: Score by arm
+    One report with its tables: study AXB-301
+    Symptoms at week 12: 40 rows
+    A data dictionary of the organisation, with two variables
+    3 notes in the project's memory
+    One paper: dosing-and-follow-up.txt
+    4 finished runs, 3 proposals to decide on
+    Second company scores: 48 rows
+PASS  Step 7: proposals, notes, papers and reports are there: {"proposals":3,"notes":3,"papers":1,"documents":1,"deliveries":1}
+PASS  AC18: the audit log holds what people did and an agent run: 26 entries of the workspace, 13 of agent runs, 5 of them of completed ones
+PASS  AC18: no notice of an agent run waits for the audit log
+
+==> AC2: who reaches what, tried from inside
+PASS  agents reach the gateway
+PASS  agents reach their database
+PASS  agents reach the proxy
+PASS  agents do not reach drill-postgres 5432
+PASS  agents do not reach mongo 27017
+PASS  agents do not reach rabbitmq 5672
+PASS  agents do not reach redis 6379
+PASS  agents do not reach organization-service 3004
+PASS  agents do not reach user-service 3002
+PASS  agents do not reach drill-files 9000
+PASS  agents do not reach unit-host 8110
+PASS  agents do not reach 1.1.1.1 443
+PASS  the report service does not reach gateway 3000
+PASS  the report service does not reach agents 8100
+PASS  the report service does not reach agents-db 5432
+PASS  the report service does not reach agents-egress 3128
+PASS  the report service does not reach drill-postgres 5432
+PASS  the report service does not reach 1.1.1.1 443
+PASS  the proxy refuses an address that is not Bedrock: HTTP/1.1 403 Forbidden
+PASS  AC2: the whole check of the local stack passes on the server's files: ok    The administrator sees the run and can turn agents off: and on again
+
+==> AC5: a release of one part leaves the other alone
+=== Updating BACKEND_IMAGE_TAG=two in /tmp/tmp.VZZqQmDP5J/settings.txt ===
+WARN: SSM_PARAMETER_PREFIX not set — skipping .env refresh (only BACKEND_IMAGE_TAG was updated).
+time="2026-12-25T06:16:51Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull gateway user-service organization-service event-service ===
+=== docker compose up -d --no-deps --wait rabbitmq redis mongo ===
+time="2026-12-25T06:16:51Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== migrate: running, the containers that serve are not touched ===
+time="2026-12-25T06:16:52Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+time="2026-12-25T06:16:53Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== memory-migrate: running, the containers that serve are not touched ===
+time="2026-12-25T06:16:57Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+time="2026-12-25T06:16:58Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose up -d --no-deps gateway user-service organization-service event-service ===
+time="2026-12-25T06:17:03Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+MIGRATION_FACTS: SERVICE=organization-service SCHEMA_VERSION=20261225100300_axi3218_evidence_part_history APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+MIGRATION_FACTS: SERVICE=user-service SCHEMA_VERSION=20261224210000_axi3269_password_check_refusals APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+=== Roll complete: backend -> two ===
+PASS  AC5: the agents were not touched by a platform release
+PASS  AC5: agent routes answer after it: a question was answered
+=== Updating AGENTS_IMAGE_TAG=two in /tmp/tmp.VZZqQmDP5J/settings.txt ===
+WARN: SSM_PARAMETER_PREFIX not set — skipping .env refresh (only AGENTS_IMAGE_TAG was updated).
+time="2026-12-25T06:17:34Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull agents agents-db agents-egress ===
+=== docker compose up -d agents agents-db agents-egress ===
+time="2026-12-25T06:17:35Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== Roll complete: agents -> two ===
+PASS  AC5: a release of the agents replaces them
+PASS  AC5: and leaves the gateway alone
+PASS  AC5: a question is answered by the new version: a question was answered
+
+==> AC6: a migration that fails
+PASS  AC6: the platform's migration fails, the version before serves: a question was answered
+PASS  AC6: a memory migration fails, the version before serves: a question was answered
+=== Updating BACKEND_IMAGE_TAG=two in /tmp/tmp.VZZqQmDP5J/settings.txt ===
+WARN: SSM_PARAMETER_PREFIX not set — skipping .env refresh (only BACKEND_IMAGE_TAG was updated).
+time="2026-12-25T06:18:20Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull gateway user-service organization-service event-service ===
+=== docker compose up -d --no-deps --wait rabbitmq redis mongo ===
+time="2026-12-25T06:18:20Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== migrate: running, the containers that serve are not touched ===
+time="2026-12-25T06:18:21Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+time="2026-12-25T06:18:21Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== memory-migrate: running, the containers that serve are not touched ===
+time="2026-12-25T06:18:25Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+time="2026-12-25T06:18:26Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose up -d --no-deps gateway user-service organization-service event-service ===
+time="2026-12-25T06:18:30Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+MIGRATION_FACTS: SERVICE=organization-service SCHEMA_VERSION=20261225100300_axi3218_evidence_part_history APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+MIGRATION_FACTS: SERVICE=user-service SCHEMA_VERSION=20261224210000_axi3269_password_check_refusals APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+=== Roll complete: backend -> two ===
+
+==> AC7: back to the versions before
+=== Updating AGENTS_IMAGE_TAG=one in /tmp/tmp.VZZqQmDP5J/settings.txt ===
+WARN: SSM_PARAMETER_PREFIX not set — skipping .env refresh (only AGENTS_IMAGE_TAG was updated).
+time="2026-12-25T06:18:52Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull agents agents-db agents-egress ===
+=== docker compose up -d agents agents-db agents-egress ===
+time="2026-12-25T06:18:52Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== Roll complete: agents -> one ===
+=== Updating BACKEND_IMAGE_TAG=one in /tmp/tmp.VZZqQmDP5J/settings.txt ===
+WARN: SSM_PARAMETER_PREFIX not set — skipping .env refresh (only BACKEND_IMAGE_TAG was updated).
+time="2026-12-25T06:18:57Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull gateway user-service organization-service event-service ===
+=== docker compose up -d --no-deps --wait rabbitmq redis mongo ===
+time="2026-12-25T06:18:57Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== migrate: running, the containers that serve are not touched ===
+time="2026-12-25T06:18:58Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+time="2026-12-25T06:18:58Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== memory-migrate: running, the containers that serve are not touched ===
+time="2026-12-25T06:19:02Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+time="2026-12-25T06:19:02Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose up -d --no-deps gateway user-service organization-service event-service ===
+time="2026-12-25T06:19:06Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+MIGRATION_FACTS: SERVICE=organization-service SCHEMA_VERSION=20261225100300_axi3218_evidence_part_history APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+MIGRATION_FACTS: SERVICE=user-service SCHEMA_VERSION=20261224210000_axi3269_password_check_refusals APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+=== Roll complete: backend -> one ===
+PASS  AC7: it took 46 seconds, at most 900
+PASS  AC7: what was written before is there: {"proposals":5,"notes":3,"papers":1,"documents":1,"deliveries":1}
+
+==> AC16: work under way when its service ends
+PASS  AC16: the agents run out of memory and start again
+PASS  AC16: the report service runs out of memory and starts again
+PASS  AC16: nothing hangs after it: runs: completed after Resume, completed after Resume, completed after Resume, completed after Resume; check of the report: completed
+=== Updating AGENTS_IMAGE_TAG=two in /tmp/tmp.VZZqQmDP5J/settings.txt ===
+WARN: SSM_PARAMETER_PREFIX not set — skipping .env refresh (only AGENTS_IMAGE_TAG was updated).
+time="2026-12-25T06:21:16Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull agents agents-db agents-egress ===
+=== docker compose up -d agents agents-db agents-egress ===
+time="2026-12-25T06:21:16Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== Roll complete: agents -> two ===
+=== Updating REPORTS_IMAGE_TAG=two in /tmp/tmp.VZZqQmDP5J/settings.txt ===
+WARN: SSM_PARAMETER_PREFIX not set — skipping .env refresh (only REPORTS_IMAGE_TAG was updated).
+time="2026-12-25T06:21:24Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull unit-host ===
+=== docker compose up -d unit-host ===
+time="2026-12-25T06:21:24Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== Roll complete: reports -> two ===
+PASS  AC16: nothing hangs after both were replaced: runs: completed after Resume, completed after Resume, completed after Resume, completed; check of the report: completed
+
+==> AC17: the way back of step 6
+time="2026-12-25T06:21:38Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+PASS  AC17: agent routes say that the agents are away: an agent route answers 503
+PASS  AC17: proposals, notes, papers and reports can be read: {"proposals":5,"notes":3,"papers":1,"documents":1,"deliveries":1}
+time="2026-12-25T06:22:08Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+PASS  AC17: turned on again, with what was there: a question was answered
+SERVER_DRILL_OK way_back_seconds=46

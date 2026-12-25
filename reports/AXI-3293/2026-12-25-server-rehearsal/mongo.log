@@ -1,0 +1,10 @@
+ok  alone, as before: an audit entry: P2031
+ok  the same volume as a replica set: its data: 3
+ok  an audit entry: written
+ok  an audit entry with directConnection: written
+ok  after a restart: an audit entry: written
+ok  a new volume with the backup: its data: 3
+ok  its audit entries: 3
+ok  one more: written
+ok  the airgapped file: an audit entry: written
+MONGO_DRILL_OK
