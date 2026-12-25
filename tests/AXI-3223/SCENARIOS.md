@@ -43,6 +43,15 @@ Without them these tests are skipped. No real mail is sent. The last of them use
 | 24 | Mismatches of population and unit; decimal sign and names of populations; a number in two tables; counts of each type | AXI-3062, AXI-3067, AXI-3090 | verifier FR5, FR7, FR8, FR12 (OQ-10, OQ-12, OQ-13, OQ-15) | `oq-checking.spec.ts` |
 | 25 | An accepted finding keeps person, date and reason; a corrected number is judged again; the QC report has every part and is refused after a new reading | AXI-3086, AXI-3099, AXI-3025 | verifier FR15, FR16, FR18 and Report-Certificate FR9 (OQ-16, OQ-17, OQ-23) | `oq-findings.spec.ts` |
 | 26 | A certificate holds all its parts, and ends with a new version of the report or another reading of its tables | AXI-3026, AXI-3027 | Report-Certificate FR11, FR13 (OQ-24) | `oq-findings.spec.ts` |
+| 27 | A table whose totals, columns or percentages do not agree is only partly read, and the failed check is named | AXI-3347 | Report-Document-Ingestion FR17 | `reading-requirements.spec.ts` |
+| 28 | A table over three pages with repeated headers is one table; a merged header names each column below it | AXI-3347 | Report-Document-Ingestion EC1, EC3 | `reading-requirements.spec.ts` |
+| 29 | A package of 200 MB is stored and read, a larger one is refused | AXI-3347 | Report-Document-Ingestion NFR2 | `reading-requirements.spec.ts` |
+| 30 | Tables too large for the memory of the service are not read, the page says to split them, and a part of them is read | AXI-3347 | Report-Document-Ingestion EC7 | `reading-requirements.spec.ts` |
+| 31 | While a switch is off its routes do not exist, for a person, an agent run and a public link | AXI-3347 | Report-Document-Ingestion FR19 | `reading-requirements.spec.ts` |
+| 32 | Rows in another order with the same values are moved, and no sentence is affected | AXI-3347 | Report-Certificate EC2 | `record-requirements.spec.ts` |
+| 33 | Copying the link of a certificate and opening it are counted, with ids and an outcome only | AXI-3347 | Report-Certificate FR17 | `record-requirements.spec.ts` |
+| 34 | A signature and a certificate name their person, and the database refuses to change or remove them | AXI-3347 | Report-Certificate NFR2 | `record-requirements.spec.ts` |
+| 35 | Opening an impact, confirming a pair of tables, signing and certifying are counted, with ids and counts only | AXI-3347 | Report-Certificate FR17 | `record-requirements.spec.ts` |
 
 AXI-3266, the deployment check, is a script of `axiome-infra`. Its end-to-end tests are there, in
 `tests/generate-qualification-record-e2e.bats`: the real command against servers that answer 200, 503 and a redirect.
