@@ -127,13 +127,11 @@ function captureFinalizeRefusal(page: Page): { body: () => Record<string, unknow
  *  second `signInInvestigator` call mid-test hangs. `axiome-active-project` (localStorage) is
  *  read fresh only on a full document load (the Zustand store's own init), so a real
  *  `page.goto` (never an in-SPA client nav) after writing it is required. AXI-2401's "last
- *  study" hint (`axiome-investigator-last-project`, SESSION storage) is what `InvestigatorShell`
- *  actually re-lands on and must be cleared too, or it re-selects the OLD project over the
- *  fresh localStorage value on every reload. */
+ *  study" hint (`axiome-investigator-last-project`, SESSION storage) no longer outranks the stored
+ *  selection since AXI-2822, so the localStorage write alone re-lands the new project. */
 async function switchProject(page: Page, projectId: string, path = '/investigator/uploads'): Promise<void> {
   await page.evaluate((p) => {
     localStorage.setItem('axiome-active-project', p);
-    sessionStorage.setItem('axiome-investigator-last-project', p);
   }, projectId);
   await gotoSettled(page, path);
 }

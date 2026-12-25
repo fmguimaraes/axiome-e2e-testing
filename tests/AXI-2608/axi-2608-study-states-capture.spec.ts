@@ -34,22 +34,12 @@ import { gotoSettled } from '../AXI-2308/harness/new-analysis';
  * byte-for-byte before being written, so a repeat of this bug fails loudly instead of silently
  * producing an identical pair.
  *
- * PROJECT/WORKSPACE: a DIFFERENT seam, not the theme one, but the SAME class — a second,
- * higher-priority seed the first one didn't know about. `topMenuStore`'s
- * `axiome-top-org`/`-active-workspace`/`-active-project` are plain `localStorage`, never
- * server-synced, so seeding them is necessary — but `countRule.ts#firstKnownId` consults
- * `lastStudy.ts`'s `sessionStorage` hint (`axiome-investigator-last-workspace`/`-project`,
- * written by `useInvestigatorScope.ts` via `rememberStudy()` on every landing) BEFORE the
- * stored `localStorage` id. On this shared, many-workspace identity, the very first landing
- * (before this test's `localStorage` seed is ever read back) can resolve to the alphabetically
- * first workspace the investigator belongs to and `rememberStudy` it — after which that
- * session hint outranks the correct `localStorage` seed on every later navigation in the same
- * browsing context, which is why a `localStorage`-only re-seed-and-retry reproduced the wrong
- * landing deterministically rather than intermittently. The fix seeds (and, on retry,
- * re-asserts) the `sessionStorage` hint alongside `localStorage`, so nothing with a higher
- * read-priority is left pointing at the wrong workspace/project. `captureBoth` still asserts
- * the Study page shows this test's own project name before taking any screenshot, so a future
- * regression of either seed fails loudly instead of silently capturing the wrong project.
+ * PROJECT/WORKSPACE: `topMenuStore`'s `axiome-top-org`/`-active-workspace`/`-active-project` are
+ * plain `localStorage`, never server-synced, so the spec seeds them. Before AXI-2822 the session
+ * last-study hint (`lastStudy.ts`) outranked that seed and the spec had to seed it too; since
+ * AXI-2822 his persisted selection wins over the hint and a first-by-name fallback is never stored
+ * as a choice, so the `localStorage` seed alone lands this test's project. `captureBoth` still
+ * asserts the Study page shows this test's own project name before any screenshot.
  */
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -125,20 +115,12 @@ async function waitReadyIngestion(datasetId: string): Promise<void> {
   }, { timeout: READY_WAIT_MS, intervals: [2_000, 5_000] }).toBe('ready');
 }
 
-/**
- * Re-applies BOTH scope seeds directly (not just via `addInitScript`, which already fired)
- * and lets the caller reload: the `localStorage` store AND the `sessionStorage` lastStudy hint
- * (`lastStudy.ts`) that `countRule.ts#firstKnownId` consults FIRST — see the file-header note.
- * Seeding `localStorage` alone is not sufficient once the session hint has been written to the
- * wrong workspace/project by an earlier landing in this same browsing context.
- */
+/** Re-applies the `localStorage` scope seed directly (not just via `addInitScript`, which already fired) and lets the caller reload. */
 async function reseedScope(page: Page): Promise<void> {
   await page.evaluate(([org, ws, p]) => {
     localStorage.setItem('axiome-top-org', org);
     localStorage.setItem('axiome-active-workspace', ws);
     localStorage.setItem('axiome-active-project', p);
-    sessionStorage.setItem('axiome-investigator-last-workspace', ws);
-    sessionStorage.setItem('axiome-investigator-last-project', p);
   }, [ORG_ID, WORKSPACE_ID, projectId] as const);
 }
 
@@ -162,16 +144,12 @@ async function landOnProject(page: Page): Promise<void> {
 }
 
 async function signInInvestigator(page: Page): Promise<void> {
-  // Required seed (see file header) — both the `localStorage` store AND the `sessionStorage`
-  // lastStudy hint that outranks it (`countRule.ts#firstKnownId` reads the hint first). With
-  // either one missing or wrong, `useInvestigatorScope` can land on this shared identity's
-  // FIRST workspace membership by name, which is not necessarily this test's workspace/project.
+  // Required seed (see file header): the `localStorage` store; his persisted selection wins over
+  // the session hint since AXI-2822.
   await page.addInitScript(([org, ws, p]) => {
     localStorage.setItem('axiome-top-org', org);
     localStorage.setItem('axiome-active-workspace', ws);
     localStorage.setItem('axiome-active-project', p);
-    sessionStorage.setItem('axiome-investigator-last-workspace', ws);
-    sessionStorage.setItem('axiome-investigator-last-project', p);
   }, [ORG_ID, WORKSPACE_ID, projectId] as const);
   await gotoSettled(page, '/login');
   await page.locator('input[type="email"]').fill(investigator.email);

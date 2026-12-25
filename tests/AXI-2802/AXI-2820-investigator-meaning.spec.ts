@@ -197,15 +197,8 @@ async function openInvestigatorPage(page: Page, path: string): Promise<void> {
     localStorage.setItem('axiome-active-workspace', ws as string);
     if (p) {
       localStorage.setItem('axiome-active-project', p as string);
-      // The investigator nav root (`useInvestigatorScope`) remembers his last landed study in
-      // SESSION storage (`axiome-investigator-last-project`/`-workspace`) and reads it BEFORE the
-      // stored topMenuStore value (`firstKnownId`) — the real login's OWN first redirect to
-      // `/investigator` already ran that scope resolution once with nothing known yet and fell
-      // back to the workspace's alphabetically-first project (owner ruling: count rule never
-      // shows a "choose" state), writing that into session storage. Without overwriting it here
-      // too, that stale session hint would keep outranking this project on every hard reload.
-      sessionStorage.setItem('axiome-investigator-last-project', p as string);
-      sessionStorage.setItem('axiome-investigator-last-workspace', ws as string);
+      // AXI-2822: his persisted selection (localStorage) now wins over the session last-study hint,
+      // so the stored project alone re-lands it on a hard reload (no session-hint seed needed).
     }
   }, [orgId, WS, projects.inv]);
   await page.goto(`${BASE_URL}${path}`);
