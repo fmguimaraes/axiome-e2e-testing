@@ -44,13 +44,20 @@ export class Units {
 /** All that `docker/unit-host.Dockerfile` installs, and what runs the tests. No model library. */
 const LIBRARIES = ['fastapi', 'uvicorn[standard]', 'defusedxml', 'pdfminer-six', 'pydantic', 'reportlab', 'pytest'];
 
+/** Every file of the repository, so that a new folder is copied too. What git ignores, such as settings, stays behind. */
+function filesOf(source: string): string[] {
+  const { status, stdout, stderr } = spawnSync('git', ['-C', source, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (status !== 0) throw new Error(`git ls-files in ${source}: ${stderr}`);
+  return stdout.split('\0').filter(Boolean);
+}
+
 /** The code of the units in an environment of their own, made for one test. */
 export class UnitsAlone {
   private readonly at = mkdtempSync(join(tmpdir(), 'units-'));
   private host: ChildProcess | null = null;
 
   constructor(source: string) {
-    for (const part of ['.github', 'src', 'evals', 'tests', 'pyproject.toml', 'uv.lock', 'pytest.ingestion.ini']) cpSync(join(source, part), join(this.at, part), { recursive: true });
+    for (const file of filesOf(source)) cpSync(join(source, file), join(this.at, file));
     this.must('uv', 'export', '--frozen', '--no-hashes', '--output-file', 'locked.txt');
     this.must('uv', 'venv');
     this.must('uv', 'pip', 'install', '--constraint', 'locked.txt', ...LIBRARIES);

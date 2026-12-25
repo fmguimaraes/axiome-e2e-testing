@@ -15,6 +15,13 @@ export interface Template extends Named { version: number; name: string; origin:
 export interface Links { sentences: Array<{ sentenceId: string; status: string; claims: DraftClaim[] }> }
 
 export const SYSTEM = 'system:study_patients';
+/** Changes a number in the text a reader sees. The random ids in the tags of the file can hold the same digits. */
+export function withNumber(xml: string, from: string, to: string): string {
+  const changed = xml.replace(new RegExp(`(<w:t(?: [^>]*)?>[^<]*?)${from}`), `$1${to}`);
+  if (changed === xml) throw new Error(`no text of the file holds ${from}`);
+  return changed;
+}
+
 export const sentencesOf = (draft: Draft) => (draft.paragraphs ?? []).flatMap(({ sentences }) => sentences);
 export const textsOf = (draft: Draft) => draft.paragraphs!.map(({ subsectionKey, sentences }) => ({ subsectionKey, sentences: sentences.map(({ text }) => text) }));
 

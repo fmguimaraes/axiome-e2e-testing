@@ -5,7 +5,7 @@ import { eventsOf, saidIn } from '../AXI-3013/harness/events';
 import { downloadOf, fixture, read, ReportSpace, signatory, type Named } from '../AXI-3013/harness/reports';
 import { manyTables, packageOf } from '../AXI-3013/harness/tables';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
-import { draftIn, SYSTEM, sentencesOf, templatePath, templatesPath, type Draft, type Template } from './harness/drafting';
+import { draftIn, SYSTEM, sentencesOf, templatePath, templatesPath, withNumber, type Draft, type Template } from './harness/drafting';
 
 /** Epic AXI-3018, the criteria the first tests left open. On the demo model: no real model is called. */
 const LETTERS = 'ABCDEFGHIJ';
@@ -215,7 +215,7 @@ test.describe('Verified drafting, the rest of its criteria', { tag: ['@SI-089', 
 
     const files = unzip(data);
     const DOCUMENT = 'word/document.xml';
-    const edited = zipOf({ ...files, [DOCUMENT]: Buffer.from(files[DOCUMENT].toString().replace('244', '245')) });
+    const edited = zipOf({ ...files, [DOCUMENT]: Buffer.from(withNumber(files[DOCUMENT].toString(), '244', '245')) });
     const sent = await eventsOf(page);
     await page.goto(new URL(page.url()).pathname.replace(/\/drafts\/.*$/, ''));
     const upload = page.getByTestId('document-upload').locator('input[type="file"]');
