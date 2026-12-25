@@ -66,6 +66,11 @@ export class WordFile {
     return this.cursor && 'inTag' in this.cursor ? this.cursor.inTag : null;
   }
 
+  /** The tag of the control that holds these words, if one does. */
+  tagAround(words: string): string | null {
+    return this.controls().find(({ text }) => text.includes(words))?.tag ?? null;
+  }
+
   assertEditable(): void {
     if (this.isProtected) throw new Error('The document is protected');
   }
