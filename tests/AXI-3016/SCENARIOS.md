@@ -1,7 +1,7 @@
 # AXI-3016 — Word add-in and annotated copy
 
 Requirements: the feature doc of epic AXI-3016 in `axiome-docs`. All data is invented. Passed on the local agents stack on 2026-12-24.
-Scenarios 10 to 12 are written and not run yet.
+Scenarios 10 to 15 are written and not run yet. 13 to 15 need the server's Caddy: the part `word-address` of `agents-local-whole-run.sh` (axiome-infra) runs them.
 
 ## Run
 
@@ -26,3 +26,6 @@ Word is a stand-in (the add-in's own `FakeWord`), so this does not replace a try
 | 10 | A 300-page report is checked from Word, and a finding of its last pages is selected there | AXI-3065, NFR3 | SI-091, SI-093, SI-010 | `word-pane.spec.ts` |
 | 11 | A protected document is checked and its findings are selected, and the pane changes nothing in it | AXI-3070, EC2 | SI-091, SI-093, SI-010 | `word-pane.spec.ts` |
 | 12 | Selecting, accepting and checking again are counted, with ids only | AXI-3070, AXI-3076 | SI-091, SI-093, SI-010 | `word-pane.spec.ts` |
+| 13 | A page at one of Microsoft's addresses shows the pane from the platform's own address, and a person signs in from there | AXI-3301, AC14 | SI-041, SI-091 | `AXI-3301-panel-address.spec.ts` |
+| 14 | Nobody shows the application, or the page that asks for the password, in a frame | AXI-3301, AC14, AC3 | SI-041, SI-091 | `AXI-3301-panel-address.spec.ts` |
+| 15 | An address that is not Microsoft's does not show the pane, also when it looks like one | AXI-3301, AC14 | SI-041, SI-091 | `AXI-3301-panel-address.spec.ts` |
