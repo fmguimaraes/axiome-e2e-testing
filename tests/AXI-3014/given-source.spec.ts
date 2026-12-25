@@ -26,14 +26,14 @@ test.describe('The source a person gave', { tag: ['@SI-088', '@SI-093', '@SI-090
     const tables = await space.addTables('tables-delivery-1.zip');
     const check = async (file: Buffer) => {
       const report = await space.addReport(file);
-      const run = await space.verify(report.id, tables.id) as Run & { coverage: { verifiedGiven: number } };
+      const run = await space.verify(report.id, tables.id) as Run & { counts: { verifiedGiven: number } };
       const numbers = await claimsIn(space, report.id, run.id, TOLD) as Given[];
       return { run, of: (text: string) => numbers.find((claim) => claim.text === text)! };
     };
 
     const first = await check(draft('smokers', '19'));
     expect(first.of('19'), 'the rules alone name no cell').toMatchObject({ isSourceGiven: false, source: null });
-    expect(first.run.coverage.verifiedGiven).toBe(0);
+    expect(first.run.counts.verifiedGiven).toBe(0);
     await space.open(page, 'scientist', `/proof-map/${first.run.id}`);
     await reader(page).getByRole('button', { name: /^19, / }).click();
     await page.getByRole('button', { name: /Pick another cell/ }).click();
@@ -51,7 +51,7 @@ test.describe('The source a person gave', { tag: ['@SI-088', '@SI-093', '@SI-090
     expect(kept).toMatchObject({ status: 'verified', isSourceGiven: true, source: { raw: '17 (13.8)', number: '14.3.2' } });
     expect(kept.decision, 'who named the cell, and in which check').toMatchObject({ kind: 'reassign', carriedFromRunId: first.run.id });
     expect(second.of('14'), 'no other number gets a source from it').toMatchObject({ isSourceGiven: false });
-    expect(second.run.coverage.verifiedGiven).toBe(1);
+    expect(second.run.counts.verifiedGiven).toBe(1);
     await space.open(page, 'scientist', `/proof-map/${second.run.id}`);
     await expect(page.getByTestId('coverage')).toContainText('Source given by a person for 1 of the numbers found');
     await reader(page).getByRole('button', { name: /^17, .*source given by a person/ }).click();
@@ -62,7 +62,7 @@ test.describe('The source a person gave', { tag: ['@SI-088', '@SI-093', '@SI-090
     const open = third.of('17');
     expect(open).toMatchObject({ isSourceGiven: false, confirmed: false, decision: null });
     expect(open.likelySource, 'the former cell is asked about').toMatchObject({ agreement: 'agrees', cells: [{ cellId: kept.source!.cellId, value: '17' }] });
-    expect(third.run.coverage.verifiedGiven).toBe(0);
+    expect(third.run.counts.verifiedGiven).toBe(0);
     await space.open(page, 'scientist', `/proof-map/${third.run.id}`);
     await reader(page).getByRole('button', { name: /^17, / }).click();
     await expect(page.getByTestId('claim-pane')).toContainText('women');
