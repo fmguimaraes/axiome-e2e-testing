@@ -99,7 +99,8 @@ export async function makeWorkspace({ person }: World): Promise<Named & { remove
   const { id: userId } = await read<{ id: string }>(person.api.get(`${API}/auth/me`));
   await read(platform.post(`${API}/workspaces/${id}/members`, { data: { userId, organizationId, roleId: ROLE.Admin } }));
   const remove = async () => {
-    await platform.delete(`${API}/workspaces/${id}`);
+    const gone = await platform.delete(`${API}/workspaces/${id}`);
+    expect.soft(gone.ok(), `the workspace “${name}” is deleted: ${gone.status()}`).toBe(true);
     await platform.dispose();
   };
   return { id, name, remove };

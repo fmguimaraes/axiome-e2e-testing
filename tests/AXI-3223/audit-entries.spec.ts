@@ -16,13 +16,25 @@ test.describe('What the audit log says about report documents', () => {
   test.describe.configure({ timeout: 300_000 });
   let person: Person;
   let userId: string;
+  const secondWorkspaces: string[] = [];
 
   test.beforeAll(async () => {
     if (!PASSWORD) return;
     person = await signatory();
     userId = (await read<Named>(person.api.get(`${API}/auth/me`))).id;
   });
-  test.afterAll(() => person?.api.dispose());
+  /** The scientist belongs to one workspace: with a second one, every page of a later test asks which to open. */
+  test.afterAll(async () => {
+    if (secondWorkspaces.length > 0) {
+      const platform = await signIn('platform', inside(person.place.organizationId, person.place.workspaceId));
+      for (const id of secondWorkspaces) {
+        const gone = await platform.delete(`${API}/workspaces/${id}`);
+        expect.soft(gone.ok(), `the second workspace is deleted: ${gone.status()}`).toBe(true);
+      }
+      await platform.dispose();
+    }
+    await person?.api.dispose();
+  });
 
   /** All entries about this object in the log of one workspace, read as the platform administrator. */
   async function entriesOf(resourceId: string, workspaceId = person.place.workspaceId): Promise<Entry[]> {
@@ -54,12 +66,13 @@ test.describe('What the audit log says about report documents', () => {
     return (await found())[0];
   }
 
-  /** A second workspace of the same organisation, where the person is an administrator too. */
+  /** A second workspace of the same organisation, where the person is an administrator too. Deleted at the end. */
   async function secondWorkspace(): Promise<{ workspaceId: string; api: APIRequestContext }> {
     const { organizationId } = person.place;
     const platform = await signIn('platform', inside(organizationId, person.place.workspaceId));
     const data = { name: `Second ${randomUUID()}`, type: 'internal', ownerOrganizationId: organizationId };
     const { id } = await read<Named>(platform.post(`${API}/workspaces`, { data }));
+    secondWorkspaces.push(id);
     const member = { userId, organizationId, roleId: WORKSPACE_ADMIN };
     await read(platform.post(`${API}/workspaces/${id}/members`, { data: member, headers: inside(organizationId, id) }));
     await platform.dispose();
