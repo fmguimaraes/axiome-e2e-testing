@@ -31,9 +31,18 @@ This rule hides 62 tests of the large group that passed on one side only (agents
 
 **main passes, the joined version does not: 1 test.** `AXI-2957/AXI-2969-rerun-verification.spec.ts:97` starts the unit tests of axiome-back. In the test copy of the joined version one generated database client (`project-memory-client`) had not been made. With it, all 13 tests of the file passed (25 December, 07:50; the log of that rerun was not kept). This is a fault of the test set-up, not of the product. In `tests.csv` it stays as it was measured.
 
-**Agents on and off differ in 1 test.** `AXI-1233/AXI-1877-capture-site-live.spec.ts:187` passed with the agents on and failed with them off. It fails on main too, at the same place.
+**Agents on and off: 1 test passed on one side only, and 4 failed or stopped in another way.** `AXI-1233/AXI-1877-capture-site-live.spec.ts:187` passed with the agents on and failed with them off. It fails on main too, at the same place.
 
 **Explained on 25 December, 18:55 Paris: the test, not the agents.** Since 13 December the gallery draws a chart once, keeps a picture of it and takes the live figure away (axiome-front `ThumbnailPlot.tsx`). The test looked for the live figure, so it passed only when it looked in that moment. Its third case, never reached before, also read the evidence while the window still said "Adding…". Both waits are corrected (axiome-e2e-testing, branch `AXI-3105-join`); no check was taken out. Then, on the final joined version (axiome-back c457ec2d, axiome-front cd2f1a0c, axiome-agents 08af3df), the file ran 5 times with the agents on and 5 times with `agents`, `unit-host` and `agents-db` stopped: **all 3 tests passed in each of the 10 runs** (`axi-1877/after.txt`). Before the correction, in repeated runs, it failed on both sides (`axi-1877/before.txt`): with the agents on at the second test, once with them off at the first. main was not run again.
+
+**The other four passed on neither side**, so they say nothing for or against the agents. The final review found them in `tests.csv`:
+
+| Test | On / off / main | What was seen |
+| --- | --- | --- |
+| AXI-1233/AXI-1877:206 | failed / skipped / skipped | follows from AXI-1877:187; passes since the correction |
+| AXI-1762/AXI-1768:114 | failed / skipped / skipped | a rule of the list answered 404 when it was read, probably deleted by a test beside it |
+| AXI-2873/AXI-3163:65 | time limit / failed / time limit | a choice of the page did not appear |
+| AXI-2873/AXI-3186:61 | failed / time limit / failed | a second, empty message; with the agents off a click never succeeded |
 
 **The joined version passes, main does not: 13 tests.** None of them is about the agents.
 
