@@ -54,7 +54,7 @@ test.describe('Signatures and certificates outlive the account and the version t
   test.describe.configure({ timeout: 300_000 });
   test.afterEach(removeNewcomers);
 
-  test('EC9 — the address of a deleted account goes to a new one: the new account has none of the old signatures, on the page, in the certificate and in the API', async ({ page }, info) => {
+  test('FR21 EC9 — the address of a deleted account goes to a new one: the new account has none of the old signatures, on the page, in the certificate and in the API', async ({ page }, info) => {
     test.skip(!MAY_STOP, NO_DOCKER);
     const first = await signer();
     const checked = await check(await ReportSpace.open(first.person, 'Address used again'));
@@ -103,7 +103,7 @@ test.describe('Signatures and certificates outlive the account and the version t
     await expect(certificate).not.toContainText(NEXT.lastName);
   });
 
-  test('EC9 — a person who changes their own address keeps their signatures, and signs with the new address', async ({ page }) => {
+  test('FR21 EC9 — a person who changes their own address keeps their signatures, and signs with the new address', async ({ page }) => {
     test.skip(!MAILS_URL, 'needs a stack that sends its mails to a local catcher: set MAILS_URL');
     const { person, password, userId } = await signer();
     const { space } = await check(await ReportSpace.open(person, 'Address changed'));
@@ -132,7 +132,7 @@ test.describe('Signatures and certificates outlive the account and the version t
     }
   });
 
-  test('EC7 — a signature from before names and meanings were kept stays valid, says “not recorded”, and is never filled in', async ({ page }) => {
+  test('FR21 EC7 — a signature from before names and meanings were kept stays valid, says “not recorded”, and is never filled in', async ({ page }) => {
     test.skip(!MAY_STOP, NO_DOCKER);
     const { person, password, userId } = await signer();
     const checked = await check(await ReportSpace.open(person, 'Older signature'));
@@ -160,7 +160,7 @@ test.describe('Signatures and certificates outlive the account and the version t
 
   // EC11 also asks for a line on the page that “verified” then meant found by the rules. It is not built yet (AXI-3325), so nothing here shows it.
   // The PDF is laid out by today's version: it holds the content and the hash as issued, and adds that name and meaning were not recorded.
-  test('EC11 EC7 — a certificate of an earlier version keeps its content, its statement of scope, its hash and its JSON file, and says “not recorded”', async ({ page }, info) => {
+  test('FR21 EC11 EC7 — a certificate of an earlier version keeps its content, its statement of scope, its hash and its JSON file, and says “not recorded”', async ({ page }, info) => {
     test.skip(!MAY_STOP, NO_DOCKER);
     // A certificate that the earlier version made: the hash the test computes is the one that version printed.
     expect(hashOf(issuedBefore.content)).toBe(issuedBefore.contentHash);
