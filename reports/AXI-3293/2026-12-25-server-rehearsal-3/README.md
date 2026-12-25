@@ -4,7 +4,7 @@
 
 **Result: 101 checks passed, none failed (SERVER_DRILL_OK).** The way back to the agents' version before took 58 seconds (limit: 15 minutes).
 
-`tests/agents-images-drill.sh` passed before it on the same images (IMAGES_DRILL_OK, `images.log`).
+`tests/agents-images-drill.sh` passed before it for the same commit of axiome-agents, on images it builds itself (IMAGES_DRILL_OK, `images.log`).
 
 Commits of the images: axiome-back bc4d033b, axiome-front 08dda079, axiome-agents 365f7c3b, axiome-bio-compute 4646fce5, axiome-word-addin 38cbb8e0. axiome-infra fd392634 with the correction 319f852 of the rehearsal itself.
 
