@@ -5,11 +5,12 @@ import { edited } from '../AXI-3016/harness/word-file';
 import { lookedUp, reader } from './harness/proof-map';
 
 /** AXI-3309 (FR29, EC9, AC15): the source a person gave for a number is used by the next check of the same report. */
-type Given = Claim & { isSourceGiven: boolean; confirmed: boolean; likelySource: { agreement: string; cells: Array<{ cellId: string; value: string }> } | null };
+type Given = Claim & { isSourceGiven: boolean; confirmed: boolean; sourceNotUsed?: { reason: string; cellId: string | null }; likelySource: { agreement: string; cells: Array<{ cellId: string; value: string }> } | null };
 const TOLD = 'nasopharyngitis was reported in';
 const OTHER_ARM: [string, string] = ['12 patients (10.1%) in the placebo arm (Table 14.3.2)', '14 patients (10.1%) in the placebo arm (Table 14.3.2)'];
+const FIRST = 'Nasopharyngitis was reported in 17 patients';
 const draft = (group: string, count: string, ...more: Array<[string, string]>) =>
-  edited(fixture('report-draft-1.docx'), ['Nasopharyngitis was reported in 17 patients', `Among ${group}, ${TOLD} ${count} patients`], ...more);
+  edited(fixture('report-draft-1.docx'), [FIRST, `Among ${group}, ${TOLD} ${count} patients`], ...more);
 
 test.describe('The source a person gave', { tag: ['@SI-088', '@SI-093', '@SI-090'] }, () => {
   test.skip(!PASSWORD, NO_STACK);
@@ -24,10 +25,10 @@ test.describe('The source a person gave', { tag: ['@SI-088', '@SI-093', '@SI-090
   test('AC15 — a corrected number keeps the cell a person named, and is open again when the text says something else', async ({ page }) => {
     const space = await ReportSpace.open(person, 'Given source');
     const tables = await space.addTables('tables-delivery-1.zip');
-    const check = async (file: Buffer) => {
+    const check = async (file: Buffer, told = TOLD) => {
       const report = await space.addReport(file);
       const run = await space.verify(report.id, tables.id) as Run & { counts: { verifiedGiven: number } };
-      const numbers = await claimsIn(space, report.id, run.id, TOLD) as Given[];
+      const numbers = await claimsIn(space, report.id, run.id, told) as Given[];
       return { run, of: (text: string) => numbers.find((claim) => claim.text === text)! };
     };
 
@@ -40,7 +41,7 @@ test.describe('The source a person gave', { tag: ['@SI-088', '@SI-093', '@SI-090
     const picker = page.getByRole('dialog', { name: 'Pick another cell' });
     await picker.getByLabel('Find a table').fill('14.3.2');
     await picker.getByRole('list', { name: 'Tables of the package' }).getByRole('button').click();
-    await picker.getByRole('button', { name: /^17 \(13\.8\), Nasopharyngitis/ }).click();
+    await picker.getByRole('button', { name: /^17 \(13\.8\), .*Nasopharyngitis, Axiomab/ }).click();
     await picker.getByRole('button', { name: 'Check against this cell' }).click();
     await expect(picker).toHaveCount(0);
     await expect(reader(page).locator(`[data-claim-id="${first.of('19').id}"]`), 'compared with that cell, and wrong').toHaveAccessibleName(/^19, Mismatch/);
@@ -67,5 +68,19 @@ test.describe('The source a person gave', { tag: ['@SI-088', '@SI-093', '@SI-090
     await (await lookedUp(page, reader(page).locator(`[data-claim-id="${open.id}"]`))).click();
     await expect(page.getByTestId('claim-pane')).toContainText('women');
     await expect(page.getByTestId('coverage')).not.toContainText('Source given by a person');
+
+    // EC9: another event with the same number. The cell of the first one never makes it a number that was found.
+    const headache = 'Headache was reported in 17 patients';
+    const fourth = await check(edited(fixture('report-draft-1.docx'), [FIRST, headache], OTHER_ARM), headache);
+    const other = fourth.of('17');
+    expect(other).toMatchObject({ status: 'unmatched', isSourceGiven: false, confirmed: false, decision: null, source: null });
+    expect(other.likelySource?.cells.map(({ value }) => value), 'the cell of headache first, then the one a person named').toEqual(['11', '17']);
+    expect(other.likelySource?.cells[1].cellId).toBe(kept.source!.cellId);
+    expect(other.sourceNotUsed?.reason).toBe('text_changed');
+    expect(fourth.run.counts.verifiedGiven).toBe(0);
+    await space.open(page, 'scientist', `/proof-map/${fourth.run.id}`);
+    await (await lookedUp(page, reader(page).locator(`[data-claim-id="${other.id}"]`))).click();
+    await expect(page.getByTestId('source-not-used'), 'the person is told on the number').toBeVisible();
+    await expect(page.getByTestId('likely-cell'), 'both cells are offered').toHaveCount(2);
   });
 });
