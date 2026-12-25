@@ -146,6 +146,7 @@ function lonelyLogs(): Record<string, Buffer> {
   return {
     'logs/several_runs.log': Buffer.from(TWO_RUNS(whole)),
     'logs/diverted.log': Buffer.from(diverted),
+    'logs/long_line.log': Buffer.from(`${whole}\n${' '.repeat(64_000)}x\n`),
     'logs/unreadable.log': Buffer.from([0, 1, 2, 3, 0, 255, 254, 0, 7, 0, 200, 0, 1, 0, 0, 9]),
   };
 }
