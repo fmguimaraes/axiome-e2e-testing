@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { NO_STACK, PASSWORD, signIn } from '../AXI-3009/harness/agents-local';
+import { inventedPassword } from '../AXI-3015/harness/signing';
 import { register } from '../AXI-3348/harness/stranger';
 
 /**
@@ -25,12 +26,24 @@ async function exported(api: APIRequestContext, params: Record<string, string>):
   return daysOf(moments);
 }
 
+/** A refused change of a password is recorded, so today has an entry whatever the stack holds. */
+async function leaveAnEntry(): Promise<void> {
+  const somebody = await register();
+  const data = { currentPassword: inventedPassword(), newPassword: inventedPassword() };
+  const answer = await somebody.api.post('/api/v1/auth/change-password', { data });
+  expect(answer.status(), 'the wrong password is refused').toBe(400);
+  await somebody.remove();
+}
+
 test.skip(!PASSWORD, NO_STACK);
 
 test('AXI-3354 — the audit log and its export answer for a period; a day that ends it counts whole', async () => {
-  const platform = await signIn('platform');
   const from = today();
-  // Signing in has just written an entry, so the last day of the period must include the present moment.
+  await leaveAnEntry();
+  const platform = await signIn('platform');
+  const ofToday = async () => (await listed(platform, LOG, { startDate: from, endDate: today() })).total;
+  // The entry goes through a queue. A last day that ended at its first moment would never show it.
+  await expect.poll(ofToday, { message: 'entries of today' }).toBeGreaterThan(0);
   for (const list of LISTS) {
     const now = await listed(platform, list, { startDate: from, endDate: today() });
     expect.soft(now.total, `${list}: entries of today`).toBeGreaterThan(0);
@@ -46,7 +59,7 @@ test('AXI-3354 — the audit log and its export answer for a period; a day that 
 test('AXI-3354 — a text that is no date is refused with a reason, in the lists and in the export', async () => {
   const platform = await signIn('platform');
   for (const route of [...LISTS, `${LOG}/export`]) {
-    for (const [name, value] of [['startDate', 'yesterday'], ['endDate', '2026-02-30']]) {
+    for (const [name, value] of [['startDate', 'yesterday'], ['endDate', '2026-02-30'], ['endDate', 'tomorrow']]) {
       const answer = await platform.get(route, { params: { [name]: value } });
       expect.soft(answer.status(), `${route} with a wrong ${name}`).toBe(400);
       expect.soft(await answer.text(), 'the reason names the field').toContain(`${name} is not a date`);
