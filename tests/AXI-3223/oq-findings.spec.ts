@@ -1,8 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
 import { NO_STACK, PASSWORD, type Person } from '../AXI-3009/harness/agents-local';
 import { API, fixture, type Named, read, ReportSpace, signatory } from '../AXI-3013/harness/reports';
+import { wordsOfPdf } from './harness/pdf';
 import { check, type Checked, type Judged, numberIn, packageHash, readTablesAgain, REPORT, sha256, TABLES } from './harness/planted';
 import { rowsOf } from './harness/sheet';
 import { issueCertificate, signSection } from './harness/signing';
@@ -20,14 +19,6 @@ const EXPOSURE = '8 Extent of Exposure';
 const WHY = 'Counted by a medical reviewer.';
 /** A little slack for the clock of the stack. */
 const isBetween = (moment: string, from: number) => Date.parse(moment) > from - 5_000 && Date.parse(moment) < Date.now() + 5_000;
-
-/** The text of a PDF cell by cell, without its spaces, because a line can break anywhere. */
-async function wordsOfPdf(space: ReportSpace, rest: string, path: string): Promise<string> {
-  const pdf = await space.person.api.get(space.path(rest));
-  expect(pdf.status()).toBe(200);
-  writeFileSync(path, await pdf.body());
-  return execFileSync('pdftotext', ['-raw', path, '-']).toString().replace(/\s+/g, '');
-}
 
 test.describe('Operational cases: findings and certificates', () => {
   test.skip(!PASSWORD, NO_STACK);
