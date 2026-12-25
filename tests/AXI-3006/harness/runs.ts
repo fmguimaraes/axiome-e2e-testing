@@ -48,14 +48,20 @@ export const runOf = (person: Person, id: string) => read<Run>(person.api.get(`$
 export const eventsOf = async (person: Person, id: string) =>
   (await read<{ events: RunEvent[] }>(person.api.get(`${API}/agent-runs/${id}/events?afterSeq=0`))).events;
 
-/** Until the run is in one of these states, or has ended. */
+const wasCapped = ({ state, stateReason }: Run) => state === 'paused' && !!stateReason?.endsWith('_cap_reached');
+const described = ({ id, state, stateReason }: Run) => `run ${id} is ${state}${stateReason ? ` (${stateReason})` : ''}`;
+
+/** Until the run is in one of these states, or has ended. A limit nobody waits for is told at once: no such run goes on by itself. */
 export async function reach(person: Person, id: string, states: string[] = [], timeout = 90_000): Promise<Run> {
-  let run = await runOf(person, id);
-  await expect.poll(async () => {
-    run = await runOf(person, id);
-    return states.includes(run.state) || ENDED.includes(run.state);
-  }, { timeout, intervals: [300], message: `run ${id} is ${run.state}` }).toBe(true);
-  return run;
+  const until = Date.now() + timeout;
+  for (;;) {
+    const run = await runOf(person, id);
+    if (states.includes(run.state) || ENDED.includes(run.state)) return run;
+    const awaited = [...states, ...ENDED].join(', ');
+    if (wasCapped(run)) throw new Error(`${described(run)}: it stopped at a limit, while the test waits for ${awaited}`);
+    if (Date.now() > until) throw new Error(`${described(run)} after ${timeout / 1000} s, while the test waits for ${awaited}`);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  }
 }
 
 /** “Do it”: the plan is accepted, and the run ends with its proposals waiting. */

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { HOME, NO_STACK, openAs, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
-import { API, container, listOf, MAY_STOP, NO_DOCKER, projectOf, reach, read, runBody, start, startAgents } from './harness/runs';
+import { spaceWithReport } from '../AXI-3007/harness/checked-report';
+import { API, container, MAY_STOP, NO_DOCKER, projectOf, reach, read, runBody, start, startAgents } from './harness/runs';
 
 interface Named { id: string; name: string; status?: string }
 
@@ -56,11 +57,9 @@ test.describe('The platform without the agent service', { tag: ['@SI-081', '@SI-
       await describe(description);
     }
     const root = `${API}/projects/${projectId}/report-spaces`;
-    const [space] = listOf(await read<Named[]>(scientist.api.get(root)));
-    const [document] = listOf(await read<Named[]>(scientist.api.get(`${root}/${space.id}/documents`)));
-    const [delivery] = listOf(await read<Named[]>(scientist.api.get(`${root}/${space.id}/deliveries`)));
-    const run = await read<Named>(scientist.api.post(`${root}/${space.id}/verification-runs`, { data: { documentId: document.id, deliveryId: delivery.id } }));
-    await expect.poll(async () => (await read<Named>(scientist.api.get(`${root}/${space.id}/verification-runs/${run.id}`))).status, { timeout: 120_000 }).toBe('completed');
+    const { id: spaceId, documentId, deliveryId } = await spaceWithReport(scientist);
+    const run = await read<Named>(scientist.api.post(`${root}/${spaceId}/verification-runs`, { data: { documentId, deliveryId } }));
+    await expect.poll(async () => (await read<Named>(scientist.api.get(`${root}/${spaceId}/verification-runs/${run.id}`))).status, { timeout: 120_000 }).toBe('completed');
   });
 
   test('NFR4 (AXI-3105) — once the service is back, the assistant answers again', async () => {

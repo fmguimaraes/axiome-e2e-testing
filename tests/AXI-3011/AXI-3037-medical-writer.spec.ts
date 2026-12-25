@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NO_STACK, PASSWORD } from '../AXI-3009/harness/agents-local';
 import { API, listOf, read } from '../AXI-3006/harness/runs';
-import { reportIsChecked } from '../AXI-3007/harness/checked-report';
+import { reportIsChecked, spaceWithReport } from '../AXI-3007/harness/checked-report';
 import { givePack, openDrawer, skillOf, takePack, Writer, WRITER_SKILLS } from './harness/writer';
 
 /** AXI-3037 (epic AXI-3011). Scenarios and how to run them: `tests/AXI-3011/SCENARIOS.md`. */
@@ -42,7 +42,7 @@ test.describe('The skills of a medical writer', { tag: ['@SI-085', '@SI-089'] },
   /** The newest finished verification of the report, as the platform holds it. */
   const verification = async (): Promise<Check> => {
     const at = `${API}/projects/${writer.person.place.projectId}/report-spaces`;
-    const [space] = listOf(await read<Array<{ id: string }>>(writer.person.api.get(at)));
+    const space = await spaceWithReport(writer.person);
     const checks = listOf(await read<Check[]>(writer.person.api.get(`${at}/${space.id}/verification-runs`)));
     return checks.filter(({ completedAt }) => completedAt).sort((a, b) => b.completedAt!.localeCompare(a.completedAt!))[0];
   };
