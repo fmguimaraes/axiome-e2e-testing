@@ -35,6 +35,7 @@ import { SCOPED_LIMIT_LITERAL, servedWorkspaceArmRule } from './harness/workspac
 const ORG = 'AXI-2760 Governed QC Limits Org';
 const GOVERNED_FLOOR = 15;
 const SEEDED_FLOOR = 10;
+const LOOSE_RUN_FLOOR = 3;
 const RUN = Date.now().toString(36);
 
 let api: Api;
@@ -104,23 +105,46 @@ test.describe('AXI-2760 R-B - IMM-QC-12 limit governed through AnalysisPolicy (A
     expect(qc.guardThresholds.refusals).toEqual([]);
   });
 
-  test('AC10 FR13 EC7 - a run_override min_arm_subjects is refused, recorded, and the seeded limit is used @SI-017', async () => {
-    // Arrange - a project default exists, and the run carries its own (stricter) limit.
+  test('AC10 FR13 EC7 - a run_override min_arm_subjects is refused and recorded beside the project default, which still judges @SI-017', async () => {
+    // Arrange - a project default exists, and the run carries its own (looser) limit.
     const scope = await makeQcScope(api, orgId, 'AXI-2760 run override');
     await stateQcPolicy(api, scope, { min_arm_subjects: GOVERNED_FLOOR });
 
     // Act
+    const qc = await runImmQc12(scope, { min_arm_subjects: LOOSE_RUN_FLOOR });
+
+    // Assert - the governed 15 still judges (12 subjects block), never the run's 3 nor the seeded 10.
+    expect(qc.verdict, JSON.stringify(qc)).toBe('block');
+    expect(qc.guardThresholds.substitutions).toEqual([
+      expect.objectContaining({ appliedValue: GOVERNED_FLOOR, provenance: 'customer_config' }),
+    ]);
+    expect(qc.guardThresholds.refusals).toEqual([
+      expect.objectContaining({
+        guard: 'min_arm_subjects',
+        parameterKey: 'min_arm_subjects',
+        origin: 'run_override',
+        offeredValue: LOOSE_RUN_FLOOR,
+      }),
+    ]);
+    expect(qc.datasetSummary.message).toContain(`min_arm_subjects ${GOVERNED_FLOOR} (customer config)`);
+    expect(qc.datasetSummary.message).toContain('REFUSED LIMIT(S): min_arm_subjects');
+  });
+
+  test('AC10 EC7 - with no policy, a run_override is refused and recorded; the seeded limit judges @SI-017', async () => {
+    // Arrange - no policy; the run carries a STRICTER limit, which would block 12 subjects if applied.
+    const scope = await makeQcScope(api, orgId, 'AXI-2760 run override no policy');
+
+    // Act
     const qc = await runImmQc12(scope, { min_arm_subjects: 30 });
 
-    // Assert - neither 30 nor 15 was judged against: the seeded 10 passes 12 subjects per arm.
+    // Assert - the seeded 10 passes 12 subjects: the run's 30 was not applied.
     expect(qc.verdict, JSON.stringify(qc)).toBe('pass');
     expect(qc.guardThresholds.substitutions).toEqual([
       expect.objectContaining({ appliedValue: SEEDED_FLOOR, provenance: 'v0_default_awaiting_confirmation' }),
     ]);
     expect(qc.guardThresholds.refusals).toEqual([
-      expect.objectContaining({ guard: 'min_arm_subjects', parameterKey: 'min_arm_subjects', origin: 'run_override' }),
+      expect.objectContaining({ parameterKey: 'min_arm_subjects', origin: 'run_override', offeredValue: 30 }),
     ]);
-    expect(qc.datasetSummary.message).toContain('REFUSED LIMIT(S): min_arm_subjects');
   });
 
   test('FR13 - the governed limit is scoped to IMM-QC-12: another rule reading min_arm_subjects keeps its literal @SI-017', async () => {
