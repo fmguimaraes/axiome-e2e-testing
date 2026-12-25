@@ -124,6 +124,9 @@ test.describe('AXI-3301 — the pane on its own address', { tag: ['@SI-041', '@S
       for (const own of ['/word-panel/dialog.html', PANE]) {
         await page.goto(ADDRESS + own);
         expect((await kept()).filter(Boolean), own).toEqual([]);
+        await expect(page.locator('script[src*="office.js"]'), 'control: this page loads the script').toBeAttached();
+        await page.goto(PLATFORM + own);
+        await expect(page.locator('script[src*="office.js"]'), `${own} on the application’s address`).not.toBeAttached();
       }
     } finally {
       await context.close();

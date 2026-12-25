@@ -26,6 +26,7 @@ Word is a stand-in (the add-in's own `FakeWord`), so this does not replace a try
 | 10 | A 300-page report is checked from Word, and a finding of its last pages is selected there | AXI-3065, NFR3 | SI-091, SI-093, SI-010 | `word-pane.spec.ts` |
 | 11 | A protected document is checked and its findings are selected, and the pane changes nothing in it | AXI-3070, EC2 | SI-091, SI-093, SI-010 | `word-pane.spec.ts` |
 | 12 | Selecting, accepting and checking again are counted, with ids only | AXI-3070, AXI-3076 | SI-091, SI-093, SI-010 | `word-pane.spec.ts` |
-| 13 | A page at one of Microsoft's addresses shows the pane from the platform's own address, and a person signs in from there | AXI-3301, AC14 | SI-041, SI-091 | `AXI-3301-panel-address.spec.ts` |
+| 13 | A page at one of Microsoft's addresses shows the pane from its own address, beside the platform's, and a person signs in from there | AXI-3301, AC14 | SI-041, SI-091 | `AXI-3301-panel-address.spec.ts` |
 | 14 | Nobody shows the application, or the page that asks for the password, in a frame | AXI-3301, AC14, AC3 | SI-041, SI-091 | `AXI-3301-panel-address.spec.ts` |
 | 15 | An address that is not Microsoft's does not show the pane, also when it looks like one | AXI-3301, AC14 | SI-041, SI-091 | `AXI-3301-panel-address.spec.ts` |
+| 16 | A page of the pane's address finds nothing of what the application keeps in the same browser, and the application's address does not serve the pane | AXI-3301, AC14 | SI-041, SI-091 | `AXI-3301-panel-address.spec.ts` |
