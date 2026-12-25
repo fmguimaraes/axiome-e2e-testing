@@ -1,0 +1,17 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="9.185617999999998">
+<testsuite name="AXI-3016/epic-pane-load-time.spec.ts" timestamp="2026-12-25T11:11:26.343Z" hostname="axi-3016-word-addin" tests="1" failures="0" skipped="0" time="8.045" errors="0">
+<testcase name="AXI-3016 — load time of the pane › NFR1 — the production build of the pane is ready to sign in within two seconds, every time, with an empty cache" classname="AXI-3016/epic-pane-load-time.spec.ts" time="8.045">
+<properties>
+<property name="load time" value="pane: median 164 ms, worst 245 ms, in order 181, 196, 164, 163, 163, 162, 151, 245, 216, 150, 185">
+</property>
+<property name="load time" value="form: median 419 ms, worst 530 ms, in order 476, 433, 390, 391, 382, 353, 419, 530, 475, 354, 466">
+</property>
+</properties>
+<system-out>
+<![CDATA[NFR1 pane: median 164 ms, worst 245 ms, in order 181, 196, 164, 163, 163, 162, 151, 245, 216, 150, 185
+NFR1 form: median 419 ms, worst 530 ms, in order 476, 433, 390, 391, 382, 353, 419, 530, 475, 354, 466
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>

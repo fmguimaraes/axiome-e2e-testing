@@ -1,0 +1,10 @@
+<testsuites id="" name="" tests="2" failures="0" skipped="0" errors="0" time="35.773786">
+<testsuite name="AXI-3006/AXI-3073-delegation.spec.ts" timestamp="2026-12-25T13:10:33.684Z" hostname="axi-3006-agents-local" tests="1" failures="0" skipped="0" time="28.174" errors="0">
+<testcase name="Agent runs: acting for a person › FR3 EC2 (AXI-3073) — the authorization of a run ends during a long step: it pauses, asks its person, and goes on with a new one" classname="AXI-3006/AXI-3073-delegation.spec.ts" time="28.174">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3015/harness/own-password.prepare.ts" timestamp="2026-12-25T13:10:33.684Z" hostname="reports-agents-local-prepare" tests="1" failures="0" skipped="0" time="2.143" errors="0">
+<testcase name="FR19 EC8 AXI-3270 — the seeded signer chooses a password of their own, by the ordinary route" classname="AXI-3015/harness/own-password.prepare.ts" time="2.143">
+</testcase>
+</testsuite>
+</testsuites>

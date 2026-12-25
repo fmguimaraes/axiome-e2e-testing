@@ -1,0 +1,10 @@
+<testsuites id="" name="" tests="3" failures="0" skipped="0" errors="0" time="5.03146">
+<testsuite name="AXI-3016/AXI-3301-panel-address.spec.ts" timestamp="2026-12-25T11:11:51.860Z" hostname="axi-3016-word-addin" tests="3" failures="0" skipped="0" time="4.005" errors="0">
+<testcase name="AXI-3301 — the pane on the platform’s own address › AC14 — a page at any of Microsoft’s addresses shows the pane, and a person signs in from there to this platform" classname="AXI-3016/AXI-3301-panel-address.spec.ts" time="2.201">
+</testcase>
+<testcase name="AXI-3301 — the pane on the platform’s own address › AC14 AC3 — nobody shows the application, or the page that asks for the password, in a frame" classname="AXI-3016/AXI-3301-panel-address.spec.ts" time="1.505">
+</testcase>
+<testcase name="AXI-3301 — the pane on the platform’s own address › AC14 — an address that is not Microsoft’s does not show the pane, also when it looks like one" classname="AXI-3016/AXI-3301-panel-address.spec.ts" time="0.299">
+</testcase>
+</testsuite>
+</testsuites>

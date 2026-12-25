@@ -1,0 +1,101 @@
+<testsuites id="" name="" tests="13" failures="0" skipped="0" errors="1" time="232.67318799999998">
+<testsuite name="AXI-3012/assessment.spec.ts" timestamp="2026-12-25T10:53:58.624Z" hostname="reports-agents-local" tests="5" failures="0" skipped="0" time="60.257" errors="0">
+<testcase name="Measuring on your own cases › AXI-3079 — a set with mistakes is refused case by case, and nothing runs" classname="AXI-3012/assessment.spec.ts" time="9.838">
+</testcase>
+<testcase name="Measuring on your own cases › AXI-3079 AXI-3083 — a set is uploaded and run, and its scorecard is read and downloaded" classname="AXI-3012/assessment.spec.ts" time="14.149">
+</testcase>
+<testcase name="Measuring on your own cases › AXI-3079 — the set, the run and the scorecard stay in the company, and need the right to assess" classname="AXI-3012/assessment.spec.ts" time="5.829">
+</testcase>
+<testcase name="Measuring on your own cases › AXI-3054 AXI-3083 — the trend starts again when the case set changes" classname="AXI-3012/assessment.spec.ts" time="16.076">
+</testcase>
+<testcase name="Measuring on your own cases › AXI-3083 — what Axiome measured on itself is shown for the version in use, and can be downloaded" classname="AXI-3012/assessment.spec.ts" time="14.365">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3012/measuring-tools.spec.ts" timestamp="2026-12-25T10:53:58.624Z" hostname="reports-agents-local" tests="2" failures="0" skipped="0" time="22.717" errors="0">
+<testcase name="Measuring every change of the agent service › AXI-3068 — both suites of the shipped assistant pass, and report completion, right calls and refusals" classname="AXI-3012/measuring-tools.spec.ts" time="10.84">
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3068 — an assistant that obeys an instruction hidden in a document fails the suite" classname="AXI-3012/measuring-tools.spec.ts" time="11.877">
+<system-err>
+</system-err>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3014/requirements.spec.ts" timestamp="2026-12-25T10:53:58.624Z" hostname="reports-agents-local" tests="1" failures="0" skipped="0" time="28.903" errors="0">
+<testcase name="What the check must also hold to › AXI-3086 AXI-3099 — accepting, moving and exporting are counted, and the QC report names who decided" classname="AXI-3014/requirements.spec.ts" time="28.903">
+<system-err>
+</system-err>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/reading-requirements.spec.ts" timestamp="2026-12-25T10:53:58.624Z" hostname="reports-agents-local" tests="1" failures="0" skipped="0" time="16.088" errors="0">
+<testcase name="Requirements on reading reports and tables › FR19 — while a switch is off its routes do not exist, for a person, an agent run and a public link" classname="AXI-3223/reading-requirements.spec.ts" time="16.088">
+<system-err>
+</system-err>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/record-requirements.spec.ts" timestamp="2026-12-25T10:53:58.624Z" hostname="reports-agents-local" tests="4" failures="0" skipped="0" time="98.849" errors="1">
+<testcase name="Requirements on re-cuts, signatures and certificates › FR1 EC2 — rows in another order with the same values are moved, and no sentence is affected" classname="AXI-3223/record-requirements.spec.ts" time="16.005">
+</testcase>
+<testcase name="Requirements on re-cuts, signatures and certificates › FR17 — copying the link of a certificate and opening it are counted, with ids and an outcome only" classname="AXI-3223/record-requirements.spec.ts" time="21.311">
+</testcase>
+<testcase name="Requirements on re-cuts, signatures and certificates › FR17 — opening an impact, confirming a pair of tables, signing and certifying are counted, with ids and counts only" classname="AXI-3223/record-requirements.spec.ts" time="28.875">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../files/reports-again/AXI-3223-record-requiremen-ff5ad-ed-with-ids-and-counts-only-reports-agents-local/test-failed-1.png]]
+
+[[ATTACHMENT|../files/reports-again/AXI-3223-record-requiremen-ff5ad-ed-with-ids-and-counts-only-reports-agents-local/video.webm]]
+
+[[ATTACHMENT|../files/reports-again/AXI-3223-record-requiremen-ff5ad-ed-with-ids-and-counts-only-reports-agents-local/error-context.md]]
+
+[[ATTACHMENT|../files/reports-again/AXI-3223-record-requiremen-ff5ad-ed-with-ids-and-counts-only-reports-agents-local/error-context.md]]
+]]>
+</system-out>
+<error message="locator.click: Timeout 20000ms exceeded." type="TimeoutError">
+<![CDATA[  [reports-agents-local] › AXI-3223/record-requirements.spec.ts:119:3 › Requirements on re-cuts, signatures and certificates › FR17 — opening an impact, confirming a pair of tables, signing and certifying are counted, with ids and counts only 
+
+    TimeoutError: locator.click: Timeout 20000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog', { name: 'Sign off a section' }).getByRole('button', { name: 'Sign this section' })
+        - locator resolved to <button disabled form=":r2:" type="submit" class="flex items-center gap-1.5 px-3 py-1.5 bg-primary text-white rounded-md hover:bg-primary/90 transition-colors text-[13px] font-medium justify-center border border-transparent disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary">Sign this section</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        39 × waiting for element to be visible, enabled and stable
+           - element is not enabled
+         - retrying click action
+           - waiting 500ms
+
+
+      122 |     await space.open(page, 'scientist', '?tab=signoff');
+      123 |     await page.getByRole('button', { name: 'Sign 8 Extent of Exposure' }).click();
+    > 124 |     await page.getByRole('dialog', { name: 'Sign off a section' }).getByRole('button', { name: 'Sign this section' }).click();
+          |                                                                                                                       ^
+      125 |     await expect.poll(() => sent('section_signed_off')).toHaveLength(1);
+      126 |
+      127 |     await page.goto(space.page('/certificates/new'));
+        at /home/user/whole/axiome-e2e-testing/tests/AXI-3223/record-requirements.spec.ts:124:119
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports-again/AXI-3223-record-requiremen-ff5ad-ed-with-ids-and-counts-only-reports-agents-local/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports-again/AXI-3223-record-requiremen-ff5ad-ed-with-ids-and-counts-only-reports-agents-local/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../lead/run7/files/reports-again/AXI-3223-record-requiremen-ff5ad-ed-with-ids-and-counts-only-reports-agents-local/error-context.md
+
+    Error Context: ../../../lead/run7/files/reports-again/AXI-3223-record-requiremen-ff5ad-ed-with-ids-and-counts-only-reports-agents-local/error-context.md
+]]>
+</error>
+</testcase>
+<testcase name="Requirements on re-cuts, signatures and certificates › NFR2 — a signature and a certificate name their person, and even the database refuses to change or remove them" classname="AXI-3223/record-requirements.spec.ts" time="32.658">
+<system-err>
+</system-err>
+</testcase>
+</testsuite>
+</testsuites>

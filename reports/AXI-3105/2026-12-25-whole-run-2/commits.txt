@@ -1,0 +1,11 @@
+2026-12-25T10:53:53Z
+axiome-back 4ad0a922b6817dd9e2c000cf786e03a75553a29e
+axiome-front 3d54b07c47186c022b2439f73dca00bc96bd2d61
+axiome-agents 199927756a4c76b364aff1b8caca1b7b60d65e09
+axiome-bio-compute 4646fce5c9a23e1310fe7caaac9034b450706f1d
+axiome-infra fd392634d2c5eaaf8eb7151375c52a1b1d624f77 WITH UNCOMMITTED CHANGES
+axiome-e2e-testing 3770ed812480966fa6d8b1541a58fb0283570f6c
+axiome-docs b58a61a3d2cbfc7ac67c9397746d83eba90d5fb3
+axiome-word-addin 38cbb8e0b0cd2c998a1417ae49be3f5d2c0d0a06
+axiome-agents-evals 389d802266392a87f7400c81b6e962b9a2b4c326
+report service states c3e51ea7b3fb8b05bf734f0af3e7a1beb739450c, the commit of the kept scorecards
