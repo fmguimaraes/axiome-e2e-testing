@@ -99,7 +99,10 @@ function uploadInput(page: Page) {
  *  route interception, never a fabricated/hand-seeded record. */
 async function uploadAndSettle(page: Page, label: string): Promise<{ id: string; name: string }> {
   const name = `${unique(label)}.csv`;
-  const csv = 'subject_id,value\nS1,1\nS2,2\nS3,3\n';
+  // AXI-2781 (BUG-99): the bytes must differ per upload — the server refuses a repeat of the same
+  // content in this workspace as DUPLICATE_DATASET_CONTENT (AXI-2538, by design), so a second
+  // identical upload in this serial file was never linked and its row never appeared.
+  const csv = `subject_id,value\nS1,1\nS2,2\nS3,3\n${name.replace(/\.csv$/, '')},4\n`;
   await uploadInput(page).setInputFiles({ name, mimeType: CSV_TYPE, buffer: Buffer.from(csv) });
   const row = page.locator(`[data-upload-name="${name}"]`);
   await expect(row).toBeVisible({ timeout: 60_000 });
