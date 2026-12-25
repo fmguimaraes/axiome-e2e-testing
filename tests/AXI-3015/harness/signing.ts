@@ -31,7 +31,7 @@ export async function signOnPage(page: Page, heading: string, identity: Identity
 
 /** A name, a meaning, and a time with its zone. */
 export const signatureOf = (name: string, meaning: string) =>
-  new RegExp(`${name}\\s*Meaning: ${meaning}\\s*\\d{2}/\\d{2}/\\d{4}, \\d{2}:\\d{2} \\S+`);
+  new RegExp(`^${name}\\s*Meaning: ${meaning}\\s*\\d{2}/\\d{2}/\\d{4}, \\d{2}:\\d{2} \\S+`);
 
 export const inventedPassword = () => `Aa1-${randomUUID()}`;
 
@@ -79,9 +79,8 @@ export async function removeNewcomers(): Promise<void> {
   await api.dispose();
 }
 
-/** A person with the rights to sign, whose password was given by the administrator. No other test uses the account. */
-export async function newcomer(password: string, name: Partial<typeof NEW_NAME> = NEW_NAME): Promise<Person> {
-  const who = `signer-${randomUUID()}`;
+/** A person with the rights to sign, whose password was given by the administrator. No other test uses the account. `who` gives it the address of an account that was deleted. */
+export async function newcomer(password: string, name: Partial<typeof NEW_NAME> = NEW_NAME, who = `signer-${randomUUID()}`): Promise<Person> {
   const { place: { organizationId, workspaceId }, api } = await Person.at('platform', HOME);
   const post = (path: string, data: object) => api.post(`${API}${path}`, { data });
   const { id: userId } = await read<Named>(post('/users', { email: addressOf(who), password, ...name, organizationId }), 201);

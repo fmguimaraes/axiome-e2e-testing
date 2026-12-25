@@ -80,7 +80,8 @@ export async function readTablesAgain(space: ReportSpace, deliveryId: string): P
   await expect.poll(names, { timeout: 60_000 }).toContain('Comparator (N=119)');
 }
 
-export interface Checked { space: ReportSpace; report: Named; tables: Named; run: Run }
+type Versioned = Named & { version: number };
+export interface Checked { space: ReportSpace; report: Versioned; tables: Versioned; run: Run }
 
 export async function check(space: ReportSpace, report: string | Buffer = REPORT, tables: string | Buffer = TABLES): Promise<Checked> {
   const [document, delivery] = [await space.addReport(report), await space.addTables(tables)];

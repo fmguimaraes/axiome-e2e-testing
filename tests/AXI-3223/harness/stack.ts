@@ -18,6 +18,12 @@ export function saidByDatabase(statement: string): string {
   return `${stdout}${stderr}`.trim();
 }
 
+/** Writes to the database of the test stack and keeps it. Only for what no route makes any more, such as a record of an earlier version. */
+export function keptByDatabase(statement: string): void {
+  const { status, stderr } = spawnSync('docker', ['exec', containerOf('postgres'), ...SQL, statement], { encoding: 'utf8' });
+  expect(status, stderr).toBe(0);
+}
+
 export type Switches = Record<'REPORT_VERIFICATION_ENABLED' | 'REPORT_DRAFTING_ENABLED', string>;
 export interface Call { method: string; path: string; headers: Record<string, string> }
 export interface Said { status: number; code: string | null }
