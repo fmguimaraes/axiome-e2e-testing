@@ -5,7 +5,7 @@ axiome-agents 34880d33
 axiome-bio-compute 753bc8f8
 axiome-infra 6035a1b3
 axiome-docs d87f6911
-axiome-e2e-testing 545d513a, with changes in 10 files that were committed later on AXI-3105-join
+axiome-e2e-testing 545d513a, with ten changed pictures under reports/ (no test)
 
 main
 axiome-back 3c2135b4

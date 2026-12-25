@@ -17,7 +17,7 @@ Every test, with its three results and its first error, is in `tests.csv`.
 
 1. **On:** the joined version (main of 24 December, the agents, the validation branch), from empty, agents running.
 2. **Off:** the same images, from empty, with the containers `agents`, `unit-host` and `agents-db` stopped before the first test and for the whole run.
-3. **main:** axiome-back 3c2135b4, axiome-front 3a3af56d, axiome-bio-compute 753bc8f8, from empty, without the agents' services, with the tests of main.
+3. **main:** axiome-back 3c2135b4, axiome-front 3a3af56d, axiome-bio-compute 753bc8f8, from empty, without the agents' services, with the tests of the joined version. The older test files are the same as on main, except one helper (`AXI-1904/harness/tours.ts`).
 
 The same demo accounts and data were made by one script in all three. Commits in `commits.txt`.
 
@@ -46,6 +46,7 @@ This rule hides 62 tests of the large group that passed on one side only (agents
 
 ## What this does not show
 
+- **36 files of the platform are not in this comparison.** 33 of them ran on 24 December with the agents on and off (`2026-12-24-older-platform-tests`), but not on main. Three belong to the production suite and ran in neither: `AXI-2318-prod-daily-suite`, `AXI-2318-prod-suite-infra`, `AXI-2319-prod-pass-rule`.
 - **The suite does not pass, on main either.** Most of what fails or is skipped needs the shared demo database (named projects, rules, snapshots), a service at a fixed address (`localhost:8000`, a mailbox, a registry) or a login that this stack does not have. So "passes unchanged" is shown as "gives the same result as without the service and as main".
 - A skipped test says nothing about the agents.
 - main's largest group ran while other checks used the same machine, so some of main's tests may have failed for that reason only. main's figure may be a little too low.
