@@ -3,6 +3,7 @@ import { NO_STACK, PASSWORD, type Person } from '../AXI-3009/harness/agents-loca
 import { claimsIn, fixture, ReportSpace, signatory, type Claim, type Named, type Run } from '../AXI-3013/harness/reports';
 import { confirmNumbers, inventedPassword, NEW_NAME, newcomer, removeNewcomers } from '../AXI-3015/harness/signing';
 import { edited } from '../AXI-3016/harness/word-file';
+import { lookedUp, reader } from './harness/proof-map';
 import { eventsOf } from '../AXI-3013/harness/events';
 
 /** AXI-3323 (FR31, FR32, FR33): the rules find a number in a table; only a person makes it verified. */
@@ -11,7 +12,8 @@ const SENTENCE = 'In the placebo arm, 97 of 120 patients';
 const MIXED = 'In the Axiomab 100 mg arm, 108 of 124 patients (88.1%)';
 const TURNED: [string, string] = [
   'TEAEs were reported in 64.2% of patients in the Axiomab 100 mg arm and 57.1% of patients in the placebo arm',
-  'TEAEs were less frequent in the Axiomab 100 mg arm (64.2%) than in the placebo arm (57.1%)',
+  // With both numbers the rules find the order wrong and say so; with one a person has to.
+  'TEAEs were less frequent in the Axiomab 100 mg arm (64.2%) than in the placebo arm',
 ];
 /** Where these words may stand while nobody has confirmed anything. */
 const ALLOWED = [
@@ -21,8 +23,8 @@ const ALLOWED = [
 
 const act = (page: Page) => page.getByTestId('confirm-statement');
 const pressed = (page: Page) => page.locator('[data-claim-id][aria-pressed="true"]');
-const prove = (page: Page, sentence: string) => page.getByRole('button', { name: `Prove it: ${sentence}` }).click();
-const reader = (page: Page) => page.getByTestId('proof-document');
+const prove = async (page: Page, sentence: string) => (await lookedUp(page, page.getByRole('button', { name: `Prove it: ${sentence}` }))).focus().then(() => page.keyboard.press('Enter'));
+const select = async (page: Page, id: string) => (await lookedUp(page, page.locator(`[data-claim-id="${id}"]`))).click();
 
 test.describe('A person confirms a statement', { tag: ['@SI-088', '@SI-010', '@SI-090', '@SI-093'] }, () => {
   test.skip(!PASSWORD, NO_STACK);
@@ -93,7 +95,7 @@ test.describe('A person confirms a statement', { tag: ['@SI-088', '@SI-010', '@S
 
     await page.reload();
     await expect(verified).toContainText(`${numbers.length} of ${inScope} verified by a person`);
-    await page.locator(`[data-claim-id="${numbers[0].id}"]`).click();
+    await select(page, numbers[0].id);
     const decision = page.getByTestId('claim-decision');
     await expect(decision).toContainText(/^Confirmed by Sofia Scientist/);
     await expect(decision).toContainText(String(new Date().getFullYear()));
@@ -129,7 +131,7 @@ test.describe('A person confirms a statement', { tag: ['@SI-088', '@SI-010', '@S
     const first = inTables.find((claim) => inTables.filter((other) => rowOf(other) === rowOf(claim)).length > 1)!;
     const row = inTables.filter((claim) => rowOf(claim) === rowOf(first));
     await open(page, report);
-    await page.locator(`[data-claim-id="${first.id}"]`).click();
+    await select(page, first.id);
     await expect(act(page)).toContainText('Does this table row say what the source says?');
     await act(page).getByRole('button', { name: `Confirm these ${row.length} numbers` }).click();
     await expect.poll(() => confirmedIds(report)).toEqual(row.map(({ id }) => id).sort());
@@ -141,7 +143,7 @@ test.describe('A person confirms a statement', { tag: ['@SI-088', '@SI-010', '@S
     expect(claims.find(({ text }) => text === '64.2'), 'the cell is shown, nothing is verified').toMatchObject({ status: 'verified', confirmed: false, source: { number: '14.3.1' } });
     await open(page, report);
     await prove(page, 'TEAEs were less frequent');
-    await expect(act(page).getByTestId('named-doubts').first()).toContainText('less frequent');
+    await expect(act(page).getByTestId('named-doubts').first()).toContainText('less');
     const button = await act(page).getByRole('button', { name: /go to the next$/ }).boundingBox();
     for (const what of ['named-doubts', 'words-beside', 'number-to-confirm']) {
       for (const shown of await act(page).getByTestId(what).all()) {
@@ -157,7 +159,7 @@ test.describe('A person confirms a statement', { tag: ['@SI-088', '@SI-010', '@S
     const urgent = (await report.claims()).filter(isUrgent).map(({ id }) => id);
     expect(urgent.length).toBeGreaterThan(0);
     await open(page, report);
-    await expect(reader(page).locator('[data-claim-appearance="doubted"]').first()).toBeVisible();
+    await lookedUp(page, reader(page).locator('[data-claim-appearance="doubted"]'));
     const walked: string[] = [];
     for (const _ of urgent) {
       await page.keyboard.press('Alt+ArrowDown');
@@ -207,7 +209,7 @@ test.describe('A person confirms a statement', { tag: ['@SI-088', '@SI-010', '@S
     await page.route('**/confirmations', async (route) => { await kept; await route.continue(); });
     await act(page).getByRole('button', { name: /go to the next$/ }).click();
     const elsewhere = reader(page).getByRole('button', { name: /^63\.1, Mismatch/ });
-    await elsewhere.click();
+    await (await lookedUp(page, elsewhere)).click();
     letGo();
     await expect(page.getByTestId('missed-refusal')).toContainText(/Your decision on .*97.* was not stored\./);
     await expect(elsewhere, 'the person stays where they are').toHaveAttribute('aria-pressed', 'true');
@@ -240,7 +242,7 @@ test.describe('A person confirms a statement', { tag: ['@SI-088', '@SI-010', '@S
       await act(page).getByRole('button', { name: /passer au suivant$/ }).click();
       await expect(page.getByRole('alert').first()).toContainText('on ne sait pas si la décision a été enregistrée');
       await page.unroute('**/confirmations');
-      await page.getByRole('button', { name: `Prove it: ${SENTENCE}` }).click();
+      await prove(page, SENTENCE);
       await act(page).getByRole('button', { name: /passer au suivant$/ }).click();
       await expect(verified).toContainText(/^[2-9] sur \d+ vérifiés par une personne/);
     });

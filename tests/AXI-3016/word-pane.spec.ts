@@ -7,6 +7,7 @@ import { downloadOf, fixture, ReportSpace, signatory, type Claim, type Named, ty
 import { unzip } from '../AXI-3013/harness/zip';
 import { ADDIN_SRC, NO_ADDIN, Pane, PANE, servePane, TENANT } from './harness/pane';
 import { DOCUMENT, edited, paragraphsOf, protectedCopy, trackedChange } from './harness/word-file';
+import { lookedUp } from '../AXI-3014/harness/proof-map';
 
 /** Epic AXI-3016 (Word add-in). The planted errors are listed in `tests/AXI-3013/files/PLANTED-ERRORS.txt`. */
 const DRAFT = fixture('report-draft-1.docx');
@@ -182,7 +183,7 @@ test.describe('Checking a report from Word', { tag: ['@SI-091', '@SI-093', '@SI-
     const web = await (await browser.newContext()).newPage();
     await space.open(web, 'scientist', `/proof-map/${run.id}`);
     await expect(web.getByTestId('coverage-verified')).toContainText(`3 of ${run.coverage.inScope} verified by a person`);
-    await web.locator(`[data-claim-id="${confirmed[0].id}"]`).click();
+    await (await lookedUp(web, web.locator(`[data-claim-id="${confirmed[0].id}"]`))).click();
     await expect(web.getByTestId('claim-decision')).toContainText('Confirmed by Sofia Scientist');
     await expect(web.getByTestId('claim-decision')).toContainText(String(new Date(confirmed[0].decision!.decidedAt).getFullYear()));
     await web.context().close();
