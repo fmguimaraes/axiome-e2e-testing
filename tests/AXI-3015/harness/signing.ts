@@ -79,9 +79,8 @@ export async function removeNewcomers(): Promise<void> {
   await api.dispose();
 }
 
-/** A person with the rights to sign, whose password was given by the administrator. No other test uses the account. */
-export async function newcomer(password: string, name: Partial<typeof NEW_NAME> = NEW_NAME): Promise<Person> {
-  const who = `signer-${randomUUID()}`;
+/** A person with the rights to sign, whose password was given by the administrator. No other test uses the account. `who` gives it the address of an account that was deleted. */
+export async function newcomer(password: string, name: Partial<typeof NEW_NAME> = NEW_NAME, who = `signer-${randomUUID()}`): Promise<Person> {
   const { place: { organizationId, workspaceId }, api } = await Person.at('platform', HOME);
   const post = (path: string, data: object) => api.post(`${API}${path}`, { data });
   const { id: userId } = await read<Named>(post('/users', { email: addressOf(who), password, ...name, organizationId }), 201);
