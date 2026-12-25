@@ -5,15 +5,16 @@ import { API, listOf, read } from '../../AXI-3006/harness/runs';
 interface Item { id: string }
 interface Check extends Item { status: string }
 
-/** The first space that holds a report and tables: other tests leave spaces without them. */
+/** The space that the set-up of the stack makes, with its report and tables: other tests leave spaces whose tables hold too little. */
+const SEEDED = 'Clinical study report AXB-301';
+
 export async function spaceWithReport({ api, place }: Person): Promise<{ id: string; documentId: string; deliveryId: string }> {
   const root = `${API}/projects/${place.projectId}/report-spaces`;
-  for (const { id } of listOf(await read<Item[]>(api.get(root)))) {
-    const [document] = listOf(await read<Item[]>(api.get(`${root}/${id}/documents`)));
-    const [delivery] = listOf(await read<Item[]>(api.get(`${root}/${id}/deliveries`)));
-    if (document && delivery) return { id, documentId: document.id, deliveryId: delivery.id };
-  }
-  throw new Error('no report space of the project holds a report and tables');
+  const spaces = listOf(await read<Array<Item & { name: string }>>(api.get(root)));
+  const space = spaces.find(({ name }) => name === SEEDED);
+  if (!space) throw new Error(`the project has no report space “${SEEDED}”`);
+  const first = async (what: string) => listOf(await read<Item[]>(api.get(`${root}/${space.id}/${what}`)))[0]!.id;
+  return { id: space.id, documentId: await first('documents'), deliveryId: await first('deliveries') };
 }
 
 /**
