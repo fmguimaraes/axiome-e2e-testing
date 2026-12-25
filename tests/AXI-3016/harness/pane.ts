@@ -139,6 +139,8 @@ export class Pane {
 
   results = (): Locator => this.page.getByRole('region', { name: 'Results' });
   findings = (): Locator => this.page.getByRole('region', { name: 'Findings' }).locator('li');
+  /** What the rules found and nobody has confirmed. */
+  statements = (): Locator => this.page.getByRole('region', { name: 'Not confirmed yet' }).locator('li');
   finding = (number: string): Locator => this.findings().filter({ has: this.page.getByText(number, { exact: true }) }).first();
 
   /** Opens the finding, and answers with what Word has selected then. */

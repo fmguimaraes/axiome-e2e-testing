@@ -4,7 +4,7 @@ import { NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { fixture, FILES, ReportSpace, signatory, type Named, type Run } from '../AXI-3013/harness/reports';
 import { Units } from '../AXI-3013/harness/units';
 import { zipOf } from '../AXI-3013/harness/zip';
-import { identityOf } from '../AXI-3015/harness/signing';
+import { countsOf, identityOf, type Counts } from '../AXI-3015/harness/signing';
 
 /**
  * AXI-3072 — the same result quoted differently in two documents: asked of the running verifier unit itself, over HTTP,
@@ -35,7 +35,7 @@ test.describe('A report and the other documents of its study', { tag: ['@SI-088'
   test.beforeAll(async () => { if (PASSWORD) person = await signatory(); });
   test.afterAll(async () => { await person?.api.dispose(); });
 
-  interface Section { sectionAnchor: string; path: string[]; contentHash: string; state: string; signoff: object | null }
+  interface Section { sectionAnchor: string; path: string[]; contentHash: string; counts: Counts | null; state: string; signoff: object | null }
   const signoffs = (space: ReportSpace) => space.get<{ signableRunId: string; sections: Section[] }>('/section-signoffs');
   const comparisonOf = (space: ReportSpace, run: Named) => space.path(`/verification-runs/${run.id}/document-comparison`);
 
@@ -45,10 +45,10 @@ test.describe('A report and the other documents of its study', { tag: ['@SI-088'
     const alone = await space.verify(report.id, delivery.id);
 
     const { signableRunId, sections } = await signoffs(space);
-    const { sectionAnchor, contentHash } = sections.find(({ path }) => path.at(-1) === '8 Extent of Exposure')!;
-    await space.post('/section-signoffs', { runId: signableRunId, sectionAnchor, contentHash, meaning: 'approver', ...identityOf(person) }, 201);
+    const { sectionAnchor, contentHash, counts } = sections.find(({ path }) => path.at(-1) === '8 Extent of Exposure')!;
+    await space.post('/section-signoffs', { runId: signableRunId, sectionAnchor, contentHash, acknowledgedCounts: counts, meaning: 'approver', ...identityOf(person) }, 201);
     const openClaimIds = (await space.claims(alone.id, '?status=mismatch')).map(({ id }) => id);
-    await space.post('/certificates', { runId: alone.id, openClaimIds, ...identityOf(person) }, 201);
+    await space.post('/certificates', { runId: alone.id, openClaimIds, acknowledgedCounts: await countsOf(space, alone.id), ...identityOf(person) }, 201);
     const [{ id: certificateId }] = await space.get<Named[]>('/certificates');
     const ofTheReport = async () => ({
       drafts: await space.get<unknown[]>('/documents'),

@@ -2,7 +2,7 @@ import { expect, test, type APIResponse } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { addressOf, NO_STACK, openAs, PASSWORD, signIn, type Person } from '../AXI-3009/harness/agents-local';
 import { API, read, ReportSpace, signatory } from '../AXI-3013/harness/reports';
-import { changePassword, identityOf, inventedPassword, NEW_NAME, newcomer, removeNewcomers, sendSignature, signatureOf, signOnPage, type Identity } from './harness/signing';
+import { changePassword, identityOf, inventedPassword, NEW_NAME, newcomer, removeNewcomers, sendSignature, signatureOf, signOnPage, type Counts, type Identity } from './harness/signing';
 
 /**
  * AXI-3269, AXI-3270, AXI-3273: a signature is given by the holder of the account and by nobody else who is at its session.
@@ -10,7 +10,7 @@ import { changePassword, identityOf, inventedPassword, NEW_NAME, newcomer, remov
  */
 const HEADING = '8 Extent of Exposure';
 const NAME = 'Nora Newcomer';
-interface Section { sectionAnchor: string; path: string[]; contentHash: string; state: string; signoff: { printedName: string; meaning: string } | null }
+interface Section { sectionAnchor: string; path: string[]; contentHash: string; counts: Counts | null; state: string; signoff: { printedName: string; meaning: string } | null }
 interface Refusal { message: string; details: { code: string; pausedUntil?: string } }
 
 test.describe('Who signs is confirmed for every signature', { tag: ['@SI-010', '@SI-011', '@SI-088', '@SI-090', '@SI-093'] }, () => {
@@ -34,8 +34,8 @@ test.describe('Who signs is confirmed for every signature', { tag: ['@SI-010', '
   const sectionOf = async (space: ReportSpace) => (await overview(space)).sections.find(({ path }) => path.at(-1) === HEADING)!;
   async function attempt(space: ReportSpace, typed: Partial<Identity>): Promise<APIResponse> {
     const { signableRunId } = await overview(space);
-    const { sectionAnchor, contentHash } = await sectionOf(space);
-    return space.person.api.post(space.path('/section-signoffs'), { data: { runId: signableRunId, sectionAnchor, contentHash, meaning: 'reviewer', ...typed } });
+    const { sectionAnchor, contentHash, counts } = await sectionOf(space);
+    return space.person.api.post(space.path('/section-signoffs'), { data: { runId: signableRunId, sectionAnchor, contentHash, acknowledgedCounts: counts, meaning: 'reviewer', ...typed } });
   }
   const refusalOf = async (answer: APIResponse, status = 403) => (await read<Refusal>(Promise.resolve(answer), status)).details;
 

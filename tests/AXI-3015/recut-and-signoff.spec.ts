@@ -8,7 +8,7 @@ import {
 } from '../AXI-3013/harness/reports';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
 import { agentOf, HAS_RUN_TOKENS, NO_RUN_TOKENS } from './harness/agent-run';
-import { identityOf, signatureOf, signOnPage, typeIdentity } from './harness/signing';
+import { acknowledgeAll, countsOf, identityOf, signatureOf, signOnPage, typeIdentity, type Counts } from './harness/signing';
 
 /** Epic AXI-3015 (re-cut impact, sign-off, certificate). What the second delivery changes: `PLANTED-ERRORS.txt`. */
 interface TableRef { tableId: string; number: string | null }
@@ -23,7 +23,7 @@ interface Impact { isImpactComplete: boolean; sections: Array<{ path: string[]; 
 /** Who signed, as it was at that moment, and what the signature means (FR20, FR21). */
 interface Mark { printedName: string; meaning: string; confirmationMethod: string; confirmedAt: string }
 interface Signoff extends Mark { documentVersion: number; deliveryVersion: number; signedBy: string; signedAt: string; withdrawal: { reason: string } | null }
-interface Section { sectionAnchor: string; path: string[]; contentHash: string; state: string; hasContent: boolean; signoff: Signoff | null }
+interface Section { sectionAnchor: string; path: string[]; contentHash: string; counts: Counts | null; state: string; hasContent: boolean; signoff: Signoff | null }
 interface Overview { signableRunId: string | null; sections: Section[] }
 interface Certificate extends Named {
   isValid: boolean; contentHash: string; validityToken: string | null; invalidation: { reason: string } | null;
@@ -79,8 +79,8 @@ test.describe('A new delivery, sign-offs and certificates', { tag: ['@SI-088', '
   const section = async (space: ReportSpace, heading: string) => (await overview(space)).sections.find(({ path }) => path.at(-1) === heading)!;
   async function sign(space: ReportSpace, heading: string, status?: number): Promise<unknown> {
     const { signableRunId } = await overview(space);
-    const { sectionAnchor, contentHash } = await section(space, heading);
-    return space.post('/section-signoffs', { runId: signableRunId, sectionAnchor, contentHash, meaning: 'approver', ...identityOf(space.person) }, status);
+    const { sectionAnchor, contentHash, counts } = await section(space, heading);
+    return space.post('/section-signoffs', { runId: signableRunId, sectionAnchor, contentHash, acknowledgedCounts: counts, meaning: 'approver', ...identityOf(space.person) }, status);
   }
   const openMismatches = async (space: ReportSpace, runId: string) =>
     (await space.claims(runId, '?status=mismatch')).filter(({ decision }) => decision?.kind !== 'accept').map(({ id }) => id);
@@ -182,7 +182,7 @@ test.describe('A new delivery, sign-offs and certificates', { tag: ['@SI-088', '
     const { space, run } = await verifiedReport('Rights');
     const other = space.as(member);
     const refusedSign = await sign(other, '8 Extent of Exposure', 403);
-    const refusedIssue = await other.post('/certificates', { runId: run.id, openClaimIds: await openMismatches(space, run.id), ...identityOf(member) }, 403);
+    const refusedIssue = await other.post('/certificates', { runId: run.id, openClaimIds: await openMismatches(space, run.id), acknowledgedCounts: await countsOf(space, run.id), ...identityOf(member) }, 403);
     expect(JSON.stringify([refusedSign, refusedIssue]), 'refused for the missing right, not for the password').not.toContain('SIGNING_');
 
     test.skip(!HAS_RUN_TOKENS, NO_RUN_TOKENS);
@@ -220,7 +220,7 @@ test.describe('A new delivery, sign-offs and certificates', { tag: ['@SI-088', '
     const { space, report, run } = await verifiedReport('Certificate');
     const [headache] = (await claimsIn(space, report.id, run.id, 'Headache was reported in 13 patients')).filter(({ text }) => text === '13');
     await space.post(`/verification-runs/${run.id}/claims/${headache.id}/decisions`, { kind: 'accept', justification: 'Counted by a medical reviewer.' });
-    const refused = await person.api.post(space.path('/certificates'), { data: { runId: run.id, openClaimIds: [], ...identityOf(person) } });
+    const refused = await person.api.post(space.path('/certificates'), { data: { runId: run.id, openClaimIds: [], acknowledgedCounts: await countsOf(space, run.id), ...identityOf(person) } });
     expect([400, 409, 422]).toContain(refused.status());
     expect(await refused.text(), 'refused for what is open, not for who asks').not.toContain('SIGNING_');
     await sign(space, '8 Extent of Exposure');
@@ -228,9 +228,7 @@ test.describe('A new delivery, sign-offs and certificates', { tag: ['@SI-088', '
     await space.open(page, 'scientist', '/certificates/new');
     const issue = page.getByRole('button', { name: 'Issue the certificate' });
     await expect(issue).toBeDisabled();
-    const boxes = page.getByTestId('certificate-issue-page').getByRole('checkbox');
-    await expect(boxes).toHaveCount(7);
-    for (const box of await boxes.all()) await box.check();
+    await acknowledgeAll(page, 7);
     await expect(issue, 'nobody has said who issues it').toBeDisabled();
     await typeIdentity(page, identityOf(person));
     await issue.click();

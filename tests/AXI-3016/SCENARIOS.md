@@ -26,3 +26,4 @@ Word is a stand-in (the add-in's own `FakeWord`), so this does not replace a try
 | 10 | A 300-page report is checked from Word, and a finding of its last pages is selected there | AXI-3065, NFR3 | SI-091, SI-093, SI-010 | `word-pane.spec.ts` |
 | 11 | A protected document is checked and its findings are selected, and the pane changes nothing in it | AXI-3070, EC2 | SI-091, SI-093, SI-010 | `word-pane.spec.ts` |
 | 12 | Selecting, accepting and checking again are counted, with ids only | AXI-3070, AXI-3076 | SI-091, SI-093, SI-010 | `word-pane.spec.ts` |
+| 13 | A statement confirmed in the pane is verified on the web with the same name and date, and Word is not changed | AXI-3326 (FR12, AC3) | SI-091, SI-093, SI-010 | `word-pane.spec.ts` |

@@ -39,6 +39,13 @@ production build: the development server is slower than what a customer gets.
 | 24 | A sentence that is asked for its proof and a finding that is marked as fixed are counted, with ids only | FR22 | SI-088, SI-090, SI-093 | `requirements.spec.ts` |
 | 25 | Both bounds of an interval belong to its result: exchanged or wrong ones are reported, the right one beside them is found | EC2 | SI-088, SI-090, SI-093 | `requirements.spec.ts` |
 | 26 | An open number asks about its likely cell, the differing one first; it still counts as open until a person answers | AXI-3308 (FR28, AC14) | SI-088, SI-010, SI-090, SI-093 | `requirements.spec.ts` |
-| 27 | A checked report without a click shows no number as verified; confirming one sentence verifies exactly its numbers, by keyboard, with name and date, and can be taken back | AXI-3323 (FR31, FR32, FR33, AC17) | SI-088, SI-010, SI-090, SI-093 | `requirements.spec.ts` |
-| 28 | A sentence that turns the direction of a result round shows its cell and what speaks against it, before the button | AXI-3323 (FR31, AC18) | SI-088, SI-010, SI-090, SI-093 | `requirements.spec.ts` |
-| 29 | The second of two people is told who decided first and nothing of theirs is stored; the page speaks French | AXI-3323 (EC10) | SI-088, SI-010, SI-090, SI-093 | `requirements.spec.ts` |
+| 27 | Before anybody confirms, no page of the report calls a number verified or proven | AXI-3323 (FR31, AC17) | SI-088, SI-010, SI-090, SI-093 | `confirming.spec.ts` |
+| 28 | One act verifies exactly one sentence, by keyboard, with name and date, and can be taken back | AXI-3323 (FR32) | SI-088, SI-010, SI-090, SI-093 | `confirming.spec.ts` |
+| 29 | A wrong number of the sentence is left out of the act and named, and stays a mismatch | AXI-3323 (FR32) | SI-088, SI-010, SI-090, SI-093 | `confirming.spec.ts` |
+| 30 | In a table of the report, one act verifies one row | AXI-3323 (FR32) | SI-088, SI-010, SI-090, SI-093 | `confirming.spec.ts` |
+| 31 | A sentence that turns a result round shows its cell and all that speaks against it before the button | AXI-3323 (FR31, AC18) | SI-088, SI-010, SI-090, SI-093 | `confirming.spec.ts` |
+| 32 | "Next" leads through what is open or doubted first, and then through the rest | AXI-3323 (FR33) | SI-088, SI-010, SI-090, SI-093 | `confirming.spec.ts` |
+| 33 | The second of two people (two accounts) reads the name of the first, and nothing of theirs is stored | AXI-3323 (EC10) | SI-088, SI-010, SI-090, SI-093 | `confirming.spec.ts` |
+| 34 | A refusal that comes after the person went on is still told, with its numbers | AXI-3323 (EC10) | SI-088, SI-010, SI-090, SI-093 | `confirming.spec.ts` |
+| 35 | A check by older rules says what "verified" meant then (only the version number is put in by the test) | AXI-3323 (EC11) | SI-088, SI-010, SI-090, SI-093 | `confirming.spec.ts` |
+| 36 | The Proof Map, the act and a failure speak French, with singular and plural | AXI-3323 | SI-088, SI-010, SI-090, SI-093 | `confirming.spec.ts` |

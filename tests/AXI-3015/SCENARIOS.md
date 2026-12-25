@@ -38,3 +38,11 @@ may sign in as the scientist in that moment. Scenarios 13 to 20 make an account 
 | 18 | A signature keeps the name the person had when they signed (AC11) | AXI-3269 | SI-010, SI-011, SI-088, SI-090, SI-093 | `signing-identity.spec.ts`, eighth test |
 | 19 | An account without a last name is told so, and signs once the profile has one (EC6) | AXI-3269, AXI-3270 | SI-010, SI-011, SI-088, SI-090, SI-093 | `signing-identity.spec.ts`, seventh test |
 | 20 | Wrong passwords at a change of password or address count with those of signing; during the pause the profile page refuses both and says until when, while signing in, reading and "Forgot password" go on (FR22) | AXI-3269, AXI-3270 | SI-010, SI-011, SI-088, SI-090, SI-093 | `signing-identity.spec.ts`, fifth test |
+| 21 | The counts are shown before a section is signed, have to be acknowledged, and stay as they were when more is confirmed later | AXI-3325 (FR24, AC13) | SI-088, SI-010, SI-090, SI-093 | `unconfirmed-numbers.spec.ts` |
+| 22 | A number confirmed while the dialog is open refuses the signature; the new counts are shown and have to be acknowledged again | AXI-3325 (FR24) | SI-088, SI-010, SI-090, SI-093 | `unconfirmed-numbers.spec.ts` |
+| 23 | A program that does not know the counts signs and certifies nothing, and is told the counts | AXI-3325 (FR24) | SI-088, SI-010, SI-090, SI-093 | `unconfirmed-numbers.spec.ts` |
+| 24 | The certificate holds the counts on the page, in the PDF and in the JSON | AXI-3325 (FR24, FR33, AC13) | SI-088, SI-010, SI-090, SI-093 | `unconfirmed-numbers.spec.ts` |
+| 25 | The annotated copy begins with the counts and has one comment for each sentence nobody confirmed; the QC report lists the numbers | AXI-3325 (FR33) | SI-088, SI-010, SI-090, SI-093 | `unconfirmed-numbers.spec.ts` |
+
+Not in a browser: a certificate issued before AXI-3325 (EC11). It needs a row of an older version; the live database test and the unit test
+of its page and PDF hold it.

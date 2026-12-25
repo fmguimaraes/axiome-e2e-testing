@@ -7,7 +7,7 @@ import { fixture, ReportSpace, signatory, type Claim, type Named } from '../AXI-
 import { manyTables, packageOf, type PrintedTable } from '../AXI-3013/harness/tables';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
 import { agentOf, HAS_RUN_TOKENS, NO_RUN_TOKENS } from './harness/agent-run';
-import { identityOf, signOnPage, typeIdentity } from './harness/signing';
+import { acknowledgeAll, identityOf, signOnPage, typeIdentity } from './harness/signing';
 
 /** The requirements of epic AXI-3015 that no scenario of `recut-and-signoff.spec.ts` reaches. */
 const AUDIT_DB = process.env.REPORTS_DATABASE_URL ?? '';
@@ -110,9 +110,7 @@ test.describe('What a new delivery and a signature must also hold to', { tag: ['
     await counted(sent, signed);
     const open = (await space.get<Claim[]>(`/verification-runs/${run.id}/claims?status=mismatch`)).length;
     await space.open(page, 'scientist', '/certificates/new');
-    const boxes = page.getByTestId('certificate-issue-page').getByRole('checkbox');
-    await expect(boxes, 'one for each open finding').toHaveCount(open);
-    for (const box of await boxes.all()) await box.check();
+    await acknowledgeAll(page, open);
     await typeIdentity(page, identityOf(person));
     await page.getByRole('button', { name: 'Issue the certificate' }).click();
     await expect(page.getByTestId('certificate-page')).toBeVisible({ timeout: 60_000 });

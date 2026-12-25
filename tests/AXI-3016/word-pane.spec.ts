@@ -3,7 +3,7 @@ import type { ChildProcess } from 'node:child_process';
 import { ELSEWHERE, HOME, NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { eventsOf } from '../AXI-3013/harness/events';
 import { COPIES, longReport } from '../AXI-3013/harness/long-report';
-import { downloadOf, fixture, ReportSpace, signatory, type Named, type Run } from '../AXI-3013/harness/reports';
+import { downloadOf, fixture, ReportSpace, signatory, type Claim, type Named, type Run } from '../AXI-3013/harness/reports';
 import { unzip } from '../AXI-3013/harness/zip';
 import { ADDIN_SRC, NO_ADDIN, Pane, PANE, servePane, TENANT } from './harness/pane';
 import { DOCUMENT, edited, paragraphsOf, protectedCopy, trackedChange } from './harness/word-file';
@@ -42,6 +42,14 @@ test.describe('Checking a report from Word', { tag: ['@SI-091', '@SI-093', '@SI-
     await pane.choose('Study report space', space.name);
     await pane.choose('Table delivery', /^v1/);
     return pane;
+  }
+
+  /** The two figures of the Proof Map, never one for both (FR12, AC3), and what is open. */
+  async function expectFigures(pane: Pane, { coverage: { verified: found, inScope }, counts }: Run, confirmed = 0): Promise<void> {
+    const shown = (value: number) => value.toLocaleString('en-US');
+    await expect(pane.results()).toContainText(`${shown(found)} of ${shown(inScope)} numbers found in a table`);
+    await expect(pane.results()).toContainText(`${shown(confirmed)} of ${shown(inScope)} verified by a person`);
+    await expect(pane.results().locator('dd')).toHaveText(['mismatch', 'unmatched', 'outOfScope'].map((name) => shown(counts[name])));
   }
 
   const newestRun = async (space: ReportSpace) => {
@@ -88,15 +96,15 @@ test.describe('Checking a report from Word', { tag: ['@SI-091', '@SI-093', '@SI-
     const pane = await ready(page, space);
     await pane.verify();
     const run = await newestRun(space);
-    const { verified, inScope } = run.coverage;
-    await expect(pane.results()).toContainText(`${verified} of ${inScope} numbers verified`);
-    await expect(pane.results().locator('dd')).toHaveText(['verified', 'mismatch', 'unmatched', 'outOfScope'].map((name) => String(run.counts[name])));
+    await expectFigures(pane, run);
     await expect(pane.results()).not.toContainText('tracked changes');
 
     const web = await (await browser.newContext()).newPage();
     await space.open(web, 'scientist', `/proof-map/${run.id}`);
+    for (const figure of ['coverage-found', 'coverage-verified'])
+      await expect(pane.results()).toContainText((await web.getByTestId(figure).innerText({ timeout: 60_000 })).match(/^[\d,]+ of [\d,]+ [a-z ]+/)![0].trim());
     const filter = web.getByRole('group', { name: 'Filter by status' });
-    for (const [name, label] of [['verified', 'Verified'], ['mismatch', 'Mismatch'], ['unmatched', 'Unmatched']] as const)
+    for (const [name, label] of [['mismatch', 'Mismatch'], ['unmatched', 'Unmatched']] as const)
       await expect(filter.getByRole('button', { name: new RegExp(label) })).toContainText(String(run.counts[name]), { timeout: 60_000 });
     await web.context().close();
   });
@@ -149,6 +157,32 @@ test.describe('Checking a report from Word', { tag: ['@SI-091', '@SI-093', '@SI-
     expect(claims.filter(({ decision }) => decision).map(({ text, decision }) => [text, decision!.kind, decision!.justification])).toEqual([['77', 'accept', 'Rounded up on purpose.']]);
   });
 
+  test('AXI-3326 — a statement confirmed in the pane is verified on the web, with the same name and date, and Word is not changed', async ({ page, browser }) => {
+    const { space } = await study('Confirming in Word');
+    const pane = await ready(page, space);
+    await pane.verify();
+    const before = await pane.inWord();
+    const run = await newestRun(space);
+    const statement = pane.statements().filter({ hasText: '97, 120, 80.8' });
+    expect(await pane.click(statement)).toContain('In the placebo arm, 97 of 120 patients (80.8%)');
+    for (const shown of ['Does the sentence say what the table says?', 'Table 14.1.1', '97 (80.8)']) await expect(statement).toContainText(shown);
+    await statement.getByRole('button', { name: /^Confirm all 3 and go to the next$/ }).click();
+    await expectFigures(pane, run, 3);
+    await expect(statement, 'confirmed ones no longer wait').toHaveCount(0);
+    await expect(page.getByText('Selected in the document.'), 'the next one is open').toBeVisible();
+
+    const confirmed = ((await space.claims(run.id)) as Array<Claim & { confirmed: boolean; decision: { decidedAt: string } | null }>).filter((claim) => claim.confirmed);
+    expect(confirmed.map(({ text }) => text).sort()).toEqual(['120', '80.8', '97']);
+    const web = await (await browser.newContext()).newPage();
+    await space.open(web, 'scientist', `/proof-map/${run.id}`);
+    await expect(web.getByTestId('coverage-verified')).toContainText(`3 of ${run.coverage.inScope} verified by a person`);
+    await web.locator(`[data-claim-id="${confirmed[0].id}"]`).click();
+    await expect(web.getByTestId('claim-decision')).toContainText('Confirmed by Sofia Scientist');
+    await expect(web.getByTestId('claim-decision')).toContainText(String(new Date(confirmed[0].decision!.decidedAt).getFullYear()));
+    await web.context().close();
+    expect((await pane.inWord()).paragraphs).toEqual(before.paragraphs);
+  });
+
   test('AXI-3076 — after an edit, Re-check closes the corrected finding and keeps the accepted one', async ({ page }) => {
     const { space } = await study('Re-check');
     const pane = await ready(page, space);
@@ -197,8 +231,7 @@ test.describe('Checking a report from Word', { tag: ['@SI-091', '@SI-093', '@SI-
     await pane.verify('Verify', 400_000);
     info.annotations.push({ type: 'measured', description: `${(Date.now() - start) / 1000} s from Verify to the results` });
     const run = await newestRun(space);
-    await expect(pane.results()).toContainText(`${run.coverage.verified} of ${run.coverage.inScope} numbers verified`);
-    await expect(pane.results().locator('dd')).toHaveText(['verified', 'mismatch', 'unmatched', 'outOfScope'].map((name) => String(run.counts[name])));
+    await expectFigures(pane, run);
 
     const last = pane.findings().filter({ has: page.getByText('63.1', { exact: true }) }).last();
     expect(await pane.click(last)).toMatch(/^ACR20 response at Week 24 was achieved by 63\.1% of patients/);
@@ -251,7 +284,7 @@ test.describe('The annotated copy, where Word takes no add-in', { tag: ['@SI-018
   test.skip(!PASSWORD, NO_STACK);
   test.describe.configure({ timeout: 240_000 });
 
-  test('AXI-3080 — the copy holds one comment for each finding, on its own sentence, and the text of the original', async ({ page }) => {
+  test('AXI-3080 — the copy holds the counts and one comment for each finding, on its own sentence, and the text of the original', async ({ page }) => {
     const person = await signatory();
     const space = await ReportSpace.open(person, 'Annotated');
     const report = await space.addReport('report-draft-1.docx');
@@ -265,7 +298,10 @@ test.describe('The annotated copy, where Word takes no add-in', { tag: ['@SI-018
     await expect(dialog.getByTestId('annotation-outcome')).toBeVisible();
 
     const files = unzip(copy.data);
-    const comments = [...files['word/comments.xml'].toString().matchAll(/<w:comment [^>]*w:id="(\d+)".*?<\/w:comment>/gs)];
+    const all = [...files['word/comments.xml'].toString().matchAll(/<w:comment [^>]*w:id="(\d+)".*?<\/w:comment>/gs)];
+    expect(all[0][0].replace(/<[^>]*>/g, ' ')).toContain(`Verified by a person: 0`);
+    // The numbers nobody confirmed have comments of their own (AXI-3325): `unconfirmed-numbers.spec.ts` of AXI-3015.
+    const comments = all.slice(1).filter(([xml]) => !xml.replace(/<[^>]*>/g, ' ').includes('Not confirmed by a person:'));
     expect(comments).toHaveLength(run.counts.mismatch + run.counts.unmatched);
     const sentenceOf = (id: string) => files[DOCUMENT].toString().match(new RegExp(`<w:commentRangeStart w:id="${id}"/>(.*?)<w:commentRangeEnd w:id="${id}"/>`, 's'))![1].replace(/<[^>]*>/g, '');
     const { paragraphs } = await space.outline(report.id);

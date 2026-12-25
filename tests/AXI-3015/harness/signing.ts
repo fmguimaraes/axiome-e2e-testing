@@ -2,7 +2,7 @@ import { expect, request, type Page } from '@playwright/test';
 import { createHash, randomUUID } from 'node:crypto';
 import { API_BASE_URL } from '../../../config/env';
 import { addressOf, findIn, HOME, inside, PASSWORD, Person, signIn } from '../../AXI-3009/harness/agents-local';
-import { API, read, type Named } from '../../AXI-3013/harness/reports';
+import { API, read, type Claim, type Named, type ReportSpace } from '../../AXI-3013/harness/reports';
 
 /** AXI-3269, AXI-3270: whoever signs types the address and the password of the account, every time. */
 export interface Identity { email: string; password: string }
@@ -14,6 +14,44 @@ export async function typeIdentity(page: Page, { email, password }: Identity): P
   await fields.getByLabel('Password').fill(password);
 }
 
+/** What a signature is given on, and what whoever signs has to have seen (AXI-3325, FR24). */
+export interface Counts { confirmed: number; unconfirmed: number; open: number }
+
+/** Of the whole report, as the page of the certificate shows them. */
+export async function countsOf(space: ReportSpace, runId: string): Promise<Counts> {
+  const claims = await space.claims(runId) as Array<Claim & { confirmed?: boolean }>;
+  const count = (isCounted: (claim: Claim & { confirmed?: boolean }) => boolean) => claims.filter(isCounted).length;
+  return {
+    confirmed: count(({ status, confirmed }) => status === 'verified' && Boolean(confirmed)),
+    unconfirmed: count(({ status, confirmed }) => status === 'verified' && !confirmed),
+    open: count(({ status }) => status === 'mismatch' || status === 'unmatched'),
+  };
+}
+
+/** A person confirms these numbers of one sentence, by the ordinary route. */
+export const confirmNumbers = (space: ReportSpace, runId: string, claims: Claim[]) =>
+  space.post(`/verification-runs/${runId}/confirmations`, { numbers: claims.map(shownNumberOf) });
+
+/** What the page shows beside a found number is what it sends. */
+function shownNumberOf(claim: Claim) {
+  const { likelySource: said, decision } = claim as Claim & {
+    likelySource?: { unexplained?: string[]; beside?: string[]; armIsOpen?: boolean; doubts?: object[] } | null; decision: { id?: string } | null;
+  };
+  return {
+    claimId: claim.id, cellId: claim.source!.cellId, decisionId: decision?.id ?? null,
+    unexplained: said?.unexplained ?? [], beside: said?.beside ?? [], armIsOpen: said?.armIsOpen ?? false, doubts: said?.doubts ?? [],
+  };
+}
+
+/** One box for each open finding, and one for the numbers nobody has confirmed. */
+export async function acknowledgeAll(page: Page, findings: number): Promise<void> {
+  const form = page.getByTestId('certificate-issue-page');
+  await expect(form.getByTestId('acknowledge-unconfirmed')).toBeVisible();
+  const boxes = form.getByRole('checkbox');
+  await expect(boxes, 'one for each open finding, one for the unconfirmed numbers').toHaveCount(findings + 1);
+  for (const box of await boxes.all()) await box.check();
+}
+
 /** Opens the dialog of one section, fills it in and sends it. What comes of it is for the test to say. */
 export async function sendSignature(page: Page, heading: string, identity: Identity, meaning = 'Reviewer') {
   await page.getByRole('button', { name: `Sign ${heading}` }).click();
@@ -21,6 +59,8 @@ export async function sendSignature(page: Page, heading: string, identity: Ident
   await expect(dialog).toContainText('report version 1 against tables version 1');
   await dialog.getByRole('radio', { name: meaning }).check();
   await typeIdentity(page, identity);
+  const unconfirmed = dialog.getByTestId('acknowledge-unconfirmed');
+  if (await unconfirmed.count()) await unconfirmed.check();
   await dialog.getByRole('button', { name: 'Sign this section' }).click();
   return dialog;
 }
