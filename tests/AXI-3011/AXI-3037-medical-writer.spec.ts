@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { NO_STACK, PASSWORD } from '../AXI-3009/harness/agents-local';
-import { API, listOf, read } from '../AXI-3006/harness/runs';
-import { reportIsChecked, spaceWithReport } from '../AXI-3007/harness/checked-report';
+import { NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
+import { ReportSpace } from '../AXI-3013/harness/reports';
+import { REPORT, TABLES } from '../AXI-3223/harness/planted';
 import { givePack, openDrawer, skillOf, takePack, Writer, WRITER_SKILLS } from './harness/writer';
 
 /** AXI-3037 (epic AXI-3011). Scenarios and how to run them: `tests/AXI-3011/SCENARIOS.md`. */
@@ -18,17 +18,25 @@ const ask = async (page: Page, message: string) => {
   await page.getByTestId('assistant-send').click();
 };
 
+/** The skills take the newest checked report of the project, and other tests leave many: here it is one with known errors. */
+async function newestCheckedReport(): Promise<ReportSpace> {
+  const space = await ReportSpace.open(await Person.scientist(), 'For the medical writer');
+  await space.verify((await space.addReport(REPORT)).id, (await space.addTables(TABLES)).id);
+  return space;
+}
+
 const stateOf = (page: Page) => page.getByTestId('assistant-run-state');
 
 test.describe('The skills of a medical writer', { tag: ['@SI-085', '@SI-089'] }, () => {
   test.skip(!PASSWORD, NO_STACK);
   test.describe.configure({ timeout: 120_000 });
   let writer: Writer;
+  let space: ReportSpace;
 
   test.beforeAll(async () => {
     test.setTimeout(180_000);
     if (!PASSWORD) return;
-    await reportIsChecked();
+    space = await newestCheckedReport();
     writer = await Writer.join();
     await givePack(writer.roleId);
   });
@@ -37,14 +45,12 @@ test.describe('The skills of a medical writer', { tag: ['@SI-085', '@SI-089'] },
     if (!writer) return;
     await takePack(writer.roleId);
     await writer.leave();
+    await space.person.api.dispose();
   });
 
-  /** The newest finished verification of the report, as the platform holds it. */
   const verification = async (): Promise<Check> => {
-    const at = `${API}/projects/${writer.person.place.projectId}/report-spaces`;
-    const space = await spaceWithReport(writer.person);
-    const checks = listOf(await read<Check[]>(writer.person.api.get(`${at}/${space.id}/verification-runs`)));
-    return checks.filter(({ completedAt }) => completedAt).sort((a, b) => b.completedAt!.localeCompare(a.completedAt!))[0];
+    const [check] = await space.as(writer.person).get<Check[]>('/verification-runs');
+    return check;
   };
 
   const saysTheFindings = async (page: Page) => {
