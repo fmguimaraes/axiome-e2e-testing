@@ -16,8 +16,10 @@ import { launchAndDrain, wizardBody } from './harness/result-page';
  * refusal/unbound shows the server's reason and no sentence.
  *
  * Scenarios: `axiome-docs/manual-e2e/AXI-2308-Platform-Opening-Human-Guided.md` § AXI-2383.
- *  - AXI-2383.1 is LIVE end to end: no opening template declares an interpretation today, so a
- *    real T2 run's page must say so (state `unbound`), with no sentence.
+ *  - AXI-2383.1 is LIVE end to end. Since AXI-3202 (decision D20, pending) T2 binds the
+ *    Kruskal-Wallis verdict spec rule, which no human has published on a clean stack, so a real T2
+ *    run's page refuses naming that rule and "unpublished" (state `refused`), with no sentence.
+ *    The unbound case is AXI-3202's A34-3 (a T3 run).
  *  - AXI-2383.2–.4 drive the REAL page with the REAL server response, patching only its
  *    `verdicts` field through `page.route` — no producer writes a resolved reading for an
  *    opening-template run yet (AXI-2381 follow-ups: no STATISTICAL-completion hook, no seeded
@@ -82,7 +84,7 @@ test.describe.serial('AXI-2383 result page — verdict panel from the bound inte
     await api?.ctx.dispose();
   });
 
-  test('AXI-2383.1 a template with no bound interpretation: the panel says so above the statistics sentence, and shows no sentence @SI-066 @SI-017', async ({ page }) => {
+  test('AXI-2383.1 a template whose bound interpretation is unpublished: the panel says so above the statistics sentence, and shows no sentence @SI-066 @SI-017', async ({ page }) => {
     // Arrange
     await openPage(page, t2RunId);
 
@@ -90,8 +92,8 @@ test.describe.serial('AXI-2383 result page — verdict panel from the bound inte
     const panel = page.getByTestId('rp-verdict');
 
     // Assert
-    await expect(panel).toHaveAttribute('data-verdict-state', 'unbound');
-    await expect(page.getByTestId('rp-verdict-explanation')).toHaveText("This result's template declares no interpretation, so no reading is proposed.");
+    await expect(panel).toHaveAttribute('data-verdict-state', 'refused');
+    await expect(page.getByTestId('rp-verdict-explanation')).toContainText(/STAT-INT-\d+ is unpublished/);
     await expect(page.getByTestId('rp-verdict-sentence')).toHaveCount(0);
     const verdictBox = await panel.boundingBox();
     const answerBox = await page.getByTestId('rp-answer').boundingBox();
