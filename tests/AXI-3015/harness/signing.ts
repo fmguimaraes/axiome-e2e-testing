@@ -31,7 +31,7 @@ export async function signOnPage(page: Page, heading: string, identity: Identity
 
 /** A name, a meaning, and a time with its zone. */
 export const signatureOf = (name: string, meaning: string) =>
-  new RegExp(`${name}\\s*Meaning: ${meaning}\\s*\\d{2}/\\d{2}/\\d{4}, \\d{2}:\\d{2} \\S+`);
+  new RegExp(`^${name}\\s*Meaning: ${meaning}\\s*\\d{2}/\\d{2}/\\d{4}, \\d{2}:\\d{2} \\S+`);
 
 export const inventedPassword = () => `Aa1-${randomUUID()}`;
 

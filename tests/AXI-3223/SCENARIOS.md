@@ -10,7 +10,9 @@ build time as `BUILD_SHA`, or `unknown` when it was not given. Without it, the t
 `FRONT_VERSION` is the version given as `APP_VERSION`; leave it out when none was given.
 `AGENTS_LOCAL_DOCKER=1` and `AGENTS_LOCAL_COMPOSE_PROJECT` allow the tests that stop the agents service or read its store.
 The older signatures and certificates of scenarios 36, 38 and 39 are written straight into the database of the stack, because no
-route makes them any more; the tests say so where they do it. The password tests leave accounts behind in the stack. `email-change.spec.ts` needs a server that sends its mail to a local
+route makes them any more; the tests say so where they do it. They differ from real ones in this: no provenance event, the old
+signature is dated before its report, and the old certificate is dated today. Without `AGENTS_LOCAL_DOCKER` these three are skipped,
+and scenario 37 without `MAILS_URL`: a skipped test shows nothing. The password tests leave accounts behind in the stack. `email-change.spec.ts` needs a server that sends its mail to a local
 catcher: `MAILS_URL` answers with the messages as JSON, and `SQL_COMMAND` runs one query on the database of the user service.
 Without them these tests are skipped. No real mail is sent. The last of them uses up the rate limit of one minute.
 
@@ -55,8 +57,8 @@ Without them these tests are skipped. No real mail is sent. The last of them use
 | 35 | Opening an impact, confirming a pair of tables, signing and certifying are counted, with ids and counts only | AXI-3347 | Report-Certificate FR17 | `record-requirements.spec.ts` |
 | 36 | An account is deleted and its address given to a new one: the new account has none of the old signatures, on the pages, in the certificate and in the API, and the old ones keep their name | AXI-3363 | Report-Certificate EC9 | `old-records.spec.ts` |
 | 37 | A person who changes their own address keeps their signatures and signs with the new one | AXI-3363 | Report-Certificate EC9 | `old-records.spec.ts` |
-| 38 | A signature from before names and meanings were kept stays valid and says “not recorded”, also after its person signed again and took another name | AXI-3363 | Report-Certificate EC7 | `old-records.spec.ts` |
-| 39 | A certificate of an earlier version keeps its content, words and hash, on the page, in the PDF and in the JSON file. The line on what “verified” then meant is not built yet (AXI-3325) and not tested | AXI-3363 | Report-Certificate EC11 | `old-records.spec.ts` |
+| 38 | A signature from before names and meanings were kept stays valid and says “not recorded”, also after its person signed again and took another name. The row is written after the update of the database, so the update itself is not tried: UT-REPORT-3269-004 reads its text | AXI-3363 | Report-Certificate EC7 | `old-records.spec.ts` |
+| 39 | A certificate of an earlier version keeps its content, its statement of scope, its hash and its JSON file, and page and PDF say “not recorded”. The PDF is laid out by today's version and names the account as it is called today, so it is not the file of that time. The line on what “verified” then meant is not built yet (AXI-3325) and not tested | AXI-3363 | Report-Certificate EC7, EC11 | `old-records.spec.ts` |
 
 AXI-3266, the deployment check, is a script of `axiome-infra`. Its end-to-end tests are there, in
 `tests/generate-qualification-record-e2e.bats`: the real command against servers that answer 200, 503 and a redirect.

@@ -21,7 +21,10 @@ const NAME = 'Nora Newcomer';
 const NEXT = { firstName: 'Petra', lastName: 'Successor' };
 const NEXT_NAME = 'Petra Successor';
 const LONG_AGO = '2026-11-19T08:00:00.000Z';
-const NOT_RECORDED = /^Name: not recorded\s*Account: .+?\s*Meaning: not recorded\s*\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2} \S+$/;
+/** A signature whose name and meaning were not kept. `account` is what the page may say instead: the account as it is called today. */
+const notRecorded = (account: string, day = '\\d{2}/\\d{2}/\\d{4}') =>
+  new RegExp(`^Name: not recorded\\s*Account: ${account}\\s*Meaning: not recorded\\s*${day}, \\d{2}:\\d{2} \\S+$`);
+const THAT_DAY = '19/11/2026';
 /** Made by the application as it was before AXI-3269: the file its own unit test keeps, with a study that is invented. */
 const issuedBefore = JSON.parse(readFileSync(new URL('./files/certificate-before-axi3269.json', import.meta.url), 'utf8')) as Pick<Certificate, 'content' | 'contentHash'>;
 const MAILS_URL = process.env.MAILS_URL?.trim() ?? '';
@@ -40,6 +43,9 @@ async function signer(name?: typeof NEXT, who?: string): Promise<Signatory> {
 }
 
 const markOf = (page: Page, heading: string) => page.getByTestId('signoff-row').filter({ hasText: heading }).getByTestId('signature-mark');
+/** The pages look an account up by its id and show the beginning of the id until they know its name, or for good when there is no such account. */
+const lookedUp = (page: Page, userId: string) => page.waitForResponse((answer) => answer.url().endsWith(`/users/extended/${userId}`));
+const beginningOf = (userId: string) => `${userId.slice(0, 8)}…`;
 const certificateOf = (space: ReportSpace, id: string) => space.get<Certificate>(`/certificates/${id}`);
 const jsonOf = async (space: ReportSpace, id: string) => (await space.person.api.get(space.path(`/certificates/${id}/file?format=json`))).text();
 
@@ -72,22 +78,28 @@ test.describe('Signatures and certificates outlive the account and the version t
     expect({ issuedBy, printedName }).toEqual({ issuedBy: first.userId, printedName: NAME });
     const json = await jsonOf(space, id);
     expect(json).toBe(before.json);
-    expect(json).not.toContain(second.userId);
     const words = await wordsOfPdf(space, `/certificates/${id}/file?format=pdf`, info.outputPath('certificate.pdf'));
-    expect(words).toContain('NoraNewcomer');
+    expect(words).toContain(`NoraNewcomer(${first.userId}),approver`);
+    expect(words).toContain(`${first.userId},2026-11-1908:00:00UTC.Nameatsigningandmeaning:notrecorded.`);
     expect(words).not.toContain('PetraSuccessor');
 
     // The pages. The new account signs a section of its own, so that the pages are seen to tell the two apart.
     await signSection(space, LATER, second.password);
+    const onSignoff = lookedUp(page, first.userId);
     await space.open(page, second.person.who, '?tab=signoff', second.password);
+    expect((await onSignoff).ok(), 'there is no such account any more').toBe(false);
     await expect(markOf(page, LATER)).toHaveText(signatureOf(NEXT_NAME, 'Approver'));
     await expect(markOf(page, SIGNED)).toHaveText(signatureOf(NAME, 'Approver'));
-    await expect(markOf(page, OLDER)).toHaveText(NOT_RECORDED);
-    await expect(markOf(page, OLDER)).not.toContainText(NEXT.lastName);
+    await expect(markOf(page, OLDER)).toHaveText(notRecorded(beginningOf(first.userId), THAT_DAY));
+    const onCertificate = lookedUp(page, first.userId);
     await page.goto(space.page(`/certificates/${id}`));
+    await onCertificate;
     const certificate = page.getByTestId('certificate-page');
     await expect(certificate.getByTestId('signature-mark').filter({ hasText: 'Issued by' })).toHaveText(signatureOf(NAME, 'Issued by'));
-    await expect(certificate.getByTestId('certificate-signoff')).toHaveCount(2);
+    const signoffs = certificate.getByTestId('certificate-signoff');
+    await expect(signoffs).toHaveCount(2);
+    await expect(signoffs.filter({ hasText: SIGNED }).getByTestId('signature-mark')).toHaveText(signatureOf(NAME, 'Approver'));
+    await expect(signoffs.filter({ hasText: OLDER }).getByTestId('signature-mark')).toHaveText(notRecorded(beginningOf(first.userId), THAT_DAY));
     await expect(certificate).not.toContainText(NEXT.lastName);
   });
 
@@ -103,7 +115,12 @@ test.describe('Signatures and certificates outlive the account and the version t
       return mails.filter(({ to }) => to.includes(addressOf(who))).map(({ text }) => /confirm-email\?token=(\w+)/.exec(text)?.[1]).find(Boolean);
     };
     await expect.poll(link, { timeout: 15_000 }).toBeTruthy();
-    expect((await person.api.post(`${API}/auth/confirm-email-change`, { data: { token: await link() } })).ok()).toBe(true);
+    const data = { token: await link() };
+    // Another test may just have used up the confirmations that one address has in a minute.
+    const confirmed = async () => (await person.api.post(`${API}/auth/confirm-email-change`, { data })).status();
+    let status = 429;
+    await expect.poll(async () => (status = await confirmed()), { timeout: 90_000, intervals: [1_000, 10_000] }).not.toBe(429);
+    expect(status, 'the new address is confirmed').toBe(200);
 
     const same = await Person.at(who, HOME, password);
     expect(await idOf(same), 'the same account').toBe(userId);
@@ -122,12 +139,12 @@ test.describe('Signatures and certificates outlive the account and the version t
     const { space, run } = checked;
     // SEEDED in the database: this version makes no such signature any more.
     const id = await seedOldSignature(checked, OLDER, userId, LONG_AGO);
-    const isAsItWas = async () => expect(await sectionOf(space, OLDER)).toMatchObject({ state: 'signed', signoff: { id, signedBy: userId, signedAt: LONG_AGO, ...NOTHING_RECORDED } });
+    const isAsItWas = async () => expect(await sectionOf(space, OLDER)).toMatchObject({ state: 'signed', check: 'current', signoff: { id, signedBy: userId, signedAt: LONG_AGO, ...NOTHING_RECORDED } });
     await isAsItWas();
     await space.open(page, person.who, '?tab=signoff', password);
     const row = page.getByTestId('signoff-row').filter({ hasText: OLDER });
     await expect(row).toHaveAttribute('data-state', 'signed');
-    await expect(markOf(page, OLDER)).toHaveText(NOT_RECORDED);
+    await expect(markOf(page, OLDER)).toHaveText(notRecorded(NAME, THAT_DAY));
 
     // The same person signs again elsewhere, takes another name and issues a certificate: nothing of it reaches the old signature.
     await signSection(space, SIGNED, password);
@@ -138,11 +155,12 @@ test.describe('Signatures and certificates outlive the account and the version t
     expect(content.sectionSignoffs.find(({ signedAt }) => signedAt === LONG_AGO)).toMatchObject({ signedBy: userId, printedName: null, meaning: null });
     await page.reload();
     await expect(markOf(page, SIGNED)).toHaveText(signatureOf(NAME, 'Approver'));
-    await expect(markOf(page, OLDER)).toHaveText(NOT_RECORDED);
+    await expect(markOf(page, OLDER), 'the account has its new name, the signature has none').toHaveText(notRecorded('Nora Married', THAT_DAY));
   });
 
   // EC11 also asks for a line on the page that “verified” then meant found by the rules. It is not built yet (AXI-3325), so nothing here shows it.
-  test('EC11 — a certificate of an earlier version stays as it was issued: its content, its words and its hash', async ({ page }, info) => {
+  // The PDF is laid out by today's version: it holds the content and the hash as issued, and adds that name and meaning were not recorded.
+  test('EC11 EC7 — a certificate of an earlier version keeps its content, its statement of scope, its hash and its JSON file, and says “not recorded”', async ({ page }, info) => {
     test.skip(!MAY_STOP, NO_DOCKER);
     // A certificate that the earlier version made: the hash the test computes is the one that version printed.
     expect(hashOf(issuedBefore.content)).toBe(issuedBefore.contentHash);
@@ -152,8 +170,9 @@ test.describe('Signatures and certificates outlive the account and the version t
     await signSection(space, SIGNED, password);
     const today = await certificateOf(space, (await issueCertificate(space, run.id, password)).id);
     const old = asBefore(today.content, issuedBefore.content.scope);
+    expect(old.passportCoverage, 'the version before AXI-3269 counted passports too').toBeTruthy();
     expect(old.scope, 'the words have changed since').not.toBe(today.content.scope);
-    expect(Object.keys(old).sort(), 'the parts it had then').toEqual(Object.keys(issuedBefore.content).sort());
+    expect(Object.keys(without(old, ['passportCoverage'])).sort(), 'the parts it had then').toEqual(Object.keys(issuedBefore.content).sort());
     expect(Object.keys(old.sectionSignoffs[0]).sort()).toEqual(Object.keys(issuedBefore.content.sectionSignoffs[0]).sort());
     // SEEDED in the database: this version issues no such certificate any more.
     const { id, contentHash } = seedOldCertificate(checked, old);
@@ -169,9 +188,10 @@ test.describe('Signatures and certificates outlive the account and the version t
     for (const part of [contentHash, old.scope.replace(/\s+/g, ''), 'Nameatsigningandmeaning:notrecorded.']) expect(wordsBefore).toContain(part);
 
     // Another certificate, and a newer delivery that ends the validity of both: the old one says the same.
-    await issueCertificate(space, run.id, password);
+    const { id: another } = await issueCertificate(space, run.id, password);
     await space.addTables('tables-delivery-2.zip');
     await expect.poll(async () => (await certificateOf(space, id)).isValid, { timeout: 120_000 }).toBe(false);
+    expect((await certificateOf(space, another)).isValid).toBe(false);
     await isAsIssued();
     expect(await words('after')).toBe(wordsBefore);
 
@@ -179,6 +199,6 @@ test.describe('Signatures and certificates outlive the account and the version t
     const certificate = page.getByTestId('certificate-page');
     await expect(certificate).toContainText(old.scope);
     await expect(certificate.getByTitle(`SHA-256 ${contentHash}`)).toBeVisible();
-    await expect(certificate.getByTestId('signature-mark')).toHaveText([NOT_RECORDED, NOT_RECORDED]);
+    await expect(certificate.getByTestId('signature-mark')).toHaveText([notRecorded(NAME), notRecorded(NAME)]);
   });
 });

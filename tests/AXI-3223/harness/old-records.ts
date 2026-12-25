@@ -1,16 +1,17 @@
 import { expect } from '@playwright/test';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import type { ReportSpace } from '../../AXI-3013/harness/reports';
 import { type Checked, sha256 } from './planted';
 import { keptByDatabase } from './stack';
 
 /**
  * Signatures and certificates as versions before AXI-3269 made them. No route makes them any more, so they are SEEDED:
- * written straight into the database of the test stack, with the four newer columns empty, as the update left them.
+ * written straight into the database of the test stack, with the four newer columns empty. The update itself is not tried here: the
+ * rows are written after it. That it fills nothing in is read from its text by a unit test of the back (UT-REPORT-3269-004).
  */
 type Recorded = Record<'printedName' | 'meaning' | 'confirmationMethod' | 'confirmedAt', string | null>;
 export interface Signoff extends Recorded { id: string; signedBy: string }
-export interface Section { sectionAnchor: string; path: string[]; contentHash: string; state: string; signoff: Signoff | null }
+export interface Section { sectionAnchor: string; path: string[]; contentHash: string; state: string; check: string | null; signoff: Signoff | null }
 export interface Content {
   [part: string]: unknown;
   certificateId: string; issuedBy: string; issuedAt: string; scope: string; sectionSignoffs: Array<Record<string, unknown>>;
@@ -66,7 +67,7 @@ export function seedOldCertificate(checked: Checked, content: Content): { id: st
     id: text(id),
     content: text(canonical(content)),
     content_hash: text(contentHash),
-    validity_token: text(randomUUID()),
+    validity_token: text(randomBytes(32).toString('base64url')),
     issued_by: text(content.issuedBy),
     issued_at: text(content.issuedAt),
   });
@@ -87,8 +88,11 @@ export function without(part: Record<string, unknown>, names: string[]): Record<
   return Object.fromEntries(Object.entries(part).filter(([name]) => !names.includes(name)));
 }
 
-/** What an earlier version wrote for the same facts: no names, no meanings, and its own words on the scope. */
+/** What the version just before AXI-3269 wrote for the same facts: no names, no meanings, its own words on the scope, and fewer counts of the passports. */
 export function asBefore(content: Content, scope: string): Content {
   const sectionSignoffs = content.sectionSignoffs.map((signoff) => without(signoff, ['printedName', 'meaning']));
-  return { ...without(content, ['issuerPrintedName', 'issuerMeaning', 'passportCoverage']), sectionSignoffs, scope, certificateId: randomUUID() } as Content;
+  const passportCoverage = without(content.passportCoverage as Record<string, unknown>, ['backedByEvidence', 'exportMismatch', 'methodRecords']);
+  const kept = without(content, ['issuerPrintedName', 'issuerMeaning']);
+  const { issuedBy, issuedAt } = content;
+  return { ...kept, issuedBy, issuedAt, passportCoverage, sectionSignoffs, scope, certificateId: randomUUID() };
 }
