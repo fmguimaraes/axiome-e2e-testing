@@ -1,3 +1,4 @@
+import { test } from '@playwright/test';
 import { asList, sleep, type Api } from '../../AXI-1400/harness/api';
 import type { Tenant } from '../../AXI-1400/harness/seed';
 import { anchorDataset, type AnchoredDataset } from '../../AXI-1604/harness/anchor-dataset';
@@ -7,6 +8,7 @@ import {
   drainGoverned,
   submitGoverned,
 } from '../../AXI-2308/harness/opening-templates';
+import { serveCarriers } from './carriers';
 
 /**
  * AXI-2945 (epic AXI-2913 — FR116, FR118; @SI-042, @SI-045, @SI-068). Drives ONE acceptance
@@ -16,7 +18,7 @@ import {
  *            → POST opening-templates/match  (the route's template must be eligible for the data)
  *            → POST opening-templates/compile (the declared template + parameters + the question)
  *            → POST governed-execution/submit → poll governed-execution/status until settled
- *            → GET  projects/:p/runs/:run/result-page (each operation's result rows and verdict)
+ *            → GET  projects/:p/runs/:run/result-page (each operation's result rows and verdicts)
  *
  * The reading is RECORDED (no paid model call): `assertRecordedTransport` refuses to run the
  * suite against a backend whose own transport statement is not `recorded`. The reading does not
@@ -30,6 +32,9 @@ import {
 const INGEST_TIMEOUT_MS = 90_000;
 const POLL_MS = 2_000;
 const TRANSPORT_PATH = '/api/v1/guided-analysis/llm-transport';
+/** Annotation type carrying the question-reading status (`answered`, `recording_missing`, …). */
+export const READING_ANNOTATION = 'question-reading';
+const INTERPRETATION_NODE_SUFFIX = '__interpretation';
 
 /** FR118: the serving backend states its own transport; anything but `recorded` stops the suite. */
 export async function assertRecordedTransport(api: Api, t: Tenant): Promise<void> {
@@ -62,7 +67,15 @@ async function uploadAndFinalize(api: Api, t: Tenant, filename: string, csv: str
   const put = await fetch(init.body.presignedUrl, { method: 'PUT', headers: { 'content-type': 'text/csv' }, body: csv });
   if (!put.ok) throw new Error(`presigned PUT of ${filename} failed (${put.status})`);
   const fin = await api.patch(`/api/v1/workspaces/${t.workspaceId}/datasets/${datasetId}/finalize`, undefined, t.headers);
+  // AXI-3194: the workspace refuses a byte-identical upload (409) and names the dataset that already
+  // holds those bytes — two scenarios generating the same seeded table share that one dataset.
+  const sameBytes = fin.status === 409 ? (fin.body?.details?.existingDatasetId as string | undefined) : undefined;
+  if (sameBytes) return waitForReady(api, t, sameBytes, filename);
   if (fin.status >= 300) throw new Error(`finalize ${filename} failed (${fin.status}): ${JSON.stringify(fin.body)}`);
+  return waitForReady(api, t, datasetId, filename);
+}
+
+async function waitForReady(api: Api, t: Tenant, datasetId: string, filename: string): Promise<string> {
   const deadline = Date.now() + INGEST_TIMEOUT_MS;
   while (Date.now() < deadline) {
     const d = await api.get(`/api/v1/workspaces/${t.workspaceId}/datasets/${datasetId}`, t.headers);
@@ -90,6 +103,8 @@ export interface TemplateQuestion {
   parameters: Record<string, unknown>;
   /** AXI-2943 plan steps (derive / latent_class) placed before the template's own nodes. */
   planSteps?: unknown[];
+  /** Operations whose boot-seeded carriers must be served (an owner act, D15) before the run. */
+  operations: readonly string[];
 }
 
 export interface TemplateResult {
@@ -102,18 +117,34 @@ export interface TemplateResult {
 export interface TemplateRun {
   reading: any;
   plannedOperations: string[];
-  /** Every governed node's final status. */
+  /** Every DETERMINISTIC governed node's final status (profile, plan steps, operations). */
   nodeStatuses: string[];
+  /**
+   * The interpretation node's status. A guided run ends with its interpretation AWAITING_APPROVAL
+   * (the human sign-off gate) — never an operation that failed to run, so it is kept apart from
+   * `nodeStatuses` (AXI-3194, found on the first isolated run).
+   */
+  interpretationStatus: string | null;
   /** The operation of every result the result page serves (one tab per operation run). */
   operationsRun: string[];
   results: TemplateResult[];
-  verdict: any;
+  /** The result page's verdict panel (AXI-3202): one entry per verdict the template declares. */
+  verdicts: unknown[];
 }
 
 /** Run one question end to end; throws with the server's own body at the first refusal. */
 export async function runTemplateQuestion(api: Api, t: Tenant, q: TemplateQuestion): Promise<TemplateRun> {
-  const read = await api.post('/api/v1/guided-analysis/question-reading/read', { projectId: t.projectId, question: q.question }, t.headers);
+  // AXI-3194: the reading route requires the project datasets the question is read against
+  // (`assertWellFormedQuestionRequest`: `datasets` must be a non-empty list of planner schemas).
+  const read = await api.post(
+    '/api/v1/guided-analysis/question-reading/read',
+    { projectId: t.projectId, question: q.question, datasets: [q.dataset] },
+    t.headers,
+  );
   if (read.status >= 300) throw new Error(`question-reading/read refused (${read.status}): ${JSON.stringify(read.body)}`);
+  // The reading never chooses the template (the scenario declares it), so a recorded-transport
+  // miss does not stop the run — but it is never hidden: the run report lists every reading status.
+  test.info().annotations.push({ type: READING_ANNOTATION, description: String(read.body?.status ?? 'none') });
 
   const match = await api.post(`${OPENING_TEMPLATES_PATH}/match`, { projectId: t.projectId, dataset: q.dataset }, t.headers);
   const offered = (asList(match.body) as any[]).find((m) => m.templateId === q.templateId);
@@ -131,6 +162,7 @@ export async function runTemplateQuestion(api: Api, t: Tenant, q: TemplateQuesti
   const plan = compiled.body.plan;
   const plannedOperations = (plan.nodes as any[]).filter((n) => n.operation).map((n) => n.operation.operationId as string);
 
+  await serveCarriers(q.operations); // D15: the scenario is skipped here, with its reason, when refused
   const runId = await submitGoverned(api, t, plan, q.datasetId);
   const settled = await drainGoverned(api, t, runId);
   const page = await api.get(`/api/v1/projects/${t.projectId}/runs/${runId}/result-page`, t.headers);
@@ -144,16 +176,22 @@ export async function runTemplateQuestion(api: Api, t: Tenant, q: TemplateQuesti
   return {
     reading: read.body,
     plannedOperations,
-    nodeStatuses: settled.nodes.map((n) => n.status),
+    nodeStatuses: settled.nodes.filter((n) => !isInterpretationNode(n.nodeId)).map((n) => n.status),
+    interpretationStatus: settled.nodes.find((n) => isInterpretationNode(n.nodeId))?.status ?? null,
     operationsRun: results.map((r) => r.operationId),
     results,
-    verdict: page.body?.verdict ?? null,
+    verdicts: Array.isArray(page.body?.verdicts) ? page.body.verdicts : [],
   };
 }
 
 /** The result rows of the one result produced by `operationId` (empty when it did not run). */
 export function rowsOf(run: TemplateRun, operationId: string): Array<Record<string, unknown>> {
   return run.results.find((r) => r.operationId === operationId)?.rows ?? [];
+}
+
+/** The governed interpretation (sign-off) node: `<runId>__interpretation`. */
+export function isInterpretationNode(nodeId: string): boolean {
+  return nodeId.endsWith(INTERPRETATION_NODE_SUFFIX);
 }
 
 /** Every node settled as run (a refusal or failure is a failed scenario, never a pass). */

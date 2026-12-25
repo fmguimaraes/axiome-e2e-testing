@@ -47,7 +47,7 @@ export function pearson(xs: number[], ys: number[]): number {
 }
 
 /** Fractional (average-tie) ranks, for Spearman. */
-function ranks(xs: number[]): number[] {
+export function ranks(xs: number[]): number[] {
   const idx = xs.map((v, i) => [v, i] as const).sort((a, b) => a[0] - b[0]);
   const r = new Array(xs.length).fill(0);
   let i = 0;

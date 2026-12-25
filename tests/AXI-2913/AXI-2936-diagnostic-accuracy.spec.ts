@@ -3,7 +3,8 @@ import { apiUrl } from '../../config/env';
 import { adminApi, asList, type Api } from '../AXI-1400/harness/api';
 import { carrierRuleId, ensureAnalysis, ensureTenant, type Analysis, type Tenant } from '../AXI-1400/harness/seed';
 import { anchorDataset, type AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
-import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
+import { serveCarriers } from './harness/carriers';
+import { requireFixtureGovernance, requireThrowawayStack } from './harness/fixture-governance';
 import {
   ReviewWorld,
   inReviewRule,
@@ -55,7 +56,7 @@ import {
  *
  * Fixture: reuses `tests/AXI-2308/fixtures/opening-templates-paul-header.csv` (the
  * same 24-row synthetic Paul-style header already anchored by AXI-2339). `sexe`
- * (F/M) is the grouping column; `igg4_g_l` is the marker, `ccl19_pg_ml` the second
+ * (F/M) is the grouping column; `igg4_g_l` is the marker, `microbiote_igg4_mag4_27` the second
  * marker for the paired-AUC scenario.
  *
  * STATUS: AUTHORED, NOT RUN this story (standing instruction: do not run e2e live
@@ -68,7 +69,7 @@ import {
 const GROUPING = 'sexe';
 const FIXTURE = 'opening-templates-paul-header.csv';
 const MARKER = 'igg4_g_l';
-const SECOND_MARKER = 'ccl19_pg_ml';
+const SECOND_MARKER = 'microbiote_igg4_mag4_27';
 const OPERATIONS = [
   'stats.cutoff_roc_youden',
   'stats.cutoff_maxstat',
@@ -92,6 +93,7 @@ async function compiledOk(templateId: string, parameters: Record<string, unknown
 }
 
 async function runsGreen(plan: any) {
+  await serveCarriers(OPERATIONS); // D15: skips the run, never the compile checks above
   const runId = await submitGoverned(api, t, plan, datasetId);
   const status = await drainGoverned(api, t, runId);
   const byPlanNode = new Map(status.nodes.map((n: any) => [n.nodeId.slice(n.nodeId.indexOf('__') + 2), n]));
@@ -109,12 +111,12 @@ test.describe.serial('AXI-2936 B8 diagnostic accuracy — cutoff proposal + pair
   test.beforeAll(async () => {
     test.setTimeout(300_000); // hooks are governed by setTimeout, never describe.configure
     api = await adminApi();
+    await requireThrowawayStack('AXI-2936'); // before the first write
     t = await ensureTenant(api);
     datasetId = await ingestCsvFixture(api, t, FIXTURE);
     const anchored = await anchorDataset(api, t.workspaceId, t.projectId, { datasetId });
     if (!anchored) throw new Error('fixture dataset could not be anchored');
     dataset = anchored;
-    await approveCarriersFor(OPERATIONS);
   });
 
   test.afterAll(async () => {
@@ -271,6 +273,7 @@ test.describe.serial('AXI-2936 B8 literature cutoff listing + capture + tally (A
     unit: string,
     cutoff: { kind: 'numeric'; groups: NumericGroup[] } | { kind: 'categorical'; groups: LevelsGroup[] },
   ): Promise<RuleResponse> {
+    await requireFixtureGovernance(`publish the AXI-2936 fixture rule ${label}`);
     const submitted = await inReviewRule(world.admin, { scope: 'system' }, {
       code: `AXI-2936-${label}-${Date.now()}`.toUpperCase().slice(0, 60),
       title: `AXI-2936 literature cutoff fixture ${label}`,
@@ -278,7 +281,7 @@ test.describe.serial('AXI-2936 B8 literature cutoff listing + capture + tally (A
       featureDeclaration: {
         outputScope: 'row',
         outputName: 'igg4_level',
-        bindingTarget: { entity: 'IgG4', measure: 'concentration', unit, context: { assay: 'nephelometry' } },
+        bindingTarget: { entity: 'IgG4', measure: 'concentration', unit, context: { assay: 'nephelometry', matrix: 'serum', population: 'adults' } }, // AXI-3194: FR3 context needs all three (AXI-2009)
         output: { shape: 'categorical', cutoff },
       },
     });
@@ -384,6 +387,7 @@ test.describe.serial('AXI-2936 B8 literature cutoff listing + capture + tally (A
 
   test.beforeAll(async () => {
     test.setTimeout(300_000);
+    await requireFixtureGovernance('create the review identities'); // before the first write
     world = await ReviewWorld.create();
     await world.grant(world.adminUserId, await world.role('AXI-2936 publisher', ['rule:read', 'rule:publish']));
     api = await adminApi();
@@ -395,7 +399,7 @@ test.describe.serial('AXI-2936 B8 literature cutoff listing + capture + tally (A
     dataset = anchored;
     await declareMarkerUnit(datasetId);
     await declareMarkerUnit(otherDatasetId);
-    await approveCarriersFor(['stats.cutoff_roc_youden', 'stats.cutoff_tally']);
+    await serveCarriers(['stats.cutoff_roc_youden', 'stats.cutoff_tally']);
     analysis = await ensureAnalysis(api, t, 'AXI-2936 literature tally', datasetId);
     otherAnalysis = await ensureAnalysis(api, t, 'AXI-2936 literature tally (other dataset)', otherDatasetId);
 

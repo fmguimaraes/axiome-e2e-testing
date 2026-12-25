@@ -3,7 +3,8 @@ import { apiUrl } from '../../config/env';
 import { adminApi, type Api } from '../AXI-1400/harness/api';
 import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
 import { anchorDataset, type AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
-import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
+import { serveCarriers } from './harness/carriers';
+import { requireFixtureGovernance, requireThrowawayStack } from './harness/fixture-governance';
 import {
   COMPLETE_GUIDANCE,
   deleteFixtureRules,
@@ -79,6 +80,7 @@ async function compiledOk(templateId: string, parameters: Record<string, unknown
 }
 
 async function runsGreen(plan: any) {
+  await serveCarriers(OPERATIONS); // D15: skips the run, never the compile checks above
   const runId = await submitGoverned(api, t, plan, datasetId);
   const status = await drainGoverned(api, t, runId);
   const byPlanNode = new Map(status.nodes.map((n: any) => [n.nodeId.slice(n.nodeId.indexOf('__') + 2), n]));
@@ -93,12 +95,12 @@ test.describe.serial('AXI-2940 B14/B15 change-then-compare and trajectory routes
   test.beforeAll(async () => {
     test.setTimeout(300_000); // hooks are governed by setTimeout, never describe.configure
     api = await adminApi();
+    await requireThrowawayStack('AXI-2940'); // before the first write
     t = await ensureTenant(api);
     datasetId = await ingestCsvFixture(api, t, FIXTURE);
     const anchored = await anchorDataset(api, t.workspaceId, t.projectId, { datasetId });
     if (!anchored) throw new Error('fixture dataset could not be anchored');
     dataset = anchored;
-    await approveCarriersFor(OPERATIONS);
   });
 
   test.afterAll(async () => {
@@ -245,7 +247,8 @@ function changeCutoff(outputName: string): Record<string, unknown> {
   return {
     outputScope: 'row',
     outputName,
-    bindingTarget: { entity: 'CRP', measure: 'change between visits', unit: CHANGE_UNIT },
+    // AXI-3194: FR3 (AXI-2009) — a binding target is only valid in its full context (assay, matrix, population).
+    bindingTarget: { entity: 'CRP', measure: 'change between visits', unit: CHANGE_UNIT, context: { assay: 'immunoturbidimetry', matrix: 'serum', population: 'adults' } },
     output: {
       shape: 'categorical',
       cutoff: {
@@ -304,6 +307,7 @@ async function firstEvidenceId(viewAnalysisId: string): Promise<string> {
 }
 
 async function publishedChangeRule(): Promise<RuleResponse> {
+  await requireFixtureGovernance('publish the AXI-2940 change-classification fixture rule');
   const outputName = 'crp_change_response';
   const created = await fixtureSend(world.admin, 'post', '/api/v1/rules', {
     code: `AXI-2940-CHG-${Date.now()}`.slice(0, 60),
@@ -334,6 +338,7 @@ async function publishedChangeRule(): Promise<RuleResponse> {
 test.describe.serial('AXI-2940 FR98 B14 classifies the change by a cited Feature rule @SI-045 @SI-047', () => {
   test.beforeAll(async () => {
     test.setTimeout(300_000);
+    await requireFixtureGovernance('create the review identities'); // before the first write
     world = await ReviewWorld.create();
     await world.grant(world.adminUserId, await world.role('AXI-2940 publisher', ['rule:read', 'rule:publish']));
     api = await adminApi();
@@ -352,7 +357,7 @@ test.describe.serial('AXI-2940 FR98 B14 classifies the change by a cited Feature
   });
 
   test.afterAll(async () => {
-    await deleteFixtureRules(world.admin);
+    if (world) await deleteFixtureRules(world.admin); // undefined when the D15 gate skipped the hook
     await api?.ctx.dispose();
   });
 

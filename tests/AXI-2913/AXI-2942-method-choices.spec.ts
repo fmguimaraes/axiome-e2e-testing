@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test';
 import { adminApi, adminToken, type Api } from '../AXI-1400/harness/api';
 import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
 import { anchorDataset, type AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
-import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
+import { serveCarriers } from './harness/carriers';
+import { requireThrowawayStack } from './harness/fixture-governance';
 import { silenceTours } from '../AXI-1904/harness/tours';
 import { compileTemplate, drainGoverned, ingestCsvFixture } from '../AXI-2308/harness/opening-templates';
 import { launchAndDrain, wizardBody } from '../AXI-2308/harness/result-page';
@@ -86,12 +87,12 @@ test.describe.serial('AXI-2942 T1/T2 method choice — parametric vs non-paramet
   test.beforeAll(async () => {
     test.setTimeout(300_000); // hooks are governed by setTimeout, never describe.configure
     api = await adminApi();
+    await requireThrowawayStack('AXI-2942'); // before the first write
     t = await ensureTenant(api);
     const datasetId = await ingestCsvFixture(api, t, FIXTURE);
     const anchored = await anchorDataset(api, t.workspaceId, t.projectId, { datasetId });
     if (!anchored) throw new Error('fixture dataset could not be anchored');
     dataset = anchored;
-    await approveCarriersFor([MWU, TTEST, KW, ANOVA, DUNN]);
     await silenceTours(await adminToken());
   });
 
@@ -164,6 +165,7 @@ test.describe.serial('AXI-2942 T1/T2 method choice — parametric vs non-paramet
     ]);
 
     // Act
+    await serveCarriers([MWU, TTEST, KW, ANOVA, DUNN]); // D15
     const runId = await launchAndDrain(api, t, body);
     const status = await drainGoverned(api, t, runId);
 
@@ -183,6 +185,7 @@ test.describe.serial('AXI-2942 T1/T2 method choice — parametric vs non-paramet
     ]);
 
     // Act
+    await serveCarriers([MWU, TTEST, KW, ANOVA, DUNN]); // D15
     const runId = await launchAndDrain(api, t, body);
     const status = await drainGoverned(api, t, runId);
 

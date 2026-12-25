@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test';
 import { adminApi, type Api } from '../AXI-1400/harness/api';
 import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
 import type { AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
-import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
+import { serveCarriers } from './harness/carriers';
+import { requireThrowawayStack } from './harness/fixture-governance';
 import {
   allNodesRan,
   assertRecordedTransport,
@@ -43,10 +44,10 @@ import { median } from './fixtures/seeded-random';
  * itself declared.
  *
  * Scenario doc: `axiome-docs/manual-e2e/AXI-2945-Rule-Catalogue-Acceptance-Suite.md`.
- * Run: `npx playwright test tests/AXI-2913/AXI-2945-route-questions.spec.ts` (needs
- * `E2E_ALLOW_SEED_APPROVAL=1` for the carriers, like every route spec, and a backend on the
- * recorded LLM transport). STATUS: AUTHORED, NOT RUN (no isolated stack; the shared demo
- * database is never written by an agent).
+ * Run (AXI-3194): the whole suite runs on the isolated throwaway stack via
+ * `stacks/axi2913-acceptance/run.sh`. Carriers are served through the D15 gate (`serveCarriers`),
+ * never a hand-set `E2E_ALLOW_SEED_APPROVAL`; while D15 is pending each scenario is fixme with its
+ * BLOCKED-on-D15 reason. The backend must be on the recorded LLM transport (`assertRecordedTransport`).
  */
 
 const TAGS = { tag: ['@SI-042', '@SI-045', '@SI-068'] };
@@ -96,6 +97,7 @@ test.describe.serial('AXI-2945 — acceptance questions on the landed routes', (
   test.beforeAll(async () => {
     test.setTimeout(600_000); // hooks are governed by setTimeout, never describe.configure
     api = await adminApi();
+    await requireThrowawayStack('AXI-2945'); // before the first write
     t = await ensureTenant(api);
     await assertRecordedTransport(api, t);
     ds.clinical = await ingestAndAnchor(api, t, 'AXI-2945-clinical.csv', clinical.csv);
@@ -107,7 +109,6 @@ test.describe.serial('AXI-2945 — acceptance questions on the landed routes', (
     ds.sets = await ingestAndAnchor(api, t, 'AXI-2945-gene-sets.csv', genes.setsCsv);
     ds.contrastA = await ingestAndAnchor(api, t, 'AXI-2945-contrast-a.csv', genes.contrastACsv);
     ds.contrastB = await ingestAndAnchor(api, t, 'AXI-2945-contrast-b.csv', genes.contrastBCsv);
-    await approveCarriersFor(OPERATIONS);
   });
 
   test.afterAll(async () => {
@@ -115,7 +116,7 @@ test.describe.serial('AXI-2945 — acceptance questions on the landed routes', (
   });
 
   const ask = (question: string, d: Ds, templateId: string, parameters: Record<string, unknown>, planSteps?: unknown[]) =>
-    runTemplateQuestion(api, t, { question, templateId, parameters, planSteps, ...d });
+    runTemplateQuestion(api, t, { operations: OPERATIONS, question, templateId, parameters, planSteps, ...d });
 
   // ── Clinical ──
 

@@ -2,7 +2,10 @@ import { test, expect } from '@playwright/test';
 import { adminApi, type Api } from '../AXI-1400/harness/api';
 import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
 import { anchorDataset, type AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
-import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
+import { serveCarriers } from './harness/carriers';
+import { requireThrowawayStack } from './harness/fixture-governance';
+import { ingestAndAnchor } from './harness/template-question';
+import { generateTrialFixture } from './fixtures/route-fixtures';
 import {
   OPENING_TEMPLATES_PATH,
   compileTemplate,
@@ -78,12 +81,12 @@ test.describe.serial('AXI-2937 B10 two categorical variables @SI-045 @SI-046 @SI
   test.beforeAll(async () => {
     test.setTimeout(300_000); // hooks are governed by setTimeout, never describe.configure
     api = await adminApi();
+    await requireThrowawayStack('AXI-2937'); // before the first write
     t = await ensureTenant(api);
     datasetId = await ingestCsvFixture(api, t, FIXTURE);
     const anchored = await anchorDataset(api, t.workspaceId, t.projectId, { datasetId });
     if (!anchored) throw new Error('fixture dataset could not be anchored');
     dataset = anchored;
-    await approveCarriersFor(OPERATIONS);
   });
 
   test.afterAll(async () => {
@@ -159,10 +162,26 @@ test.describe.serial('AXI-2937 B10 two categorical variables @SI-045 @SI-046 @SI
     expect(JSON.stringify(noReference)).toContain('outcomeReferenceLevel');
   });
 
+  // AXI-3194 (first isolated run 2026-12-24): on the Paul header the C1/C2 restriction keeps only
+  // `sexe` = F (F is C1/C2, M is C3/C4 by construction), so the adjusted model rightly refused
+  // ("exposure 'sexe' has one observed level") — a fixture defect. The run uses the trial table,
+  // whose flare outcome is fixed by construction on BOTH arms (6/30 active, 12/30 placebo).
   test('AXI-2937.7 FR86–FR89 — a 2×2 B10 plan with the adjusted model runs through the governed path', async () => {
     test.setTimeout(240_000);
-    const result = await compiledOk({ ...TWO_BY_TWO, modelCovariates: ['age'] });
-    const runId = await submitGoverned(api, t, result.plan, datasetId);
+    const trial = await ingestAndAnchor(api, t, 'AXI-2937-b10-trial.csv', generateTrialFixture(293701).csv);
+    const res = await compileTemplate(api, t, trial.dataset, 'B10', {
+      datasetId: trial.datasetId,
+      groupingColumn: 'arm',
+      referenceGroup: ['placebo'],
+      categoricalOutcome: 'flare_52w',
+      outcomeLevels: ['no', 'yes'],
+      outcomePositiveLevel: ['yes'],
+      modelCovariates: ['age'],
+    });
+    expect(res.body.ok, JSON.stringify(res.body)).toBe(true);
+    const result = res.body;
+    await serveCarriers(OPERATIONS); // D15: skips the run, never the compile checks above
+    const runId = await submitGoverned(api, t, result.plan, trial.datasetId);
     const status = await drainGoverned(api, t, runId);
     for (const node of status.nodes) {
       expect(node.status, JSON.stringify(node)).toMatch(/^(SUCCEEDED|REUSED|AWAITING_APPROVAL)$/);

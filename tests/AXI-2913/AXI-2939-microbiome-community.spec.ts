@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { adminApi, type Api } from '../AXI-1400/harness/api';
 import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
 import { anchorDataset, type AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
+import { requireThrowawayStack } from './harness/fixture-governance';
 import { OPENING_TEMPLATES_PATH, compileTemplate, ingestCsvFixture } from '../AXI-2308/harness/opening-templates';
 
 /**
@@ -73,6 +74,7 @@ async function refused(parameters: Record<string, unknown>) {
 test.describe.serial('AXI-2939 B9 microbiome community route @SI-045 @SI-046 @SI-017', () => {
   test.beforeAll(async () => {
     test.setTimeout(300_000); // hooks are governed by setTimeout, never describe.configure
+    await requireThrowawayStack('AXI-2939'); // before the first write
     api = await adminApi();
     t = await ensureTenant(api);
     datasetId = await ingestCsvFixture(api, t, FIXTURE);

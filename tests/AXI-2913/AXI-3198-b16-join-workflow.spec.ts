@@ -3,8 +3,9 @@ import { BASE_URL } from '../../config/env';
 import { adminApi, adminToken, type Api } from '../AXI-1400/harness/api';
 import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
 import { anchorDataset, type AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
-import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
+import { serveCarriers } from './harness/carriers';
 import { compileTemplate, drainGoverned, ingestCsvFixture } from '../AXI-2308/harness/opening-templates';
+import { requireThrowawayStack } from './harness/fixture-governance';
 
 /**
  * AXI-3198 (epic AXI-2913 — A30, FR141, FR142, FR101, NFR6, AC23 B16 half; decision D17 OPEN, the lead
@@ -113,6 +114,7 @@ const B16_SLOTS = (second: string) => [
 test.describe.serial('AXI-3198 A30 — a B16 analysis saved as a workflow asks for its second dataset at launch @SI-072 @SI-045 @SI-002 @SI-032 @SI-066', () => {
   test.beforeAll(async () => {
     test.setTimeout(300_000); // hooks are governed by setTimeout, never describe.configure
+    await requireThrowawayStack('AXI-3198'); // FR130: never write to a shared stack
     api = await adminApi();
     t = await ensureTenant(api);
     a = await anchored('opening-templates-join-anchor.csv');
@@ -120,7 +122,7 @@ test.describe.serial('AXI-3198 A30 — a B16 analysis saved as a workflow asks f
     b = await anchored('axi-3198-join-anchor-b.csv');
     secondB = await ingestCsvFixture(api, t, 'axi-3198-join-second-b.csv');
     noColumn = await ingestCsvFixture(api, t, 'axi-3198-join-second-no-column.csv');
-    await approveCarriersFor(['join.attach', 'describe.count', CHI]);
+    await serveCarriers(['join.attach', 'describe.count', CHI]);
   });
 
   test.afterAll(async () => {

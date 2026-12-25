@@ -840,3 +840,26 @@ satisfy FR33/AC16 (`platform-version.ts`). No network, no live endpoint call.
 | UT-PLATVER-2605-002 | `fetchPlatformVersion` names the HTTP status when the endpoint answers non-200 | Pass |
 | UT-PLATVER-2605-003 | `fetchPlatformVersion` names the cause when the target is unreachable, never throws | Pass |
 | UT-PLATVER-2605-004 | `fetchPlatformVersion` always names the frontend-build gap (FR33 scope) | Pass |
+
+## AXI-3194 — acceptance run harness (epic AXI-2913, FR128–FR131, EC30, D15; SI-042)
+
+`harness-unit/AXI-3194/acceptance-run.spec.ts`
+
+| UT-ID | Behaviour | Status |
+|---|---|---|
+| UT-ACCEPT-34900 | an owner ruling of "no" blocks every act and names D15 | Pass |
+| UT-ACCEPT-34901 | a ruling of "yes" allows an act with all three throwaway proofs | Pass |
+| UT-ACCEPT-34902 | without the throwaway marker the act is blocked, naming the variable | Pass |
+| UT-ACCEPT-34903 | a protected gateway blocks the act even with the marker set | Pass |
+| UT-ACCEPT-34904 | an unproven throwaway identity blocks the act | Pass |
+| UT-ACCEPT-34905 | isProtectedGateway: demo / validation / local-up / malformed are protected, the in-network backend is not | Pass |
+| UT-ACCEPT-34906 | while D15 is pending every act is blocked, even on the proven throwaway stack | Pass |
+| UT-ACCEPT-34907 | kruskalH matches the textbook value with no ties (H = 7.2) | Pass |
+| UT-ACCEPT-34908 | kruskalH applies the tie correction (H = 3.3333…) | Pass |
+| UT-ACCEPT-34909 | bothU returns U and its complement n1·n2 − U | Pass |
+| UT-ACCEPT-34910 | partialSpearman of a variable with itself is 1 whatever the covariate | Pass |
+| UT-ACCEPT-34911 | rowsMentioningAll keeps only the rows naming every value | Pass |
+| UT-ACCEPT-34912 | isInterpretationNode tells the sign-off node from the operation nodes | Pass |
+| UT-ACCEPT-34913 | verdictOf separates pass, fail, fixme and skip | Pass |
+| UT-ACCEPT-34914 | flatten reads nested suites into one row per scenario with its first error | Pass |
+| UT-ACCEPT-34915 | renderReport writes the commits, the totals, every scenario and the e2e-fixture acts | Pass |

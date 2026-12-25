@@ -1,5 +1,5 @@
 import { mulberry32, normal, toCsv, pearson, spearman, partialCorrelation, median, iqr } from './seeded-random';
-import type { ExpectedCell } from '../harness/guided-flow';
+import type { ExpectedCell } from './oracles';
 
 /**
  * AXI-2945 (epic AXI-2913 — FR117, SI-042). Committed, seeded generator for the
@@ -28,6 +28,8 @@ export interface ClinicalRow {
   plasmablast_count: number;
   complement_c3: number;
   kidney_involved: 0 | 1;
+  /** AXI-3194: the same flag as a two-level label, so the T1 route can bind it as its grouping column (no random draw). */
+  kidney_involvement: 'involved' | 'not_involved';
   organs_involved: number;
   relapsed: 0 | 1;
   time_to_relapse_days: number;
@@ -97,6 +99,7 @@ export function generateClinicalFixture(seed: number): ClinicalFixture {
       plasmablast_count: Number(plasmablastCount.toFixed(1)),
       complement_c3: Number(complementC3.toFixed(1)),
       kidney_involved: kidneyInvolved as 0 | 1,
+      kidney_involvement: kidneyInvolved ? 'involved' : 'not_involved',
       organs_involved: organs,
       relapsed: relapsed as 0 | 1,
       time_to_relapse_days: relapsed ? 30 + Math.floor(rand() * 300) : 365,

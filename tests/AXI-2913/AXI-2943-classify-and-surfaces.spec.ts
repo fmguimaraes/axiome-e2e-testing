@@ -3,7 +3,8 @@ import { apiUrl } from '../../config/env';
 import { adminApi, type Api } from '../AXI-1400/harness/api';
 import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
 import { anchorDataset, type AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
-import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
+import { serveCarriers } from './harness/carriers';
+import { requireFixtureGovernance } from './harness/fixture-governance';
 import {
   COMPLETE_GUIDANCE,
   deleteFixtureRules,
@@ -13,6 +14,7 @@ import {
   ReviewWorld,
 } from '../AXI-1762/AXI-1765-rule-review-fixtures';
 import { OPENING_TEMPLATES_PATH, drainGoverned, ingestCsvFixture, submitGoverned } from '../AXI-2308/harness/opening-templates';
+import { isInterpretationNode } from './harness/template-question';
 
 /**
  * AXI-2943 (epic AXI-2913 — A22, FR110, FR112, EC28, AC17): the parts of the step story that need a
@@ -41,7 +43,8 @@ const OPERATIONS = ['derive.row_expression', 'stats.mann_whitney_u'];
 const WIZARD_RUNS = '/api/v1/guided-analysis/wizard-runs';
 const BOUND_COLUMN = 'igg4_g_l';
 const UNIT = 'g/L';
-const TARGET = { entity: 'IgG4', measure: 'concentration', unit: UNIT, context: { matrix: 'serum' } };
+// AXI-3194: FR3 (AXI-2009) — the context needs assay, matrix and population (the first isolated run refused it).
+const TARGET = { entity: 'IgG4', measure: 'concentration', unit: UNIT, context: { assay: 'nephelometry', matrix: 'serum', population: 'adults' } };
 
 const RATIO_STEP = {
   kind: 'derive',
@@ -99,6 +102,7 @@ async function approve(id: string): Promise<RuleResponse> {
 }
 
 async function publishedCutoff(label: string, cutPoint: number): Promise<RuleResponse> {
+  await requireFixtureGovernance(`publish the AXI-2943 cutoff fixture rule ${label}`);
   const outputName = `igg4_${label}`;
   const created = await fixtureSend(world.admin, 'post', '/api/v1/rules', {
     code: unique(`AXI-2943-${label}`).toUpperCase().slice(0, 60),
@@ -184,15 +188,16 @@ async function firstEvidenceId(viewAnalysisId: string): Promise<string> {
 test.describe.serial('AXI-2943 classify gathered server-side, route refusal, wizard + replay @SI-045 @SI-046 @SI-067', () => {
   test.beforeAll(async () => {
     test.setTimeout(300_000);
+    await requireFixtureGovernance('create the review identities'); // before the first write
     world = await ReviewWorld.create();
     await world.grant(world.adminUserId, await world.role('AXI-2943 publisher', ['rule:read', 'rule:publish']));
     api = await adminApi();
+    await serveCarriers(OPERATIONS); // the D15 gate runs before the first write
     t = await ensureTenant(api);
     datasetId = await ingestCsvFixture(api, t, FIXTURE);
     const anchored = await anchorDataset(api, t.workspaceId, t.projectId, { datasetId });
     if (!anchored) throw new Error('fixture dataset could not be anchored');
     dataset = anchored;
-    await approveCarriersFor(OPERATIONS);
     lowCut = await publishedCutoff('low', 1.35);
     highCut = await publishedCutoff('high', 1.4);
     await bind(lowCut.id);
@@ -200,7 +205,7 @@ test.describe.serial('AXI-2943 classify gathered server-side, route refusal, wiz
   });
 
   test.afterAll(async () => {
-    await deleteFixtureRules(world.admin);
+    if (world) await deleteFixtureRules(world.admin); // undefined when the D15 gate skipped the hook
     await api?.ctx.dispose();
   });
 
@@ -217,7 +222,8 @@ test.describe.serial('AXI-2943 classify gathered server-side, route refusal, wiz
     expect(node.params.boundColumn).toBe(BOUND_COLUMN);
     const runId = await submitGoverned(api, t, res.body.plan, datasetId);
     const status = await drainGoverned(api, t, runId);
-    for (const n of status.nodes) expect(n.status, JSON.stringify(n)).toMatch(/^(SUCCEEDED|REUSED)$/);
+    // AXI-3194: the interpretation (sign-off) node ends AWAITING_APPROVAL on every guided run.
+    for (const n of status.nodes.filter((x: any) => !isInterpretationNode(x.nodeId))) expect(n.status, JSON.stringify(n)).toMatch(/^(SUCCEEDED|REUSED)$/);
   });
 
   test('AXI-2943.8 FR110 — a classify rule named only in the request body is never trusted: an unknown code is refused', async () => {

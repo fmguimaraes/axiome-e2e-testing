@@ -4,6 +4,8 @@ import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
 import { anchorDataset, type AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
 import { compileTemplate, drainGoverned, ingestCsvFixture, submitGoverned } from '../AXI-2308/harness/opening-templates';
 import { wizardBody } from '../AXI-2308/harness/result-page';
+import { requireThrowawayStack } from './harness/fixture-governance';
+import { serveCarriers } from './harness/carriers';
 
 /**
  * AXI-3204 (epic AXI-2913 — A36, FR157, FR158, EC36, AC28, NFR6): B9's T4 hand-off over several
@@ -52,6 +54,7 @@ async function compiledOk(templateId: string, parameters: Record<string, unknown
 test.describe.serial('AXI-3204 T4 hand-off family and B6 empty covariates @SI-045 @SI-069 @SI-021 @SI-023', () => {
   test.beforeAll(async () => {
     test.setTimeout(300_000); // hooks are governed by setTimeout, never describe.configure
+    await requireThrowawayStack('AXI-3204'); // FR130: never write to a shared stack
     api = await adminApi();
     t = await ensureTenant(api);
     datasetId = await ingestCsvFixture(api, t, FIXTURE);
@@ -91,6 +94,7 @@ test.describe.serial('AXI-3204 T4 hand-off family and B6 empty covariates @SI-04
   test('A36-3 FR157 AC28 — the adjusted family runs: the matrix node settles green on the governed path', async () => {
     test.setTimeout(300_000);
     const result = await compiledOk('B9', { ...B9, clinicalMeasures: MEASURES, handoffCovariate: 'age' });
+    await serveCarriers(operationNodes(result.plan).map((n) => n.operation.operationId)); // D15: skips the run, never the compiles
     const runId = await submitGoverned(api, t, result.plan, datasetId);
     const status = await drainGoverned(api, t, runId);
     const [matrix] = nodesOf(result.plan, 'stats.correlation_matrix');

@@ -12,7 +12,8 @@ import {
   ReviewWorld,
 } from '../AXI-1762/AXI-1765-rule-review-fixtures';
 import { OPENING_TEMPLATES_PATH, drainGoverned, ingestCsvFixture } from '../AXI-2308/harness/opening-templates';
-import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
+import { serveCarriers } from './harness/carriers';
+import { requireFixtureGovernance } from './harness/fixture-governance';
 
 /**
  * AXI-3205 (epic AXI-2913 — A37, FR159, FR110, EC37, AC29): a classify step offers and cites only
@@ -37,7 +38,7 @@ import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
 const FIXTURE = 'opening-templates-paul-header.csv';
 const BOUND_COLUMN = 'igg4_g_l';
 const UNIT = 'g/L';
-const TARGET = { entity: 'IgG4', measure: 'concentration', unit: UNIT, context: { matrix: 'serum' } };
+const TARGET = { entity: 'IgG4', measure: 'concentration', unit: UNIT, context: { assay: 'nephelometry', matrix: 'serum', population: 'adults' } };
 
 type Stamp = { scope: 'system' | 'workspace'; workspaceId?: string; organizationId?: string };
 
@@ -86,6 +87,7 @@ async function approve(id: string): Promise<RuleResponse> {
 }
 
 async function publishedRule(label: string, stamp: Stamp): Promise<RuleResponse> {
+  await requireFixtureGovernance(`publish the AXI-3205 classify fixture rule ${label}`);
   const outputName = `igg4_${label.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
   const created = await fixtureSend(world.admin, 'post', '/api/v1/rules', {
     code: unique(`AXI-3205-${label}`).toUpperCase().slice(0, 60),
@@ -150,20 +152,21 @@ async function offeredCodes(tenant: Tenant, ds: AnchoredDataset): Promise<string
 test.describe.serial('AXI-3205 classify rules confined to the workspace @SI-045 @SI-047 @SI-017', () => {
   test.beforeAll(async () => {
     test.setTimeout(300_000);
+    await requireFixtureGovernance('create the review identities'); // before the first write
     world = await ReviewWorld.create();
     await world.grant(world.adminUserId, await world.role('AXI-3205 publisher', ['rule:read', 'rule:publish']));
     api = await adminApi();
+    await serveCarriers(['stats.mann_whitney_u']); // the D15 gate runs before the first write
     t = await ensureTenant(api);
     dataset = await anchored(t);
     w2 = await sibling(t, unique('AXI-3205 W2'));
     ownRule = await publishedRule('W1', { scope: 'workspace', workspaceId: t.workspaceId, organizationId: t.orgId });
     foreignRule = await publishedRule('W2', { scope: 'workspace', workspaceId: w2.workspaceId, organizationId: t.orgId });
     await bind(t, ownRule.id);
-    await approveCarriersFor(['stats.mann_whitney_u']);
   });
 
   test.afterAll(async () => {
-    await deleteFixtureRules(world.admin);
+    if (world) await deleteFixtureRules(world.admin); // undefined when the D15 gate skipped the hook
     await api?.ctx.dispose();
   });
 
@@ -210,7 +213,7 @@ test.describe.serial('AXI-3205 classify rules confined to the workspace @SI-045 
       return;
     }
     const status = await drainGoverned(api, t, submit.body.runId);
-    const failed = (status.nodes as any[]).find((n) => n.nodeId === node.id);
+    const failed = (status.nodes as any[]).find((n) => n.nodeId.endsWith(`__${node.id}`));
     expect(failed?.status, JSON.stringify(status)).toMatch(/FAILED/);
     expect(JSON.stringify(status)).toContain(`no published Feature rule '${foreignRule.code}'`);
   });

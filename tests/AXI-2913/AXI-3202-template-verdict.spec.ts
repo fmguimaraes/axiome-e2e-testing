@@ -2,11 +2,12 @@ import { test, expect, type Page, type Request, type Route } from '@playwright/t
 import { adminApi, adminToken, type Api } from '../AXI-1400/harness/api';
 import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
 import { anchorDataset, type AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
-import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
+import { serveCarriers } from './harness/carriers';
 import { silenceTours } from '../AXI-1904/harness/tours';
 import { ingestCsvFixture, OPENING_TEMPLATES_PATH } from '../AXI-2308/harness/opening-templates';
 import { gotoSettled, seedScope } from '../AXI-2308/harness/new-analysis';
 import { launchAndDrain, wizardBody } from '../AXI-2308/harness/result-page';
+import { requireThrowawayStack } from './harness/fixture-governance';
 
 /**
  * AXI-3202 (epic AXI-2913 — A34, FR150-FR153, FR160, AC26, AC30, EC30, NFR16): a template binds
@@ -56,13 +57,14 @@ async function openPage(page: Page, runId: string): Promise<void> {
 test.describe.serial('AXI-3202 template interpretation bound per operation @SI-045 @SI-069 @SI-017 @SI-002 @SI-066 @SI-030', () => {
   test.beforeAll(async () => {
     test.setTimeout(600_000); // hooks are governed by setTimeout, never describe.configure
+    await requireThrowawayStack('AXI-3202'); // FR130: never write to a shared stack
     api = await adminApi();
     t = await ensureTenant(api);
     const datasetId = await ingestCsvFixture(api, t, FIXTURE);
     const anchored = await anchorDataset(api, t.workspaceId, t.projectId, { datasetId });
     if (!anchored) throw new Error('fixture dataset could not be anchored');
     dataset = anchored;
-    await approveCarriersFor(['stats.mann_whitney_u', 'stats.correlation_matrix']);
+    await serveCarriers(['stats.mann_whitney_u', 'stats.correlation_matrix']);
     await silenceTours(await adminToken());
     t1RunId = await launchAndDrain(api, t, wizardBody(t, dataset, 'T1', `Does ${MAG4} differ between F and M?`, 'compare_groups', [
       { slot: 'groupingColumn', value: 'sexe' }, { slot: 'groups', value: ['F', 'M'] }, { slot: 'outcome', value: MAG4 },

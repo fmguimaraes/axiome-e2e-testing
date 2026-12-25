@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { adminApi, type Api } from '../AXI-1400/harness/api';
 import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
 import { ingestAndAnchor } from './harness/template-question';
+import { requireThrowawayStack } from './harness/fixture-governance';
 import { generateClinicalFixture } from './fixtures/clinical';
 
 /**
@@ -81,6 +82,7 @@ function expectRefusedNaming(res: { status: number; body: any }, pattern: RegExp
 test.describe.serial('AXI-3200 — cluster PC1 score and variable selection guided routes', () => {
   test.beforeAll(async () => {
     test.setTimeout(600_000); // hooks are governed by setTimeout, never describe.configure
+    await requireThrowawayStack('AXI-3200'); // before the first write
     api = await adminApi();
     t = await ensureTenant(api);
     const clinical = generateClinicalFixture(3200);

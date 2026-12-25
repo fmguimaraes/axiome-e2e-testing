@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { adminApi, asList, workspaceHeader, type Api } from '../AXI-1400/harness/api';
 import { ingestFixture, type Tenant } from '../AXI-1474/harness/seed';
 import { RuleFamilyWorld, send } from '../AXI-1991/harness/world';
+import { requireFixtureGovernance, requireThrowawayStack } from './harness/fixture-governance';
 
 /**
  * AXI-3213 (epic AXI-2913; SI-017, SI-002) — `GET /charts/:specId/qc-rules` lists the QC rules of
@@ -58,6 +59,8 @@ async function chartOn(t: Tenant, dataset: string): Promise<string> {
 test.describe.serial('AXI-3213 chart QC rules confined to the chart workspace and project @SI-017 @SI-002', () => {
   test.beforeAll(async () => {
     test.setTimeout(300_000);
+    await requireThrowawayStack('AXI-3213'); // FR130: never write to a shared stack
+    await requireFixtureGovernance('serve the AXI-3213 fixture QC rules through the two-identity review');
     world = await RuleFamilyWorld.create();
     api = await adminApi();
     orgA = await world.organization('AXI-3213 A');

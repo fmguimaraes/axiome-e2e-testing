@@ -1,5 +1,5 @@
 import { mulberry32, normal, toCsv, pearson } from './seeded-random';
-import type { ExpectedCell } from '../harness/guided-flow';
+import type { ExpectedCell } from './oracles';
 
 /**
  * AXI-2945 (epic AXI-2913 — FR117, SI-042). Committed, seeded generator for the

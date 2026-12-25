@@ -1,0 +1,288 @@
+name: axi2913acc
+
+# AXI-3194 (epic AXI-2913 — FR130, NFR1; @SI-042). The ISOLATED, THROWAWAY stack the whole
+# `tests/AXI-2913` acceptance suite runs on. Every data store is a container of THIS compose
+# project on THIS project's private network: no service here names the demo database container,
+# the shared Postgres, the shared RabbitMQ vhost or the shared buckets — `run.sh` resolves
+# `docker compose config` and stops before the first `up` if it does (FR130).
+#
+#   - Data stores publish NO host port. They are reached only by sibling containers.
+#   - The schema is built by `prisma migrate deploy` only (backend-entrypoint.sh).
+#   - Question reading runs on the recorded LLM transport; no model key is set anywhere (FR118).
+#   - The Playwright runner (`e2e`) is a container on the same network, so presigned upload URLs
+#     (http://minio:9000) and the API (http://backend:3000) resolve without a host port.
+#   - Backend and front-end publish loopback-only debug ports (127.0.0.1:31940 / :51940).
+#   - Low memory: every service has a hard `mem_limit` (about 15 GB in total, most of it the
+#     backend's one-off build; tmpfs data counts against its container's limit). The backend builds its five services one at a time and then runs
+#     them from `dist` without a watcher (backend-entrypoint.sh).
+#
+# Driven by `run.sh` (one command: guard → up → wait → run → report → down). Sources are
+# bind-mounted from clean `origin/main` checkouts named by BACK_SRC, FRONT_SRC, BIO_SRC, E2E_SRC.
+
+x-throwaway: &throwaway
+  networks: [net]
+  labels:
+    axiome.throwaway: "axi2913acc"
+
+services:
+  postgres:
+    <<: *throwaway
+    mem_limit: 1536m
+    image: postgres:15
+    environment:
+      POSTGRES_USER: axiome
+      POSTGRES_PASSWORD: axi2913acc_throwaway
+      POSTGRES_DB: axi2913acc
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=200"]
+    tmpfs: ["/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U axiome -d axi2913acc"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mongo:
+    <<: *throwaway
+    mem_limit: 1g
+    image: mongo:7
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.25"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: axiome
+      MONGO_INITDB_ROOT_PASSWORD: axi2913acc_throwaway
+    tmpfs: ["/data/db"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  rabbitmq:
+    <<: *throwaway
+    mem_limit: 384m
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: axiome
+      RABBITMQ_DEFAULT_PASS: axi2913acc_throwaway
+      RABBITMQ_DEFAULT_VHOST: axi2913acc
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  redis:
+    <<: *throwaway
+    mem_limit: 128m
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  minio:
+    <<: *throwaway
+    mem_limit: 1g
+    image: minio/minio:latest
+    command: ["server", "/data"]
+    environment:
+      MINIO_ROOT_USER: axi2913acc
+      MINIO_ROOT_PASSWORD: axi2913acc_throwaway
+    tmpfs: ["/data"]
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  minio-init:
+    <<: *throwaway
+    mem_limit: 128m
+    image: minio/minio:latest
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        mc alias set acc http://minio:9000 axi2913acc axi2913acc_throwaway &&
+        mc mb --ignore-existing acc/axi2913acc-uploads acc/axi2913acc-artifacts acc/axi2913acc-system
+    depends_on:
+      minio:
+        condition: service_healthy
+    restart: "no"
+
+  biocompute:
+    <<: *throwaway
+    mem_limit: 2g
+    # A local alias of the bio-compute image (run.sh tags it; the image's dependencies are the
+    # ones on bio main — the source itself is the bind-mounted clean checkout).
+    image: axi2913acc-biocompute:local
+    working_dir: /app
+    command: ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    volumes:
+      - ${BIO_SRC:?BIO_SRC}:/app:ro
+    environment:
+      BIO_COMPUTE_S3_ENDPOINT_URL: http://minio:9000
+      BIO_COMPUTE_S3_ACCESS_KEY: axi2913acc
+      BIO_COMPUTE_S3_SECRET_KEY: axi2913acc_throwaway
+      BIO_COMPUTE_S3_BUCKET: axi2913acc-artifacts
+      BIO_COMPUTE_DASHBOARD_DB_URL: postgresql://axiome:axi2913acc_throwaway@postgres:5432/axi2913acc
+      BIO_COMPUTE_JWT_SECRET: axi2913acc-throwaway-jwt-secret
+      BIO_COMPUTE_JOB_JWT_SECRET: axi2913acc-throwaway-job-jwt-secret
+      BIO_COMPUTE_LOG_LEVEL: INFO
+      BIO_COMPUTE_PORT: "8000"
+      BUILD_SHA: ${BIO_SHA:-}
+      PYTHONDONTWRITEBYTECODE: "1"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+
+  backend:
+    <<: *throwaway
+    mem_limit: 5g
+    image: axiome-demo-node:local
+    working_dir: /app
+    entrypoint: ["/bin/bash", "/run/backend-entrypoint.sh"]
+    environment:
+      NODE_ENV: development
+      PORT: "3000"
+      # FR118: recorded transport, compiled planner, and NO model key anywhere in this file.
+      GUIDED_ANALYSIS_LLM_TRANSPORT: recorded
+      GUIDED_ANALYSIS_LLM_PROVIDER: compiled
+      PUPPETEER_SKIP_DOWNLOAD: "true"
+      PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium
+      CORS_ORIGINS: http://frontend:5173,http://localhost:51940
+      DATABASE_URL: postgresql://axiome:axi2913acc_throwaway@postgres:5432/axi2913acc
+      USER_DATABASE_URL: postgresql://axiome:axi2913acc_throwaway@postgres:5432/axi2913acc?schema=user_svc
+      ORGANIZATION_DATABASE_URL: postgresql://axiome:axi2913acc_throwaway@postgres:5432/axi2913acc?schema=organization_svc
+      CONTROL_PLANE_DATABASE_URL: postgresql://axiome:axi2913acc_throwaway@postgres:5432/axi2913acc?schema=control_plane_svc
+      CONTROL_PLANE_SERVICE_PORT: "3005"
+      CONTROL_ASSERTION_SIGNING_KEY: axi2913acc-throwaway-control-assertion-key
+      INTERNAL_SERVICE_TOKEN: local-dev-internal-service-token-change-me
+      INTERNAL_SERVICE_TOKEN_SHA256: 26c6719c056dabe8530ea09f1e8f7593cbcf98a060731c0fc786a5eb48e71ce7
+      MONGODB_URL: mongodb://axiome:axi2913acc_throwaway@mongo:27017/axi2913acc?authSource=admin&directConnection=true
+      RABBITMQ_URL: amqp://axiome:axi2913acc_throwaway@rabbitmq:5672/axi2913acc
+      REDIS_URL: redis://redis:6379/0
+      REDIS_PREFIX: "axi2913acc:"
+      S3_ENDPOINT: http://minio:9000
+      S3_PUBLIC_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY: axi2913acc
+      S3_SECRET_KEY: axi2913acc_throwaway
+      S3_BUCKET: axi2913acc-uploads
+      S3_BUCKET_UPLOADS: axi2913acc-uploads
+      S3_BUCKET_ARTIFACTS: axi2913acc-artifacts
+      S3_BUCKET_SYSTEM: axi2913acc-system
+      S3_REGION: eu-west-3
+      S3_FORCE_PATH_STYLE: "true"
+      BIO_COMPUTE_URL: http://biocompute:8000
+      CALLBACK_BASE_URL: http://backend:3004
+      R_EQUIVALENCE_BASE_URL: http://frontend:5173
+      FRONTEND_URL: http://frontend:5173
+      JWT_SECRET: axi2913acc-throwaway-jwt-secret
+      JWT_REFRESH_SECRET: axi2913acc-throwaway-refresh-secret
+      JOB_JWT_SECRET: axi2913acc-throwaway-job-jwt-secret
+      # A throwaway-only bootstrap identity: it exists on no other database, so the D15 guard
+      # (tests/AXI-2913/harness/fixture-governance.ts) can prove it talks to THIS stack.
+      BOOTSTRAP_ADMIN_EMAIL: acceptance-admin@axi2913acc.throwaway.invalid
+      BOOTSTRAP_ADMIN_PASSWORD: Axi2913acc-throwaway!
+      BOOTSTRAP_ADMIN_FIRST_NAME: Acceptance
+      BOOTSTRAP_ADMIN_LAST_NAME: Admin
+      GOVERNED_EXECUTION_RECONCILER: "on"
+      HOST_UID: ${HOST_UID:-1000}
+      HOST_GID: ${HOST_GID:-1000}
+    ports:
+      - "127.0.0.1:31940:3000"
+    volumes:
+      - ${BACK_SRC:?BACK_SRC}:/app
+      - backend_node_modules:/app/node_modules
+      - ./backend-entrypoint.sh:/run/backend-entrypoint.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3000/api/v1/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 15s
+      timeout: 10s
+      retries: 80
+      start_period: 120s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+
+  frontend:
+    <<: *throwaway
+    mem_limit: 1536m
+    image: node:20-slim
+    working_dir: /app
+    entrypoint: ["/bin/bash", "/run/frontend-entrypoint.sh"]
+    environment:
+      VITE_API_URL: http://backend:3000/api/v1
+      VITE_GATEWAY_WS_URL: http://backend:3000
+      VITE_BIOCOMPUTE_URL: http://biocompute:8000
+      # A25 (FR125/FR126): the instrumented build, posting to THIS stack's ingest endpoint.
+      VITE_ANALYTICS_ENABLED: "true"
+      VITE_ANALYTICS_ENDPOINT: http://backend:3000/api/v1/events
+    ports:
+      - "127.0.0.1:51940:5173"
+    volumes:
+      - ${FRONT_SRC:?FRONT_SRC}:/app
+      - frontend_node_modules:/app/node_modules
+      - ./frontend-entrypoint.sh:/run/frontend-entrypoint.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:5173/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 10s
+      timeout: 10s
+      retries: 60
+      start_period: 60s
+
+  e2e:
+    <<: *throwaway
+    mem_limit: 2560m
+    image: axiome-demo-node:local
+    working_dir: /e2e
+    profiles: ["run"]
+    # As the host user: results, report and auth state are written into the e2e checkout.
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    entrypoint: ["/bin/bash", "/run/e2e-entrypoint.sh"]
+    environment:
+      CI: "1"
+      HOME: /tmp
+      BASE_URL: http://frontend:5173
+      API_BASE_URL: http://backend:3000
+      BIO_COMPUTE_BASE_URL: http://biocompute:8000
+      E2E_ADMIN_EMAIL: acceptance-admin@axi2913acc.throwaway.invalid
+      E2E_ADMIN_PASSWORD: Axi2913acc-throwaway!
+      E2E_TEST_EMAIL: acceptance-admin@axi2913acc.throwaway.invalid
+      E2E_TEST_PASSWORD: Axi2913acc-throwaway!
+      # The throwaway marker the D15 guard, the seed and this entrypoint read (never set anywhere
+      # else). The guard ALSO proves the stack by logging in as the throwaway-only admin.
+      AXI2913_THROWAWAY_STACK: axi2913acc
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+      E2E_ARGS: ${E2E_ARGS:-}
+      E2E_TARGET: ${E2E_TARGET:-}
+      E2E_WORKERS: ${E2E_WORKERS:-1}
+    volumes:
+      - ${E2E_SRC:?E2E_SRC}:/e2e
+      - ${E2E_NODE_MODULES:?E2E_NODE_MODULES}:/e2e/node_modules:ro
+      - ${PLAYWRIGHT_BROWSERS:?PLAYWRIGHT_BROWSERS}:/ms-playwright:ro
+      - ./e2e-entrypoint.sh:/run/e2e-entrypoint.sh:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+
+volumes:
+  backend_node_modules:
+    labels: { axiome.throwaway: "axi2913acc" }
+  frontend_node_modules:
+    labels: { axiome.throwaway: "axi2913acc" }
+
+networks:
+  net:
+    name: axi2913acc-net

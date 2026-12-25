@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test';
 import { adminApi, type Api } from '../AXI-1400/harness/api';
 import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
 import { anchorDataset, type AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
-import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
+import { serveCarriers } from './harness/carriers';
+import { requireThrowawayStack } from './harness/fixture-governance';
 import {
   OPENING_TEMPLATES_PATH,
   compileTemplate,
@@ -64,6 +65,7 @@ async function compiledOk(templateId: string, parameters: Record<string, unknown
 }
 
 async function runsGreen(plan: any) {
+  await serveCarriers(OPERATIONS); // D15: skips the run, never the compile checks above
   const runId = await submitGoverned(api, t, plan, datasetId);
   const status = await drainGoverned(api, t, runId);
   const byPlanNode = new Map(status.nodes.map((n: any) => [n.nodeId.slice(n.nodeId.indexOf('__') + 2), n]));
@@ -81,12 +83,12 @@ test.describe.serial('AXI-2938 B7 multi-outcome screen — one BH family across 
   test.beforeAll(async () => {
     test.setTimeout(300_000); // hooks are governed by setTimeout, never describe.configure
     api = await adminApi();
+    await requireThrowawayStack('AXI-2938'); // before the first write
     t = await ensureTenant(api);
     datasetId = await ingestCsvFixture(api, t, FIXTURE);
     const anchored = await anchorDataset(api, t.workspaceId, t.projectId, { datasetId });
     if (!anchored) throw new Error('fixture dataset could not be anchored');
     dataset = anchored;
-    await approveCarriersFor(OPERATIONS);
   });
 
   test.afterAll(async () => {

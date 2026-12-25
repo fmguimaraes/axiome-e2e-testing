@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 import { specQuestionRows, buildQuestionCoverage } from '../../scripts/question-coverage-report';
 
@@ -81,13 +82,17 @@ test.describe('AXI-2945 — question coverage report (FR119)', () => {
     expect(report.missing.length).toBe(0);
   });
 
-  test('FR119 AC5 — the real AXI-2913 spec directory covers all 56 questions, 42 real + 14 fixme, 0 missing', () => {
-    // AXI-2945 finishing slice: 19 formerly-fixme questions gained a real scenario in
-    // AXI-2945-route-questions.spec.ts, so the directory now resolves to 42 real + 14 fixme
-    // (the per-scenario map in axiome-docs/manual-e2e/AXI-2945-Rule-Catalogue-Acceptance-Suite.md).
-    const report = buildQuestionCoverage(ALL_56_QUESTION_IDS, readSpecsUnder(path.resolve(__dirname)));
+  test('FR119 AC5 — the real AXI-2913 spec directory covers all 56 questions, 33 real + 23 fixme, 0 missing', () => {
+    // AXI-2945 finishing slice: 42 real + 14 fixme. AXI-3194 (FR128) ported the authoring-wave
+    // scenarios to the template-question harness: 9 of the 23 had no guided template route (a
+    // planner-only describe / paired chain, a QC rule gate — C07, C19, C20, C26, F03, F06, R01, R02,
+    // R04), so each is now fixme with its `BLOCKED on` line instead of a scenario on a route the
+    // gateway never served. 33 real + 23 fixme (manual-e2e AXI-2945 table).
+    // AXI-3194: the package is ESM (`"type": "module"`), so `__dirname` is undefined — this test
+    // threw a ReferenceError on its first real run; the spec directory comes from import.meta.url.
+    const report = buildQuestionCoverage(ALL_56_QUESTION_IDS, readSpecsUnder(path.dirname(fileURLToPath(import.meta.url))));
     expect(report.missing).toEqual([]);
-    expect(report.real.length).toBe(42);
-    expect(report.fixme.length).toBe(14);
+    expect(report.real.length).toBe(33);
+    expect(report.fixme.length).toBe(23);
   });
 });

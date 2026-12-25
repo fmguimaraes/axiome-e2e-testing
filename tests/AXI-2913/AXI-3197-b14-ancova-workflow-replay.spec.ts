@@ -2,8 +2,9 @@ import { test, expect } from '@playwright/test';
 import { adminApi, type Api } from '../AXI-1400/harness/api';
 import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
 import { anchorDataset, type AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
-import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
+import { serveCarriers } from './harness/carriers';
 import { compileTemplate, drainGoverned, ingestCsvFixture } from '../AXI-2308/harness/opening-templates';
+import { requireThrowawayStack } from './harness/fixture-governance';
 
 /**
  * AXI-3197 (epic AXI-2913 — A29, FR139, FR140, EC34, NFR6, AC23): a B14 "Change then compare" analysis
@@ -106,12 +107,13 @@ const B14_SLOTS = (method: string) => [
 test.describe.serial('AXI-3197 A29 — a baseline-adjusted B14 analysis saved as a workflow replays with its reference group @SI-072 @SI-045 @SI-002 @SI-017', () => {
   test.beforeAll(async () => {
     test.setTimeout(300_000); // hooks are governed by setTimeout, never describe.configure
+    await requireThrowawayStack('AXI-3197'); // FR130: never write to a shared stack
     api = await adminApi();
     t = await ensureTenant(api);
     a = await anchored('opening-templates-visits-long.csv');
     b = await anchored('axi-3197-visits-b.csv');
     noPlacebo = await anchored('axi-3197-visits-no-placebo.csv');
-    await approveCarriersFor(['delta.difference', ANCOVA, MANN_WHITNEY]);
+    await serveCarriers(['delta.difference', ANCOVA, MANN_WHITNEY]);
   });
 
   test.afterAll(async () => {

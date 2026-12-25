@@ -8,12 +8,13 @@ import {
   ensureTenant as ensureRuleRunTenant, ingestFixture, assignProfileAndVerify, ensureAnalysis, pollTerminal,
   type Tenant as RuleRunTenant,
 } from '../AXI-1435/harness/seed';
-import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
+import { serveCarriers } from './harness/carriers';
 import { answered, askQuestion, choose, gotoSettled, seedScope, stubWizardRoutes } from '../AXI-2308/harness/new-analysis';
 import { launchAndDrain, WIZARD_RUNS, wizardBody } from '../AXI-2308/harness/result-page';
 import { adminToken } from '../AXI-1400/harness/api';
 import { silenceTours } from '../AXI-1904/harness/tours';
 import { join } from 'node:path';
+import { requireThrowawayStack } from './harness/fixture-governance';
 
 /**
  * AXI-3199 (epic AXI-2913 — Rule Catalogue Completion, A31, FR143, FR144, NFR4, AC15; decision D18
@@ -63,6 +64,7 @@ const t1 = (extra: Record<string, unknown> = {}) => ({
 test.describe.serial('AXI-3199 guided routes for TOST, multiple imputation and bootstrap validation @SI-045 @SI-017 @SI-002', () => {
   test.beforeAll(async () => {
     test.setTimeout(300_000);
+    await requireThrowawayStack('AXI-3199'); // FR130: never write to a shared stack
     api = await adminApi();
     t = await ensureTenant(api);
     const datasetId = await ingestCsvFixture(api, t, FIXTURE);
@@ -159,9 +161,10 @@ test.describe.serial('AXI-3199 bootstrap validation separation guard (FR144, EC3
 
   test.beforeAll(async () => {
     test.setTimeout(300_000);
+    await requireThrowawayStack('AXI-3199'); // FR130: never write to a shared stack
     rapi = await ruleRunApi();
     rt = await ensureRuleRunTenant(rapi);
-    await approveCarriersFor([BOOT]);
+    await serveCarriers([BOOT]);
   });
 
   test.afterAll(async () => {
@@ -239,6 +242,7 @@ test.describe.serial('AXI-3199 the equivalence test and the follow-ons, as an in
 
   test.beforeAll(async () => {
     test.setTimeout(300_000);
+    await requireThrowawayStack('AXI-3199'); // FR130: never write to a shared stack
     api = await adminApi();
     t = await ensureTenant(api);
     for (const [fixture, keep] of [[FIXTURE, (d: AnchoredDataset) => (dataset = d)], [B10_FIXTURE, (d: AnchoredDataset) => (binary = d)]] as const) {
@@ -246,7 +250,7 @@ test.describe.serial('AXI-3199 the equivalence test and the follow-ons, as an in
       if (!anchored) throw new Error(`${fixture} could not be anchored`);
       keep(anchored);
     }
-    await approveCarriersFor([TOST, 'stats.fisher_exact', 'describe.proportion_with_ci', 'stats.proportion_contrast', LOGIT, BOOT, MI]);
+    await serveCarriers([TOST, 'stats.fisher_exact', 'describe.proportion_with_ci', 'stats.proportion_contrast', LOGIT, BOOT, MI]);
     await silenceTours(await adminToken());
   });
 

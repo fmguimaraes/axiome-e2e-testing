@@ -1,13 +1,15 @@
 import { test, expect } from '@playwright/test';
 import { adminApi, type Api } from '../AXI-1400/harness/api';
 import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
-import { anchorDataset, type AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
-import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
+import { type AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
+import { serveCarriers } from './harness/carriers';
+import { requireThrowawayStack } from './harness/fixture-governance';
+import { ingestAndAnchor } from './harness/template-question';
+import { generateTrialFixture } from './fixtures/route-fixtures';
 import {
   OPENING_TEMPLATES_PATH,
   compileTemplate,
   drainGoverned,
-  ingestCsvFixture,
   submitGoverned,
 } from '../AXI-2308/harness/opening-templates';
 
@@ -21,24 +23,21 @@ import {
  *
  * Scenario doc: `axiome-docs/manual-e2e/AXI-2913-Rule-Catalogue-Completion.md` §A14.
  *
- * Fixture: reuses `tests/AXI-2308/fixtures/opening-templates-paul-header.csv` (the
- * same 24-row synthetic Paul-style header already anchored by AXI-2339). `age`
- * (numeric) stands in as the time column and `igg4_g_l` (numeric) as the event
- * column — this fixture predates FR81 and has no literal boolean "event" column;
- * the compiler and this story's unit suite (`UT-GUIDED-29150/29151`,
- * `opening-template.compiler.spec.ts`) do not type-check column semantics at plan
- * compile time, only at guard/binding level, so this is a faithful compile-shape
- * check. `cluster_selon_acr_eular_2019` (4 observed levels: C1-C4) is the grouping
- * column, satisfying B6's `grouping_two_plus_levels` guard (floor 2).
+ * Fixture (AXI-3194, first isolated run 2026-12-24): the B6 route-fixture trial table
+ * (`fixtures/route-fixtures.ts` generateTrialFixture) — `time_to_flare_days` (numeric) is the
+ * time column, `flare_event` (0/1, flares fixed by construction: 6/30 active, 12/30 placebo) the
+ * event column and `arm` (2 levels) the grouping. The original fixture bound a continuous
+ * `igg4_g_l` as the event column, which the log-rank `sufficient_events` precondition rightly
+ * refused ("the referent yields 0 event(s)") — a test defect, not a product one. `age` is the
+ * covariate (AC18) and, having no discrete levels, the refused grouping of the EC scenario.
  *
- * STATUS: AUTHORED, NOT RUN this story (standing instruction: do not run e2e live).
- * Follows the exact harness/fixture/tenant pattern AXI-2339 already runs green
- * against an isolated per-branch stack; the same `API_BASE_URL=<...> npx playwright
- * test tests/AXI-2913/AXI-2935-*` invocation applies once run.
+ * Run: `stacks/axi2913-acceptance/run.sh all` (the isolated acceptance stack, AXI-3194).
  */
 
-const CLUSTER = 'cluster_selon_acr_eular_2019';
-const FIXTURE = 'opening-templates-paul-header.csv';
+const TIME = 'time_to_flare_days';
+const EVENT = 'flare_event';
+const GROUP = 'arm';
+const trial = generateTrialFixture(293501);
 const OPERATIONS = ['stats.kaplan_meier', 'stats.log_rank', 'stats.cox_proportional_hazards'];
 
 let api: Api;
@@ -56,6 +55,7 @@ async function compiledOk(templateId: string, parameters: Record<string, unknown
 }
 
 async function runsGreen(plan: any) {
+  await serveCarriers(OPERATIONS); // D15: skips the run, never the compile checks above
   const runId = await submitGoverned(api, t, plan, datasetId);
   const status = await drainGoverned(api, t, runId);
   const byPlanNode = new Map(status.nodes.map((n: any) => [n.nodeId.slice(n.nodeId.indexOf('__') + 2), n]));
@@ -73,12 +73,9 @@ test.describe.serial('AXI-2935 B6 survival route — KM + log-rank, conditional 
   test.beforeAll(async () => {
     test.setTimeout(300_000); // hooks are governed by setTimeout, never describe.configure
     api = await adminApi();
+    await requireThrowawayStack('AXI-2935'); // before the first write
     t = await ensureTenant(api);
-    datasetId = await ingestCsvFixture(api, t, FIXTURE);
-    const anchored = await anchorDataset(api, t.workspaceId, t.projectId, { datasetId });
-    if (!anchored) throw new Error('fixture dataset could not be anchored');
-    dataset = anchored;
-    await approveCarriersFor(OPERATIONS);
+    ({ datasetId, dataset } = await ingestAndAnchor(api, t, 'AXI-2935-b6-trial.csv', trial.csv));
   });
 
   test.afterAll(async () => {
@@ -103,11 +100,11 @@ test.describe.serial('AXI-2935 B6 survival route — KM + log-rank, conditional 
 
   test('AXI-2935.2 AC17, FR81 — no covariates: Kaplan-Meier + a chained log-rank, no Cox, and both run green', async () => {
     test.setTimeout(240_000);
-    const result = await compiledOk('B6', { datasetId, timeColumn: 'age', eventColumn: 'igg4_g_l', groupingColumn: CLUSTER });
+    const result = await compiledOk('B6', { datasetId, timeColumn: TIME, eventColumn: EVENT, groupingColumn: GROUP });
     const nodes = operationNodes(result.plan);
     expect(nodes.map((n) => n.operation.operationId)).toEqual(['stats.kaplan_meier', 'stats.log_rank']);
     const [km, logRank] = nodes;
-    expect(km.operation.roleBindings).toMatchObject({ timeColumn: 'age', eventColumn: 'igg4_g_l', groupColumn: CLUSTER });
+    expect(km.operation.roleBindings).toMatchObject({ timeColumn: TIME, eventColumn: EVENT, groupColumn: GROUP });
     expect(logRank.dependsOn).toEqual([km.id]);
     expect(logRank.params).toMatchObject({ in_correction_family: false, posthocOf: km.id });
     expect(result.familySize).toBe(1);
@@ -118,15 +115,15 @@ test.describe.serial('AXI-2935 B6 survival route — KM + log-rank, conditional 
     test.setTimeout(240_000);
     const result = await compiledOk('B6', {
       datasetId,
-      timeColumn: 'age',
-      eventColumn: 'igg4_g_l',
-      groupingColumn: CLUSTER,
-      covariates: ['sexe'],
+      timeColumn: TIME,
+      eventColumn: EVENT,
+      groupingColumn: GROUP,
+      covariates: ['age'],
     });
     const nodes = operationNodes(result.plan);
     expect(nodes.map((n) => n.operation.operationId)).toEqual(['stats.kaplan_meier', 'stats.log_rank', 'stats.cox_proportional_hazards']);
     const cox = nodes[2];
-    expect(cox.operation.roleBindings).toMatchObject({ timeColumn: 'age', eventColumn: 'igg4_g_l', covariates: ['sexe'] });
+    expect(cox.operation.roleBindings).toMatchObject({ timeColumn: TIME, eventColumn: EVENT, covariates: ['age'] });
     expect(cox.params).toMatchObject({ in_correction_family: false, sensitivityOf: nodes[0].id });
     await runsGreen(result.plan);
   });
@@ -134,9 +131,9 @@ test.describe.serial('AXI-2935 B6 survival route — KM + log-rank, conditional 
   test('AXI-2935.4 EC — a grouping column with fewer than 2 observed levels refuses by name, no plan', async () => {
     const res = await compileTemplate(api, t, dataset, 'B6', {
       datasetId,
-      timeColumn: 'age',
-      eventColumn: 'igg4_g_l',
-      groupingColumn: 'igg4_g_l', // a continuous column has no discrete observed levels
+      timeColumn: TIME,
+      eventColumn: EVENT,
+      groupingColumn: 'age', // a continuous column has no discrete observed levels
     });
     expect(res.status, JSON.stringify(res.body)).toBeLessThan(300);
     expect(res.body).toMatchObject({ ok: false, code: 'GUARD_UNMET' });

@@ -2,7 +2,9 @@ import { test, expect } from '@playwright/test';
 import { adminApi, type Api } from '../AXI-1400/harness/api';
 import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
 import { anchorDataset, type AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
-import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
+import { serveCarriers } from './harness/carriers';
+import { requireThrowawayStack } from './harness/fixture-governance';
+import { createSubjectKeyProject, mapSubjectKey } from './harness/subject-key-project';
 import { compileTemplate, drainGoverned, ingestCsvFixture, submitGoverned } from '../AXI-2308/harness/opening-templates';
 
 /**
@@ -45,16 +47,6 @@ async function anchored(datasetId: string): Promise<AnchoredDataset> {
   const d = await anchorDataset(api, t.workspaceId, t.projectId, { datasetId });
   if (!d) throw new Error(`fixture dataset ${datasetId} could not be anchored`);
   return d;
-}
-
-async function subjectKeyMapped(datasetId: string) {
-  await expect
-    .poll(async () => {
-      const r = await api.get(`/api/v1/projects/${t.projectId}/datasets/${datasetId}/field-mappings`, t.headers);
-      const mappings: any[] = Array.isArray(r.body) ? r.body : [];
-      return mappings.find((m) => m.canonicalField === 'patient_id' && m.status === 'matched')?.sourceField ?? null;
-    }, { timeout: 60_000, intervals: [1_000] })
-    .toBe('sample_id');
 }
 
 function wizardRun(dataset: AnchoredDataset, templateId: string, slots: unknown[]) {
@@ -110,16 +102,16 @@ test.describe.serial('AXI-3196 A28 — a B11 analysis saved as a workflow replay
   test.beforeAll(async () => {
     test.setTimeout(300_000); // hooks are governed by setTimeout, never describe.configure
     api = await adminApi();
-    t = await ensureTenant(api);
+    await requireThrowawayStack('AXI-3196'); // before the first write
+    const project = await createSubjectKeyProject(api, await ensureTenant(api), 'axi3196_b11');
+    t = project.tenant;
     const aId = await ingestCsvFixture(api, t, 'axi-2941-counts.csv');
     bId = await ingestCsvFixture(api, t, 'axi-3196-counts-b.csv');
     const noConditionId = await ingestCsvFixture(api, t, 'axi-3196-counts-no-condition.csv');
     a = await anchored(aId);
     b = await anchored(bId);
     noCondition = await anchored(noConditionId);
-    await subjectKeyMapped(aId);
-    await subjectKeyMapped(bId);
-    await approveCarriersFor([DESEQ2]);
+    await mapSubjectKey(api, project, 'sample_id', [aId, bId, noConditionId]);
   });
 
   test.afterAll(async () => {
@@ -128,6 +120,7 @@ test.describe.serial('AXI-3196 A28 — a B11 analysis saved as a workflow replay
 
   test('AXI-3196.1 A28-1 FR136 — a B11 analysis saves as a workflow: the step carries the four facts and no sample-condition map', async () => {
     test.setTimeout(300_000);
+    await serveCarriers([DESEQ2]); // D15
     const res = await wizardRun(a, 'B11', B11_SLOTS());
     expect(res.body.ok, JSON.stringify(res.body)).toBe(true);
     launched = res.body;
@@ -182,6 +175,7 @@ test.describe.serial('AXI-3196 A28 — a B11 analysis saved as a workflow replay
       groups: ['control', 'treated'], sampleConditionMap: declared,
     });
     expect(compiled.body.ok, JSON.stringify(compiled.body)).toBe(true);
+    await serveCarriers([DESEQ2]); // D15: skips the run, never the compile checks above
     const runId = await submitGoverned(api, t, compiled.body.plan, a.datasetId);
     await drainGoverned(api, t, runId);
     const run = await latestRunOf(DESEQ2);

@@ -2,13 +2,15 @@ import { test, expect } from '@playwright/test';
 import { adminApi, type Api } from '../AXI-1400/harness/api';
 import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
 import { anchorDataset, type AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
-import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
+import { serveCarriers } from './harness/carriers';
+import { requireThrowawayStack } from './harness/fixture-governance';
 import {
   OPENING_TEMPLATES_PATH,
   drainGoverned,
   ingestCsvFixture,
   submitGoverned,
 } from '../AXI-2308/harness/opening-templates';
+import { isInterpretationNode } from './harness/template-question';
 
 /**
  * AXI-2943 (epic AXI-2913 — A22, FR109–FR112, EC24, EC28): derive, classify and latent-class PLAN
@@ -57,12 +59,12 @@ test.describe.serial('AXI-2943 derive / classify / latent-class plan steps @SI-0
   test.beforeAll(async () => {
     test.setTimeout(300_000);
     api = await adminApi();
+    await requireThrowawayStack('AXI-2943'); // before the first write
     t = await ensureTenant(api);
     datasetId = await ingestCsvFixture(api, t, FIXTURE);
     const anchored = await anchorDataset(api, t.workspaceId, t.projectId, { datasetId });
     if (!anchored) throw new Error('fixture dataset could not be anchored');
     dataset = anchored;
-    await approveCarriersFor(OPERATIONS);
   });
 
   test.afterAll(async () => {
@@ -81,9 +83,11 @@ test.describe.serial('AXI-2943 derive / classify / latent-class plan steps @SI-0
     expect(operationIds(res.body.plan)).toEqual(['derive.row_expression', 'stats.mann_whitney_u']);
     const test1 = (res.body.plan.nodes as any[]).find((n) => n.operation?.operationId === 'stats.mann_whitney_u');
     expect(JSON.stringify(test1.operation.roleBindings)).toContain(RATIO_STEP.outputColumn);
+    await serveCarriers(OPERATIONS); // D15: skips the run, never the compile checks above
     const runId = await submitGoverned(api, t, res.body.plan, datasetId);
     const status = await drainGoverned(api, t, runId);
-    for (const node of status.nodes) expect(node.status, JSON.stringify(node)).toMatch(/^(SUCCEEDED|REUSED)$/);
+    // AXI-3194: the interpretation (sign-off) node ends AWAITING_APPROVAL on every guided run.
+    for (const node of status.nodes.filter((n) => !isInterpretationNode(n.nodeId))) expect(node.status, JSON.stringify(node)).toMatch(/^(SUCCEEDED|REUSED)$/);
   });
 
   test('AXI-2943.2 FR109 — without the step, the same T1 is refused: the derived column does not exist', async () => {

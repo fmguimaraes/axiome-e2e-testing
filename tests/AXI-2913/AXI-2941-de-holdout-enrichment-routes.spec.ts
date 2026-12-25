@@ -2,7 +2,9 @@ import { test, expect } from '@playwright/test';
 import { adminApi, type Api } from '../AXI-1400/harness/api';
 import { ensureTenant, type Tenant } from '../AXI-1400/harness/seed';
 import { anchorDataset, type AnchoredDataset } from '../AXI-1604/harness/anchor-dataset';
-import { approveCarriersFor } from '../AXI-1762/seeded-rule-approval';
+import { serveCarriers } from './harness/carriers';
+import { requireThrowawayStack } from './harness/fixture-governance';
+import { createSubjectKeyProject, mapSubjectKey } from './harness/subject-key-project';
 import {
   OPENING_TEMPLATES_PATH,
   compileTemplate,
@@ -72,6 +74,7 @@ async function compiledOk(dataset: AnchoredDataset, templateId: string, paramete
 }
 
 async function runsGreen(plan: any, datasetId: string) {
+  await serveCarriers(OPERATIONS); // D15: skips the run, never the compile checks above
   const runId = await submitGoverned(api, t, plan, datasetId);
   const status = await drainGoverned(api, t, runId);
   for (const node of status.nodes) {
@@ -105,15 +108,17 @@ test.describe.serial('AXI-2941 A20 routes — counts to DE, discovery with holdo
   test.beforeAll(async () => {
     test.setTimeout(300_000); // hooks are governed by setTimeout, never describe.configure
     api = await adminApi();
-    t = await ensureTenant(api);
+    await requireThrowawayStack('AXI-2941'); // before the first write
+    const project = await createSubjectKeyProject(api, await ensureTenant(api), 'axi2941_b11');
+    t = project.tenant;
     countsId = await ingestCsvFixture(api, t, COUNTS);
     deId = await ingestCsvFixture(api, t, DE_TABLE);
     setsId = await ingestCsvFixture(api, t, GENE_SETS);
     cohortId = await ingestCsvFixture(api, t, COHORT);
+    await mapSubjectKey(api, project, 'sample_id', [countsId]);
     counts = await anchored(countsId);
     de = await anchored(deId);
     cohort = await anchored(cohortId);
-    await approveCarriersFor(OPERATIONS);
   });
 
   test.afterAll(async () => {
@@ -235,6 +240,7 @@ test.describe.serial('AXI-2941 A20 routes — counts to DE, discovery with holdo
 
   test('AXI-2941.9 FR103 — phase two: the captured cut-off, tallied on the published held-out arm, is NOT derived on the same data', async () => {
     test.setTimeout(300_000);
+    await serveCarriers(OPERATIONS); // D15: phase two reads phase one's runs
     const ws = `/api/v1/workspaces/${t.workspaceId}`;
     const proposal = await latestRunOf('stats.cutoff_roc_youden');
     const split = await latestRunOf('split.exploration_holdout');
