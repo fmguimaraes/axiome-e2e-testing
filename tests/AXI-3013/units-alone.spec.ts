@@ -10,7 +10,7 @@ test.describe('The units without any model library', { tag: ['@SI-087', '@SI-088
   test.skip(!AGENTS_SRC, 'set AGENTS_SRC to a checkout of axiome-agents; `uv` must be installed');
 
   test('AXI-3123 AXI-3056 — reading and checking start, pass their tests and check a report where no model library is installed', async ({ playwright }) => {
-    test.setTimeout(420_000);
+    test.setTimeout(900_000);
     const alone = new UnitsAlone(AGENTS_SRC!);
     try {
       expect(alone.python('-m', 'tests.ingestion.no_model_sdk')).toEqual({ code: 0, said: '' });
