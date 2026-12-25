@@ -118,7 +118,7 @@ FR11 is shown by the test of AC6, FR18's four rights by the test of the role edi
 
 | Criterion | What | Why |
 |---|---|---|
-| AC7 | The platform's own suite with the service stopped, in one run of these files | It is compared apart from them: 3,061 tests of 576 files on 2026-12-25, the same ones pass with the service on and off (`reports/AXI-3105/2026-12-25-older-platform-tests`). Many fail or are skipped on both sides, and on main, because they need the shared stack's data. Here: every page of a project, a change and a report |
+| AC7 | The platform's own suite with the service stopped, in one run of these files | It is compared apart from them: 3,061 tests of 576 files on 2026-12-25, the same ones pass with the service on and off, but for one that was at fault itself and is corrected (`reports/AXI-3105/2026-12-25-older-platform-tests`). Many fail or are skipped on both sides, and on main, because they need the shared stack's data. Here: every page of a project, a change and a report |
 | AC8, FR12 | A real model that resists, or gives in to, an order in a document | It needs paid calls of a real model. Shown instead: a model that obeys every order it reads, and is refused by the platform |
 | FR12 | The envelope around the data, as it was sent to the model | The record of a call keeps the hash of what was sent, not its text. Seen indirectly: the demo model takes data from the envelope only |
 | NFR1 | A call of a model in the EU | It needs a real provider, and the service has no way out of this stack. Shown instead: a region outside the EU is refused at the start |

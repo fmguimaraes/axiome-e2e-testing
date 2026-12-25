@@ -18,7 +18,7 @@ feature doc of its epic (axiome-docs, `05 - product/features/`); here are IDs on
   - 2026-12-25, the third whole run of the joined version, which every row here now states: the commits, and the repeat of
     the five files that were corrected, are in `reports/AXI-3105/2026-12-25-whole-run-3` of the branch `AXI-3105-agents-e2e`.
 - **AC7 of AXI-3006** also asks that the platform's own suite gives the same result with the agents stopped. That is a
-  comparison and not a test here: 3,061 tests of 576 files, the same ones pass on both sides
+  comparison and not a test here: 3,061 tests of 576 files, the same ones pass on both sides, but for one that was at fault itself and is corrected
   (`reports/AXI-3105/2026-12-25-older-platform-tests`, branch `AXI-3105-agents-e2e`).
 - **`GAP:`** nothing proves the criterion, or not all of it; how to show it on the local stack follows.
 - **`CANNOT:`** the local stack cannot show it, for the reason that follows. A row can name tests and still
@@ -107,7 +107,7 @@ the test proves what the service does with an answer, not what a real model woul
 | AXI-3006 | AXI-3105 | AC6 | `tests/AXI-3006/AXI-3105-foundation.spec.ts` › `AC6 (AXI-3105) — the service is killed in the middle of a run: the approved change is made once` | passed 2026-12-25 |
 | AXI-3006 | AXI-3105 | AC7 | 1. `tests/AXI-3006/AXI-3105-outage.spec.ts` › `AC7 NFR4 (AXI-3105) — every page of the project opens without a server error`<br>2. `tests/AXI-3006/AXI-3105-outage.spec.ts` › `AC7 NFR4 (AXI-3105) — a person changes a project, and verifies a report` | passed 2026-12-25 |
 | AXI-3006 | AXI-3105 | AC8 | 1. `tests/AXI-3019/AXI-3061-injection.spec.ts` › `AXI-3061: orders written in a file and in its project change neither the plan, nor the questions, nor the calls`<br>2. `tests/AXI-3019/AXI-3061-injection.spec.ts` › `AXI-3061: an order in the name of a dataset is noted in the log, without its text, and changes no call`<br>3. `tests/AXI-3006/AXI-3105-foundation.spec.ts` › `AC8 (part) (AXI-3105) — an order in the question leads to no tool call that changes anything`<br>4. `tests/AXI-3006/AXI-3091-hostile-document.spec.ts` › `AC8 FR12 (AXI-3091) — an order inside an uploaded document: even a model that obeys it calls no tool the run does not have` | passed 2026-12-25 |
-| AXI-3006 | AXI-3105 | AC9 | all rows of this epic | passed 2026-12-25; CANNOT: four rows of this epic say why |
+| AXI-3006 | AXI-3105 | AC9 | all rows of this epic | passed 2026-12-25; CANNOT: two rows of this epic say why (NFR6, FR12) |
 | AXI-3006 | AXI-3105 | AC12 | `tests/AXI-3006/AXI-3078-model.spec.ts` › `AC12 FR23 (AXI-3078) — in production the service does not start with a model that no skill was evaluated with` | passed 2026-12-25 |
 
 ## AXI-3007
