@@ -146,17 +146,17 @@ test.describe('Checking the numbers of a report', { tag: ['@SI-087', '@SI-091', 
 
   test('AXI-3090 — the Proof Map shows each number by its status, the coverage, and filters', async ({ page }) => {
     await space.open(page, 'scientist', `/proof-map/${run.id}`);
-    await expect(page.getByTestId('coverage')).toContainText(`${run.coverage.verified} of ${run.coverage.inScope} numbers proven`);
+    await expect(page.getByTestId('coverage-found')).toContainText(`${run.coverage.verified} of ${run.coverage.inScope} numbers found in a table`);
     await expect(mark(page, /^63\.1, Mismatch/)).toBeVisible();
-    await expect(mark(page, /^244, Verified/)).toBeVisible();
+    await expect(mark(page, /^244, Same number found/)).toBeVisible();
     await expect(mark(page, /^63\.1/).locator('svg'), 'readable without the colour').toBeVisible();
     const byStatus = page.getByRole('group', { name: 'Filter by status' });
     await expect(byStatus.getByRole('button', { name: /Mismatch/ })).toContainText(String(PLANTED.length));
     await byStatus.getByRole('button', { name: /Mismatch/ }).click();
-    await expect(mark(page, /^244, Verified/)).toHaveCount(0);
+    await expect(mark(page, /^244, Same number found/)).toHaveCount(0);
     await expect(mark(page, /^63\.1, Mismatch/)).toBeVisible();
     await page.getByRole('button', { name: 'Show all' }).click();
-    await expect(mark(page, /^244, Verified/)).toBeVisible();
+    await expect(mark(page, /^244, Same number found/)).toBeVisible();
   });
 
   test('AXI-3095 — a number is shown beside its cell in the table, and Prove it answers for the whole sentence', async ({ page }) => {

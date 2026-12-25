@@ -10,7 +10,12 @@ import { unzip, zipOf } from '../AXI-3013/harness/zip';
 
 /** AXI-3107 (AC10): the requirements of epic AXI-3014 that no scenario of `number-verifier.spec.ts` reaches. */
 const DOCUMENT = 'word/document.xml';
+type Confirmable = Claim & { confirmed?: boolean };
 type Judged = Claim & { reason: string | null; ambiguous: boolean };
+interface LikelySource {
+  agreement: string; unexplained: string[]; beside: string[]; cells: Array<{ value: string; agreement: string; number: string | null }>;
+}
+type Likely = Claim & { likelySource?: LikelySource | null };
 
 /** The first draft with some of its text worded differently. */
 function reportWith(...changes: Array<[before: string, after: string]>): Buffer {
@@ -118,6 +123,144 @@ test.describe('What the check must also hold to', { tag: ['@SI-088', '@SI-090', 
     const cells = Object.entries(unzip(sheet.data)).filter(([name]) => /sharedStrings|sheet\d+\.xml$/.test(name)).map(([, data]) => data.toString()).join('');
     for (const content of [text, cells]) for (const said of ['Decided by', me.firstName, me.lastName]) expect(content).toContain(said);
     expect(cells).toContain(me.id);
+  });
+
+  test('AXI-3308 — an open number asks about its likely cell, the differing one first, and still counts as open', async ({ page }) => {
+    const space = await ReportSpace.open(person, 'Likely source');
+    const { id } = await space.addReport(reportWith(['Nasopharyngitis was reported in 17 patients', 'Among smokers, nasopharyngitis was reported in 19 patients']));
+    const run = await space.verify(id, (await space.addTables('tables-delivery-1.zip')).id);
+    const claims = await claimsIn(space, id, run.id, 'Among smokers, nasopharyngitis') as Likely[];
+    const likelyOf = (text: string) => claims.find((claim) => claim.text === text);
+    expect(likelyOf('19'), 'open, never called wrong').toMatchObject({ status: 'unmatched', source: null, expectedValues: [],
+      likelySource: { agreement: 'differs', cells: [{ value: '17', agreement: 'differs', number: '14.3.2' }] } });
+    expect(likelyOf('19')!.likelySource!.unexplained).toContain('smokers');
+    expect(likelyOf('13.8'), 'the right value is not confirmed either').toMatchObject({ status: 'unmatched', likelySource: { agreement: 'agrees' } });
+
+    const all = await space.claims(run.id) as Likely[];
+    const open = all.filter(({ status }) => status === 'unmatched');
+    // On a found number the same field holds the words the table leaves unexplained, never another cell (AXI-3323).
+    expect(all.filter(({ status, likelySource }) => likelySource && !['unmatched', 'verified'].includes(status))).toEqual([]);
+    expect(run.counts.unmatched).toBe(open.length);
+    expect(run.coverage.verified).toBe(all.filter(({ status }) => status === 'verified').length);
+
+    await space.open(page, 'scientist', `/proof-map/${run.id}`);
+    await page.getByRole('button', { name: /^Likely sources/ }).click();
+    const asked = page.getByTestId('likely-item');
+    await expect(asked.first()).toContainText('Table 14.3.2 says 17. Is this the cell you mean?');
+    await expect(asked.first()).toContainText('19');
+    await asked.first().getByRole('button', { name: 'See the likely source of 19' }).click();
+    const pane = page.getByTestId('claim-pane');
+    await expect(pane.getByTestId('likely-source')).toContainText('this is a suggestion of the rules, not a check');
+    await expect(pane.getByTestId('likely-unexplained')).toContainText('"smokers"');
+    await expect(pane.getByTestId('likely-cell')).toHaveCount(1);
+    expect(((await space.claims(run.id)) as Likely[]).filter(({ status }) => status === 'unmatched'), 'looking changes nothing').toHaveLength(open.length);
+
+    await pane.getByRole('button', { name: 'Yes, this is the cell' }).click();
+    await expect(page.getByTestId('claim-decision')).toBeVisible();
+    const answered = (await claimsIn(space, id, run.id, 'Among smokers, nasopharyngitis')).find(({ text }) => text === '19');
+    expect(answered?.decision?.kind, 'the person decided, not the rules').toBe('reassign');
+  });
+
+  test('AXI-3323 — a report nobody confirmed shows no verified number, and one act verifies exactly one sentence', async ({ page }) => {
+    const space = await ReportSpace.open(person, 'Confirming');
+    const { id } = await space.addReport('report-draft-1.docx');
+    const run = await space.verify(id, (await space.addTables('tables-delivery-1.zip')).id);
+    const SENTENCE = 'In the placebo arm, 97 of 120 patients';
+    const confirmed = async () => ((await space.claims(run.id)) as Confirmable[]).filter((claim) => claim.confirmed).map((claim) => claim.id).sort();
+    expect(await confirmed()).toEqual([]);
+
+    await space.open(page, 'scientist', `/proof-map/${run.id}`);
+    const { inScope } = run.coverage;
+    const found = page.getByTestId('coverage-found');
+    const verified = page.getByTestId('coverage-verified');
+    await expect(found).toContainText(`${run.coverage.verified} of ${inScope} numbers found in a table`);
+    await expect(verified).toContainText(`0 of ${inScope} verified by a person`);
+    const marks = page.getByTestId('proof-document').locator('[data-claim-appearance]');
+    await expect(marks.first()).toBeVisible();
+    await expect(page.getByTestId('proof-document').locator('[data-claim-appearance="confirmed"]')).toHaveCount(0);
+
+    await page.getByRole('button', { name: new RegExp(`^Prove it: ${SENTENCE}`) }).click();
+    const act = page.getByTestId('confirm-statement');
+    const numbers = (await claimsIn(space, id, run.id, SENTENCE)).filter(({ status }) => status === 'verified');
+    await expect(act.getByTestId('number-to-confirm')).toHaveCount(numbers.length);
+    for (const { source } of numbers) await expect(act).toContainText(`The cell reads ${source!.raw}`);
+    await expect(act, 'the table, its row and its column').toContainText('14.1.1');
+
+    await page.keyboard.press('Alt+Enter');
+    await expect(verified).toContainText(`${numbers.length} of ${inScope} verified by a person`);
+    await expect(found, 'what the rules found stays as it was').toContainText(`${run.coverage.verified} of ${inScope}`);
+    expect(await confirmed(), 'these numbers and no other').toEqual(numbers.map((claim) => claim.id).sort());
+
+    await page.reload();
+    await expect(verified).toContainText(`${numbers.length} of ${inScope} verified by a person`);
+    await page.locator(`[data-claim-id="${numbers[0].id}"]`).click();
+    const decision = page.getByTestId('claim-decision');
+    await expect(decision).toContainText(/^Confirmed by \S/);
+    await expect(decision).toContainText(String(new Date().getFullYear()));
+    await page.getByRole('button', { name: 'Take the confirmation back' }).click();
+    await expect(verified).toContainText(`${numbers.length - 1} of ${inScope} verified by a person`);
+    expect(await confirmed()).toEqual(numbers.slice(1).map((claim) => claim.id).sort());
+  });
+
+  test('AXI-3323 — a sentence that turns a result round shows the cell and what speaks against it before the button', async ({ page }) => {
+    const space = await ReportSpace.open(person, 'Turned round');
+    const TURNED = 'TEAEs were less frequent in the Axiomab 100 mg arm (64.2%) than in the placebo arm (57.1%)';
+    const { id } = await space.addReport(reportWith(['TEAEs were reported in 64.2% of patients in the Axiomab 100 mg arm and 57.1% of patients in the placebo arm', TURNED]));
+    const run = await space.verify(id, (await space.addTables('tables-delivery-1.zip')).id);
+    const claims = await claimsIn(space, id, run.id, 'TEAEs were less frequent') as Confirmable[];
+    expect(claims.find(({ text }) => text === '64.2'), 'the cell is shown, nothing is verified').toMatchObject({ status: 'verified', confirmed: false, source: { number: '14.3.1' } });
+
+    await space.open(page, 'scientist', `/proof-map/${run.id}`);
+    await page.getByRole('button', { name: /^Prove it: TEAEs were less frequent/ }).click();
+    const act = page.getByTestId('confirm-statement');
+    await expect(act.getByTestId('named-doubts').first()).toContainText('less frequent');
+    const [warning, button] = await Promise.all([
+      act.getByTestId('named-doubts').first().boundingBox(),
+      act.getByRole('button', { name: /go to the next$/ }).boundingBox(),
+    ]);
+    expect(warning!.y, 'read before the button').toBeLessThan(button!.y);
+  });
+
+  test('AXI-3323 — the second of two people is told who decided first, and nothing of theirs is stored', async ({ page }) => {
+    const space = await ReportSpace.open(person, 'Two people');
+    const { id } = await space.addReport('report-draft-1.docx');
+    const run = await space.verify(id, (await space.addTables('tables-delivery-1.zip')).id);
+    const SENTENCE = 'In the placebo arm, 97 of 120 patients';
+    await space.open(page, 'scientist', `/proof-map/${run.id}`);
+    await page.getByRole('button', { name: new RegExp(`^Prove it: ${SENTENCE}`) }).click();
+    const act = page.getByTestId('confirm-statement');
+    await expect(act).toBeVisible();
+
+    // The other window opens the same check and is quicker.
+    const other = await page.context().newPage();
+    await other.goto(page.url());
+    await other.getByRole('button', { name: new RegExp(`^Prove it: ${SENTENCE}`) }).click();
+    await other.getByTestId('confirm-statement').getByRole('button', { name: /^Confirm these \d+ numbers$/ }).click();
+    await expect(other.getByTestId('coverage-verified')).not.toContainText(/^0 of/);
+    const before = await claimsIn(space, id, run.id, SENTENCE);
+
+    await act.getByRole('button', { name: /^Confirm these \d+ numbers$/ }).click();
+    const said = page.getByRole('alert').filter({ hasText: 'Somebody else decided' });
+    await expect(said).toContainText('nothing was stored');
+    await expect(said).toContainText(/Confirmed by \S/);
+    expect((await claimsIn(space, id, run.id, SENTENCE)).map(({ decision }) => decision)).toEqual(before.map(({ decision }) => decision));
+    await other.close();
+  });
+
+  test.describe('in French', () => {
+    test.use({ locale: 'fr-FR' });
+    test('AXI-3323 — the Proof Map and the act to confirm speak French', async ({ page }) => {
+      const space = await ReportSpace.open(person, 'French page');
+      const { id } = await space.addReport('report-draft-1.docx');
+      const run = await space.verify(id, (await space.addTables('tables-delivery-1.zip')).id);
+      await space.open(page, 'scientist', `/proof-map/${run.id}`);
+      await expect(page.getByTestId('coverage-verified')).toContainText('vérifiés par une personne');
+      await expect(page.getByTestId('proof-document').getByRole('button', { name: /Même nombre trouvé/ }).first()).toBeVisible();
+      await page.locator('[data-claim-appearance="found"]').first().click();
+      await expect(page.getByTestId('confirm-statement')).toContainText(/dit-elle ce que dit le tableau|dit-elle ce que dit la source/);
+      await page.getByTestId('confirm-statement').getByRole('button', { name: /passer au suivant$/ }).click();
+      await expect(page.getByTestId('coverage-verified')).not.toContainText(/^0 /);
+    });
   });
 
   test('FR8 — a number that two tables give differently is flagged as ambiguous, and no table is picked', async () => {

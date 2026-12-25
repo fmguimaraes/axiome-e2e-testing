@@ -17,6 +17,8 @@ Scenario 11 of AXI-3017 (AXI-3118) waits for the join with axiome-back branch `c
 | AXI-3014 | AXI-3056 | "twelve patients" is one number; a report written with another tool (AC8) |
 | AXI-3014 | AXI-3062 | A right number that cites the wrong table (EC6) |
 | AXI-3014 | AXI-3086, AXI-3099 | The events `finding_accepted`, `finding_reassigned`, `qc_report_exported`; the QC report names who decided |
+| AXI-3014 | AXI-3308 | An open number asks about its likely cell; coverage and certificate count it as open (FR28, AC14) |
+| AXI-3014 | AXI-3323 | A person confirms a statement beside its cells; found and verified are two figures; two people at once; French (FR31, FR32, FR33, AC17, AC18) |
 | AXI-3016 | AXI-3065 | A 300-page report in the pane |
 | AXI-3016 | AXI-3070 | A protected document: the pane only reads and adds nothing |
 | AXI-3016 | AXI-3070, AXI-3076 | The events `word_finding_selected`, `word_finding_accepted`, `word_recheck_started` |
