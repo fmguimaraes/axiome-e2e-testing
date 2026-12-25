@@ -1,5 +1,5 @@
 import { zipOf } from '../../AXI-3013/harness/zip';
-import { CASES, editedByHand, logOf, logWithRecord, MEANS, nameOf, programOf, sha256, tablesOf } from './sas';
+import { CASES, editedByHand, logOf, logWithRecord, MEANS, nameOf, programOf, recordedRunOf, sha256, tablesOf } from './sas';
 
 /** The edge cases of the evidence, one table each. SYNTHETIC like all SAS output here (`sas.ts`). */
 export const EDGES = {
@@ -84,6 +84,15 @@ export function threeDeliveries(): { original: Buffer; edited: Buffer; again: Bu
     edited: zipOf({ [name]: editedByHand(table) }),
     again: zipOf({ [name]: editedByHand(table), 'programs/run.sas': Buffer.from(program), 'logs/run_copy.log': log }),
   };
+}
+
+/** One run with a record of its table and its data, and 241 checksum lists: more files than a run may have (EC26). */
+export const LISTS = 241;
+export function manyLists(): Buffer {
+  const name = CASES.recorded;
+  const table = tablesOf()[name];
+  const lists = Array.from({ length: LISTS - 1 }, (_, at) => [`sums/${at}/checksums.txt`, Buffer.from(`${sha256(`list ${at}`)}  t_${at}.rtf\n`)]);
+  return zipOf({ [name]: table, ...Object.fromEntries(lists), ...recordedRunOf(nameOf('recorded'), name, table) });
 }
 
 /** NFR5 at full size: that many logs of about 5,000 lines, each with its program and its RTF table. */

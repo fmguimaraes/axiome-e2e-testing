@@ -61,9 +61,9 @@ async function showCard(page: Page, number: RegExp): Promise<void> {
 export interface DeliveredFile { id: string; path: string; sha256: string; role: string }
 export interface Proposal {
   logFileId: string; proposalHash: string; programId: string; programVersion: string; executedOn: string; environment: string; dataSnapshot: string | null;
-  evidence: Array<{ fileId: string; path: string }>; tableIds: string[]; startedAt: string; endedAt: string; errorCount: number; warningCount: number;
+  evidence: Array<{ fileId: string; path: string }>; omittedChecksumLists: number; tableIds: string[]; startedAt: string; endedAt: string; errorCount: number; warningCount: number;
 }
-export interface Proposals { state: Review['state']; proposals: Proposal[]; notProposed: Array<{ path: string; reasons: string[] }> }
+export interface Proposals { state: Review['state']; proposals: Proposal[]; notProposed: Array<{ path: string; reasons: string[] }>; totals: { proposals: number; notProposed: number }; nextAfter: string | null }
 export interface ExternalRun extends Named { programId: string; programVersion: string; executedOn: string; declaredBy: string; tables: Array<{ tableIds: string[] }> }
 
 /** The files of a delivery, the runs its logs show, and the runs a person registered. */
@@ -73,7 +73,8 @@ export class Evidence {
   files = async () => (await this.space.get<{ files: DeliveredFile[] }>(`/deliveries/${this.deliveryId}`)).files;
   fileAt = async (path: string) => (await this.files()).find((file) => file.path === path)!;
   readAgain = () => this.space.post(`/deliveries/${this.deliveryId}/ingest`);
-  proposals = () => this.space.get<Proposals>(`/external-runs/proposals?deliveryId=${this.deliveryId}`);
+  /** One page of them (EC27). */
+  proposals = (after?: string) => this.space.get<Proposals>(`/external-runs/proposals?deliveryId=${this.deliveryId}${after ? `&after=${after}` : ''}`);
   runs = () => this.space.get<ExternalRun[]>('/external-runs');
   tableIdOf = async (file: string) => (await this.space.tables(this.deliveryId)).find((table: Table) => table.sourceFile === file)!.tableId;
 
