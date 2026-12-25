@@ -316,7 +316,10 @@ const REPORTS_SPEC = /AXI-301[2-8]\/.+\.spec\.ts$/;
 const REPORTS_PREPARE = /AXI-3015\/harness\/own-password\.prepare\.ts$/;
 
 // Epic AXI-2120, stories AXI-3317 to AXI-3320: they sign in with the accounts of the local agents stack.
+// They need a server that has these methods, which waits for axiome-bio-compute's main branch: run them with
+// CLINICAL_METHODS=1. Without it the project does not exist, so asking for it fails instead of passing empty.
 const CLINICAL_LOCAL_SPEC = /AXI-2120\/AXI-33.+\.spec\.ts$/;
+const HAS_CLINICAL_METHODS = process.env.CLINICAL_METHODS === '1';
 
 /**
  * Root Playwright configuration (AXI-1261 scaffold).
@@ -832,13 +835,13 @@ export default defineConfig({
         launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },
       },
     },
-    {
+    ...(HAS_CLINICAL_METHODS ? [{
       name: 'clinical-agents-local',
       testMatch: CLINICAL_LOCAL_SPEC,
       dependencies: ['reports-agents-local-prepare'],
       expect: { timeout: 20_000 },
-      use: { ...devices['Desktop Chrome'], locale: 'en-GB', trace: 'off', actionTimeout: 20_000, launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined } },
-    },
+      use: { ...devices['Desktop Chrome'], locale: 'en-GB', trace: 'off' as const, actionTimeout: 20_000, launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined } },
+    }] : []),
     {
       name: 'axi-3016-word-addin',
       testMatch: WORD_ADDIN_SPEC,
