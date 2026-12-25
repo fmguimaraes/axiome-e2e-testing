@@ -103,9 +103,12 @@ function cardAt(index: number): Locator {
  *  `buildFrozenRenderPayload` needs (`chartConfig`) is only populated once
  *  the chart has rendered; clicking "Add to evidence" before that would
  *  legitimately resolve a legacy (unfrozen) citation, same as AXI-1234's
- *  scope note describes for an un-rendered chart. */
+ *  scope note describes for an un-rendered chart.
+ *  The gallery draws each card once, keeps the picture and takes the live figure away
+ *  (`ThumbnailPlot.tsx`), so the picture is the drawn chart; the figure is there for a moment only. */
 async function waitForChartRendered(card: Locator): Promise<void> {
-  await expect(card.locator('svg.main-svg').first()).toBeVisible({ timeout: 30_000 });
+  const drawn = card.locator('img[src^="data:image/png"]').or(card.locator('svg.main-svg'));
+  await expect(drawn.first()).toBeVisible({ timeout: 30_000 });
 }
 
 /** Opens a card's overflow menu and clicks "Add to evidence" — the single
@@ -149,7 +152,8 @@ async function addToExistingEvidence(evidenceTitle: string): Promise<void> {
   await page.getByRole('button', { name: 'Add to Existing' }).click();
   await page.getByText(evidenceTitle, { exact: true }).click();
   await page.getByRole('button', { name: 'Add to Evidence' }).click();
-  await expect(page.getByRole('button', { name: 'Add to Evidence' })).not.toBeVisible({ timeout: 15_000 });
+  // The window, not its button: the button says "Adding…" while the server still works.
+  await expect(page.getByRole('heading', { name: 'Add to Evidence' })).not.toBeVisible({ timeout: 15_000 });
 }
 
 async function evidencesFor(): Promise<any[]> {
