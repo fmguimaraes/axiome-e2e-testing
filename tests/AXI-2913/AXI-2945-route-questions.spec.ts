@@ -74,7 +74,7 @@ let t: Tenant;
 const ds: Record<string, Ds> = {};
 
 function ran(run: TemplateRun, operations: string[]): void {
-  expect(allNodesRan(run), JSON.stringify(run.nodeStatuses)).toBe(true);
+  expect(allNodesRan(run), JSON.stringify({ steps: run.nodeStatuses, reading: run.readingStatuses })).toBe(true);
   for (const op of operations) expect(run.operationsRun, `${op} ran`).toContain(op);
 }
 

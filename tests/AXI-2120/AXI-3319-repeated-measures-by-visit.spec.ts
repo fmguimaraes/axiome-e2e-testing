@@ -81,7 +81,7 @@ test.describe('Repeated measures by visit (AXI-3318, AXI-3319)', { tag: ['@SI-04
 
   test('AC104 AC106 FR105 FR106 — a run of the template gives the values of R for every visit and group, and names its method', async () => {
     const result = await run(visits);
-    expect(allNodesRan(result), JSON.stringify(result.nodeStatuses)).toBe(true);
+    expect(allNodesRan(result), JSON.stringify({ steps: result.nodeStatuses, reading: result.readingStatuses })).toBe(true);
     const rows = rowsOf(result, METHOD);
     expect(rows).toHaveLength(reference.rows.length);
     for (const { visit, group, ...values } of reference.rows) {
@@ -98,7 +98,7 @@ test.describe('Repeated measures by visit (AXI-3318, AXI-3319)', { tag: ['@SI-04
 
   test('FR106 — the declared Satterthwaite method is used and named; it changes the standard errors, not the differences', async () => {
     const result = await run(visits, { ...DECLARED, method: 'satterthwaite' });
-    expect(allNodesRan(result), JSON.stringify(result.nodeStatuses)).toBe(true);
+    expect(allNodesRan(result), JSON.stringify({ steps: result.nodeStatuses, reading: result.readingStatuses })).toBe(true);
     const rows = rowsOf(result, METHOD);
     const { summary } = result.results.find(({ operationId }) => operationId === METHOD)!;
     expect(summary).toMatchObject({ degreesOfFreedomMethod: 'satterthwaite' });
@@ -115,8 +115,15 @@ test.describe('Repeated measures by visit (AXI-3318, AXI-3319)', { tag: ['@SI-04
     const compiled = await compileTemplate(api, t, twice.dataset, 'B17', { datasetId: twice.datasetId, ...DECLARED });
     expect(compiled.body.ok, JSON.stringify(compiled.body)).toBe(true);
     const settled = await drainGoverned(api, t, await submitGoverned(api, t, compiled.body.plan, twice.datasetId));
-    expect(settled.nodes.some(({ status }) => status === 'SUCCEEDED' || status === 'REUSED')).toBe(false);
-    expect(JSON.stringify(settled)).toContain('1 subject and visit combination(s) have more than one row');
+    // Reading the table succeeds; the model itself stops, and its step gives the reason.
+    const model = compiled.body.plan.nodes.find((node: any) => node.operation?.operationId === METHOD);
+    const step = settled.nodes.find(({ nodeId }) => nodeId.endsWith(`__${model.id}`));
+    expect(step, JSON.stringify(settled)).toMatchObject({
+      status: 'FAILED', error: expect.stringContaining('1 subject and visit combination(s) have more than one row'),
+    });
+    const page = await api.get(`/api/v1/projects/${t.projectId}/runs/${settled.runId}/result-page`, t.headers);
+    expect(page.status, JSON.stringify(page.body)).toBe(200);
+    expect(page.body).toMatchObject({ state: 'failed', results: [] });
   });
 
   test('AC105 EC106 — an arm that is never seen at one visit gives no number, and every row says why', async () => {
@@ -190,7 +197,7 @@ test.describe('Repeated measures by visit (AXI-3318, AXI-3319)', { tag: ['@SI-04
     await expect(page.getByTestId('na-step-intent')).toBeVisible({ timeout: 60_000 });
     await choose(page, 'na-choice-compare_groups');
     await expect(page.getByTestId('na-step-template')).toBeVisible();
-    await choose(page, `na-choice-B17::${visits.datasetId}`);
+    await choose(page, 'na-choice-B17');
     const asked = await answerUntilReady(page);
     for (const slot of ['visitColumn', 'referenceGroup', 'baselineColumn']) expect(asked).toContain(slot);
 
@@ -202,9 +209,8 @@ test.describe('Repeated measures by visit (AXI-3318, AXI-3319)', { tag: ['@SI-04
     const answer = await (await launched).json();
     expect(answer.ok, JSON.stringify(answer)).toBe(true);
     await expect(page).toHaveURL(new RegExp(`/runs/${answer.runId}$`), { timeout: 30_000 });
-    const tab = page.getByTestId('rp-tab').filter({ hasText: /MMRM/ });
-    await expect(tab).toBeVisible({ timeout: 180_000 });
-    await tab.click();
+    // The run holds one result, so the page shows it without tabs.
+    await expect(page.getByRole('figure', { name: 'Mixed model for repeated measures (MMRM)' })).toBeVisible({ timeout: 180_000 });
     const numbers = page.getByTestId('rp-numbers');
     for (const shown of ['Week 4', 'Week 8', 'Week 12', 'high', 'low', '-9.16', '66.17']) await expect(numbers).toContainText(shown);
     const words = page.getByTestId('rp-numbers-in-words');

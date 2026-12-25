@@ -60,7 +60,7 @@ test.describe('Two groups compared inside strata (AXI-3317)', { tag: ['@SI-045',
 
   test('AC103 FR101 FR102 FR103 — a run of the template with a site gives the values of R, and says what it left out', async () => {
     const result = await run({ ...DECLARED, strataColumns: ['site'] });
-    expect(allNodesRan(result), JSON.stringify(result.nodeStatuses)).toBe(true);
+    expect(allNodesRan(result), JSON.stringify({ steps: result.nodeStatuses, reading: result.readingStatuses })).toBe(true);
     const [row, ...others] = rowsOf(result, METHOD);
     expect(others).toEqual([]);
     expectR(row);
@@ -70,7 +70,7 @@ test.describe('Two groups compared inside strata (AXI-3317)', { tag: ['@SI-045',
 
   test('AC102 FR103 — a patient without a dose level is counted, also when the run keeps two of the three levels', async () => {
     const result = await run({ ...DECLARED, groupingColumn: 'dose_level', groups: ['one', 'two'], referenceGroup: ['one'], strataColumns: ['site'] });
-    expect(allNodesRan(result), JSON.stringify(result.nodeStatuses)).toBe(true);
+    expect(allNodesRan(result), JSON.stringify({ steps: result.nodeStatuses, reading: result.readingStatuses })).toBe(true);
     // The four without a dose level, and the one of the two without a site who has one of the kept levels.
     const { summary } = result.results.find(({ operationId }) => operationId === METHOD)!;
     expect(summary).toMatchObject({ nExcluded: WITHOUT_DOSE + 1, nOtherGroup: 0 });
@@ -140,7 +140,7 @@ test.describe('Two groups compared inside strata (AXI-3317)', { tag: ['@SI-045',
     await expect(page.getByTestId('na-step-intent')).toBeVisible({ timeout: 60_000 });
     await choose(page, 'na-choice-compare_groups');
     await expect(page.getByTestId('na-step-template')).toBeVisible();
-    await choose(page, `na-choice-B10::${datasetId}`);
+    await choose(page, 'na-choice-B10');
     const asked = await answerUntilReady(page);
     expect(asked).toContain('strataColumns');
     await expect(page.getByTestId('na-step-ready')).toContainText('Strata');

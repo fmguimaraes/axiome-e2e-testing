@@ -106,6 +106,8 @@ export interface TemplateRun {
   plannedOperations: string[];
   /** The final status of every governed step. Left out: the reading, which waits for a person's sign-off (`READING`). */
   nodeStatuses: string[];
+  /** The status of the reading itself: `AWAITING_APPROVAL` once every step before it ran. */
+  readingStatuses: string[];
   /** The operation of every result the result page serves (one tab per operation run). */
   operationsRun: string[];
   results: TemplateResult[];
@@ -147,6 +149,7 @@ export async function runTemplateQuestion(api: Api, t: Tenant, q: TemplateQuesti
     reading: read.body,
     plannedOperations,
     nodeStatuses: settled.nodes.filter((n) => !n.nodeId.endsWith(READING)).map((n) => n.status),
+    readingStatuses: settled.nodes.filter((n) => n.nodeId.endsWith(READING)).map((n) => n.status),
     operationsRun: results.map((r) => r.operationId),
     results,
     verdict: page.body?.verdict ?? null,
@@ -158,9 +161,10 @@ export function rowsOf(run: TemplateRun, operationId: string): Array<Record<stri
   return run.results.find((r) => r.operationId === operationId)?.rows ?? [];
 }
 
-/** Every node settled as run (a refusal or failure is a failed scenario, never a pass). */
+/** Every node settled as run and the reading waits for its person (a refusal or failure is a failed scenario, never a pass). */
 export function allNodesRan(run: TemplateRun): boolean {
-  return run.nodeStatuses.length > 0 && run.nodeStatuses.every((s) => s === 'SUCCEEDED' || s === 'REUSED');
+  const ran = run.nodeStatuses.length > 0 && run.nodeStatuses.every((s) => s === 'SUCCEEDED' || s === 'REUSED');
+  return ran && run.readingStatuses.length === 1 && run.readingStatuses[0] === 'AWAITING_APPROVAL';
 }
 
 /** Whether some numeric cell of `rows` equals one of `expected` within `tolerance` (naming-free oracle check). */
