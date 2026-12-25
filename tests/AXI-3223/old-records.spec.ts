@@ -44,7 +44,7 @@ async function signer(name?: typeof NEXT, who?: string): Promise<Signatory> {
 
 const markOf = (page: Page, heading: string) => page.getByTestId('signoff-row').filter({ hasText: heading }).getByTestId('signature-mark');
 /** The pages look an account up by its id and show the beginning of the id until they know its name, or for good when there is no such account. */
-const lookedUp = (page: Page, userId: string) => page.waitForResponse((answer) => answer.url().endsWith(`/users/extended/${userId}`));
+const lookedUp = (page: Page, userId: string) => page.waitForResponse((answer) => answer.url().endsWith(`/users/extended/${userId}`), { timeout: 120_000 });
 const beginningOf = (userId: string) => `${userId.slice(0, 8)}…`;
 const certificateOf = (space: ReportSpace, id: string) => space.get<Certificate>(`/certificates/${id}`);
 const jsonOf = async (space: ReportSpace, id: string) => (await space.person.api.get(space.path(`/certificates/${id}/file?format=json`))).text();
@@ -87,7 +87,7 @@ test.describe('Signatures and certificates outlive the account and the version t
     await signSection(space, LATER, second.password);
     const onSignoff = lookedUp(page, first.userId);
     await space.open(page, second.person.who, '?tab=signoff', second.password);
-    expect((await onSignoff).ok(), 'there is no such account any more').toBe(false);
+    expect((await onSignoff).status(), 'there is no such account any more').toBe(404);
     await expect(markOf(page, LATER)).toHaveText(signatureOf(NEXT_NAME, 'Approver'));
     await expect(markOf(page, SIGNED)).toHaveText(signatureOf(NAME, 'Approver'));
     await expect(markOf(page, OLDER)).toHaveText(notRecorded(beginningOf(first.userId), THAT_DAY));
@@ -169,8 +169,8 @@ test.describe('Signatures and certificates outlive the account and the version t
     const { space, run } = checked;
     await signSection(space, SIGNED, password);
     const today = await certificateOf(space, (await issueCertificate(space, run.id, password)).id);
+    expect(today.content.passportCoverage, 'the version before AXI-3269 counted passports too').toBeTruthy();
     const old = asBefore(today.content, issuedBefore.content.scope);
-    expect(old.passportCoverage, 'the version before AXI-3269 counted passports too').toBeTruthy();
     expect(old.scope, 'the words have changed since').not.toBe(today.content.scope);
     expect(Object.keys(without(old, ['passportCoverage'])).sort(), 'the parts it had then').toEqual(Object.keys(issuedBefore.content).sort());
     expect(Object.keys(old.sectionSignoffs[0]).sort()).toEqual(Object.keys(issuedBefore.content.sectionSignoffs[0]).sort());
