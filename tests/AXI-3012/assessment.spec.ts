@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
-import { ELSEWHERE, HOME, NO_STACK, openAs, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
+import { ELSEWHERE, HOME, inWorkspace, NO_STACK, openAs, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { eventsOf } from '../AXI-3013/harness/events';
 import { API, downloadOf, isPdf, read, type Named } from '../AXI-3013/harness/reports';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
@@ -33,7 +33,8 @@ test.describe('Measuring on your own cases', { tag: ['@SI-086', '@SI-090', '@SI-
   const openAssessment = async (page: Page, who = 'platform', rest = '') => {
     await openAs(page, who, `/projects/${person.place.projectId}`);
     await expect(page.getByText(HOME.project).first()).toBeVisible();
-    await page.goto(`/admin/assessment${rest}`);
+    // The page works on the workspace that is open, so its address names it: the top bar may not have kept it yet.
+    await page.goto(inWorkspace(`/admin/assessment${rest}`));
   };
   const listOf = async <T>(path: string, who = person): Promise<T[]> => {
     const body = await read<T[] | { data: T[] }>(who.api.get(`${API}/assessment/${path}`));

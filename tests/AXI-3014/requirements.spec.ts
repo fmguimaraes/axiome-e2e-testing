@@ -94,7 +94,7 @@ test.describe('What the check must also hold to', { tag: ['@SI-088', '@SI-090', 
     const picker = page.getByRole('dialog', { name: 'Pick another cell' });
     await picker.getByLabel('Find a table').fill('14.3.2');
     await picker.getByRole('list', { name: 'Tables of the package' }).getByRole('button').click();
-    await picker.getByRole('button', { name: /^11 \(8\.9\), Headache/ }).click();
+    await picker.getByRole('button', { name: /^11 \(8\.9\), .*Headache, Axiomab/ }).click();
     await picker.getByRole('button', { name: 'Check against this cell' }).click();
     await expect(picker).toHaveCount(0);
     await page.getByRole('button', { name: 'Export', exact: true }).click();
