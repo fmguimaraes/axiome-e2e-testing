@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ELSEWHERE, NO_STACK, newWord, openAs, PASSWORD, type Person } from '../AXI-3009/harness/agents-local';
+import { ELSEWHERE, NO_STACK, newWord, openAs, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { API, endOpenRuns, listOf, reach, read } from '../AXI-3006/harness/runs';
 import { AtTheDrawer } from '../AXI-3019/harness/drawer';
 import { addResult } from '../AXI-3019/harness/people';
@@ -81,9 +81,30 @@ test.describe('Assistant drawer: context chips and mentions', { tag: ['@SI-089',
     await reaches(page, 'completed');
     expect((await newestRun(world.person)).pageContext.mentions).toEqual([{ type: 'dataset', id: world.dataset.id }]);
 
-    // “Private project of the second company” is there for its own people, and is offered to nobody here.
-    await message(page).pressSequentially('@Private');
-    await expect(page.getByTestId('assistant-mention-list')).toContainText('Nothing you can access has this name.');
+    // The other company has a project with a word that no other name holds: its own person finds it, and nobody here does.
+    // One word, because a mention ends at the first space.
+    const outsider = await Person.outsider();
+    const word = newWord();
+    const { workspaceId } = outsider.place;
+    const theirs = await read<{ id: string }>(outsider.api.post(`${API}/projects`, { data: { name: `Trial ${word}`, workspaceId } }));
+    try {
+      const seenByOwner = listOf(await read<{ data: Array<{ id: string }> }>(outsider.api.get(`${API}/projects?workspaceId=${workspaceId}&limit=100`)));
+      expect(seenByOwner.map(({ id }) => id)).toContain(theirs.id);
+      const list = page.getByTestId('assistant-mention-list');
+      await message(page).pressSequentially(`@${word}`);
+      await expect(list).toContainText('Nothing you can access has this name.');
+      await expect(list.getByRole('option')).toHaveCount(0);
+
+      // “Private” may be the first word of projects of this workspace; the one of the other company is never among them.
+      await message(page).fill('');
+      await message(page).pressSequentially('@Private');
+      await expect(list.getByRole('status')).not.toHaveText('Searching…');
+      await expect(list.getByRole('status')).not.toHaveText('The search did not work. Keep typing to try again.');
+      await expect(list).not.toContainText(ELSEWHERE.project);
+    } finally {
+      await removeProject(outsider, theirs.id);
+      await outsider.api.dispose();
+    }
     const owner = await (await browser.newContext()).newPage();
     await openAs(owner, 'outsider', '/projects');
     await expect(owner.getByText(ELSEWHERE.project).first()).toBeVisible();
