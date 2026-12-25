@@ -25,9 +25,11 @@ The same demo accounts and data were made by one script in all three. Commits in
 
 Four groups: 4 files that must run alone; 68 files whose set-up needs accounts that belong to an organisation (main refuses others since AXI-2735; a trigger of the test database adds the membership, no test was changed for it); 36 projects with needs of their own; the project `chromium` as a whole. A test that ran in two groups counts as passed when it passed in one of them.
 
+This rule hides 62 tests of the large group that passed on one side only (agents on or off). In 48 of them the same database client was still missing on the test machine during "off"; 13 are in three files of AXI-2414 that disturb each other when run at the same time; one is AXI-1877, below. They were repeated in the smaller groups in the same way on all three sides. There, on and off gave the same result, except for AXI-1877. The second independent review found this (`reviews/AXI-3006-second-review.md` in axiome-docs).
+
 ## What differs
 
-**main passes, the joined version does not: 1 test.** `AXI-2957/AXI-2969-rerun-verification.spec.ts:97` starts the unit tests of axiome-back. In the test copy of the joined version one generated database client (`project-memory-client`) had not been made. With it, all 13 tests of the file passed (25 December, 07:50). This is a fault of the test set-up, not of the product. In `tests.csv` it stays as it was measured.
+**main passes, the joined version does not: 1 test.** `AXI-2957/AXI-2969-rerun-verification.spec.ts:97` starts the unit tests of axiome-back. In the test copy of the joined version one generated database client (`project-memory-client`) had not been made. With it, all 13 tests of the file passed (25 December, 07:50; the log of that rerun was not kept). This is a fault of the test set-up, not of the product. In `tests.csv` it stays as it was measured.
 
 **Agents on and off differ in 1 test.** `AXI-1233/AXI-1877-capture-site-live.spec.ts:187` passed with the agents on and failed with them off. It fails on main too, at the same place.
 
