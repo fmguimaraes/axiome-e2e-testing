@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { NO_STACK, PASSWORD, type Person } from '../AXI-3009/harness/agents-local';
 import { MAY_STOP, NO_DOCKER } from '../AXI-3006/harness/runs';
 import { eventsOf } from '../AXI-3013/harness/events';
+import { identityOf, signOnPage, typeIdentity } from '../AXI-3015/harness/signing';
 import { API, claimsIn, fixture, type Named, read, ReportSpace, signatory } from '../AXI-3013/harness/reports';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
 import { wordsOfPdf } from './harness/pdf';
@@ -120,14 +121,14 @@ test.describe('Requirements on re-cuts, signatures and certificates', () => {
     const { space } = await check(await ReportSpace.open(person, 'Counted steps'));
     const sent = await eventsOf(page);
     await space.open(page, 'scientist', '?tab=signoff');
-    await page.getByRole('button', { name: 'Sign 8 Extent of Exposure' }).click();
-    await page.getByRole('dialog', { name: 'Sign off a section' }).getByRole('button', { name: 'Sign this section' }).click();
+    await signOnPage(page, '8 Extent of Exposure', identityOf(person));
     await expect.poll(() => sent('section_signed_off')).toHaveLength(1);
 
     await page.goto(space.page('/certificates/new'));
     const boxes = page.getByTestId('certificate-issue-page').getByRole('checkbox');
     await expect(boxes.first()).toBeVisible();
     for (const box of await boxes.all()) await box.check();
+    await typeIdentity(page, identityOf(person));
     await page.getByRole('button', { name: 'Issue the certificate' }).click();
     await expect.poll(() => sent('verification_certificate_issued'), { timeout: 60_000 }).toHaveLength(1);
 
