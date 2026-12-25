@@ -181,24 +181,18 @@ async function signInInvestigator(page: Page): Promise<void> {
   await landOnProject(page);
 }
 
-/** Mint one declared variable (label only) then fix its name/type/levels in place, per
- *  `ProjectSapVariablesCard` (AXI-2802/AXI-2808). */
+/** Mint one declared variable then fix its type/levels in place, per `ProjectSapVariablesCard`
+ *  (AXI-2802/AXI-2808). AXI-2853: "+ Add field" opens a LOCAL row that is saved only once named
+ *  and labelled — the old blank-row-then-fix path sent a blank row the server refused (422). */
 async function mintVariable(page: Page, label: string, fix: { name: string; role: 'grouping_two_levels' | 'continuous'; levels?: string }): Promise<void> {
-  const before = await page.locator('[data-testid^="sap-variable-"]').count();
-  // `sap-variables-add-field` (`onAddField`) mints a blank row directly — no label prompt; the
-  // row's own inline cells (name/label/type/levels) are fixed in place afterwards.
+  const rows = page.locator('tr[data-testid^="sap-variable-"]');
+  const before = await rows.count();
   await page.getByTestId('sap-variables-add-field').click();
-  await expect(page.locator('[data-testid^="sap-variable-"]')).toHaveCount(before + 1, { timeout: 15_000 });
-  const row = page.locator('[data-testid^="sap-variable-"]').last();
-  const id = await row.getAttribute('data-testid');
-
-  await page.getByTestId(`${id}-name`).click();
-  await page.getByTestId(`${id}-name`).fill(fix.name);
-  await page.getByTestId(`${id}-name`).press('Enter');
-
-  await page.getByTestId(`${id}-label`).click();
-  await page.getByTestId(`${id}-label`).fill(label);
-  await page.getByTestId(`${id}-label`).press('Enter');
+  await page.getByTestId('sap-variables-new-field-name').fill(fix.name);
+  await page.getByTestId('sap-variables-new-field-label').fill(label);
+  await page.getByTestId('sap-variables-new-field-confirm').click();
+  await expect(rows).toHaveCount(before + 1, { timeout: 15_000 });
+  const id = await rows.last().getAttribute('data-testid');
 
   await page.getByTestId(`${id}-type`).click();
   await page.getByTestId(`${id}-fix-role`).selectOption(fix.role);
