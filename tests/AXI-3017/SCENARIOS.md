@@ -24,6 +24,8 @@ Results of the other branch, before the join, 2026-12-24, axiome-back d06e0548, 
 **No single version of bio-compute passes the whole file with a really published record.** c60725fd has one, but sends no hash of a run's output (that came with
 AXI-2961), and without it an identical result cannot be told from a new one: scenario 10 fails. The other version with a
 published record, d202fe85, is older and sends no hash either (read in the code, not run). The later code sends the hash, but has no published record, which scenarios 1, 4, 5, 6 and 7 need.
+Since 2026-12-25 (AXI-3333, EC24) a record that does not state its kind counts for nobody. So these two records no longer serve
+those scenarios: they need a record of kind `release`, or a full test record with the setting on.
 
 ## Run
 
@@ -53,8 +55,8 @@ known differences of `stats.cutoff_maxstat`; the script goes on, and the record 
 **A record that must not count.** Scenario 14 runs on the same stack started again: with the setting left out (`PASSPORT_REFUSED_RECORD=only_test_record`), then with the setting on and a record of
 one study, made with `--study` (`PASSPORT_REFUSED_RECORD=only_study_record`). `PASSPORT_FROZEN_FILE`, the same path for the run of `number-passport-record.spec.ts` and the one after it, lets
 the second read the version that the first froze.
-Not tested in a browser: a published release (only the publishing workflow can make one, and a test must not forge one) and the two old records without a kind (no engine of today has
-their commit). Both are tested against a real database in axiome-back: `record-kind.livedb-spec.ts`, UT-REPORT-3333-101 and 103.
+Not tested in a browser: a published release (only the publishing workflow can make one, and a test must not forge one) and a record without a kind, which never counts (no engine of today has the
+commit of the two old ones). Both are tested against a real database in axiome-back: `record-kind.livedb-spec.ts`, UT-REPORT-3333-101 and 103.
 
 **What runs without a record.** `number-passport.spec.ts` (scenarios 2, 3 and 8 to 13) needs no validation record, and each of its tests runs on its own: a failure stops none of
 the others. `number-passport-record.spec.ts` (scenarios 1, 4, 5, 6 and 7) is one chain that needs the record; without it, its first test fails and the rest do not run.
@@ -126,3 +128,6 @@ R = `sas-runs.spec.ts`, E = `sas-run-edges.spec.ts`, P = `number-passport.spec.t
 | AXI-3221 | AC14 the macro run in SAS 9.4 M6 or later | None: needs a licensed SAS session, and none is available. The story stays In Review | Not possible here |
 | AXI-3303 | AC15, FR27, EC23 a table that is not its Axiome export is named on the card, in the PDF and on the certificate; a frozen version is unchanged | P "a changed Axiome table with a declared SAS run…", "an altered lineage file or that of another export…". Not shown end to end: an export of another workspace (UT-REPORT-3119-101, on a database) and one table exported twice (UT-REPORT-3303-004) |Passed |
 | AXI-3331 | AC16, FR28 a download is logged in the workspace that owns the report | `passport-download-audit.spec.ts` "a person of two workspaces downloads passports from the other one…" | Passed twice on 2026-12-24 (axiome-back 4baedf42, axiome-front c0a0afe2, tests f2deedd), before the merge with AXI-3269 |
+| AXI-3352 | NFR7, EC25 a log with a line that is too long is not used, and says so | R "a log that is cut off, diverted…" (a line of 64,000 spaces). On the card and in the PDF: one unit test each that every reason has its words (UT-FE-REPORT-3219-001 and the words table of the PDF) | Not run yet: needs more free disk space |
+| AXI-3352, AXI-3353 | NFR8 the time grows in proportion to the size | Not shown end to end: a time measured on a shared laptop proves nothing. The work is counted, or the time compared for one and two sizes: UT-AG-INGEST-238 to 249, UT-REPORT-3353-001 and 002 | Unit tests |
+| AXI-3353 | EC26 a run with more than 200 files of evidence is not proposed | Not shown end to end: the rule is one comparison in one function, tested at 200 and 201 files (UT-REPORT-3353-003) | Unit tests |

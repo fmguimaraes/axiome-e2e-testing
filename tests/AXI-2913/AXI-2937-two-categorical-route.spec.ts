@@ -95,8 +95,9 @@ test.describe.serial('AXI-2937 B10 two categorical variables @SI-045 @SI-046 @SI
     expect(res.status).toBe(200);
     const b10 = (res.body as any[]).find((r) => r.templateId === 'B10');
     expect(b10).toBeTruthy();
-    // AXI-3317 added the stratified test (its own spec: tests/AXI-2120/AXI-3317-*).
-    expect(b10.operations).toEqual(expect.arrayContaining(OPERATIONS));
+    // AXI-3317 adds the stratified test, on a server that has it (see CLINICAL_METHODS in playwright.config.ts).
+    const stratified = process.env.CLINICAL_METHODS === '1' ? ['stats.cochran_mantel_haenszel'] : [];
+    expect([...b10.operations].sort()).toEqual([...OPERATIONS, ...stratified].sort());
     expect(b10.clarificationSlots).toEqual(
       expect.arrayContaining(['groupingColumn', 'referenceGroup', 'categoricalOutcome', 'outcomePositiveLevel', 'modelCovariates', 'outcomeReferenceLevel']),
     );

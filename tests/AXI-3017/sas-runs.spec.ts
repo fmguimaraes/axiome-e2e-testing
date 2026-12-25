@@ -67,10 +67,10 @@ test.describe('SAS runs backed by their evidence', { tag: ['@SI-087', '@SI-088',
     expect(await evidence.runs()).toEqual([]);
   });
 
-  test('AC8 EC10 EC11 EC14 FR22 AXI-3216 AXI-3220 — a log that is cut off, diverted, of two sessions, French or unreadable is listed with its reason', async () => {
+  test('AC8 EC10 EC11 EC14 EC25 FR22 NFR7 AXI-3216 AXI-3220 AXI-3352 — a log that is cut off, diverted, of two sessions, French, unreadable or with a line of 64,000 characters is listed with its reason', async () => {
     expect(Object.fromEntries(found.notProposed.map(({ path, reasons }) => [path, reasons]))).toEqual({
       [filesOf('cutOff')[0]]: ['no_end'], [filesOf('french')[0]]: ['language'], [filesOf('otherProgram')[0]]: ['namesake_not_in_log'],
-      'logs/diverted.log': ['diverted'], 'logs/several_runs.log': ['several_runs'], 'logs/unreadable.log': ['unreadable'],
+      'logs/diverted.log': ['diverted'], 'logs/long_line.log': ['line_too_long'], 'logs/several_runs.log': ['several_runs'], 'logs/unreadable.log': ['unreadable'],
     });
   });
 

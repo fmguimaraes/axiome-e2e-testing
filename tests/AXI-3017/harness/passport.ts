@@ -14,11 +14,11 @@ export interface Entry {
   status: Status; reason: string | null; recordId: string | null; contentHash: string | null; actor: string | null; facts: Record<string, string>;
   link: { url?: string } | null; evidenceReview?: Review; exportMismatch?: true; recordType: string | null; planTargets?: Target[];
 }
-export interface Step { key: string; status: Status; redacted: boolean; entries: Entry[]; recordKind?: 'test' | 'not_stated' }
+export interface Step { key: string; status: Status; redacted: boolean; entries: Entry[]; recordKind?: 'test' }
 export interface Passport { steps: Step[]; provenEndToEnd: boolean; frozen: unknown }
 export interface Overview {
   coverage: { inScope: number; provenToTable: number; provenEndToEnd: number; declared: number; backedByEvidence: number };
-  methodRecords?: { test: number; notStated: number }; steps: Record<string, Record<Status, number>>; frozen: unknown;
+  methodRecords?: { test: number }; steps: Record<string, Record<Status, number>>; frozen: unknown;
 }
 export interface Checked { space: ReportSpace; document: Named; delivery: Named; run: Run }
 
