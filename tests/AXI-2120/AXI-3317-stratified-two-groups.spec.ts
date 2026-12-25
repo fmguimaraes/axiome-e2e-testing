@@ -9,7 +9,7 @@ import { ingestAndAnchor, rowsOf, runTemplateQuestion, allNodesRan } from '../AX
 import { NO_STACK, openAs, PASSWORD } from '../AXI-3009/harness/agents-local';
 
 /**
- * AXI-3317 (epic AXI-2120 — FR57, AC35; @SI-045, @SI-066, @SI-017, @SI-021): the Cochran-Mantel-Haenszel test as a step of
+ * AXI-3317 (epic AXI-2120 — FR104, AC103; @SI-045, @SI-066, @SI-017, @SI-021): the Cochran-Mantel-Haenszel test as a step of
  * B10 "Two categorical variables", through the guided wizard and the governed run. Nothing is stubbed.
  *
  * The table: response by arm in three sites, where a patient of the site North responds more often and is more often on the
@@ -58,7 +58,7 @@ test.describe('Two groups compared inside strata (AXI-3317)', { tag: ['@SI-045',
     for (const [field, value] of Object.entries(R)) expect(Math.abs(Number(row[field]) / value - 1), `${field}: ${row[field]} and ${value}`).toBeLessThan(1e-9);
   }
 
-  test('AC35 FR54 FR55 FR56 — a run of the template with a site gives the values of R, and says what it left out', async () => {
+  test('AC103 FR101 FR102 FR103 — a run of the template with a site gives the values of R, and says what it left out', async () => {
     const result = await run({ ...DECLARED, strataColumns: ['site'] });
     expect(allNodesRan(result), JSON.stringify(result.nodeStatuses)).toBe(true);
     const [row, ...others] = rowsOf(result, METHOD);
@@ -68,7 +68,7 @@ test.describe('Two groups compared inside strata (AXI-3317)', { tag: ['@SI-045',
     expect(result.results.find(({ operationId }) => operationId === METHOD)!.summary).toMatchObject({ nExcluded: WITHOUT_SITE, nInExcludedStrata: ACTIVE_ONLY });
   });
 
-  test('AC34 FR56 — a patient without a dose level is counted, also when the run keeps two of the three levels', async () => {
+  test('AC102 FR103 — a patient without a dose level is counted, also when the run keeps two of the three levels', async () => {
     const result = await run({ ...DECLARED, groupingColumn: 'dose_level', groups: ['one', 'two'], referenceGroup: ['one'], strataColumns: ['site'] });
     expect(allNodesRan(result), JSON.stringify(result.nodeStatuses)).toBe(true);
     // The four without a dose level, and the one of the two without a site who has one of the kept levels.
@@ -76,7 +76,7 @@ test.describe('Two groups compared inside strata (AXI-3317)', { tag: ['@SI-045',
     expect(summary).toMatchObject({ nExcluded: WITHOUT_DOSE + 1, nOtherGroup: 0 });
   });
 
-  test('FR57 — without strata there is no stratified test', async () => {
+  test('FR104 — without strata there is no stratified test', async () => {
     const result = await run(DECLARED);
     expect(result.operationsRun).toContain('stats.fisher_exact');
     expect(result.operationsRun).not.toContain(METHOD);
@@ -88,7 +88,7 @@ test.describe('Two groups compared inside strata (AXI-3317)', { tag: ['@SI-045',
     ['the compared column as a stratum', { ...DECLARED, strataColumns: ['arm'] }, /strata column\(s\) arm are already/],
     ['a measurement as a stratum', { ...DECLARED, strataColumns: ['age'] }, /'age' is not a grouping column/],
   ] as const)
-    test(`FR57 — ${what} is refused with its reason, before anything runs`, async () => {
+    test(`FR104 — ${what} is refused with its reason, before anything runs`, async () => {
       const { body } = await compileTemplate(api, t, dataset, 'B10', { datasetId, ...parameters });
       expect(body.ok, JSON.stringify(body)).toBe(false);
       expect(JSON.stringify(body)).toMatch(reason);
@@ -130,7 +130,7 @@ test.describe('Two groups compared inside strata (AXI-3317)', { tag: ['@SI-045',
     for (const column of ['arm', 'response', 'age', 'patient_id']) expect(offered).not.toMatch(new RegExp(`\\b${column}\\b`));
   }
 
-  test('AC35 FR57 — a person chooses the site as stratum in the wizard, runs it, and the result page shows the stratified result', async ({ page }) => {
+  test('AC103 FR104 — a person chooses the site as stratum in the wizard, runs it, and the result page shows the stratified result', async ({ page }) => {
     await seedScope(page, t);
     await openAs(page, 'platform', `/new-analysis?datasetId=${datasetId}`);
     const input = page.getByLabel('What do you want to find out?');

@@ -2,7 +2,17 @@
 
 Requirements: the feature doc of epic AXI-3017 in `axiome-docs`. All data is invented.
 
-Results of 2026-12-24, all with axiome-back 96b9346f, axiome-front 92c82681 and axiome-agents 22dcaeb. Every test passed in its last run, but for AC14, which is skipped. No single run had all of them green:
+**Results of 2026-12-25, one run of the whole folder**, 13:19, one worker: axiome-back 62208656, axiome-front 1d13ec03, axiome-agents 258f422, axiome-bio-compute 9796af9 with its **test** record, tests at 4469074.
+
+| Stack | Passed | Failed | Skipped |
+| --- | --- | --- | --- |
+| Test records accepted | 53 | 0 | 4 |
+| Test records not accepted (scenario 14) | 2 | 0 | 0 |
+| A record of one study (scenario 14) | 1 | 0 | 1 |
+
+The preparation step (the signer's own password) passed three times and is not counted. The four skipped ones: the two tests of scenario 14, which pass on the other two stacks; scenario 18, because this run had no `WEB_CONTAINER`; and AC14, which needs a licensed SAS. The one skipped with the record of one study needs a version frozen before, and passed on the stack above it.
+
+Older results. Results of 2026-12-24, all with axiome-back 96b9346f, axiome-front 92c82681 and axiome-agents 22dcaeb. Every test passed in its last run, but for AC14, which is skipped. No single run had all of them green:
 
 | File | Last run | Tests at | Result |
 | --- | --- | --- | --- |
@@ -12,7 +22,7 @@ Results of 2026-12-24, all with axiome-back 96b9346f, axiome-front 92c82681 and 
 
 The whole run of 17:46 gave 46 passed, 1 failed, 1 skipped. The failure was in the data and in one assertion of the test of a log delivered again; it passed at 18:22. At 18:22 the first passport test failed: its helper asked for an export before the result of the run was registered (409). The helper waits since a5ff1c5.
 
-**Not run yet on the joined branches:** scenarios 15 to 19, and every other one since signing asks for address and password (AXI-3269).
+Since then all of these ran on the joined branches (2026-12-25, above), but for scenario 18.
 
 Results of the other branch, before the join, 2026-12-24, axiome-back d06e0548, axiome-front d1cf9d78. The preparation step (the signer's own password) passed in both runs and is not counted.
 
@@ -127,8 +137,10 @@ R = `sas-runs.spec.ts`, E = `sas-run-edges.spec.ts`, P = `number-passport.spec.t
 | AXI-3221 | FR23 a record of the macro is read and used | R "a record of the macro…" (the record is written by the test) |Passed |
 | AXI-3221 | AC14 the macro run in SAS 9.4 M6 or later | None: needs a licensed SAS session, and none is available. The story stays In Review | Not possible here |
 | AXI-3303 | AC15, FR27, EC23 a table that is not its Axiome export is named on the card, in the PDF and on the certificate; a frozen version is unchanged | P "a changed Axiome table with a declared SAS run…", "an altered lineage file or that of another export…". Not shown end to end: an export of another workspace (UT-REPORT-3119-101, on a database) and one table exported twice (UT-REPORT-3303-004) |Passed |
-| AXI-3331 | AC16, FR28 a download is logged in the workspace that owns the report | `passport-download-audit.spec.ts` "a person of two workspaces downloads passports from the other one…" | Passed twice on 2026-12-24 (axiome-back 4baedf42, axiome-front c0a0afe2, tests f2deedd), before the merge with AXI-3269 |
-| AXI-3352 | NFR7, EC25 a log with a line that is too long is not used, and says so | R "a log that is cut off, diverted…" (a line of 64,000 spaces). On the card and in the PDF: one unit test each that every reason has its words (UT-FE-REPORT-3219-001 and the words table of the PDF) | Not run yet: needs more free disk space |
+| AXI-3331 | AC16, FR28 a download is logged in the workspace that owns the report | `passport-download-audit.spec.ts` "a person of two workspaces downloads passports from the other one…" | Passed twice on 2026-12-24 (axiome-back 4baedf42, axiome-front c0a0afe2, tests f2deedd), before the merge with AXI-3269; passed again on 2026-12-25 on the joined branches |
+| AXI-3352 | NFR7, EC25 a log with a line that is too long is not used, and says so | R "a log that is cut off, diverted…" (a line of 64,000 spaces). On the card and in the PDF: one unit test each that every reason has its words (UT-FE-REPORT-3219-001 and the words table of the PDF) | Passed on 2026-12-25 |
 | AXI-3352, AXI-3353 | NFR8 the time grows in proportion to the size | Not shown end to end: a time measured on a shared laptop proves nothing. The work is counted, or the time compared for one and two sizes: UT-AG-INGEST-238 to 249, UT-REPORT-3353-001 and 002 | Unit tests |
-| AXI-3358 | EC26 more checksum lists than a run may have: proposed with those that matter, the number left out is said, and the checks are as good as with all | E "a delivery with more checksum lists…". Not shown end to end: more than 199 programs in one log (UT-REPORT-3358-004) | Not run yet: needs more free disk space |
-| AXI-3358 | EC27 the proposals of many logs come in pages | E "the evidence of 300 logs…". Not shown end to end: a page that ends at 50,000 pairs or 1,000 other logs (UT-REPORT-3358-007, 008 and 011) | Not run yet: needs more free disk space |
+| AXI-3358 | EC26 more checksum lists than a run may have: proposed with those that matter, the number left out is said, and the checks are as good as with all | E "a delivery with more checksum lists…". Not shown end to end: more than 199 programs in one log (UT-REPORT-3358-004) | Passed on 2026-12-25 |
+| AXI-3358 | EC27 the proposals of many logs come in pages | E "the evidence of 300 logs…". Not shown end to end: a page that ends at 50,000 pairs or 1,000 other logs (UT-REPORT-3358-007, 008 and 011) | Passed on 2026-12-25 |
+| AXI-3365, AXI-3367 | NFR8 a large passport does not hold up other requests; EC28 a chain that cannot be stored in time is refused with its reason | Not shown end to end: how long others wait depends on how busy the computer is, and the refusal comes only after 45 s of storing. The turns are counted in unit tests, the refusal is tested on a database, the words in the app in a unit test (UT-FE-REPORT-3367-001) | Unit and database tests |
+| AXI-3370 | NFR3, EC29 a passport, a PDF and a certificate each tell of one single chain | Not shown end to end: the chain has to change between two queries of one read, and no browser test can time that. A database test changes it at that moment: UT-REPORT-3370-100 to 103. All other tests of this folder read passports the new way | Unit and database tests |

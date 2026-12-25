@@ -11,7 +11,7 @@ import { allNodesRan, ingestAndAnchor, rowsOf, runTemplateQuestion } from '../AX
 import { NO_STACK, openAs, PASSWORD } from '../AXI-3009/harness/agents-local';
 
 /**
- * AXI-3319 and AXI-3318 (epic AXI-2120 — FR58-FR62, AC36-AC38; @SI-045, @SI-066, @SI-017, @SI-021): the mixed model for
+ * AXI-3319 and AXI-3318 (epic AXI-2120 — FR105-FR109, AC104-AC106; @SI-045, @SI-066, @SI-017, @SI-021): the mixed model for
  * repeated measures as B17 "Repeated measures by visit", through the governed run and the guided wizard. Nothing is stubbed.
  *
  * The data: three arms, three visits, patients who leave the study early, with a baseline value, an age and a region. They
@@ -79,7 +79,7 @@ test.describe('Repeated measures by visit (AXI-3318, AXI-3319)', { tag: ['@SI-04
     runTemplateQuestion(api, t, { question: QUESTION, templateId: 'B17', datasetId, dataset, parameters });
   const at = (rows: Array<Record<string, unknown>>, visit: string, group: string) => rows.find((row) => row.visit === visit && row.group === group);
 
-  test('AC36 AC38 FR58 FR59 — a run of the template gives the values of R for every visit and group, and names its method', async () => {
+  test('AC104 AC106 FR105 FR106 — a run of the template gives the values of R for every visit and group, and names its method', async () => {
     const result = await run(visits);
     expect(allNodesRan(result), JSON.stringify(result.nodeStatuses)).toBe(true);
     const rows = rowsOf(result, METHOD);
@@ -96,7 +96,7 @@ test.describe('Repeated measures by visit (AXI-3318, AXI-3319)', { tag: ['@SI-04
     });
   });
 
-  test('FR59 — the declared Satterthwaite method is used and named; it changes the standard errors, not the differences', async () => {
+  test('FR106 — the declared Satterthwaite method is used and named; it changes the standard errors, not the differences', async () => {
     const result = await run(visits, { ...DECLARED, method: 'satterthwaite' });
     expect(allNodesRan(result), JSON.stringify(result.nodeStatuses)).toBe(true);
     const rows = rowsOf(result, METHOD);
@@ -111,7 +111,7 @@ test.describe('Repeated measures by visit (AXI-3318, AXI-3319)', { tag: ['@SI-04
     expect(standardError - Number(row.standardError)).toBeGreaterThan(5e-4);
   });
 
-  test('AC37 EC34 — a patient with two rows at one visit stops the run, and the reason gives their number', async () => {
+  test('AC105 EC104 — a patient with two rows at one visit stops the run, and the reason gives their number', async () => {
     const compiled = await compileTemplate(api, t, twice.dataset, 'B17', { datasetId: twice.datasetId, ...DECLARED });
     expect(compiled.body.ok, JSON.stringify(compiled.body)).toBe(true);
     const settled = await drainGoverned(api, t, await submitGoverned(api, t, compiled.body.plan, twice.datasetId));
@@ -119,7 +119,7 @@ test.describe('Repeated measures by visit (AXI-3318, AXI-3319)', { tag: ['@SI-04
     expect(JSON.stringify(settled)).toContain('1 subject and visit combination(s) have more than one row');
   });
 
-  test('AC37 EC36 — an arm that is never seen at one visit gives no number, and every row says why', async () => {
+  test('AC105 EC106 — an arm that is never seen at one visit gives no number, and every row says why', async () => {
     const result = await run(neverSeen);
     const rows = rowsOf(result, METHOD);
     expect(rows).toHaveLength(reference.rows.length);
@@ -135,14 +135,14 @@ test.describe('Repeated measures by visit (AXI-3318, AXI-3319)', { tag: ['@SI-04
     ['a reference that is not compared', { ...DECLARED, groups: ['low', 'high'] }, /placebo/],
     ['no reference', { ...DECLARED, referenceGroup: undefined }, /referenceGroup/],
   ] as const)
-    test(`FR62 — ${what} is refused with its reason, before anything runs`, async () => {
+    test(`FR109 — ${what} is refused with its reason, before anything runs`, async () => {
       const { body } = await compileTemplate(api, t, visits.dataset, 'B17', { datasetId: visits.datasetId, ...parameters });
       expect(body.ok, JSON.stringify(body)).toBe(false);
       expect(JSON.stringify(body)).toMatch(reason);
       expect(body).not.toHaveProperty('plan');
     });
 
-  test('FR62 — a table without a subject is not offered the model, and a direct request is refused with the reason', async () => {
+  test('FR109 — a table without a subject is not offered the model, and a direct request is refused with the reason', async () => {
     const { body: matches } = await matchTemplates(api, t, noSubject.dataset);
     expect(asList(matches).find((m: any) => m.templateId === 'B17')).toMatchObject({ eligible: false, unmetGuards: ['B17.subject'] });
     const { body } = await compileTemplate(api, t, noSubject.dataset, 'B17', { datasetId: noSubject.datasetId, ...DECLARED });
@@ -180,7 +180,7 @@ test.describe('Repeated measures by visit (AXI-3318, AXI-3319)', { tag: ['@SI-04
     }
   }
 
-  test('AC38 FR62 — a person declares the model in the wizard, runs it, and the result page shows the table of visits and the method', async ({ page }) => {
+  test('AC106 FR109 — a person declares the model in the wizard, runs it, and the result page shows the table of visits and the method', async ({ page }) => {
     await seedScope(page, t);
     await openAs(page, 'platform', `/new-analysis?datasetId=${visits.datasetId}`);
     const input = page.getByLabel('What do you want to find out?');
