@@ -1,0 +1,1391 @@
+
+==> What is tried
+join2-infra 8d04105b3433f89da349c4a09070df5f8ce908e3
+join2-back c457ec2d853883b1dbb98557d6c6e731cbad8415
+axiome-agents-local/backend sha256:ac1b0958f9ab783396d836934a6d107c30bc0588c109a4ab76c4141a05330840 2026-12-25T17:06:04.82050472Z
+axiome-agents-local/biocompute sha256:2f2748780d0c0b318ab3c5a648c36508a1a1bad8812e4ff9ece9dd04b44ef33b 2026-12-25T08:52:53.790069606Z
+axiome-agents-local/web sha256:c5233f069a807520e52db2037c61baa2a72b709723e4fccb8499e940496df97c 2026-12-25T17:07:55.697496676Z
+axiome-agents-local/agents sha256:2be15c2f6212cd1b8856c6ab35999e41033a718c53150c42943e012a7993c2ff 2026-12-25T17:06:47.515543184Z
+axiome-agents-local/unit-host sha256:4b3d6eb1361a5515cb8022d8a647b4b4136826602531de68ec6cb5ddec8baebc 2026-12-25T13:52:07.540550722Z
+axiome-agents-local/word-panel sha256:57ca2e058f4475a7f239ad02061817d5f966f8c9896a5ec8d9f7cec9db7afba0 2026-12-25T14:59:45.636710982Z
+axiome-agents-local/backend-before sha256:558c0f1b910c58135d7d73112e460ae245e5f243780db820ab5ece5e1242253d 2026-12-25T17:16:46.257329117Z
+axiome-agents-local/agents-before sha256:865cbff06143e5443856a40a9c759978d14fb9c1a355cb6977a7fe76ed694b4d 2026-12-25T08:50:05.875742404Z
+
+==> Before: the platform as it is on main
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+time="2026-12-25T17:54:01Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Network axiome-deploy Creating 
+ Volume axiome-server-drill_redis_data Creating 
+ Volume axiome-server-drill_mongo_data Creating 
+ Volume axiome-server-drill_rabbitmq_data Creating 
+ Volume axiome-server-drill_redis_data Created 
+ Volume axiome-server-drill_mongo_data Created 
+ Volume axiome-server-drill_rabbitmq_data Created 
+ Network axiome-deploy Created 
+ Container axiome-redis Creating 
+ Container axiome-rabbitmq Creating 
+ Container axiome-mongo Creating 
+ Container axiome-redis Created 
+ Container axiome-mongo Created 
+ Container axiome-rabbitmq Created 
+ Container axiome-redis Starting 
+ Container axiome-mongo Starting 
+ Container axiome-rabbitmq Starting 
+ Container axiome-redis Started 
+ Container axiome-mongo Started 
+ Container axiome-rabbitmq Started 
+=== Updating BACKEND_IMAGE_TAG=before in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+=== docker compose pull gateway user-service organization-service event-service ===
+=== docker compose up -d --no-deps --wait rabbitmq redis mongo ===
+time="2026-12-25T17:54:32Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-rabbitmq Running 
+ Container axiome-redis Running 
+ Container axiome-mongo Running 
+ Container axiome-redis Waiting 
+ Container axiome-mongo Waiting 
+ Container axiome-rabbitmq Waiting 
+ Container axiome-mongo Healthy 
+ Container axiome-rabbitmq Healthy 
+ Container axiome-redis Healthy 
+=== migrate: running, the containers that serve are not touched ===
+time="2026-12-25T17:54:33Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-migrate Creating 
+ Container axiome-migrate Created 
+ Container axiome-migrate Starting 
+ Container axiome-migrate Started 
+time="2026-12-25T17:54:33Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose up -d --no-deps gateway user-service organization-service event-service ===
+time="2026-12-25T17:54:40Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-user-service Creating 
+ Container axiome-gateway Creating 
+ Container axiome-organization-service Creating 
+ Container axiome-event-service Creating 
+ Container axiome-user-service Created 
+ Container axiome-gateway Created 
+ Container axiome-organization-service Created 
+ Container axiome-event-service Created 
+ Container axiome-user-service Starting 
+ Container axiome-organization-service Starting 
+ Container axiome-gateway Starting 
+ Container axiome-event-service Starting 
+ Container axiome-organization-service Started 
+ Container axiome-gateway Started 
+ Container axiome-user-service Started 
+ Container axiome-event-service Started 
+MIGRATION_FACTS: SERVICE=organization-service SCHEMA_VERSION=20261224130000_audit_logs_append_only APPLIED=322 PRE_COUNTS=0 POST_COUNTS=0
+MIGRATION_FACTS: SERVICE=user-service SCHEMA_VERSION=20261224160000_grant_overview_view_permission APPLIED=33 PRE_COUNTS=0 POST_COUNTS=0
+=== Roll complete: backend -> before ===
+=== Updating BIOCOMPUTE_IMAGE_TAG=one in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+=== docker compose pull biocompute ===
+=== docker compose up -d biocompute ===
+time="2026-12-25T17:54:58Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-biocompute Creating 
+ Container axiome-biocompute Created 
+ Container axiome-biocompute Starting 
+ Container axiome-biocompute Started 
+=== Roll complete: biocompute -> one ===
+=== Updating FRONTEND_IMAGE_TAG=one in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+=== docker compose pull frontend ===
+=== docker compose up -d frontend ===
+time="2026-12-25T17:54:59Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-frontend Creating 
+ Container axiome-frontend Created 
+ Container axiome-frontend Starting 
+ Container axiome-frontend Started 
+=== Roll complete: frontend -> one ===
+
+==> Step 1: settings
+PASS  Step 1: the check of the store misses the login of step 5 only
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+PASS  Way back of step 1: the settings are the ones of before
+
+==> Step 4: the platform, without agents
+time="2026-12-25T17:55:18Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-rabbitmq Running 
+ Container axiome-mongo Running 
+ Container axiome-redis Running 
+ Container axiome-redis Waiting 
+ Container axiome-rabbitmq Waiting 
+ Container axiome-mongo Waiting 
+ Container axiome-mongo Healthy 
+ Container axiome-rabbitmq Healthy 
+ Container axiome-redis Healthy 
+time="2026-12-25T17:55:18Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-migrate Recreate 
+ Container axiome-migrate Recreated 
+ Container axiome-migrate Starting 
+ Container axiome-migrate Started 
+time="2026-12-25T17:55:19Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+time="2026-12-25T17:55:24Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-event-service Recreate 
+ Container axiome-gateway Recreate 
+ Container axiome-organization-service Recreate 
+ Container axiome-user-service Recreate 
+ Container axiome-user-service Recreated 
+ Container axiome-event-service Recreated 
+ Container axiome-gateway Recreated 
+ Container axiome-organization-service Recreated 
+ Container axiome-user-service Starting 
+ Container axiome-event-service Starting 
+ Container axiome-gateway Starting 
+ Container axiome-organization-service Starting 
+ Container axiome-user-service Started 
+ Container axiome-event-service Started 
+ Container axiome-gateway Started 
+ Container axiome-organization-service Started 
+PASS  Step 4: the release changes the database: SERVICE=organization-service APPLIED=36 SERVICE=user-service APPLIED=3
+=== Updating BACKEND_IMAGE_TAG=before in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+=== docker compose pull gateway user-service organization-service event-service ===
+=== docker compose up -d --no-deps --wait rabbitmq redis mongo ===
+time="2026-12-25T17:55:48Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-mongo Running 
+ Container axiome-redis Running 
+ Container axiome-rabbitmq Running 
+ Container axiome-rabbitmq Waiting 
+ Container axiome-mongo Waiting 
+ Container axiome-redis Waiting 
+ Container axiome-redis Healthy 
+ Container axiome-mongo Healthy 
+ Container axiome-rabbitmq Healthy 
+=== migrate: running, the containers that serve are not touched ===
+time="2026-12-25T17:55:49Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-migrate Recreate 
+ Container axiome-migrate Recreated 
+ Container axiome-migrate Starting 
+ Container axiome-migrate Started 
+time="2026-12-25T17:55:50Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose up -d --no-deps gateway user-service organization-service event-service ===
+time="2026-12-25T17:55:54Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-event-service Recreate 
+ Container axiome-gateway Recreate 
+ Container axiome-organization-service Recreate 
+ Container axiome-user-service Recreate 
+ Container axiome-user-service Recreated 
+ Container axiome-event-service Recreated 
+ Container axiome-gateway Recreated 
+ Container axiome-organization-service Recreated 
+ Container axiome-user-service Starting 
+ Container axiome-gateway Starting 
+ Container axiome-event-service Starting 
+ Container axiome-organization-service Starting 
+ Container axiome-user-service Started 
+ Container axiome-gateway Started 
+ Container axiome-event-service Started 
+ Container axiome-organization-service Started 
+MIGRATION_FACTS: SERVICE=organization-service SCHEMA_VERSION=20261224130000_audit_logs_append_only APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+MIGRATION_FACTS: SERVICE=user-service SCHEMA_VERSION=20261224160000_grant_overview_view_permission APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+=== Roll complete: backend -> before ===
+PASS  Way back of step 4: the version of main has what was written: {"organizations":1,"workspaces":0}
+PASS  Way back of step 4: and people write with it: made organization 0df68154-5b7d-4547-a2a7-1c4ab2a6acc0
+=== Updating BACKEND_IMAGE_TAG=one in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+=== docker compose pull gateway user-service organization-service event-service ===
+=== docker compose up -d --no-deps --wait rabbitmq redis mongo ===
+time="2026-12-25T17:56:22Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-redis Running 
+ Container axiome-mongo Running 
+ Container axiome-rabbitmq Running 
+ Container axiome-redis Waiting 
+ Container axiome-mongo Waiting 
+ Container axiome-rabbitmq Waiting 
+ Container axiome-redis Healthy 
+ Container axiome-mongo Healthy 
+ Container axiome-rabbitmq Healthy 
+=== migrate: running, the containers that serve are not touched ===
+time="2026-12-25T17:56:23Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-migrate Recreate 
+ Container axiome-migrate Recreated 
+ Container axiome-migrate Starting 
+ Container axiome-migrate Started 
+time="2026-12-25T17:56:23Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose up -d --no-deps gateway user-service organization-service event-service ===
+time="2026-12-25T17:56:28Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-event-service Recreate 
+ Container axiome-gateway Recreate 
+ Container axiome-organization-service Recreate 
+ Container axiome-user-service Recreate 
+ Container axiome-user-service Recreated 
+ Container axiome-event-service Recreated 
+ Container axiome-gateway Recreated 
+ Container axiome-organization-service Recreated 
+ Container axiome-user-service Starting 
+ Container axiome-event-service Starting 
+ Container axiome-gateway Starting 
+ Container axiome-organization-service Starting 
+ Container axiome-user-service Started 
+ Container axiome-event-service Started 
+ Container axiome-gateway Started 
+ Container axiome-organization-service Started 
+MIGRATION_FACTS: SERVICE=organization-service SCHEMA_VERSION=20261225100400_axi3118_chain_link_result_index APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+MIGRATION_FACTS: SERVICE=user-service SCHEMA_VERSION=20261224210000_axi3269_password_check_refusals APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+=== Roll complete: backend -> one ===
+PASS  Step 4 again: nothing is lost: {"organizations":2,"workspaces":0}
+PASS  Step 4: the platform is ready: {"status":"ready","timestamp":"2026-12-25T17:56:52.034Z","services":[{"service":"user","status":"ok","timestamp":"2026-12-25T17:56:52.031Z"},{"service":"event","status":"ok","timestamp":"2026-12-25T17:56:52.028Z"},{"service":"organization","status":"ok","timestamp":"2026-12-25T17:56:51.973Z"}]}
+PASS  Step 4: agent routes say that the agents are away: an agent route answers 503
+
+==> Step 5: files and settings
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+PASS  Step 5: no required setting is missing: OK: every required setting is there
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== Updating BACKEND_IMAGE_TAG=one in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+=== docker compose pull gateway user-service organization-service event-service ===
+=== docker compose up -d --no-deps --wait rabbitmq redis mongo ===
+time="2026-12-25T17:56:55Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-redis Running 
+ Container axiome-rabbitmq Running 
+ Container axiome-mongo Running 
+ Container axiome-mongo Waiting 
+ Container axiome-redis Waiting 
+ Container axiome-rabbitmq Waiting 
+ Container axiome-rabbitmq Healthy 
+ Container axiome-redis Healthy 
+ Container axiome-mongo Healthy 
+=== migrate: running, the containers that serve are not touched ===
+time="2026-12-25T17:56:56Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-migrate Recreate 
+ Container axiome-migrate Recreated 
+ Container axiome-migrate Starting 
+ Container axiome-migrate Started 
+time="2026-12-25T17:56:56Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose up -d --no-deps gateway user-service organization-service event-service ===
+time="2026-12-25T17:57:00Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-event-service Recreate 
+ Container axiome-gateway Recreate 
+ Container axiome-organization-service Recreate 
+ Container axiome-user-service Recreate 
+ Container axiome-event-service Recreated 
+ Container axiome-user-service Recreated 
+ Container axiome-gateway Recreated 
+ Container axiome-organization-service Recreated 
+ Container axiome-user-service Starting 
+ Container axiome-gateway Starting 
+ Container axiome-event-service Starting 
+ Container axiome-organization-service Starting 
+ Container axiome-gateway Started 
+ Container axiome-event-service Started 
+ Container axiome-organization-service Started 
+ Container axiome-user-service Started 
+MIGRATION_FACTS: SERVICE=organization-service SCHEMA_VERSION=20261225100400_axi3118_chain_link_result_index APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+MIGRATION_FACTS: SERVICE=user-service SCHEMA_VERSION=20261224210000_axi3269_password_check_refusals APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+=== Roll complete: backend -> one ===
+PASS  Way back of step 5: a release of the platform works without the agents: an agent route answers 503
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+
+==> Step 6: agents and reports
+=== Updating REPORTS_IMAGE_TAG=one in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T17:57:24Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull unit-host ===
+=== docker compose up -d --wait --wait-timeout 300 unit-host ===
+time="2026-12-25T17:57:25Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Network axiome-server-drill_report-units Creating 
+ Network axiome-server-drill_report-units Created 
+ Container axiome-unit-host Creating 
+ Container axiome-unit-host Created 
+ Container axiome-unit-host Starting 
+ Container axiome-unit-host Started 
+ Container axiome-unit-host Waiting 
+ Container axiome-unit-host Healthy 
+=== Roll complete: reports -> one ===
+=== Updating AGENTS_IMAGE_TAG=one in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T17:57:31Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull agents agents-db agents-egress ===
+=== agents: the migration of their database, the containers that serve are not touched ===
+time="2026-12-25T17:57:31Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Volume axiome-server-drill_agents_db_data Creating 
+ Network axiome-server-drill_agents-store Creating 
+ Volume axiome-server-drill_agents_db_data Created 
+ Network axiome-server-drill_agents-store Created 
+ Container axiome-agents-db Creating 
+ Container axiome-agents-db Created 
+ Container axiome-agents-db Starting 
+ Container axiome-agents-db Started 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-db Healthy 
+time="2026-12-25T17:57:42Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Network axiome-server-drill_agents-out Creating 
+ Network axiome-server-drill_agents-ingress Creating 
+ Network axiome-server-drill_agents-out Created 
+ Network axiome-server-drill_agents-ingress Created 
+ Container axiome-server-drill-agents-run-82985396d1cc Creating 
+ Container axiome-server-drill-agents-run-82985396d1cc Created 
+{"name": "db/20261223090000_create_runtime_role.sql", "event": "migration_applied", "level": "info", "timestamp": "2026-12-25T17:57:44.207242Z"}
+{"name": "runs/20261223090100_create_run_store.sql", "event": "migration_applied", "level": "info", "timestamp": "2026-12-25T17:57:44.281265Z"}
+{"name": "runs/20261223100000_model_call_outcome.sql", "event": "migration_applied", "level": "info", "timestamp": "2026-12-25T17:57:44.286884Z"}
+{"name": "runs/20261223110000_run_requests_and_notices.sql", "event": "migration_applied", "level": "info", "timestamp": "2026-12-25T17:57:44.363740Z"}
+{"name": "runs/20261223130000_run_content_and_lease.sql", "event": "migration_applied", "level": "info", "timestamp": "2026-12-25T17:57:44.379282Z"}
+{"name": "runs/20261223140000_run_grants.sql", "event": "migration_applied", "level": "info", "timestamp": "2026-12-25T17:57:44.383828Z"}
+{"name": "tools/20261223140100_create_tool_allowlist_change.sql", "event": "migration_applied", "level": "info", "timestamp": "2026-12-25T17:57:44.392935Z"}
+{"name": "runs/20261223150000_agent_governance.sql", "event": "migration_applied", "level": "info", "timestamp": "2026-12-25T17:57:44.477539Z"}
+{"name": "skills/20261223170000_create_skill_versions.sql", "event": "migration_applied", "level": "info", "timestamp": "2026-12-25T17:57:44.488167Z"}
+{"name": "skills/20261223170100_create_role_pack_settings.sql", "event": "migration_applied", "level": "info", "timestamp": "2026-12-25T17:57:44.499084Z"}
+{"name": "runs/20261223185000_run_mode.sql", "event": "migration_applied", "level": "info", "timestamp": "2026-12-25T17:57:44.565944Z"}
+{"name": "runs/20261223185100_proposal_outcomes.sql", "event": "migration_applied", "level": "info", "timestamp": "2026-12-25T17:57:44.577843Z"}
+{"name": "runs/20261223185200_demo_model_transport.sql", "event": "migration_applied", "level": "info", "timestamp": "2026-12-25T17:57:44.581726Z"}
+{"name": "runs/20261223185300_skill_steps_and_inputs.sql", "event": "migration_applied", "level": "info", "timestamp": "2026-12-25T17:57:44.585646Z"}
+{"name": "runs/20261223185400_content_retention.sql", "event": "migration_applied", "level": "info", "timestamp": "2026-12-25T17:57:44.592763Z"}
+{"name": "runs/20261223185500_run_questions.sql", "event": "migration_applied", "level": "info", "timestamp": "2026-12-25T17:57:44.598239Z"}
+{"name": "runs/20261223185600_corrections.sql", "event": "migration_applied", "level": "info", "timestamp": "2026-12-25T17:57:44.601479Z"}
+{"name": "runs/20261223185700_model_call_estimate.sql", "event": "migration_applied", "level": "info", "timestamp": "2026-12-25T17:57:44.603977Z"}
+Migrations applied: 18
+=== docker compose up -d --wait --wait-timeout 300 agents agents-db agents-egress ===
+time="2026-12-25T17:57:45Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-agents-db Running 
+ Network axiome-server-drill_agents-internet Creating 
+ Container axiome-agents Creating 
+ Network axiome-server-drill_agents-internet Created 
+ Container axiome-agents-egress Creating 
+ Container axiome-agents Created 
+ Container axiome-agents-egress Created 
+ Container axiome-agents-egress Starting 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-db Healthy 
+ Container axiome-agents Starting 
+ Container axiome-agents-egress Started 
+ Container axiome-agents Started 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents Waiting 
+ Container axiome-agents-egress Waiting 
+ Container axiome-agents-egress Healthy 
+ Container axiome-agents-db Healthy 
+ Container axiome-agents Healthy 
+=== Roll complete: agents -> one ===
+=== Updating BACKEND_IMAGE_TAG=one in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T17:57:51Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull gateway user-service organization-service event-service ===
+=== docker compose up -d --no-deps --wait rabbitmq redis mongo ===
+time="2026-12-25T17:57:51Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-redis Running 
+ Container axiome-rabbitmq Running 
+ Container axiome-mongo Running 
+ Container axiome-mongo Waiting 
+ Container axiome-redis Waiting 
+ Container axiome-rabbitmq Waiting 
+ Container axiome-redis Healthy 
+ Container axiome-mongo Healthy 
+ Container axiome-rabbitmq Healthy 
+=== migrate: running, the containers that serve are not touched ===
+time="2026-12-25T17:57:52Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-migrate Recreate 
+ Container axiome-migrate Recreated 
+ Container axiome-migrate Starting 
+ Container axiome-migrate Started 
+time="2026-12-25T17:57:53Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== memory-migrate: running, the containers that serve are not touched ===
+time="2026-12-25T17:57:57Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-memory-migrate Creating 
+ Container axiome-memory-migrate Created 
+ Container axiome-memory-migrate Starting 
+ Container axiome-memory-migrate Started 
+time="2026-12-25T17:57:58Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose up -d --no-deps gateway user-service organization-service event-service ===
+time="2026-12-25T17:58:00Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-event-service Recreate 
+ Container axiome-gateway Recreate 
+ Container axiome-organization-service Recreate 
+ Container axiome-user-service Recreate 
+ Container axiome-user-service Recreated 
+ Container axiome-event-service Recreated 
+ Container axiome-gateway Recreated 
+ Container axiome-organization-service Recreated 
+ Container axiome-user-service Starting 
+ Container axiome-event-service Starting 
+ Container axiome-gateway Starting 
+ Container axiome-organization-service Starting 
+ Container axiome-user-service Started 
+ Container axiome-event-service Started 
+ Container axiome-gateway Started 
+ Container axiome-organization-service Started 
+MIGRATION_FACTS: SERVICE=organization-service SCHEMA_VERSION=20261225100400_axi3118_chain_link_result_index APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+MIGRATION_FACTS: SERVICE=user-service SCHEMA_VERSION=20261224210000_axi3269_password_check_refusals APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+=== Roll complete: backend -> one ===
+  PASS  agents works
+  PASS  agents is closed
+  PASS  agents-db works
+  PASS  agents-db is closed
+  PASS  agents-egress works
+  PASS  agents-egress is closed
+  PASS  unit-host works
+  PASS  unit-host is closed
+        agents runs one
+  PASS  agents names its version
+        unit-host runs one
+  PASS  unit-host names its version
+  PASS  agents are off where nobody turned them on
+PASS  AC2, step 6: agents-check.sh passes each of its 11 points
+
+==> Step 7: memory databases
+time="2026-12-25T17:58:25Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-migrate Starting 
+ Container axiome-migrate Started 
+ Container axiome-migrate Waiting 
+ Container axiome-migrate Exited 
+ Container axiome-server-drill-memory-migrate-run-d005d09f54a9 Creating 
+ Container axiome-server-drill-memory-migrate-run-d005d09f54a9 Created 
+time="2026-12-25T17:58:33Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-migrate Starting 
+ Container axiome-migrate Started 
+ Container axiome-migrate Waiting 
+ Container axiome-migrate Exited 
+ Container axiome-server-drill-memory-migrate-run-12f11e85ae78 Creating 
+ Container axiome-server-drill-memory-migrate-run-12f11e85ae78 Created 
+time="2026-12-25T17:58:40Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-migrate Starting 
+ Container axiome-migrate Started 
+ Container axiome-migrate Waiting 
+ Container axiome-migrate Exited 
+ Container axiome-server-drill-memory-migrate-run-0069031cd450 Creating 
+ Container axiome-server-drill-memory-migrate-run-0069031cd450 Created 
+time="2026-12-25T17:58:48Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-migrate Starting 
+ Container axiome-migrate Started 
+ Container axiome-migrate Waiting 
+ Container axiome-migrate Exited 
+ Container axiome-server-drill-memory-migrate-run-af1c894ed06a Creating 
+ Container axiome-server-drill-memory-migrate-run-af1c894ed06a Created 
+PASS  Step 7: the command that joins the logins works as written
+    Harbour Test Institute: Harbour workspace
+    Second Test Company: Second workspace
+    scientist@agents.local
+    admin@agents.local
+    member@agents.local
+    reviewer@agents.local
+    outsider@agents.local
+    Waiting for a reviewer: STAT-MANN-WHITNEY-U, STAT-CORRELATION-MATRIX
+    Scores by arm: 48 rows
+    Cytokines over time: 192 rows
+    Main analysis plan, version 1, with 3 questions
+    One published result: Score by arm
+    One report with its tables: study AXB-301
+    Symptoms at week 12: 40 rows
+    A data dictionary of the organisation, with two variables
+    3 notes in the project's memory
+    One paper: dosing-and-follow-up.txt
+    4 finished runs, 3 proposals to decide on
+    Second company scores: 48 rows
+PASS  Step 7: proposals, notes, papers and reports are there: {"proposals":3,"notes":3,"papers":1,"documents":1,"deliveries":1}
+time="2026-12-25T17:59:46Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-migrate Starting 
+ Container axiome-migrate Started 
+ Container axiome-migrate Waiting 
+ Container axiome-migrate Exited 
+ Container axiome-server-drill-memory-migrate-run-3692a3a65fa5 Creating 
+ Container axiome-server-drill-memory-migrate-run-3692a3a65fa5 Created 
+PASS  Way back of step 7: the memory of the organisation is closed: the notes answer 503
+time="2026-12-25T17:59:55Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-migrate Starting 
+ Container axiome-migrate Started 
+ Container axiome-migrate Waiting 
+ Container axiome-migrate Exited 
+ Container axiome-server-drill-memory-migrate-run-d6a04d182686 Creating 
+ Container axiome-server-drill-memory-migrate-run-d6a04d182686 Created 
+PASS  Way back of step 7: opened again, everything is there: {"proposals":3,"notes":3,"papers":1,"documents":1,"deliveries":1}
+PASS  AC18: the audit log holds what people did and an agent run: 26 entries of the workspace, 13 of agent runs, 5 of them of completed ones
+PASS  AC18: no notice of an agent run waits for the audit log
+
+==> AC2: who reaches what, tried from inside
+PASS  agents reach the gateway
+PASS  agents reach their database
+PASS  agents reach the proxy
+PASS  agents do not reach drill-postgres 5432
+PASS  agents do not reach mongo 27017
+PASS  agents do not reach rabbitmq 5672
+PASS  agents do not reach redis 6379
+PASS  agents do not reach organization-service 3004
+PASS  agents do not reach user-service 3002
+PASS  agents do not reach drill-files 9000
+PASS  agents do not reach unit-host 8110
+PASS  agents do not reach 1.1.1.1 443
+PASS  the report service does not reach gateway 3000
+PASS  the report service does not reach agents 8100
+PASS  the report service does not reach agents-db 5432
+PASS  the report service does not reach agents-egress 3128
+PASS  the report service does not reach drill-postgres 5432
+PASS  the report service does not reach 1.1.1.1 443
+PASS  the proxy refuses an address that is not Bedrock: HTTP/1.1 403 Forbidden
+PASS  AC2: the whole check of the local stack passes on the server's files: ok    The administrator sees the run and can turn agents off: and on again
+
+==> AC4: the highest use of memory, at least 30% to spare
+PASS  AC4: the proxy carries 50 calls at once: 50 tunnels
+PASS  MEMORY agents: peak 101 MB of 512 MB, 19% (files read by it included)
+PASS  MEMORY agents-db: peak 89 MB of 256 MB, 34% (files read by it included)
+PASS  MEMORY agents-egress: peak 29 MB of 128 MB, 22% (files read by it included)
+PASS  MEMORY unit-host: peak 91 MB of 1024 MB, 8% (files read by it included)
+PASS  MEMORY memory-migrate: peak 134 MB of 256 MB, 52% (files read by it included)
+
+==> Step 9: the way back that stops the agents at once
+=== Updating AGENTS_IMAGE_TAG=one in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T18:01:09Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull agents agents-db agents-egress ===
+=== agents: the migration of their database, the containers that serve are not touched ===
+time="2026-12-25T18:01:09Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-agents-db Running 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-db Healthy 
+time="2026-12-25T18:01:10Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-server-drill-agents-run-9b0494fdb4ac Creating 
+ Container axiome-server-drill-agents-run-9b0494fdb4ac Created 
+Migrations applied: 0
+=== docker compose up -d --wait --wait-timeout 300 agents agents-db agents-egress ===
+time="2026-12-25T18:01:12Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-agents-egress Running 
+ Container axiome-agents-db Running 
+ Container axiome-agents Recreate 
+ Container axiome-agents Recreated 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-db Healthy 
+ Container axiome-agents Starting 
+ Container axiome-agents Started 
+ Container axiome-agents-egress Waiting 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents Waiting 
+ Container axiome-agents-db Healthy 
+ Container axiome-agents-egress Healthy 
+ Container axiome-agents Healthy 
+=== Roll complete: agents -> one ===
+PASS  Way back of step 9: the container has the setting
+PASS  Way back of step 9: no question is taken: a question is refused with 403
+=== Updating AGENTS_IMAGE_TAG=one in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T18:01:27Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull agents agents-db agents-egress ===
+=== agents: the migration of their database, the containers that serve are not touched ===
+time="2026-12-25T18:01:28Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-agents-db Running 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-db Healthy 
+time="2026-12-25T18:01:29Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-server-drill-agents-run-6bbb7b22ad73 Creating 
+ Container axiome-server-drill-agents-run-6bbb7b22ad73 Created 
+Migrations applied: 0
+=== docker compose up -d --wait --wait-timeout 300 agents agents-db agents-egress ===
+time="2026-12-25T18:01:30Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-agents-db Running 
+ Container axiome-agents-egress Running 
+ Container axiome-agents Recreate 
+ Container axiome-agents Recreated 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-db Healthy 
+ Container axiome-agents Starting 
+ Container axiome-agents Started 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents Waiting 
+ Container axiome-agents-egress Waiting 
+ Container axiome-agents-egress Healthy 
+ Container axiome-agents-db Healthy 
+ Container axiome-agents Healthy 
+=== Roll complete: agents -> one ===
+PASS  Step 9 again: a question is answered: a question was answered
+
+==> AC11: each service of the overlay stopped, one at a time
+PASS  AC11: agents is stopped, the platform is ready: {"status":"ready","timestamp":"2026-12-25T18:01:55.567Z","services":[{"service":"user","status":"ok","timestamp":"2026-12-25T18:01:55.565Z"},{"service":"event","status":"ok","timestamp":"2026-12-25T18:01:55.557Z"},{"service":"organization","status":"ok","timestamp":"2026-12-25T18:01:55.503Z"}]}
+PASS  AC11: agents is stopped, and it is reported:   FAIL  agents works: not running, not healthy or not reached
+PASS  AC11: agents-db is stopped, the platform is ready: {"status":"ready","timestamp":"2026-12-25T18:02:02.885Z","services":[{"service":"user","status":"ok","timestamp":"2026-12-25T18:02:02.880Z"},{"service":"event","status":"ok","timestamp":"2026-12-25T18:02:02.877Z"},{"service":"organization","status":"ok","timestamp":"2026-12-25T18:02:02.884Z"}]}
+PASS  AC11: agents-db is stopped, and it is reported:   FAIL  agents-db works: not running, not healthy or not reached
+PASS  AC11: agents-egress is stopped, the platform is ready: {"status":"ready","timestamp":"2026-12-25T18:02:24.544Z","services":[{"service":"user","status":"ok","timestamp":"2026-12-25T18:02:24.541Z"},{"service":"event","status":"ok","timestamp":"2026-12-25T18:02:24.536Z"},{"service":"organization","status":"ok","timestamp":"2026-12-25T18:02:24.543Z"}]}
+PASS  AC11: agents-egress is stopped, and it is reported:   FAIL  agents-egress works: not running, not healthy or not reached
+PASS  AC11: unit-host is stopped, the platform is ready: {"status":"ready","timestamp":"2026-12-25T18:02:26.344Z","services":[{"service":"user","status":"ok","timestamp":"2026-12-25T18:02:26.339Z"},{"service":"event","status":"ok","timestamp":"2026-12-25T18:02:26.337Z"},{"service":"organization","status":"ok","timestamp":"2026-12-25T18:02:26.342Z"}]}
+PASS  AC11: unit-host is stopped, and it is reported:   FAIL  unit-host works: not running, not healthy or not reached
+  PASS  agents works
+  PASS  agents is closed
+  PASS  agents-db works
+  PASS  agents-db is closed
+  PASS  agents-egress works
+  PASS  agents-egress is closed
+  PASS  unit-host works
+  PASS  unit-host is closed
+        agents runs one
+  PASS  agents names its version
+        unit-host runs one
+  PASS  unit-host names its version
+  PASS  agents are off where nobody turned them on
+PASS  AC2, step 6: agents-check.sh passes each of its 11 points
+
+==> AC5: a release of one part leaves the other alone
+=== Updating BACKEND_IMAGE_TAG=two in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T18:02:35Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull gateway user-service organization-service event-service ===
+=== docker compose up -d --no-deps --wait rabbitmq redis mongo ===
+time="2026-12-25T18:02:35Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-rabbitmq Running 
+ Container axiome-mongo Running 
+ Container axiome-redis Running 
+ Container axiome-redis Waiting 
+ Container axiome-rabbitmq Waiting 
+ Container axiome-mongo Waiting 
+ Container axiome-rabbitmq Healthy 
+ Container axiome-redis Healthy 
+ Container axiome-mongo Healthy 
+=== migrate: running, the containers that serve are not touched ===
+time="2026-12-25T18:02:36Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-migrate Recreate 
+ Container axiome-migrate Recreated 
+ Container axiome-migrate Starting 
+ Container axiome-migrate Started 
+time="2026-12-25T18:02:36Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== memory-migrate: running, the containers that serve are not touched ===
+time="2026-12-25T18:02:40Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-memory-migrate Recreate 
+ Container axiome-memory-migrate Recreated 
+ Container axiome-memory-migrate Starting 
+ Container axiome-memory-migrate Started 
+time="2026-12-25T18:02:40Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose up -d --no-deps gateway user-service organization-service event-service ===
+time="2026-12-25T18:02:45Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-organization-service Recreate 
+ Container axiome-gateway Recreate 
+ Container axiome-user-service Recreate 
+ Container axiome-event-service Recreate 
+ Container axiome-event-service Recreated 
+ Container axiome-user-service Recreated 
+ Container axiome-gateway Recreated 
+ Container axiome-organization-service Recreated 
+ Container axiome-user-service Starting 
+ Container axiome-event-service Starting 
+ Container axiome-gateway Starting 
+ Container axiome-organization-service Starting 
+ Container axiome-user-service Started 
+ Container axiome-event-service Started 
+ Container axiome-gateway Started 
+ Container axiome-organization-service Started 
+MIGRATION_FACTS: SERVICE=organization-service SCHEMA_VERSION=20261225100400_axi3118_chain_link_result_index APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+MIGRATION_FACTS: SERVICE=user-service SCHEMA_VERSION=20261224210000_axi3269_password_check_refusals APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+=== Roll complete: backend -> two ===
+PASS  AC5: the agents were not touched by a platform release
+PASS  AC5: agent routes answer after it: a question was answered
+=== Updating AGENTS_IMAGE_TAG=two in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T18:03:18Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull agents agents-db agents-egress ===
+=== agents: the migration of their database, the containers that serve are not touched ===
+time="2026-12-25T18:03:18Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-agents-db Running 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-db Healthy 
+time="2026-12-25T18:03:19Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-server-drill-agents-run-f1e9f142e923 Creating 
+ Container axiome-server-drill-agents-run-f1e9f142e923 Created 
+Migrations applied: 0
+=== docker compose up -d --wait --wait-timeout 300 agents agents-db agents-egress ===
+time="2026-12-25T18:03:20Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-agents-egress Running 
+ Container axiome-agents-db Running 
+ Container axiome-agents Recreate 
+ Container axiome-agents Recreated 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-db Healthy 
+ Container axiome-agents Starting 
+ Container axiome-agents Started 
+ Container axiome-agents-egress Waiting 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents Waiting 
+ Container axiome-agents-db Healthy 
+ Container axiome-agents-egress Healthy 
+ Container axiome-agents Healthy 
+=== Roll complete: agents -> two ===
+PASS  AC5: a release of the agents replaces them
+PASS  AC5: and leaves the gateway alone
+PASS  AC5: a question is answered by the new version: a question was answered
+
+==> AC6: a migration that fails
+PASS  AC6: the platform's migration fails, the version before serves: a question was answered
+PASS  AC6: a memory migration fails, the version before serves: a question was answered
+PASS  AC6: the agents' migration fails, the version before serves: a question was answered
+PASS  Step 6: with the agents there, a version from before them is refused: a question was answered
+=== Updating BACKEND_IMAGE_TAG=two in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T18:04:28Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull gateway user-service organization-service event-service ===
+=== docker compose up -d --no-deps --wait rabbitmq redis mongo ===
+time="2026-12-25T18:04:28Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-redis Running 
+ Container axiome-rabbitmq Running 
+ Container axiome-mongo Running 
+ Container axiome-mongo Waiting 
+ Container axiome-redis Waiting 
+ Container axiome-rabbitmq Waiting 
+ Container axiome-rabbitmq Healthy 
+ Container axiome-redis Healthy 
+ Container axiome-mongo Healthy 
+=== migrate: running, the containers that serve are not touched ===
+time="2026-12-25T18:04:29Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-migrate Recreate 
+ Container axiome-migrate Recreated 
+ Container axiome-migrate Starting 
+ Container axiome-migrate Started 
+time="2026-12-25T18:04:30Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== memory-migrate: running, the containers that serve are not touched ===
+time="2026-12-25T18:04:33Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-memory-migrate Recreate 
+ Container axiome-memory-migrate Recreated 
+ Container axiome-memory-migrate Starting 
+ Container axiome-memory-migrate Started 
+time="2026-12-25T18:04:34Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose up -d --no-deps gateway user-service organization-service event-service ===
+time="2026-12-25T18:04:38Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-event-service Recreate 
+ Container axiome-gateway Recreate 
+ Container axiome-organization-service Recreate 
+ Container axiome-user-service Recreate 
+ Container axiome-user-service Recreated 
+ Container axiome-event-service Recreated 
+ Container axiome-gateway Recreated 
+ Container axiome-organization-service Recreated 
+ Container axiome-user-service Starting 
+ Container axiome-event-service Starting 
+ Container axiome-gateway Starting 
+ Container axiome-organization-service Starting 
+ Container axiome-user-service Started 
+ Container axiome-event-service Started 
+ Container axiome-gateway Started 
+ Container axiome-organization-service Started 
+MIGRATION_FACTS: SERVICE=organization-service SCHEMA_VERSION=20261225100400_axi3118_chain_link_result_index APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+MIGRATION_FACTS: SERVICE=user-service SCHEMA_VERSION=20261224210000_axi3269_password_check_refusals APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+=== Roll complete: backend -> two ===
+
+==> AC7: back to the versions before
+=== Updating AGENTS_IMAGE_TAG=before in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T18:05:06Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull agents agents-db agents-egress ===
+=== agents: the migration of their database, the containers that serve are not touched ===
+time="2026-12-25T18:05:06Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-agents-db Running 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-db Healthy 
+time="2026-12-25T18:05:07Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-server-drill-agents-run-bb1961be07a9 Creating 
+ Container axiome-server-drill-agents-run-bb1961be07a9 Created 
+{"names": ["runs/20261223185700_model_call_estimate.sql"], "event": "migrations_unknown_to_this_build", "level": "warning", "timestamp": "2026-12-25T18:05:08.489860Z"}
+Migrations applied: 0
+=== docker compose up -d --wait --wait-timeout 300 agents agents-db agents-egress ===
+time="2026-12-25T18:05:08Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-agents-db Running 
+ Container axiome-agents-egress Running 
+ Container axiome-agents Recreate 
+ Container axiome-agents Recreated 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-db Healthy 
+ Container axiome-agents Starting 
+ Container axiome-agents Started 
+ Container axiome-agents Waiting 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-egress Waiting 
+ Container axiome-agents-db Healthy 
+ Container axiome-agents-egress Healthy 
+ Container axiome-agents Healthy 
+=== Roll complete: agents -> before ===
+=== Updating BACKEND_IMAGE_TAG=one in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T18:05:20Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull gateway user-service organization-service event-service ===
+=== docker compose up -d --no-deps --wait rabbitmq redis mongo ===
+time="2026-12-25T18:05:20Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-mongo Running 
+ Container axiome-rabbitmq Running 
+ Container axiome-redis Running 
+ Container axiome-mongo Waiting 
+ Container axiome-rabbitmq Waiting 
+ Container axiome-redis Waiting 
+ Container axiome-redis Healthy 
+ Container axiome-rabbitmq Healthy 
+ Container axiome-mongo Healthy 
+=== migrate: running, the containers that serve are not touched ===
+time="2026-12-25T18:05:21Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-migrate Recreate 
+ Container axiome-migrate Recreated 
+ Container axiome-migrate Starting 
+ Container axiome-migrate Started 
+time="2026-12-25T18:05:21Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== memory-migrate: running, the containers that serve are not touched ===
+time="2026-12-25T18:05:25Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-memory-migrate Recreate 
+ Container axiome-memory-migrate Recreated 
+ Container axiome-memory-migrate Starting 
+ Container axiome-memory-migrate Started 
+time="2026-12-25T18:05:26Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose up -d --no-deps gateway user-service organization-service event-service ===
+time="2026-12-25T18:05:31Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-event-service Recreate 
+ Container axiome-gateway Recreate 
+ Container axiome-organization-service Recreate 
+ Container axiome-user-service Recreate 
+ Container axiome-user-service Recreated 
+ Container axiome-event-service Recreated 
+ Container axiome-gateway Recreated 
+ Container axiome-organization-service Recreated 
+ Container axiome-user-service Starting 
+ Container axiome-event-service Starting 
+ Container axiome-gateway Starting 
+ Container axiome-organization-service Starting 
+ Container axiome-user-service Started 
+ Container axiome-event-service Started 
+ Container axiome-gateway Started 
+ Container axiome-organization-service Started 
+MIGRATION_FACTS: SERVICE=organization-service SCHEMA_VERSION=20261225100400_axi3118_chain_link_result_index APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+MIGRATION_FACTS: SERVICE=user-service SCHEMA_VERSION=20261224210000_axi3269_password_check_refusals APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+=== Roll complete: backend -> one ===
+PASS  AC7: it took 57 seconds, at most 900
+PASS  AC7: the older agents run on the newer database: migrations_unknown_to_this_build
+PASS  AC7: and answer a question: a question was answered
+PASS  AC7: what was written before is there: {"proposals":5,"notes":3,"papers":1,"documents":1,"deliveries":1}
+PASS  AC7: and what was written without the agents: {"organizations":4,"workspaces":2,"projects":5,"datasets":2}
+=== Updating AGENTS_IMAGE_TAG=one in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T18:06:14Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull agents agents-db agents-egress ===
+=== agents: the migration of their database, the containers that serve are not touched ===
+time="2026-12-25T18:06:14Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-agents-db Running 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-db Healthy 
+time="2026-12-25T18:06:15Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-server-drill-agents-run-b4ed30b0abb6 Creating 
+ Container axiome-server-drill-agents-run-b4ed30b0abb6 Created 
+Migrations applied: 0
+=== docker compose up -d --wait --wait-timeout 300 agents agents-db agents-egress ===
+time="2026-12-25T18:06:16Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-agents-egress Running 
+ Container axiome-agents-db Running 
+ Container axiome-agents Recreate 
+ Container axiome-agents Recreated 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-db Healthy 
+ Container axiome-agents Starting 
+ Container axiome-agents Started 
+ Container axiome-agents Waiting 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-egress Waiting 
+ Container axiome-agents-db Healthy 
+ Container axiome-agents-egress Healthy 
+ Container axiome-agents Healthy 
+=== Roll complete: agents -> one ===
+=== Updating AGENTS_IMAGE_TAG=one in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T18:06:24Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull agents agents-db agents-egress ===
+=== agents: the migration of their database, the containers that serve are not touched ===
+time="2026-12-25T18:06:24Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-agents-db Running 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-db Healthy 
+time="2026-12-25T18:06:25Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-server-drill-agents-run-1b5de8d44012 Creating 
+ Container axiome-server-drill-agents-run-1b5de8d44012 Created 
+Migrations applied: 0
+=== docker compose up -d --wait --wait-timeout 300 agents agents-db agents-egress ===
+time="2026-12-25T18:06:27Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-agents-db Running 
+ Container axiome-agents-egress Running 
+ Container axiome-agents Recreate 
+ Container axiome-agents Recreated 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-db Healthy 
+ Container axiome-agents Starting 
+ Container axiome-agents Started 
+ Container axiome-agents Waiting 
+ Container axiome-agents-egress Waiting 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-egress Healthy 
+ Container axiome-agents-db Healthy 
+ Container axiome-agents Healthy 
+=== Roll complete: agents -> one ===
+PASS  AC7: forward again, a question is answered: a question was answered
+
+==> AC16: work under way when its service ends
+PASS  AC16: the agents run out of memory and start again
+PASS  AC16: no run hangs after it: runs: completed after Resume, completed after Resume, completed after Resume, completed after Resume
+PASS  AC16: the report service runs out of memory during a check, and starts again
+PASS  AC16: the check was interrupted by it: Verification run 1da290fb-8523-40f3-8cda-ce81a99024fc, attempt 1: REPORT_VERIFIER_UNAVAILABLE (Error), will retry
+PASS  AC16: its second attempt completes: the check is completed
+=== Updating AGENTS_IMAGE_TAG=two in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T18:09:37Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull agents agents-db agents-egress ===
+=== agents: the migration of their database, the containers that serve are not touched ===
+time="2026-12-25T18:09:37Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-agents-db Running 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-db Healthy 
+time="2026-12-25T18:09:38Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-server-drill-agents-run-58047cb85236 Creating 
+ Container axiome-server-drill-agents-run-58047cb85236 Created 
+Migrations applied: 0
+=== docker compose up -d --wait --wait-timeout 300 agents agents-db agents-egress ===
+time="2026-12-25T18:09:40Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-agents-db Running 
+ Container axiome-agents-egress Running 
+ Container axiome-agents Recreate 
+ Container axiome-agents Recreated 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-db Healthy 
+ Container axiome-agents Starting 
+ Container axiome-agents Started 
+ Container axiome-agents-db Waiting 
+ Container axiome-agents-egress Waiting 
+ Container axiome-agents Waiting 
+ Container axiome-agents-egress Healthy 
+ Container axiome-agents-db Healthy 
+ Container axiome-agents Healthy 
+=== Roll complete: agents -> two ===
+PASS  AC16: no run hangs after the agents were replaced: runs: completed after Resume, completed after Resume, completed after Resume, completed
+PASS  AC16: a check begins while the report service is away: Verification run 2ede37e8-09c9-4bf2-9769-c1f89b522c5a, attempt 1: REPORT_VERIFIER_UNAVAILABLE (Error), will retry
+=== Updating REPORTS_IMAGE_TAG=two in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T18:09:59Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull unit-host ===
+=== docker compose up -d --wait --wait-timeout 300 unit-host ===
+time="2026-12-25T18:09:59Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-unit-host Recreate 
+ Container axiome-unit-host Recreated 
+ Container axiome-unit-host Starting 
+ Container axiome-unit-host Started 
+ Container axiome-unit-host Waiting 
+ Container axiome-unit-host Healthy 
+=== Roll complete: reports -> two ===
+PASS  AC16: it completes once the service is replaced: the check is completed
+
+==> AC17: the way back of step 6, then the one of step 4
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+time="2026-12-25T18:10:36Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-frontend Running 
+ Container axiome-rabbitmq Running 
+ Container axiome-mongo Running 
+ Container axiome-redis Running 
+ Volume axiome-server-drill_caddy_config Creating 
+ Volume axiome-server-drill_caddy_data Creating 
+ Container axiome-gateway Recreate 
+ Container axiome-biocompute Recreate 
+ Container axiome-user-service Recreate 
+ Container axiome-event-service Recreate 
+ Container axiome-organization-service Recreate 
+ Container axiome-agents Stopping 
+ Container axiome-memory-migrate Stopping 
+ Container axiome-unit-host Stopping 
+ Container axiome-agents-egress Stopping 
+ Container axiome-agents-db Stopping 
+ Volume axiome-server-drill_caddy_data Created 
+ Container axiome-memory-migrate Stopped 
+ Container axiome-memory-migrate Removing 
+ Volume axiome-server-drill_caddy_config Created 
+ Container axiome-memory-migrate Removed 
+ Container axiome-agents-db Stopped 
+ Container axiome-agents-db Removing 
+ Container axiome-agents-db Removed 
+ Container axiome-unit-host Stopped 
+ Container axiome-unit-host Removing 
+ Container axiome-unit-host Removed 
+ Container axiome-biocompute Recreated 
+ Container axiome-agents-egress Stopped 
+ Container axiome-agents-egress Removing 
+ Container axiome-agents Stopped 
+ Container axiome-agents Removing 
+ Container axiome-agents-egress Removed 
+ Container axiome-agents Removed 
+ Container axiome-event-service Recreated 
+ Container axiome-user-service Recreated 
+ Container axiome-gateway Recreated 
+ Container axiome-organization-service Recreated 
+ Container axiome-migrate Starting 
+ Container axiome-biocompute Starting 
+ Container axiome-redis Waiting 
+ Container axiome-rabbitmq Waiting 
+ Container axiome-redis Healthy 
+ Container axiome-rabbitmq Healthy 
+ Container axiome-migrate Started 
+ Container axiome-migrate Waiting 
+ Container axiome-biocompute Started 
+ Container axiome-migrate Exited 
+ Container axiome-user-service Starting 
+ Container axiome-gateway Starting 
+ Container axiome-organization-service Starting 
+ Container axiome-event-service Starting 
+ Container axiome-user-service Started 
+ Container axiome-gateway Started 
+ Container axiome-organization-service Started 
+ Container axiome-event-service Started 
+PASS  AC17: agent routes say that the agents are away: an agent route answers 503
+PASS  AC17: proposals, notes, papers and reports can be read: {"proposals":5,"notes":3,"papers":1,"documents":1,"deliveries":1}
+=== Updating BACKEND_IMAGE_TAG=before in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+=== docker compose pull gateway user-service organization-service event-service ===
+=== docker compose up -d --no-deps --wait rabbitmq redis mongo ===
+time="2026-12-25T18:11:10Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-rabbitmq Running 
+ Container axiome-redis Running 
+ Container axiome-mongo Running 
+ Container axiome-mongo Waiting 
+ Container axiome-rabbitmq Waiting 
+ Container axiome-redis Waiting 
+ Container axiome-redis Healthy 
+ Container axiome-rabbitmq Healthy 
+ Container axiome-mongo Healthy 
+=== migrate: running, the containers that serve are not touched ===
+time="2026-12-25T18:11:10Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-migrate Recreate 
+ Container axiome-migrate Recreated 
+ Container axiome-migrate Starting 
+ Container axiome-migrate Started 
+time="2026-12-25T18:11:11Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose up -d --no-deps gateway user-service organization-service event-service ===
+time="2026-12-25T18:11:16Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-event-service Recreate 
+ Container axiome-gateway Recreate 
+ Container axiome-organization-service Recreate 
+ Container axiome-user-service Recreate 
+ Container axiome-user-service Recreated 
+ Container axiome-gateway Recreated 
+ Container axiome-event-service Recreated 
+ Container axiome-organization-service Recreated 
+ Container axiome-user-service Starting 
+ Container axiome-event-service Starting 
+ Container axiome-gateway Starting 
+ Container axiome-organization-service Starting 
+ Container axiome-user-service Started 
+ Container axiome-event-service Started 
+ Container axiome-gateway Started 
+ Container axiome-organization-service Started 
+MIGRATION_FACTS: SERVICE=organization-service SCHEMA_VERSION=20261224130000_audit_logs_append_only APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+MIGRATION_FACTS: SERVICE=user-service SCHEMA_VERSION=20261224160000_grant_overview_view_permission APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+=== Roll complete: backend -> before ===
+PASS  AC7: the version of main has what was written, after the agents were used: {"organizations":4,"workspaces":2,"projects":5,"datasets":2}
+PASS  AC7: and people work with it: made project 33f11335-87bb-4f91-b24d-dda489063d07
+=== Updating BACKEND_IMAGE_TAG=one in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+=== docker compose pull gateway user-service organization-service event-service ===
+=== docker compose up -d --no-deps --wait rabbitmq redis mongo ===
+time="2026-12-25T18:11:46Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-mongo Running 
+ Container axiome-rabbitmq Running 
+ Container axiome-redis Running 
+ Container axiome-rabbitmq Waiting 
+ Container axiome-redis Waiting 
+ Container axiome-mongo Waiting 
+ Container axiome-rabbitmq Healthy 
+ Container axiome-redis Healthy 
+ Container axiome-mongo Healthy 
+=== migrate: running, the containers that serve are not touched ===
+time="2026-12-25T18:11:47Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-migrate Recreate 
+ Container axiome-migrate Recreated 
+ Container axiome-migrate Starting 
+ Container axiome-migrate Started 
+time="2026-12-25T18:11:47Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose up -d --no-deps gateway user-service organization-service event-service ===
+time="2026-12-25T18:11:52Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-event-service Recreate 
+ Container axiome-gateway Recreate 
+ Container axiome-organization-service Recreate 
+ Container axiome-user-service Recreate 
+ Container axiome-event-service Recreated 
+ Container axiome-user-service Recreated 
+ Container axiome-gateway Recreated 
+ Container axiome-organization-service Recreated 
+ Container axiome-organization-service Starting 
+ Container axiome-user-service Starting 
+ Container axiome-event-service Starting 
+ Container axiome-gateway Starting 
+ Container axiome-organization-service Started 
+ Container axiome-user-service Started 
+ Container axiome-event-service Started 
+ Container axiome-gateway Started 
+MIGRATION_FACTS: SERVICE=organization-service SCHEMA_VERSION=20261225100400_axi3118_chain_link_result_index APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+MIGRATION_FACTS: SERVICE=user-service SCHEMA_VERSION=20261224210000_axi3269_password_check_refusals APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+=== Roll complete: backend -> one ===
+PASS  AC7: forward again, nothing is lost: {"organizations":4,"workspaces":2,"projects":6,"datasets":2}
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+time="2026-12-25T18:12:23Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-rabbitmq Running 
+ Container axiome-frontend Running 
+ Container axiome-user-service Running 
+ Container axiome-event-service Running 
+ Container axiome-redis Running 
+ Container axiome-mongo Running 
+ Container axiome-biocompute Running 
+ Container axiome-unit-host Creating 
+ Container axiome-agents-db Creating 
+ Container axiome-agents-egress Creating 
+ Container axiome-memory-migrate Creating 
+ Container axiome-gateway Recreate 
+ Container axiome-agents-egress Created 
+ Container axiome-unit-host Created 
+ Container axiome-agents-db Created 
+ Container axiome-agents Creating 
+ Container axiome-memory-migrate Created 
+ Container axiome-organization-service Recreate 
+ Container axiome-agents Created 
+ Container axiome-gateway Recreated 
+ Container axiome-organization-service Recreated 
+ Container axiome-agents-db Starting 
+ Container axiome-unit-host Starting 
+ Container axiome-rabbitmq Waiting 
+ Container axiome-migrate Starting 
+ Container axiome-agents-egress Starting 
+ Container axiome-redis Waiting 
+ Container axiome-rabbitmq Healthy 
+ Container axiome-redis Healthy 
+ Container axiome-agents-db Started 
+ Container axiome-agents-db Waiting 
+ Container axiome-unit-host Started 
+ Container axiome-agents-egress Started 
+ Container axiome-migrate Started 
+ Container axiome-migrate Waiting 
+ Container axiome-migrate Exited 
+ Container axiome-gateway Starting 
+ Container axiome-memory-migrate Starting 
+ Container axiome-gateway Started 
+ Container axiome-memory-migrate Started 
+ Container axiome-memory-migrate Waiting 
+ Container axiome-memory-migrate Exited 
+ Container axiome-organization-service Starting 
+ Container axiome-agents-db Healthy 
+ Container axiome-agents Starting 
+ Container axiome-organization-service Started 
+ Container axiome-agents Started 
+PASS  AC17: turned on again, with what was there: {"proposals":5,"notes":3,"papers":1,"documents":1,"deliveries":1}
+PASS  AC17: and a question is answered: a question was answered
+
+==> AXI-3301: the Word panel on its own address
+time="2026-12-25T18:13:13Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-caddy Creating 
+ Container axiome-caddy Created 
+ Container axiome-caddy Starting 
+ Container axiome-caddy Started 
+PASS  Before the panel: the platform answers over HTTPS: PASS  the application (https://localhost:32870/): DENY
+PASS  AC3: without the panel no page may be shown in a frame: curl: (35) OpenSSL/3.5.10: error:0A000438:SSL routines::tlsv1 alert internal error
+=== Updating WORD_PANEL_IMAGE_TAG=one in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T18:13:16Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull word-panel ===
+=== the Caddyfile with the Word panel ===
+{"level":"info","ts":1798222396.4445422,"msg":"using config from file","file":"/etc/caddy/word-panel/Caddyfile.new"}
+{"level":"warn","ts":1798222396.4450839,"logger":"caddyfile","msg":"Unnecessary header_up X-Forwarded-Proto: the reverse proxy's default behavior is to pass headers to the upstream"}
+{"level":"warn","ts":1798222396.4458303,"logger":"caddyfile","msg":"Unnecessary header_up X-Forwarded-Proto: the reverse proxy's default behavior is to pass headers to the upstream"}
+{"level":"info","ts":1798222396.4465206,"msg":"adapted config to JSON","adapter":"caddyfile"}
+{"level":"warn","ts":1798222396.4465485,"msg":"Caddyfile input is not formatted; run 'caddy fmt --overwrite' to fix inconsistencies","adapter":"caddyfile","file":"/etc/caddy/word-panel/Caddyfile.new","line":16}
+{"level":"info","ts":1798222396.4470508,"logger":"http.auto_https","msg":"server is listening only on the HTTPS port but has no TLS connection policies; adding one to enable TLS","server_name":"srv0","https_port":443}
+{"level":"info","ts":1798222396.4470768,"logger":"http.auto_https","msg":"enabling automatic HTTP->HTTPS redirects","server_name":"srv0"}
+{"level":"info","ts":1798222396.4472992,"logger":"tls.cache.maintenance","msg":"started background certificate maintenance","cache":"0x67d90d07c00"}
+{"level":"info","ts":1798222396.4578943,"logger":"tls.cache.maintenance","msg":"stopped background certificate maintenance","cache":"0x67d90d07c00"}
+{"level":"info","ts":1798222396.4579837,"logger":"http","msg":"servers shutting down with eternal grace period"}
+Valid configuration
+made: /tmp/tmp.r57nofVZqF/word-panel/Caddyfile, with the panel on https://word.localhost
+=== docker compose up -d --wait --wait-timeout 300 --no-deps word-panel caddy ===
+time="2026-12-25T18:13:16Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Network axiome-server-drill_word-panel Creating 
+ Network axiome-server-drill_word-panel Created 
+ Container axiome-word-panel Creating 
+ Container axiome-caddy Recreate 
+ Container axiome-word-panel Created 
+ Container axiome-caddy Recreated 
+ Container axiome-word-panel Starting 
+ Container axiome-caddy Starting 
+ Container axiome-word-panel Started 
+ Container axiome-caddy Started 
+ Container axiome-caddy Waiting 
+ Container axiome-word-panel Waiting 
+ Container axiome-caddy Healthy 
+ Container axiome-word-panel Healthy 
+{"level":"info","ts":1798222428.5990114,"msg":"using config from file","file":"/etc/caddy/word-panel/Caddyfile"}
+{"level":"warn","ts":1798222428.6003675,"logger":"caddyfile","msg":"Unnecessary header_up X-Forwarded-Proto: the reverse proxy's default behavior is to pass headers to the upstream"}
+{"level":"warn","ts":1798222428.6854553,"logger":"caddyfile","msg":"Unnecessary header_up X-Forwarded-Proto: the reverse proxy's default behavior is to pass headers to the upstream"}
+{"level":"info","ts":1798222428.6873481,"msg":"adapted config to JSON","adapter":"caddyfile"}
+{"level":"warn","ts":1798222428.6873894,"msg":"Caddyfile input is not formatted; run 'caddy fmt --overwrite' to fix inconsistencies","adapter":"caddyfile","file":"/etc/caddy/word-panel/Caddyfile","line":16}
+=== Roll complete: word-panel -> one ===
+PASS  AC14: Caddy answers after the release: PASS  the application (https://localhost:32872/): DENY
+PASS  AC14: Microsoft's addresses may show the panel, nobody any other page: WORD_PANEL_CHECK_OK
+PASS  The panel says its version: {"build_sha":"e45678564c0447293151ebb6ec9f4f58a33ac786"}
+=== Updating WORD_PANEL_IMAGE_TAG=two in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T18:13:49Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull word-panel ===
+=== the Caddyfile with the Word panel ===
+{"level":"info","ts":1798222430.3868027,"msg":"using config from file","file":"/etc/caddy/word-panel/Caddyfile.new"}
+{"level":"warn","ts":1798222430.387436,"logger":"caddyfile","msg":"Unnecessary header_up X-Forwarded-Proto: the reverse proxy's default behavior is to pass headers to the upstream"}
+{"level":"warn","ts":1798222430.3881674,"logger":"caddyfile","msg":"Unnecessary header_up X-Forwarded-Proto: the reverse proxy's default behavior is to pass headers to the upstream"}
+{"level":"info","ts":1798222430.38878,"msg":"adapted config to JSON","adapter":"caddyfile"}
+{"level":"warn","ts":1798222430.3888068,"msg":"Caddyfile input is not formatted; run 'caddy fmt --overwrite' to fix inconsistencies","adapter":"caddyfile","file":"/etc/caddy/word-panel/Caddyfile.new","line":16}
+{"level":"info","ts":1798222430.389412,"logger":"http.auto_https","msg":"server is listening only on the HTTPS port but has no TLS connection policies; adding one to enable TLS","server_name":"srv0","https_port":443}
+{"level":"info","ts":1798222430.38944,"logger":"http.auto_https","msg":"enabling automatic HTTP->HTTPS redirects","server_name":"srv0"}
+{"level":"info","ts":1798222430.3896353,"logger":"tls.cache.maintenance","msg":"started background certificate maintenance","cache":"0x2501d860e100"}
+Valid configuration
+{"level":"info","ts":1798222430.3949635,"logger":"http","msg":"servers shutting down with eternal grace period"}
+{"level":"info","ts":1798222430.395068,"logger":"tls.cache.maintenance","msg":"stopped background certificate maintenance","cache":"0x2501d860e100"}
+made: /tmp/tmp.r57nofVZqF/word-panel/Caddyfile, with the panel on https://word.localhost
+=== docker compose up -d --wait --wait-timeout 300 --no-deps word-panel caddy ===
+time="2026-12-25T18:13:50Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-caddy Running 
+ Container axiome-word-panel Recreate 
+ Container axiome-word-panel Recreated 
+ Container axiome-word-panel Starting 
+ Container axiome-word-panel Started 
+ Container axiome-caddy Waiting 
+ Container axiome-word-panel Waiting 
+ Container axiome-caddy Healthy 
+ Container axiome-word-panel Healthy 
+{"level":"info","ts":1798222461.7952437,"msg":"using config from file","file":"/etc/caddy/word-panel/Caddyfile"}
+{"level":"warn","ts":1798222461.7957594,"logger":"caddyfile","msg":"Unnecessary header_up X-Forwarded-Proto: the reverse proxy's default behavior is to pass headers to the upstream"}
+{"level":"warn","ts":1798222461.7963834,"logger":"caddyfile","msg":"Unnecessary header_up X-Forwarded-Proto: the reverse proxy's default behavior is to pass headers to the upstream"}
+{"level":"info","ts":1798222461.7971342,"msg":"adapted config to JSON","adapter":"caddyfile"}
+{"level":"warn","ts":1798222461.7971573,"msg":"Caddyfile input is not formatted; run 'caddy fmt --overwrite' to fix inconsistencies","adapter":"caddyfile","file":"/etc/caddy/word-panel/Caddyfile","line":16}
+=== Roll complete: word-panel -> two ===
+PASS  A second release replaces the panel
+PASS  and leaves Caddy alone
+PASS  and the pages are as before: WORD_PANEL_CHECK_OK
+PASS  Rules that Caddy refuses change nothing, also after Caddy starts again: WORD_PANEL_CHECK_OK
+=== Updating WORD_PANEL_IMAGE_TAG=one in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T18:14:26Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull word-panel ===
+=== the Caddyfile with the Word panel ===
+{"level":"info","ts":1798222466.4798872,"msg":"using config from file","file":"/etc/caddy/word-panel/Caddyfile.new"}
+{"level":"warn","ts":1798222466.48051,"logger":"caddyfile","msg":"Unnecessary header_up X-Forwarded-Proto: the reverse proxy's default behavior is to pass headers to the upstream"}
+{"level":"warn","ts":1798222466.4812956,"logger":"caddyfile","msg":"Unnecessary header_up X-Forwarded-Proto: the reverse proxy's default behavior is to pass headers to the upstream"}
+{"level":"info","ts":1798222466.4822278,"msg":"adapted config to JSON","adapter":"caddyfile"}
+{"level":"warn","ts":1798222466.4822626,"msg":"Caddyfile input is not formatted; run 'caddy fmt --overwrite' to fix inconsistencies","adapter":"caddyfile","file":"/etc/caddy/word-panel/Caddyfile.new","line":16}
+{"level":"info","ts":1798222466.4830005,"logger":"http.auto_https","msg":"server is listening only on the HTTPS port but has no TLS connection policies; adding one to enable TLS","server_name":"srv0","https_port":443}
+{"level":"info","ts":1798222466.4830666,"logger":"http.auto_https","msg":"enabling automatic HTTP->HTTPS redirects","server_name":"srv0"}
+{"level":"info","ts":1798222466.4832294,"logger":"tls.cache.maintenance","msg":"started background certificate maintenance","cache":"0x25198324b180"}
+{"level":"info","ts":1798222466.490787,"logger":"tls.cache.maintenance","msg":"stopped background certificate maintenance","cache":"0x25198324b180"}
+{"level":"info","ts":1798222466.4908383,"logger":"http","msg":"servers shutting down with eternal grace period"}
+Valid configuration
+made: /tmp/tmp.r57nofVZqF/word-panel/Caddyfile, with the panel on https://word.localhost
+=== docker compose up -d --wait --wait-timeout 300 --no-deps word-panel caddy ===
+time="2026-12-25T18:14:26Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-caddy Running 
+ Container axiome-word-panel Recreate 
+ Container axiome-word-panel Recreated 
+ Container axiome-word-panel Starting 
+ Container axiome-word-panel Started 
+ Container axiome-word-panel Waiting 
+ Container axiome-caddy Waiting 
+ Container axiome-caddy Healthy 
+ Container axiome-word-panel Healthy 
+{"level":"info","ts":1798222498.3475296,"msg":"using config from file","file":"/etc/caddy/word-panel/Caddyfile"}
+{"level":"warn","ts":1798222498.3483086,"logger":"caddyfile","msg":"Unnecessary header_up X-Forwarded-Proto: the reverse proxy's default behavior is to pass headers to the upstream"}
+{"level":"warn","ts":1798222498.3489764,"logger":"caddyfile","msg":"Unnecessary header_up X-Forwarded-Proto: the reverse proxy's default behavior is to pass headers to the upstream"}
+{"level":"info","ts":1798222498.3505723,"msg":"adapted config to JSON","adapter":"caddyfile"}
+{"level":"warn","ts":1798222498.3506143,"msg":"Caddyfile input is not formatted; run 'caddy fmt --overwrite' to fix inconsistencies","adapter":"caddyfile","file":"/etc/caddy/word-panel/Caddyfile","line":16}
+=== Roll complete: word-panel -> one ===
+PASS  Way back to the version before: the panel is replaced
+PASS  and the pages are as before: WORD_PANEL_CHECK_OK
+=== Updating FRONTEND_IMAGE_TAG=two in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T18:14:59Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull frontend ===
+=== docker compose up -d frontend ===
+time="2026-12-25T18:14:59Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-frontend Recreate 
+ Container axiome-frontend Recreated 
+ Container axiome-frontend Starting 
+ Container axiome-frontend Started 
+=== Roll complete: frontend -> two ===
+PASS  A release of the platform keeps the panel: WORD_PANEL_CHECK_OK
+PASS  MEMORY word-panel: peak 4 MB of 32 MB, 15% (files read by it included)
+PASS  The panel is stopped, the platform is ready: PASS  the application (https://localhost:32874/): DENY
+time="2026-12-25T18:15:01Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-caddy Recreate 
+ Container axiome-word-panel Stopping 
+ Container axiome-word-panel Stopped 
+ Container axiome-word-panel Removing 
+ Container axiome-word-panel Removed 
+ Container axiome-caddy Recreated 
+ Container axiome-caddy Starting 
+ Container axiome-caddy Started 
+PASS  Way back: the platform answers: PASS  the application (https://localhost:32876/): DENY
+PASS  Way back: the panel is gone, and no page may be shown in a frame: curl: (35) OpenSSL/3.5.10: error:0A000438:SSL routines::tlsv1 alert internal error
+
+==> The administrator's password is changed
+PASS  Before: the administrator signs in: 200
+PASS  The script changes the password and signs in with it: login check: 200
+PASS  The password before opens nothing: 401
+=== Updating BACKEND_IMAGE_TAG=one in /tmp/tmp.r57nofVZqF/settings.txt ===
+refresh-env: /tmp/tmp.r57nofVZqF/settings.txt refreshed from /drill/axiome-drill
+=== .env refreshed from SSM (/drill/axiome-drill) ===
+time="2026-12-25T18:15:07Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose pull gateway user-service organization-service event-service ===
+=== docker compose up -d --no-deps --wait rabbitmq redis mongo ===
+time="2026-12-25T18:15:08Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-mongo Running 
+ Container axiome-rabbitmq Running 
+ Container axiome-redis Running 
+ Container axiome-mongo Waiting 
+ Container axiome-rabbitmq Waiting 
+ Container axiome-redis Waiting 
+ Container axiome-redis Healthy 
+ Container axiome-rabbitmq Healthy 
+ Container axiome-mongo Healthy 
+=== migrate: running, the containers that serve are not touched ===
+time="2026-12-25T18:15:09Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-migrate Recreate 
+ Container axiome-migrate Recreated 
+ Container axiome-migrate Starting 
+ Container axiome-migrate Started 
+time="2026-12-25T18:15:09Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== memory-migrate: running, the containers that serve are not touched ===
+time="2026-12-25T18:15:14Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-memory-migrate Recreate 
+ Container axiome-memory-migrate Recreated 
+ Container axiome-memory-migrate Starting 
+ Container axiome-memory-migrate Started 
+time="2026-12-25T18:15:15Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+=== docker compose up -d --no-deps gateway user-service organization-service event-service ===
+time="2026-12-25T18:15:20Z" level=warning msg="The \"BIOCOMPUTE_IMAGE_DIGEST\" variable is not set. Defaulting to a blank string."
+ Container axiome-event-service Recreate 
+ Container axiome-gateway Recreate 
+ Container axiome-organization-service Recreate 
+ Container axiome-user-service Recreate 
+ Container axiome-event-service Recreated 
+ Container axiome-user-service Recreated 
+ Container axiome-gateway Recreated 
+ Container axiome-organization-service Recreated 
+ Container axiome-user-service Starting 
+ Container axiome-event-service Starting 
+ Container axiome-gateway Starting 
+ Container axiome-organization-service Starting 
+ Container axiome-user-service Started 
+ Container axiome-event-service Started 
+ Container axiome-gateway Started 
+ Container axiome-organization-service Started 
+MIGRATION_FACTS: SERVICE=organization-service SCHEMA_VERSION=20261225100400_axi3118_chain_link_result_index APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+MIGRATION_FACTS: SERVICE=user-service SCHEMA_VERSION=20261224210000_axi3269_password_check_refusals APPLIED=0 PRE_COUNTS=skipped POST_COUNTS=skipped
+=== Roll complete: backend -> one ===
+PASS  It stays the new one after a release: 200
+SERVER_DRILL_OK way_back_seconds=57
+rc 0
