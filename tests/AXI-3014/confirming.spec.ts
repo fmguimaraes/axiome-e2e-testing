@@ -238,7 +238,7 @@ test.describe('A person confirms a statement', { tag: ['@SI-088', '@SI-010', '@S
 
       await page.route('**/confirmations', (route) => route.abort());
       await act(page).getByRole('button', { name: /passer au suivant$/ }).click();
-      await expect(page.getByRole('alert').first()).toContainText('Rien n’a été enregistré : le serveur est injoignable.');
+      await expect(page.getByRole('alert').first()).toContainText('on ne sait pas si la décision a été enregistrée');
       await page.unroute('**/confirmations');
       await page.getByRole('button', { name: `Prove it: ${SENTENCE}` }).click();
       await act(page).getByRole('button', { name: /passer au suivant$/ }).click();
