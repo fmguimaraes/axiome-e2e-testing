@@ -3,6 +3,7 @@ import { NO_STACK, PASSWORD, type Person } from '../AXI-3009/harness/agents-loca
 import { claimsIn, fixture, ReportSpace, signatory, type Claim, type Named, type Run } from '../AXI-3013/harness/reports';
 import { confirmNumbers, inventedPassword, NEW_NAME, newcomer, removeNewcomers } from '../AXI-3015/harness/signing';
 import { edited } from '../AXI-3016/harness/word-file';
+import { eventsOf } from '../AXI-3013/harness/events';
 
 /** AXI-3323 (FR31, FR32, FR33): the rules find a number in a table; only a person makes it verified. */
 type Confirmable = Claim & { confirmed?: boolean; likelySource?: { doubts?: object[] } | null };
@@ -77,6 +78,7 @@ test.describe('A person confirms a statement', { tag: ['@SI-088', '@SI-010', '@S
     const report = await checked('One sentence');
     const { inScope, verified: found } = report.run.coverage;
     const verified = page.getByTestId('coverage-verified');
+    const sent = await eventsOf(page);
     await open(page, report);
     await prove(page, SENTENCE);
     const numbers = await report.numbersOf(SENTENCE);
@@ -98,6 +100,12 @@ test.describe('A person confirms a statement', { tag: ['@SI-088', '@SI-010', '@S
     await page.getByRole('button', { name: 'Take the confirmation back' }).click();
     await expect(verified).toContainText(`${numbers.length - 1} of ${inScope} verified by a person`);
     expect(await confirmedIds(report)).toEqual(numbers.slice(1).map(({ id }) => id).sort());
+
+    // FR22: how many numbers and where, never which words or values.
+    const ids = { report_document_id: report.report.id, verification_run_id: report.run.id };
+    const propsOf = (name: string) => (sent(name) as Array<{ props: object }>).map(({ props }) => props);
+    await expect.poll(() => propsOf('confirmation_withdrawn')).toEqual([{ ...ids, claim_id: numbers[0].id, number_count: 1, place: 'sentence' }]);
+    expect(propsOf('statement_confirmed')).toEqual([{ ...ids, number_count: numbers.length, place: 'sentence' }]);
   });
 
   test('FR32 — a wrong number of the sentence is left out of the act and named, and stays a mismatch', async ({ page }) => {
