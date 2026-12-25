@@ -29,6 +29,8 @@ import {
 
 const INGEST_TIMEOUT_MS = 90_000;
 const POLL_MS = 2_000;
+/** The node every governed run ends with: a person signs the reading off, so it stays AWAITING_APPROVAL here. */
+const READING = '__interpretation';
 const TRANSPORT_PATH = '/api/v1/guided-analysis/llm-transport';
 
 /** FR118: the serving backend states its own transport; anything but `recorded` stops the suite. */
@@ -102,7 +104,7 @@ export interface TemplateResult {
 export interface TemplateRun {
   reading: any;
   plannedOperations: string[];
-  /** Every governed node's final status. */
+  /** The final status of every governed step. Left out: the reading, which waits for a person's sign-off (`READING`). */
   nodeStatuses: string[];
   /** The operation of every result the result page serves (one tab per operation run). */
   operationsRun: string[];
@@ -112,7 +114,7 @@ export interface TemplateRun {
 
 /** Run one question end to end; throws with the server's own body at the first refusal. */
 export async function runTemplateQuestion(api: Api, t: Tenant, q: TemplateQuestion): Promise<TemplateRun> {
-  const read = await api.post('/api/v1/guided-analysis/question-reading/read', { projectId: t.projectId, question: q.question }, t.headers);
+  const read = await api.post('/api/v1/guided-analysis/question-reading/read', { projectId: t.projectId, question: q.question, datasets: [q.dataset] }, t.headers);
   if (read.status >= 300) throw new Error(`question-reading/read refused (${read.status}): ${JSON.stringify(read.body)}`);
 
   const match = await api.post(`${OPENING_TEMPLATES_PATH}/match`, { projectId: t.projectId, dataset: q.dataset }, t.headers);
@@ -144,7 +146,7 @@ export async function runTemplateQuestion(api: Api, t: Tenant, q: TemplateQuesti
   return {
     reading: read.body,
     plannedOperations,
-    nodeStatuses: settled.nodes.map((n) => n.status),
+    nodeStatuses: settled.nodes.filter((n) => !n.nodeId.endsWith(READING)).map((n) => n.status),
     operationsRun: results.map((r) => r.operationId),
     results,
     verdict: page.body?.verdict ?? null,
