@@ -20,7 +20,7 @@ Scenario 11 of AXI-3017 (AXI-3118) waits for the join with axiome-back branch `c
 | AXI-3016 | AXI-3065 | A 300-page report in the pane |
 | AXI-3016 | AXI-3070 | A protected document: the pane only reads and adds nothing |
 | AXI-3016 | AXI-3070, AXI-3076 | The events `word_finding_selected`, `word_finding_accepted`, `word_recheck_started` |
-| AXI-3016 | AXI-3301 (epic AXI-3293) | AC14: the pane opens in a frame of Microsoft's addresses only, and the application in none (`AXI-3301-panel-address.spec.ts`, part `word-address` of the whole run) |
+| AXI-3016 | AXI-3301 (epic AXI-3293) | AC14: the pane opens in a frame of Microsoft's addresses only, the application in none, and it reads nothing the application keeps (`AXI-3301-panel-address.spec.ts`, part `word-address` of the whole run) |
 | AXI-3017 | AXI-3118 | A pooled cell with one declared and one verified run; a write to a frozen version is refused |
 | AXI-3017 | AXI-3120 | A plan document that a person splits into items, one item mapped to two analyses |
 | AXI-3017 | AXI-3122 | A method without a published statement; the index of statements cannot be reached |
@@ -37,7 +37,7 @@ Scenario 11 of AXI-3017 (AXI-3118) waits for the join with axiome-back branch `c
 | --- | --- | --- |
 | AXI-3269, AXI-3270 | Signatures from before the story read "not recorded" (EC7); a service, shared or password-less account is refused (EC6) | No route makes such a signature or marks an account as shared or as a service, and an account without a password cannot log in. Tested in the services and on the pages with unit tests |
 | AXI-3055 | The add-in installs in Word for Windows, for Mac and by central deployment | Needs those programs and a Microsoft 365 administrator. The pane itself is tested in a browser with a stand-in for Word; it was opened by hand in Word on the web on 2026-12-23 |
-| AXI-3301 | Word on the web itself shows the pane from the platform's address | Needs a server with the pane and a Microsoft 365 account. Microsoft does not publish which of its addresses shows an add-in; in the test a page of ours stands at them |
+| AXI-3301 | Word on the web itself shows the pane from its own address beside the platform | Needs a server with the pane and a Microsoft 365 account. Microsoft does not publish which of its addresses shows an add-in; in the test a page of ours stands at them |
 | AXI-3059, AXI-3063 | A merge is blocked on GitHub | Needs the secret `EVALS_SETS_TOKEN` in axiome-agents and a pull request. The same gate is tested by its command |
 | AXI-3132 | Files land in the tenant's EU bucket | The local stack has one local storage. To be checked in the hosted environment (OQ) |
 | AXI-3142 | The answers of a real model | Needs a paid run with Felipe's agreement. Recorded answers are used |
