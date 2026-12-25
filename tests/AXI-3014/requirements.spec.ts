@@ -10,6 +10,8 @@ import { unzip, zipOf } from '../AXI-3013/harness/zip';
 
 /** AXI-3107 (AC10): the requirements of epic AXI-3014 that no scenario of `number-verifier.spec.ts` reaches. */
 const DOCUMENT = 'word/document.xml';
+/** NFR1: a check of 300 pages may take five minutes, so a test waits that long before it calls it too slow. */
+const ALLOWED = 300_000;
 type Judged = Claim & { reason: string | null; ambiguous: boolean };
 
 /** The first draft with some of its text worded differently. */
@@ -181,7 +183,7 @@ test.describe('What the check must also hold to', { tag: ['@SI-088', '@SI-090', 
     const report = await space.addReport(longReport());
     const delivery = await space.addTables('tables-delivery-1.zip');
     const start = Date.now();
-    const run = await space.verify(report.id, delivery.id);
+    const run = await space.verify(report.id, delivery.id, ALLOWED);
     const seconds = (Date.now() - start) / 1000;
     expect(seconds).toBeLessThan(300);
 
@@ -196,7 +198,7 @@ test.describe('What the check must also hold to', { tag: ['@SI-088', '@SI-090', 
   });
 
   test('NFR1, AXI-3077 — a 300-page report is checked against 300 tables in under five minutes', async ({}, info) => {
-    test.setTimeout(700_000);
+    test.setTimeout(900_000);
     const space = await ReportSpace.open(person, 'Long report, large package');
     const tables = unzip(fixture('tables-delivery-1.zip'));
     const own = Object.keys(tables).filter((name) => name.startsWith('t_')).length;
@@ -204,14 +206,14 @@ test.describe('What the check must also hold to', { tag: ['@SI-088', '@SI-090', 
     expect(await space.tables(deliveryId)).toHaveLength(300);
     const report = await space.addReport(longReport());
     const start = Date.now();
-    const run = await space.verify(report.id, deliveryId, 300_000);
+    const run = await space.verify(report.id, deliveryId, ALLOWED);
     const seconds = (Date.now() - start) / 1000;
     info.annotations.push({ type: 'measured', description: `${seconds} s for ${run.coverage.inScope} numbers against 300 tables` });
     console.log({ seconds, numbers: run.coverage.inScope });
     expect(seconds).toBeLessThan(300);
     // The 291 other tables take nothing away from what the nine say.
     const small = await ReportSpace.open(person, 'Long report, its own package');
-    const alone = await small.verify((await small.addReport(longReport())).id, (await small.addTables('tables-delivery-1.zip')).id);
+    const alone = await small.verify((await small.addReport(longReport())).id, (await small.addTables('tables-delivery-1.zip')).id, ALLOWED);
     expect(run.counts).toEqual(alone.counts);
   });
 });
