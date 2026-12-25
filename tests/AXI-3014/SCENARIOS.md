@@ -49,3 +49,4 @@ production build: the development server is slower than what a customer gets.
 | 34 | A refusal that comes after the person went on is still told, with its numbers | AXI-3323 (EC10) | SI-088, SI-010, SI-090, SI-093 | `confirming.spec.ts` |
 | 35 | A check by older rules says what "verified" meant then (only the version number is put in by the test) | AXI-3323 (EC11) | SI-088, SI-010, SI-090, SI-093 | `confirming.spec.ts` |
 | 36 | The Proof Map, the act and a failure speak French, with singular and plural | AXI-3323 | SI-088, SI-010, SI-090, SI-093 | `confirming.spec.ts` |
+| 37 | A corrected number keeps the cell a person named and is counted apart; other words open it again and ask about that cell | AXI-3309 (FR29, EC9, AC15) | SI-088, SI-093, SI-090 | `given-source.spec.ts` |
