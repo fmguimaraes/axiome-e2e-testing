@@ -158,7 +158,8 @@ test.describe('Checking a report from Word', { tag: ['@SI-091', '@SI-093', '@SI-
   });
 
   test('AXI-3326 — a statement confirmed in the pane is verified on the web, with the same name and date, and Word is not changed', async ({ page, browser }) => {
-    const { space } = await study('Confirming in Word');
+    const { space, tables } = await study('Confirming in Word');
+    const sent = await eventsOf(page);
     const pane = await ready(page, space);
     await pane.verify();
     const before = await pane.inWord();
@@ -173,6 +174,10 @@ test.describe('Checking a report from Word', { tag: ['@SI-091', '@SI-093', '@SI-
 
     const confirmed = ((await space.claims(run.id)) as Array<Claim & { confirmed: boolean; decision: { decidedAt: string } | null }>).filter((claim) => claim.confirmed);
     expect(confirmed.map(({ text }) => text).sort()).toEqual(['120', '80.8', '97']);
+    const [report] = await space.get<Named[]>('/documents');
+    const target = { study_id: space.id, delivery_id: tables.id, document_id: report.id };
+    await expect.poll(() => (sent('word_statement_confirmed') as Array<{ props: object }>).map(({ props }) => props), 'how many and where, never which')
+      .toEqual([{ ...target, number_count: 3, place: 'sentence' }]);
     const web = await (await browser.newContext()).newPage();
     await space.open(web, 'scientist', `/proof-map/${run.id}`);
     await expect(web.getByTestId('coverage-verified')).toContainText(`3 of ${run.coverage.inScope} verified by a person`);
