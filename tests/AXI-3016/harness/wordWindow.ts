@@ -37,6 +37,13 @@ function recordEvents(): void {
   };
 }
 
+/** Answers for Microsoft's Office.js: what the pane finds when it runs inside Word. */
+export async function serveOffice(context: BrowserContext, version: WordVersion): Promise<void> {
+  await context.route('**/office.js', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: `(${fakeOffice.toString()})(${JSON.stringify(version)});` }),
+  );
+}
+
 /** One Word with one document open and the Axiome pane beside it. */
 export class WordWindow {
   private dialog: Page | null = null;
@@ -49,6 +56,13 @@ export class WordWindow {
   /** What the pane sent as behaviour events, and what the server answered. */
   readonly events: SentEvent[] = [];
   readonly eventAnswers = new Set<number>();
+  /** Word fails at this call (a name of `answer`) and gives nothing more, until this is null again. */
+  stopsAt: string | null = null;
+  private hasStopped = false;
+  /** What Word hands over instead of the document, for a file that Axiome cannot read. */
+  handsOver: Uint8Array | null = null;
+  /** Another address that claims to be the sign-in window. */
+  dialogOrigin: string | null = null;
 
   private constructor(
     private readonly context: BrowserContext,
@@ -59,11 +73,17 @@ export class WordWindow {
 
   /** Opens the document and signs in through the add-in's own window. */
   static async open(browser: Browser, file: WordFile, person: Person, version: Partial<WordVersion> = {}): Promise<WordWindow> {
-    const { language, wordApi } = { language: 'en-US', wordApi: 9, ...version };
+    const word = await WordWindow.start(browser, file, version);
+    await word.signIn(person);
+    return word;
+  }
+
+  /** Opens the document with the pane beside it, and nobody signed in. */
+  static async start(browser: Browser, file: WordFile, version: Partial<WordVersion> = {}): Promise<WordWindow> {
+    const known: WordVersion = { language: 'en-US', wordApi: 9, host: 'Word', dialogError: null, ...version };
+    const { language } = known;
     const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 350, height: 900 } });
-    await context.route('**/office.js', (route) =>
-      route.fulfill({ contentType: 'text/javascript', body: `(${fakeOffice.toString()})(${JSON.stringify({ language, wordApi })});` }),
-    );
+    await serveOffice(context, known);
     await context.addInitScript(recordEvents);
     const word = new WordWindow(context, await context.newPage(), file, LABELS[language.startsWith('fr') ? 'fr' : 'en']);
     await context.exposeFunction('recordEvents', (body: string, status: number) => {
@@ -72,7 +92,6 @@ export class WordWindow {
     });
     await context.exposeFunction('wordCall', (name: string, ...args: string[]) => word.answer(name, args));
     await word.pane.goto(`${PANE_ORIGIN}/taskpane.html`);
-    await word.signIn(person);
     return word;
   }
 
@@ -105,20 +124,31 @@ export class WordWindow {
     return this.context.close();
   }
 
-  async signIn({ email, password }: Person): Promise<void> {
+  async signIn(person: Person): Promise<void> {
+    await this.fillSignIn(person);
+    await this.pane.getByText(`${this.labels.signedInAs}${person.email}`).waitFor();
+  }
+
+  /** Sends the sign-in form, whatever comes of it, and gives its window. */
+  async fillSignIn({ email, password }: Person): Promise<Page> {
     const opened = this.context.waitForEvent('page');
     await this.pane.getByRole('button', { name: this.labels.signIn }).click();
     this.dialog = await opened;
     await this.dialog.getByLabel(this.labels.email).fill(email);
     await this.dialog.getByLabel(this.labels.password).fill(password);
     await this.dialog.getByRole('button', { name: this.labels.signIn }).click();
-    await this.pane.getByText(`${this.labels.signedInAs}${email}`).waitFor();
+    return this.dialog;
+  }
+
+  /** Word works again. */
+  recover(): void {
+    [this.stopsAt, this.hasStopped] = [null, false];
   }
 
   /** What Word does when the pane, or its sign-in window, calls it. */
   private answer(name: string, args: string[]): unknown {
     const calls: Record<string, () => unknown> = {
-      file: () => [...this.file.bytes()],
+      file: () => [...(this.handsOver ?? this.file.bytes())],
       findXml: () => this.file.customXml().filter((xml) => xml.includes(`"${args[0]}"`)),
       addXml: () => this.file.addCustomXml(args[0]!),
       deleteXml: () => this.file.deleteCustomXml(args[0]!),
@@ -131,9 +161,12 @@ export class WordWindow {
       select: () => void (this.selected = args[0]!),
       takeOut: () => this.file.takeOut(Number(args[0]), Number(args[1]), args[2]!),
       tagAtCursor: () => this.file.tagAtCursor(),
+      tagAround: () => this.file.tagAround(args[0]!),
       closeDialog: () => void this.dialog?.close(),
-      messageParent: () => this.tellPane({ message: args[0], origin: args[1] }),
+      messageParent: () => this.tellPane({ message: args[0], origin: this.dialogOrigin ?? args[1] }),
     };
+    this.hasStopped ||= name === this.stopsAt;
+    if (this.hasStopped) throw new Error('Word does not answer');
     return calls[name]!();
   }
 

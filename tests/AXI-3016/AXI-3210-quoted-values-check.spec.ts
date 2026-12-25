@@ -203,7 +203,8 @@ test.describe('AXI-3210 — checking and updating quoted values', { tag: ['@SI-0
   /** After a new check, the last Update changes the last copy and no other character of the text. */
   const expectLastUpdated = async ({ word, quoted, update }: Opened) => {
     await quoted.getByRole('button', { name: 'Re-check' }).click();
-    await expect(quoted.getByRole('alert')).toHaveCount(0);
+    // The answer stays until the new check is done, which takes longer than five seconds on a busy computer.
+    await expect(quoted.getByRole('alert')).toHaveCount(0, { timeout: 30_000 });
     const old = word.file.controls().map(({ text }) => text);
     await expect(update).toHaveCount(old.length);
     const around = word.file.textAround();

@@ -4,6 +4,12 @@ export interface WordVersion {
   language: string;
   /** The newest `WordApi 1.x` it has. */
   wordApi: number;
+  /** The program around the pane: Word, or another one of Office. */
+  host: string;
+  /** Office's reason for not opening the sign-in window; null when it opens. */
+  dialogError: number | null;
+  /** Word's search finds no words, as in text that it splits another way. */
+  findsNothing?: boolean;
 }
 
 /**
@@ -13,7 +19,7 @@ export interface WordVersion {
  *
  * Runs in the page, so it can use nothing from this module's scope.
  */
-export function fakeOffice({ language, wordApi }: WordVersion): void {
+export function fakeOffice({ language, wordApi, host, dialogError, findsNothing }: WordVersion): void {
   type Done = (result: object) => void;
   const page = window as unknown as Record<string, unknown> & { wordCall: (...args: unknown[]) => Promise<unknown> };
   const answer = (done: Done, call: Promise<unknown>, toValue: (value: never) => unknown = (value) => value) =>
@@ -39,6 +45,7 @@ export function fakeOffice({ language, wordApi }: WordVersion): void {
   };
   const ui = {
     displayDialogAsync: (url: string, _size: object, done: Done) => {
+      if (dialogError !== null) return done({ status: 'failed', error: { code: dialogError } });
       window.open(url, '_blank');
       done({ status: 'succeeded', value: dialog });
     },
@@ -60,7 +67,7 @@ export function fakeOffice({ language, wordApi }: WordVersion): void {
     EventType: { DialogMessageReceived: 'message', DialogEventReceived: 'closed' },
     AsyncResultStatus: { Succeeded: 'succeeded' },
     FileType: { Compressed: 'compressed' },
-    onReady: async () => ({ host: 'Word' }),
+    onReady: async () => ({ host }),
     context: { document, ui, displayLanguage: language, requirements: { isSetSupported } },
   };
   type Step = () => Promise<void>;
@@ -75,16 +82,17 @@ export function fakeOffice({ language, wordApi }: WordVersion): void {
       insertBreak: () => undefined,
       expandTo: () => range,
       insertContentControl: () => {
-        const control = { tag: '', title: '', getRange: () => ({ select: () => undefined }) };
+        const control = { tag: '', title: '', getRange: () => ({ select: () => undefined }), delete: () => undefined };
         steps.push(async () => void (await page.wordCall('insertControl', control.tag, control.title, lines.join('\n'))));
         return control;
       },
       delete: () => undefined,
     };
-    const loadAround = () => {
+    /** The control around the cursor, or around these words. */
+    const loadAround = (words?: string) => {
       const around = { isNullObject: true, tag: '' };
       steps.push(async () => {
-        const tag = (await page.wordCall('tagAtCursor')) as string | null;
+        const tag = (await (words === undefined ? page.wordCall('tagAtCursor') : page.wordCall('tagAround', words))) as string | null;
         Object.assign(around, { isNullObject: tag === null, tag: tag ?? '' });
       });
       return around;
@@ -152,7 +160,7 @@ export function fakeOffice({ language, wordApi }: WordVersion): void {
         getReviewedText: () => ({ value: text }),
         expandTo: (other: { end: number }) => toFound(at, paragraph, start, other.end),
         select: () => later('select', text),
-        parentContentControlOrNullObject: { load: () => ({ isNullObject: true, tag: '' }) },
+        parentContentControlOrNullObject: { load: () => loadAround(text) },
         insertText: (line: string) => {
           lines.splice(0, lines.length, line);
           later('assertEditable');
@@ -164,8 +172,12 @@ export function fakeOffice({ language, wordApi }: WordVersion): void {
     };
     const toParagraph = (text: string, at: number) => ({
       text,
+      tableNestingLevel: 0,
+      getReviewedText: () => ({ value: text }),
+      select: () => later('select', text),
       search: (words: string) => {
         const items: object[] = [];
+        if (findsNothing) return { load: () => ({ items }) };
         for (let from = text.indexOf(words); from >= 0; from = text.indexOf(words, from + words.length))
           items.push(toFound(at, text, from, from + words.length));
         return { load: () => ({ items }) };
@@ -192,8 +204,8 @@ export function fakeOffice({ language, wordApi }: WordVersion): void {
       }),
       body: { contentControls, paragraphs: { load: loadParagraphs }, getRange: bodyRange },
       getSelection: () => ({
-        getRange: () => ({ parentContentControlOrNullObject: { load: loadAround } }),
-        parentContentControlOrNullObject: { load: loadAround },
+        getRange: () => ({ parentContentControlOrNullObject: { load: () => loadAround() } }),
+        parentContentControlOrNullObject: { load: () => loadAround() },
         contentControls: { load: () => ({ items: [] }) },
         insertText: (line: string) => {
           lines.splice(0, lines.length, line);

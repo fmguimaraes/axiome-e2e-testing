@@ -76,7 +76,7 @@ async function register(name: string): Promise<{ person: Person; id: string }> {
   return { person, id };
 }
 
-async function join(workspaceId: string, organizationId: string, userId: string, role: 'editor' | 'admin'): Promise<void> {
+async function join(workspaceId: string, organizationId: string, userId: string, role: 'editor' | 'admin' | 'viewer'): Promise<void> {
   const admin = await ApiCaller.signIn(ADMIN, workspaceId);
   await admin.expectOk('POST', `/organizations/${organizationId}/department-users`, { userId });
   await admin.expectOk('POST', `/workspaces/${workspaceId}/members`, { userId, organizationId, role });
@@ -109,9 +109,15 @@ export async function addApprover({ workspaceId, organizationId }: Study): Promi
   return ApiCaller.signIn(person, workspaceId);
 }
 
+/** A member of the study's workspace who may read its projects and write nothing. */
+export async function addReader({ workspaceId, organizationId }: Study): Promise<Person> {
+  const { person, id } = await register('reader');
+  await join(workspaceId, organizationId, id, 'viewer');
+  return person;
+}
+
 /** Another project of the same workspace, which the writer can open too. */
-export async function createSecondProject(study: Study): Promise<Study> {
-  const projectName = `Other ${study.projectName}`;
+export async function createSecondProject(study: Study, projectName = `Other ${study.projectName}`): Promise<Study> {
   const project = { name: projectName, workspaceId: study.workspaceId };
   const { id: projectId } = await (await administrator(study)).expectOk<{ id: string }>('POST', '/projects', project);
   return { ...study, projectId, projectName };
