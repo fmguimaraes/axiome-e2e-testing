@@ -311,7 +311,7 @@ const AXI_3009_SPEC = /AXI-3009\/.+\.spec\.ts$/;
 const AXI_3006_SPEC = /AXI-3006\/.+\.spec\.ts$/;
 
 // AXI-3012 to AXI-3018 — report verification and its evaluation on the same stack, with the same sign-in.
-const REPORTS_SPEC = /AXI-(?:301[2-8]|3330|3348)\/.+\.spec\.ts$/;
+const REPORTS_SPEC = /AXI-(?:301[2-8]|3330|3348|3354)\/.+\.spec\.ts$/;
 // AXI-3270: not named *.setup.ts, which the projects of the demo stack would run.
 const REPORTS_PREPARE = /AXI-3015\/harness\/own-password\.prepare\.ts$/;
 
