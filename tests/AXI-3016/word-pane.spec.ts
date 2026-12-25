@@ -169,6 +169,7 @@ test.describe('Checking a report from Word', { tag: ['@SI-091', '@SI-093', '@SI-
     for (const shown of ['Does the sentence say what the table says?', 'Table 14.1.1', '97 (80.8)']) await expect(statement).toContainText(shown);
     await statement.getByRole('button', { name: /^Confirm all 3 and go to the next$/ }).click();
     await expectFigures(pane, run, 3);
+    await expect(page.getByRole('status').filter({ hasText: 'Stored.' })).toContainText(`Stored. 3 of ${run.coverage.inScope} verified by a person.`);
     await expect(statement, 'confirmed ones no longer wait').toHaveCount(0);
     await expect(page.getByText('Selected in the document.'), 'the next one is open').toBeVisible();
 
