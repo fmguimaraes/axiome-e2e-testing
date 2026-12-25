@@ -33,6 +33,8 @@ This rule hides 62 tests of the large group that passed on one side only (agents
 
 **Agents on and off differ in 1 test.** `AXI-1233/AXI-1877-capture-site-live.spec.ts:187` passed with the agents on and failed with them off. It fails on main too, at the same place.
 
+**Explained on 25 December, 18:55 Paris: the test, not the agents.** Since 13 December the gallery draws a chart once, keeps a picture of it and takes the live figure away (axiome-front `ThumbnailPlot.tsx`). The test looked for the live figure, so it passed only when it looked in that moment. Its third case, never reached before, also read the evidence while the window still said "Adding…". Both waits are corrected (axiome-e2e-testing, branch `AXI-3105-join`); no check was taken out. Then, on the final joined version (axiome-back c457ec2d, axiome-front cd2f1a0c, axiome-agents 08af3df), the file ran 5 times with the agents on and 5 times with `agents`, `unit-host` and `agents-db` stopped: **all 3 tests passed in each of the 10 runs** (`axi-1877/after.txt`). Before the correction, in repeated runs, it failed on both sides (`axi-1877/before.txt`): with the agents on at the second test, once with them off at the first. main was not run again.
+
 **The joined version passes, main does not: 13 tests.** None of them is about the agents.
 
 | Tests | Why main did not pass |

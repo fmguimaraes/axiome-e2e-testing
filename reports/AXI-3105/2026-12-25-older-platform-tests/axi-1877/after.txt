@@ -1,0 +1,16 @@
+axiome-agents-local-agents-1 axiome-agents-local-unit-host-1 axiome-agents-local-agents-db-1 
+17:50:52 on 1 rc=0  3 passed (6.4s)  
+17:51:00 on 2 rc=0  3 passed (6.9s)  
+17:51:07 on 3 rc=0  3 passed (6.5s)  
+agents containers running: 0
+17:51:25 off 1 rc=0  3 passed (6.6s)  
+17:51:33 off 2 rc=0  3 passed (6.5s)  
+17:51:40 off 3 rc=0  3 passed (6.1s)  
+axiome-agents-local-agents-1 axiome-agents-local-unit-host-1 axiome-agents-local-agents-db-1 
+17:52:00 on 4 rc=0  3 passed (6.6s)  
+17:52:07 on 5 rc=0  3 passed (6.3s)  
+agents containers running: 0
+17:52:24 off 4 rc=0  3 passed (5.9s)  
+17:52:31 off 5 rc=0  3 passed (5.8s)  
+axiome-agents-local-agents-1 axiome-agents-local-unit-host-1 axiome-agents-local-agents-db-1 
+DONE
