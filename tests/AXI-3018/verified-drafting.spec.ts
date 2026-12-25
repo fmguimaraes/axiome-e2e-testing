@@ -4,7 +4,7 @@ import { approve, proposalsOf, reach, start } from '../AXI-3006/harness/runs';
 import { eventsOf, saidIn } from '../AXI-3013/harness/events';
 import { API, downloadOf, fixture, isZip, read, ReportSpace, signatory, type Named } from '../AXI-3013/harness/reports';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
-import { draftIn, SYSTEM, sentencesOf, templatePath, templatesPath, textsOf, type Check, type Draft, type Links, type Template } from './harness/drafting';
+import { draftIn, SYSTEM, sentencesOf, templatePath, templatesPath, textsOf, withNumber, type Check, type Draft, type Links, type Template } from './harness/drafting';
 
 /** Epic AXI-3018 (verified drafting), on the demo model: it chooses the section, the platform writes and checks every sentence. */
 const DOCUMENT = 'word/document.xml';
@@ -181,7 +181,7 @@ test.describe('Drafting a results section', { tag: ['@SI-089', '@SI-090', '@SI-0
 
     // One number is changed, and the third and fourth sentences lose their controls, as when two sentences are merged.
     const open = (control: string) => control.replace(/^<w:sdt>.*?<w:sdtContent>/s, '').replace(/<\/w:sdtContent><\/w:sdt>$/s, '');
-    let changed = xml.replace(controls[0]!, controls[0]!.replace('244', '245'));
+    let changed = xml.replace(controls[0]!, withNumber(controls[0]!, '244', '245'));
     for (const control of controls.slice(2, 4)) changed = changed.replace(control, open(control));
     expect(changed).not.toBe(xml);
     const after = await links(zipOf({ ...files, [DOCUMENT]: Buffer.from(changed) }));
