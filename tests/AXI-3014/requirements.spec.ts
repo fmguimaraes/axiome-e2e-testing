@@ -3,7 +3,7 @@ import { NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { API, claimsIn, downloadOf, fixture, read, ReportSpace, signatory, type Claim, type Named } from '../AXI-3013/harness/reports';
-import { eventsOf } from '../AXI-3013/harness/events';
+import { eventsOf, saidIn } from '../AXI-3013/harness/events';
 import { longReport } from '../AXI-3013/harness/long-report';
 import { manyTables, packageOf } from '../AXI-3013/harness/tables';
 import { unzip, zipOf } from '../AXI-3013/harness/zip';
@@ -175,6 +175,70 @@ test.describe('What the check must also hold to', { tag: ['@SI-088', '@SI-090', 
     for (const name of ['proof_map_opened', 'claim_source_opened', 'proof_map_filtered']) await expect.poll(() => sent(name), name).not.toHaveLength(0);
     const all = JSON.stringify(['report_verification_started', 'proof_map_opened', 'claim_source_opened', 'proof_map_filtered'].flatMap(sent));
     expect(all).not.toMatch(/63\.1|ACR20|Axiomab|report-draft/);
+  });
+
+  test('FR22 — a sentence that is asked for its proof and a finding that is marked as fixed are counted, with ids only', async ({ page }) => {
+    const space = await ReportSpace.open(person, 'Proof and correction');
+    const report = await space.addReport('report-draft-1.docx');
+    const run = await space.verify(report.id, (await space.addTables('tables-delivery-1.zip')).id);
+    const sent = await eventsOf(page);
+    await space.open(page, 'scientist', `/proof-map/${run.id}`);
+    const said = 'ACR20 response at Week 24 was achieved by 63.1%';
+    await page.getByRole('button', { name: `Prove it: ${said}` }).press('Enter');
+    await expect(page.getByTestId('prove-pane')).toContainText('76 (61.3)');
+    await page.getByTestId('proof-document').getByRole('button', { name: /^63\.1, Mismatch/ }).click();
+    await page.getByRole('button', { name: 'Mark fixed' }).click();
+    await expect(page.getByTestId('claim-decision')).toContainText(/fixed/i);
+
+    const ids = { report_document_id: report.id, verification_run_id: run.id };
+    const [finding] = (await claimsIn(space, report.id, run.id, said)).filter(({ text }) => text === '63.1');
+    expect(finding.decision).toMatchObject({ kind: 'mark_fixed' });
+    const propsOf = (name: string) => (sent(name) as Array<{ props: object }>).map(({ props }) => props);
+    await expect.poll(() => propsOf('prove_it_requested')).toEqual([ids]);
+    await expect.poll(() => propsOf('finding_marked_fixed')).toEqual([{ ...ids, claim_id: finding.id }]);
+    expect(saidIn(['prove_it_requested', 'finding_marked_fixed'].flatMap(sent))).not.toMatch(/63\.1|61\.3|ACR20|Axiomab|report-draft/);
+  });
+
+  test('EC2 — both bounds of an interval belong to its result: exchanged or wrong ones are reported, the right one beside them is found', async ({ page }) => {
+    const space = await ReportSpace.open(person, 'Intervals');
+    const { id: tablesId } = await space.addTables('tables-delivery-1.zip');
+    const response = 'The difference in ACR20 response was 26.3%';
+    const score = 'The LS mean difference versus placebo in DAS28-CRP was -0.95';
+    const checked = async (...changes: Array<[string, string]>) => {
+      const { id } = await space.addReport(reportWith(...changes));
+      const run = await space.verify(id, tablesId);
+      const bounds = async (sentence: string) => (await claimsIn(space, id, run.id, sentence)).slice(1, 3)
+        .map(({ text, status, expectedValues, source }) => ({ text, status, expectedValues, cell: source?.cellId }));
+      const [result] = await claimsIn(space, id, run.id, response);
+      return { run, cell: result.source!.cellId, bounds };
+    };
+
+    const right = await checked(['-1.22 to -0.86', '-1.22 to -0.68']);
+    expect(await right.bounds(response), 'both stand in the cell of the result').toEqual([
+      { text: '14.2', status: 'verified', expectedValues: ['14.2'], cell: right.cell },
+      { text: '38.4', status: 'verified', expectedValues: ['38.4'], cell: right.cell },
+    ]);
+    expect(await right.bounds(score)).toMatchObject([{ text: '-1.22', status: 'verified' }, { text: '-0.68', status: 'verified' }]);
+
+    const wrong = await checked(['14.2 to 38.4', '38.4 to 14.2'], ['-1.22 to -0.86', '-1.42 to -0.68']);
+    expect(await wrong.bounds(response), 'exchanged').toMatchObject([
+      { text: '38.4', status: 'mismatch', expectedValues: ['14.2'] },
+      { text: '14.2', status: 'mismatch', expectedValues: ['38.4'] },
+    ]);
+    expect(await wrong.bounds(score), 'the lower one is wrong').toMatchObject([
+      { text: '-1.42', status: 'mismatch', expectedValues: ['-1.22'] },
+      { text: '-0.68', status: 'verified' },
+    ]);
+    const misplaced = await checked(['14.2 to 38.4', '14.2 to 26.3']);
+    expect(await misplaced.bounds(response), 'the result itself in the place of a bound').toMatchObject([
+      { text: '14.2', status: 'verified' },
+      { text: '26.3', status: 'mismatch', expectedValues: ['38.4'] },
+    ]);
+
+    await space.open(page, 'scientist', `/proof-map/${wrong.run.id}`);
+    await page.getByTestId('proof-document').getByRole('button', { name: /^38\.4, Mismatch/ }).first().click();
+    await expect(page.getByTestId('claim-pane')).toContainText('14.2');
+    await expect(page.getByTestId('claim-pane').getByTestId('source-table')).toContainText('26.3');
   });
 
   test('NFR1, NFR4 — a 300-page report is checked in under five minutes, and its Proof Map answers at once', async ({ page }, info) => {
