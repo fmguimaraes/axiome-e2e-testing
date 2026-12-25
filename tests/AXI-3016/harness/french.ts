@@ -1,7 +1,11 @@
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { expect, type Page } from '@playwright/test';
+import { ADDIN_SRC } from './pane';
 import { PANE_ORIGIN } from './wordWindow';
 
 type Catalogue = Readonly<Record<string, string>>;
+type Catalogues = Readonly<Record<'fr' | 'en', Catalogue>>;
 type Values = Readonly<Record<string, string | number>>;
 
 const PLACEHOLDER = /\{(\w+)\}/g;
@@ -18,7 +22,9 @@ function pattern(text: string, values: Values = {}, isWhole = false): RegExp {
 
 /**
  * NFR4: what the pane says in French, against its own catalogues (`src/i18n/fr.ts` and `en.ts` of
- * axiome-word-addin), read from the development server that serves the pane.
+ * axiome-word-addin). They come from the checkout in ADDIN_SRC, which has to be the one that the served
+ * pane is built from: a built pane does not serve its sources. Without ADDIN_SRC, the development
+ * server that serves the pane gives them.
  */
 export class FrenchTexts {
   /** English lines that would stand out: those that French says otherwise. */
@@ -35,10 +41,7 @@ export class FrenchTexts {
   }
 
   static async load(page: Page): Promise<FrenchTexts> {
-    const { fr, en } = await page.evaluate(async (url) => {
-      const { CATALOGUES } = (await import(url)) as { CATALOGUES: { fr: Catalogue; en: Catalogue } };
-      return { fr: { ...CATALOGUES.fr }, en: { ...CATALOGUES.en } };
-    }, `${PANE_ORIGIN}/src/i18n/translate.ts`);
+    const { fr, en } = ADDIN_SRC ? await fromCheckout(ADDIN_SRC) : await fromServer(page);
     return new FrenchTexts(fr, en);
   }
 
@@ -66,6 +69,19 @@ export class FrenchTexts {
     expect(left, 'lines in English').toEqual([]);
   }
 }
+
+const CATALOGUE_FILE = 'src/i18n/translate.ts';
+
+async function fromCheckout(folder: string): Promise<Catalogues> {
+  const { CATALOGUES } = (await import(pathToFileURL(join(folder, CATALOGUE_FILE)).href)) as { CATALOGUES: Catalogues };
+  return CATALOGUES;
+}
+
+const fromServer = (page: Page): Promise<Catalogues> =>
+  page.evaluate(async (url) => {
+    const { CATALOGUES } = (await import(url)) as { CATALOGUES: Catalogues };
+    return { fr: { ...CATALOGUES.fr }, en: { ...CATALOGUES.en } };
+  }, `${PANE_ORIGIN}/${CATALOGUE_FILE}`);
 
 /**
  * As a person sees it, one line for each block. `innerText` would not do: it holds the text of a
