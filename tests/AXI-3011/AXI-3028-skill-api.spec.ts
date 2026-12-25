@@ -22,7 +22,10 @@ test.describe('Skills through the public API', { tag: ['@SI-085', '@SI-010'] }, 
 
   test('AXI-3028: a skill is read with its version, steps, tools, inputs, memory and state, and one that does not exist is not found', async () => {
     const skill = await skillOf(scientist, 'verify-report');
-    expect(skill).toMatchObject({ id: 'verify-report', version: '1.0.0', state: 'published', scope: 'system', shippedBy: 'Axiome', readOnly: true, memoryScope: 'none' });
+    const published = skill.versions.filter(({ state }) => state === 'published').map(({ version }) => version);
+    const newest = published.sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1);
+    expect(published, 'its first version stays listed beside the newer ones').toEqual(expect.arrayContaining(['1.0.0', '1.1.0']));
+    expect(skill).toMatchObject({ id: 'verify-report', version: newest, state: 'published', scope: 'system', shippedBy: 'Axiome', readOnly: true, memoryScope: 'none' });
     expect(skill.steps.map(({ id, requiresConfirmation }) => [id, requiresConfirmation])).toEqual([['choose', true], ['findings', false]]);
     expect(skill.tools.map(({ id }) => id)).toContain('report_verifications.list_numbers');
     expect(skill.tools.every(({ tier }) => tier === 'read')).toBe(true);

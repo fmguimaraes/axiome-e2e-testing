@@ -86,6 +86,8 @@ export interface Listed { id: string; version: string; evaluated: boolean; scope
 /** Who asks, as the gateway would say. The roles are those of nobody: only the pack for everyone is offered. */
 const HEADERS = { 'X-Axiome-User-Id': 'u-1', 'X-Axiome-Organization-Id': 'o-1', 'X-Axiome-Workspace-Id': 'w-1', 'Content-Type': 'application/json' };
 
+const PUBLISHED = '{{.State.Running}} {{with index .NetworkSettings.Ports "8100/tcp"}}{{(index . 0).HostPort}}{{end}}';
+
 export class OwnService {
   private readonly name = `axi-3011-${randomUUID().slice(0, 8)}`;
   private readonly secret = randomUUID() + randomUUID();
@@ -114,8 +116,10 @@ export class OwnService {
   }
 
   async isUp(): Promise<'up' | 'stopped' | 'starting'> {
-    if (docker('inspect', '-f', '{{.State.Running}}', this.name) !== 'true') return 'stopped';
-    this.address = `http://${docker('port', this.name, '8100').split('\n')[0]}`;
+    // One reading of both: a service that refuses its settings can stop between two questions.
+    const [running, port] = docker('inspect', '-f', PUBLISHED, this.name).split(' ');
+    if (running !== 'true') return 'stopped';
+    this.address = `http://127.0.0.1:${port}`;
     const answer = await fetch(`${this.address}/healthz`).catch(() => null);
     return answer?.ok ? 'up' : 'starting';
   }
