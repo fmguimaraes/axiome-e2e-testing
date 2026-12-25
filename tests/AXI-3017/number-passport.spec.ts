@@ -117,8 +117,10 @@ test.describe('The passport of a number', { tag: ['@SI-088', '@SI-091', '@SI-093
     expect(Date.now() - start).toBeLessThan(1000);
     for (const step of STEPS) await expect(page.getByTestId(`passport-step-${step}`)).toHaveAttribute('data-status', 'verified');
     await expect(page.getByTestId('passport-step-plan_item')).toContainText('Mann-Whitney instead of a t-test');
-    await expect(page.getByTestId('coverage-provenToTable')).toContainText('2');
-    await expect(page.getByTestId('coverage-provenEndToEnd')).toContainText('2');
+    await expect(page.getByTestId('passport-step-cell')).toContainText('Found');
+    await expect(page.getByTestId('coverage-provenToTable')).toContainText('Found in a table2');
+    await expect(page.getByTestId('coverage-provenEndToEnd')).toContainText('Traced to the data2');
+    await expect(page.getByTestId('coverage-note')).toContainText('people confirm the statements');
     await expect(page.getByTestId('coverage-declared')).toContainText('0');
     await page.getByRole('button', { name: 'By step' }).click();
     await expect(page.getByTestId('coverage-by-step').getByRole('row')).toHaveCount(STEPS.length + 1);

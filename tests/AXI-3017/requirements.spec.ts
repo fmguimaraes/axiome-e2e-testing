@@ -163,7 +163,8 @@ test.describe('The edge cases of a passport', { tag: ['@SI-088', '@SI-091', '@SI
 
     const words = { verified: 'Verified', declared: 'Declared', missing: 'Missing' };
     const names: Record<string, string> = { cell: 'Table cell', run: 'Analysis run', snapshot: 'Data snapshot', plan_item: 'Plan item', method_validation: 'Method' };
-    for (const { key, status } of passport.steps) expect(text, key).toMatch(new RegExp(`^\\s*${names[key]}.*${words[status]}`, 'm'));
+    for (const { key, status } of passport.steps) expect(text, key).toMatch(new RegExp(`^\\s*${names[key]}.*${key === 'cell' && status === 'verified' ? 'Found' : words[status]}`, 'm'));
+    expect(text).not.toMatch(/proven|verified against/i);
     expect(solid.match(/StepSHA-256:[0-9a-f]{64}/g)).toHaveLength(STEPS.length);
     expect(solid).toContain(`RecordSHA-256:${stepOf(passport, 'run').entries[0].contentHash}`);
     expect(text).toContain('t_age.sas');
