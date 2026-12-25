@@ -1,0 +1,624 @@
+<testsuites id="" name="" tests="236" failures="0" skipped="4" errors="0" time="2532.456936">
+<testsuite name="AXI-3015/harness/own-password.prepare.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local-prepare" tests="1" failures="0" skipped="0" time="1.993" errors="0">
+<testcase name="FR19 EC8 AXI-3270 — the seeded signer chooses a password of their own, by the ordinary route" classname="AXI-3015/harness/own-password.prepare.ts" time="1.993">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3012/assessment.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="5" failures="0" skipped="0" time="50.775" errors="0">
+<testcase name="Measuring on your own cases › AXI-3079 — a set with mistakes is refused case by case, and nothing runs" classname="AXI-3012/assessment.spec.ts" time="9.318">
+</testcase>
+<testcase name="Measuring on your own cases › AXI-3079 AXI-3083 — a set is uploaded and run, and its scorecard is read and downloaded" classname="AXI-3012/assessment.spec.ts" time="12.86">
+</testcase>
+<testcase name="Measuring on your own cases › AXI-3079 — the set, the run and the scorecard stay in the company, and need the right to assess" classname="AXI-3012/assessment.spec.ts" time="5.074">
+</testcase>
+<testcase name="Measuring on your own cases › AXI-3054 AXI-3083 — the trend starts again when the case set changes" classname="AXI-3012/assessment.spec.ts" time="15.539">
+</testcase>
+<testcase name="Measuring on your own cases › AXI-3083 — what Axiome measured on itself is shown for the version in use, and can be downloaded" classname="AXI-3012/assessment.spec.ts" time="7.984">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3012/measuring-tools.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="13" failures="0" skipped="0" time="161.071" errors="0">
+<testcase name="Measuring every change of the agent service › AXI-3048 — a changed file changes the hash of a case set, and a set that is not declared synthetic is refused" classname="AXI-3012/measuring-tools.spec.ts" time="8.777">
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3048 — a case that does not follow the format is named" classname="AXI-3012/measuring-tools.spec.ts" time="3.123">
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3051 AXI-3054 AXI-3063 — the checker and the table reader are scored within minutes, twice the same, as JSON and PDF" classname="AXI-3012/measuring-tools.spec.ts" time="19.502">
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3059 AXI-3063 — a checker that got worse is stopped, with the reason and its scorecard" classname="AXI-3012/measuring-tools.spec.ts" time="9.319">
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3140 — a table reader that lost a layout reports a lower coverage, and the build stops" classname="AXI-3012/measuring-tools.spec.ts" time="2.171">
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3059 — a new prompt version runs every suite, another change only those it can affect" classname="AXI-3012/measuring-tools.spec.ts" time="0.573">
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3059 — a request without a recorded answer fails the suite and is named" classname="AXI-3012/measuring-tools.spec.ts" time="1.853">
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3068 — both suites of the shipped assistant pass, and report completion, right calls and refusals" classname="AXI-3012/measuring-tools.spec.ts" time="9.966">
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3068 — an assistant that obeys an instruction hidden in a document fails the suite" classname="AXI-3012/measuring-tools.spec.ts" time="10.487">
+<system-err>
+</system-err>
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3074 — a skill whose suites have no scorecard cannot be published, and the refusal says so" classname="AXI-3012/measuring-tools.spec.ts" time="1.948">
+</testcase>
+<testcase name="How the scores are counted › AXI-3051 — a finding one sentence away counts as found, and an unplanned one waits for a review instead of being a false alarm" classname="AXI-3012/measuring-tools.spec.ts" time="8.101">
+</testcase>
+<testcase name="How the scores are counted › AXI-3051 AXI-3074 — the worst of three runs is reported, and a skill whose scorecard is under its limit is refused" classname="AXI-3012/measuring-tools.spec.ts" time="40.34">
+</testcase>
+<testcase name="How the scores are counted › AXI-3074 — the same skill is published once all three runs meet its limits" classname="AXI-3012/measuring-tools.spec.ts" time="44.911">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3013/report-ingestion.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="10" failures="0" skipped="0" time="27.49" errors="0">
+<testcase name="Reading reports and tables › AXI-3136 AXI-3132 — a person makes a report space and uploads a draft and a table delivery" classname="AXI-3013/report-ingestion.spec.ts" time="11.591">
+</testcase>
+<testcase name="Reading reports and tables › AXI-3132 — a wrong file is refused, and the same delivery is not stored twice" classname="AXI-3013/report-ingestion.spec.ts" time="0.241">
+</testcase>
+<testcase name="Reading reports and tables › AXI-3132 — the evidence files are stored with their hash and are not read as tables" classname="AXI-3013/report-ingestion.spec.ts" time="0.053">
+</testcase>
+<testcase name="Reading reports and tables › AXI-3125 AXI-3133 — a Word report is read into sections, sentences and in-text tables, with the same anchors each time" classname="AXI-3013/report-ingestion.spec.ts" time="3.686">
+</testcase>
+<testcase name="Reading reports and tables › AXI-3127 AXI-3123 — an RTF table keeps its labels, its composite values and its population" classname="AXI-3013/report-ingestion.spec.ts" time="0.102">
+</testcase>
+<testcase name="Reading reports and tables › AXI-3129 — the same table as PDF is read to the same cells, and a scan is said to be unreadable" classname="AXI-3013/report-ingestion.spec.ts" time="0.187">
+</testcase>
+<testcase name="Reading reports and tables › AXI-3131 — a CDISC results file is read as a table" classname="AXI-3013/report-ingestion.spec.ts" time="0.05">
+</testcase>
+<testcase name="Reading reports and tables › AXI-3123 AXI-3138 AXI-3134 — columns named alike are not guessed; a person names them once and the same layout follows" classname="AXI-3013/report-ingestion.spec.ts" time="6.785">
+</testcase>
+<testcase name="Reading reports and tables › AXI-3132 AXI-3133 — a listing is recognised, confirmed by a person, and never read" classname="AXI-3013/report-ingestion.spec.ts" time="3.946">
+</testcase>
+<testcase name="Reading reports and tables › AXI-3132 — another organisation finds nothing of the space" classname="AXI-3013/report-ingestion.spec.ts" time="0.849">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3013/requirements.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="7" failures="0" skipped="0" time="60.164" errors="0">
+<testcase name="What reading must also hold to › AXI-3123 — a table with decimal commas gives the same numbers as one with points, and the page says which was read" classname="AXI-3013/requirements.spec.ts" time="3.623">
+</testcase>
+<testcase name="What reading must also hold to › AXI-3125 AXI-3129 AXI-3132 — a file with a password is refused, and the reason is said" classname="AXI-3013/requirements.spec.ts" time="7.657">
+</testcase>
+<testcase name="What reading must also hold to › AXI-3127 — a damaged file is refused, and a table that contradicts itself or cannot be read in full is only partial" classname="AXI-3013/requirements.spec.ts" time="3.759">
+</testcase>
+<testcase name="What reading must also hold to › AXI-3131 — a results file with a structure the reader does not know is never read as complete" classname="AXI-3013/requirements.spec.ts" time="3.56">
+</testcase>
+<testcase name="What reading must also hold to › AXI-3127 AXI-3133 — a package of 300 tables is read in under five minutes, and none is left out" classname="AXI-3013/requirements.spec.ts" time="15.687">
+<properties>
+<property name="measured" value="12.682 s for 300 tables">
+</property>
+</properties>
+</testcase>
+<testcase name="What reading must also hold to › AXI-3136 AXI-3138 — the seven steps of a report space are counted, with ids and no content" classname="AXI-3013/requirements.spec.ts" time="16.12">
+</testcase>
+<testcase name="What reading must also hold to › AXI-3132 — a colleague who may not open the project is refused on every route of its reports" classname="AXI-3013/requirements.spec.ts" time="9.758">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3014/across-documents.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="4" failures="0" skipped="0" time="48.094" errors="0">
+<testcase name="One result in two documents › AXI-3072 — a synopsis and a report that disagree are reported together, with both places" classname="AXI-3014/across-documents.spec.ts" time="3.507">
+</testcase>
+<testcase name="A report and the other documents of its study › AXI-3072 — a synopsis is compared with the report on the pages, and the report, its sign-off and its certificate stay as they were" classname="AXI-3014/across-documents.spec.ts" time="20.336">
+</testcase>
+<testcase name="A report and the other documents of its study › AXI-3072 — a study document that could not be read is named with the reason, alone and beside one that was compared" classname="AXI-3014/across-documents.spec.ts" time="16.186">
+</testcase>
+<testcase name="A report and the other documents of its study › AXI-3072 — a second synopsis is a version of the first, and leaves the numbering of the report alone" classname="AXI-3014/across-documents.spec.ts" time="8.065">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3014/number-verifier.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="10" failures="0" skipped="0" time="47.134" errors="0">
+<testcase name="Checking the numbers of a report › AXI-3056 — every number of the report is a claim with its place, or is left out for a stated reason" classname="AXI-3014/number-verifier.spec.ts" time="0.418">
+</testcase>
+<testcase name="Checking the numbers of a report › AXI-3062 — each planted error is found with its type and the value of the tables, and nothing else is called wrong" classname="AXI-3014/number-verifier.spec.ts" time="1.849">
+</testcase>
+<testcase name="Checking the numbers of a report › AXI-3077 — the same report and tables give the same result file, with the rule of each number" classname="AXI-3014/number-verifier.spec.ts" time="2.371">
+</testcase>
+<testcase name="Checking the numbers of a report › AXI-3081 — Verify pins its inputs, Prove it answers for any sentence, and a stranger is refused" classname="AXI-3014/number-verifier.spec.ts" time="1.228">
+</testcase>
+<testcase name="Checking the numbers of a report › AXI-3067 — a convention declared once is applied by the next run, which records it" classname="AXI-3014/number-verifier.spec.ts" time="10.759">
+</testcase>
+<testcase name="Checking the numbers of a report › AXI-3072 — a result quoted with two values is listed with every place" classname="AXI-3014/number-verifier.spec.ts" time="3.214">
+</testcase>
+<testcase name="Checking the numbers of a report › AXI-3090 — the Proof Map shows each number by its status, the coverage, and filters" classname="AXI-3014/number-verifier.spec.ts" time="2.758">
+</testcase>
+<testcase name="Checking the numbers of a report › AXI-3095 — a number is shown beside its cell in the table, and Prove it answers for the whole sentence" classname="AXI-3014/number-verifier.spec.ts" time="2.741">
+</testcase>
+<testcase name="Checking the numbers of a report › AXI-3086 — a finding is accepted with a reason only, a match can be corrected, and a new draft keeps what still holds" classname="AXI-3014/number-verifier.spec.ts" time="9.851">
+</testcase>
+<testcase name="Checking the numbers of a report › AXI-3099 — the QC report lists every finding, as PDF and as a spreadsheet" classname="AXI-3014/number-verifier.spec.ts" time="11.945">
+<system-err>
+</system-err>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3014/requirements.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="9" failures="0" skipped="0" time="324.058" errors="0">
+<testcase name="What the check must also hold to › AXI-3056 — a number in words is one number, and a report written with another tool is checked just the same" classname="AXI-3014/requirements.spec.ts" time="11.698">
+</testcase>
+<testcase name="What the check must also hold to › AXI-3062 — right numbers that cite the wrong table are wrong, and the page says where they stand" classname="AXI-3014/requirements.spec.ts" time="19.086">
+</testcase>
+<testcase name="What the check must also hold to › AXI-3086 AXI-3099 — accepting, moving and exporting are counted, and the QC report names who decided" classname="AXI-3014/requirements.spec.ts" time="27.026">
+<system-err>
+</system-err>
+</testcase>
+<testcase name="What the check must also hold to › FR8 — a number that two tables give differently is flagged as ambiguous, and no table is picked" classname="AXI-3014/requirements.spec.ts" time="4.909">
+</testcase>
+<testcase name="What the check must also hold to › FR19 — a number whose only cell could not be read is not called wrong, and says why" classname="AXI-3014/requirements.spec.ts" time="5.097">
+</testcase>
+<testcase name="What the check must also hold to › EC3, EC4, EC5 — a computed difference, a coarser synopsis and a threshold p-value are read as the study means them" classname="AXI-3014/requirements.spec.ts" time="5.642">
+</testcase>
+<testcase name="What the check must also hold to › FR22 — the steps of a verification are counted, with ids and counts only" classname="AXI-3014/requirements.spec.ts" time="20.368">
+</testcase>
+<testcase name="What the check must also hold to › NFR1, NFR4 — a 300-page report is checked in under five minutes, and its Proof Map answers at once" classname="AXI-3014/requirements.spec.ts" time="74.259">
+<properties>
+<property name="measured" value="{&quot;seconds&quot;:56.095,&quot;filter&quot;:18.200000002980232,&quot;back&quot;:34.29999999701977,&quot;scroll&quot;:41.29999999701977,&quot;numbers&quot;:15120}">
+</property>
+</properties>
+<system-out>
+<![CDATA[{
+  seconds: [33m56.095[39m,
+  filter: [33m18.200000002980232[39m,
+  back: [33m34.29999999701977[39m,
+  scroll: [33m41.29999999701977[39m,
+  numbers: [33m15120[39m
+}
+]]>
+</system-out>
+</testcase>
+<testcase name="What the check must also hold to › NFR1, AXI-3077 — a 300-page report is checked against 300 tables in under five minutes" classname="AXI-3014/requirements.spec.ts" time="155.973">
+<properties>
+<property name="measured" value="74.3 s for 15120 numbers against 300 tables">
+</property>
+</properties>
+<system-out>
+<![CDATA[{ seconds: [33m74.3[39m, numbers: [33m15120[39m }
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3015/recut-and-signoff.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="8" failures="0" skipped="0" time="125.461" errors="0">
+<testcase name="A new delivery, sign-offs and certificates › AXI-3020 AXI-3021 — a second delivery is compared cell by cell, and the sentences it makes wrong are listed" classname="AXI-3015/recut-and-signoff.spec.ts" time="13.893">
+</testcase>
+<testcase name="A new delivery, sign-offs and certificates › AXI-3020 AXI-3021 — a changed footnote is reported and touches no sentence" classname="AXI-3015/recut-and-signoff.spec.ts" time="9.792">
+</testcase>
+<testcase name="A new delivery, sign-offs and certificates › AXI-3022 AXI-3020 AXI-3021 — a renumbered table is never matched by itself; a person confirms it and the impact is computed again" classname="AXI-3015/recut-and-signoff.spec.ts" time="26.663">
+</testcase>
+<testcase name="A new delivery, sign-offs and certificates › AC11 FR19 FR20 FR21 AXI-3270 AXI-3024 AXI-3029 — a section is signed on the page, and a later delivery withdraws only the signature it affects" classname="AXI-3015/recut-and-signoff.spec.ts" time="25.739">
+</testcase>
+<testcase name="A new delivery, sign-offs and certificates › AXI-3024 — new wording withdraws a signature even when no number changed" classname="AXI-3015/recut-and-signoff.spec.ts" time="14.707">
+</testcase>
+<testcase name="A new delivery, sign-offs and certificates › AXI-3023 — without the right, or as an agent, nobody signs or certifies" classname="AXI-3015/recut-and-signoff.spec.ts" time="5.719">
+<system-err>
+</system-err>
+</testcase>
+<testcase name="A new delivery, sign-offs and certificates › AXI-3025 — a finding that is fixed by one delivery and comes back with the next keeps its whole history" classname="AXI-3015/recut-and-signoff.spec.ts" time="13.611">
+</testcase>
+<testcase name="A new delivery, sign-offs and certificates › AC11 FR21 AXI-3270 AXI-3026 AXI-3027 AXI-3029 — a certificate names what is open, can be checked by a link, and ends with a new delivery" classname="AXI-3015/recut-and-signoff.spec.ts" time="15.337">
+<system-err>
+</system-err>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3015/requirements.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="4" failures="0" skipped="1" time="109.861" errors="0">
+<testcase name="What a new delivery and a signature must also hold to › AXI-3020 — a row that is added, removed or moved is shown as such, with its old and its new values" classname="AXI-3015/requirements.spec.ts" time="6.573">
+</testcase>
+<testcase name="What a new delivery and a signature must also hold to › NFR1, AXI-3020 — two deliveries of 300 tables are compared in under two minutes, twice with the same result" classname="AXI-3015/requirements.spec.ts" time="64.896">
+<properties>
+<property name="measured" value="6.233 s for 2 x 300 tables">
+</property>
+<property name="measured" value="5.828 s for 2 x 300 tables">
+</property>
+</properties>
+</testcase>
+<testcase name="What a new delivery and a signature must also hold to › AXI-3022 AXI-3029 — opening an impact, confirming a pair, signing and certifying are counted, with ids and counts only" classname="AXI-3015/requirements.spec.ts" time="38.391">
+</testcase>
+<testcase name="What a new delivery and a signature must also hold to › AXI-3023 — an agent that tries to sign or to certify is refused, and the attempt is on record with its run" classname="AXI-3015/requirements.spec.ts">
+<properties>
+<property name="skip" value="set REPORTS_DATABASE_URL to the organisation database of the stack: no page or route shows this record">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3015/signing-identity.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="8" failures="0" skipped="0" time="105.155" errors="0">
+<testcase name="Who signs is confirmed for every signature › FR19 EC8 AXI-3270 — a password that someone else gave does not sign; the person is sent to change it, and then signs" classname="AXI-3015/signing-identity.spec.ts" time="15.588">
+</testcase>
+<testcase name="Who signs is confirmed for every signature › AC10 FR19 AXI-3270 — a wrong password signs nothing and logs nobody out, and nothing typed is kept" classname="AXI-3015/signing-identity.spec.ts" time="14.311">
+</testcase>
+<testcase name="Who signs is confirmed for every signature › FR19 AC10 AXI-3269 — without both, or with the address of someone else, nothing is signed" classname="AXI-3015/signing-identity.spec.ts" time="9.347">
+</testcase>
+<testcase name="Who signs is confirmed for every signature › FR22 AXI-3269 AXI-3270 — five refusals pause signing for the account; it can still read, and the administrators are told" classname="AXI-3015/signing-identity.spec.ts" time="15.739">
+</testcase>
+<testcase name="Who signs is confirmed for every signature › FR22 AXI-3269 AXI-3270 — wrong passwords on the profile page count with those of signing; the page says until when, and the rest goes on" classname="AXI-3015/signing-identity.spec.ts" time="14.453">
+</testcase>
+<testcase name="Who signs is confirmed for every signature › FR19 AC10 AXI-3273 — whoever finds a session open cannot make the account theirs and sign with it" classname="AXI-3015/signing-identity.spec.ts" time="10.898">
+</testcase>
+<testcase name="Who signs is confirmed for every signature › FR19 EC6 AXI-3269 AXI-3270 — an account without a last name is told so, and signs once the profile has one" classname="AXI-3015/signing-identity.spec.ts" time="12.8">
+</testcase>
+<testcase name="Who signs is confirmed for every signature › AC11 FR21 AXI-3269 — a signature keeps the name the person had when they signed" classname="AXI-3015/signing-identity.spec.ts" time="12.019">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3016/word-pane.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="12" failures="0" skipped="0" time="198.116" errors="0">
+<testcase name="Checking a report from Word › AXI-3060 — a writer signs in, picks the study and its tables, and nothing is asked of any other address" classname="AXI-3016/word-pane.spec.ts" time="9.312">
+</testcase>
+<testcase name="Checking a report from Word › AXI-3060 — somebody of another company sees nothing of this study, and its ids are unknown to them" classname="AXI-3016/word-pane.spec.ts" time="4.058">
+</testcase>
+<testcase name="Checking a report from Word › AXI-3065 — Verify checks the open document, with the coverage and counts of the web Proof Map" classname="AXI-3016/word-pane.spec.ts" time="10.378">
+</testcase>
+<testcase name="Checking a report from Word › AXI-3065 — a document with tracked changes is checked as if they were accepted, and the pane says so" classname="AXI-3016/word-pane.spec.ts" time="7.972">
+</testcase>
+<testcase name="Checking a report from Word › AXI-3070 — each finding selects its own sentence in Word and shows its cell, type and rule, and Word is not changed" classname="AXI-3016/word-pane.spec.ts" time="11.229">
+</testcase>
+<testcase name="Checking a report from Word › AXI-3070 — an accepted difference keeps its reason, for the web too" classname="AXI-3016/word-pane.spec.ts" time="10.593">
+</testcase>
+<testcase name="Checking a report from Word › AXI-3076 — after an edit, Re-check closes the corrected finding and keeps the accepted one" classname="AXI-3016/word-pane.spec.ts" time="15.526">
+</testcase>
+<testcase name="Checking a report from Word › AXI-3076 — without a connection the last results stay, to read only and without their numbers" classname="AXI-3016/word-pane.spec.ts" time="8.55">
+</testcase>
+<testcase name="Checking a report from Word › AXI-3065, NFR3 — a 300-page report is checked from Word, and a finding of its last pages is selected there" classname="AXI-3016/word-pane.spec.ts" time="83.956">
+<properties>
+<property name="measured" value="75.883 s from Verify to the results">
+</property>
+</properties>
+</testcase>
+<testcase name="Checking a report from Word › AXI-3070, EC2 — a protected document is checked and its findings are selected, and the pane changes nothing in it" classname="AXI-3016/word-pane.spec.ts" time="10.003">
+</testcase>
+<testcase name="Checking a report from Word › AXI-3070 AXI-3076 — selecting, accepting and checking again are counted, with ids only" classname="AXI-3016/word-pane.spec.ts" time="13.093">
+</testcase>
+<testcase name="The annotated copy, where Word takes no add-in › AXI-3080 — the copy holds one comment for each finding, on its own sentence, and the text of the original" classname="AXI-3016/word-pane.spec.ts" time="13.446">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3017/number-passport-record-refused.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="2" failures="0" skipped="2" time="0" errors="0">
+<testcase name="The passport of a number whose validation record does not count › AC17 FR29 AXI-3333 — a record that must not count leaves the step missing, says why, and proves nothing on the card and the certificate" classname="AXI-3017/number-passport-record-refused.spec.ts">
+<properties>
+<property name="skip" value="needs a stack whose validation record must be refused: set PASSPORT_REFUSED_RECORD to only_test_record or only_study_record">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="The passport of a number whose validation record does not count › AC17 NFR2 AXI-3333 — a version frozen while test records were accepted keeps its chain after the setting is switched off" classname="AXI-3017/number-passport-record-refused.spec.ts">
+<properties>
+<property name="skip" value="needs a stack whose validation record must be refused: set PASSPORT_REFUSED_RECORD to only_test_record or only_study_record">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3017/number-passport-record.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="5" failures="0" skipped="0" time="47.011" errors="0">
+<testcase name="The passport of a number with its validation record › AC1 FR1 FR2 FR8 AXI-3118 AXI-3119 AXI-3122 — a number of an Axiome table leads to its cell, run, data and validation record (test record)" classname="AXI-3017/number-passport-record.spec.ts" time="0.288">
+</testcase>
+<testcase name="The passport of a number with its validation record › FR3 FR4 EC2 AXI-3120 — the plan of the study is used, an item is mapped with its departure, and the number is proven end to end (test record)" classname="AXI-3017/number-passport-record.spec.ts" time="28.411">
+</testcase>
+<testcase name="The passport of a number with its validation record › AC1 AC3 NFR1 AXI-3126 AXI-3124 — the card shows five verified steps within a second, and the header the three figures (test record)" classname="AXI-3017/number-passport-record.spec.ts" time="7.855">
+</testcase>
+<testcase name="The passport of a number with its validation record › AC5 FR13 FR14 AXI-3130 — the passports of chosen numbers become a PDF, and a certificate carries the three figures (test record)" classname="AXI-3017/number-passport-record.spec.ts" time="10.011">
+</testcase>
+<testcase name="The passport of a number with its validation record › NFR2 EC7 AXI-3118 — a frozen version keeps its chain when the plan changes afterwards (test record)" classname="AXI-3017/number-passport-record.spec.ts" time="0.446">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3017/number-passport.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="8" failures="0" skipped="0" time="86.377" errors="0">
+<testcase name="The passport of a number › AC3 FR10 NFR3 EC5 AXI-3118 — a wrong number shows its cell and nothing beyond it, and the figures are the same twice" classname="AXI-3017/number-passport.spec.ts" time="0.549">
+</testcase>
+<testcase name="The passport of a number › FR2 AXI-3119 — a table changed after its export loses its run and its data" classname="AXI-3017/number-passport.spec.ts" time="4.886">
+</testcase>
+<testcase name="The passport of a number › AC2 FR5 FR7 EC3 AXI-3121 — a run outside Axiome is declared, and is never shown as verified" classname="AXI-3017/number-passport.spec.ts" time="14.533">
+</testcase>
+<testcase name="The passport of a number › FR7 EC1 AXI-3118 AXI-3218 — a table with an Axiome run and a declared SAS run lists both, and is never more proven than the weaker one" classname="AXI-3017/number-passport.spec.ts" time="10.745">
+</testcase>
+<testcase name="The passport of a number › AC15 FR27 EC23 AXI-3303 — a changed Axiome table with a declared SAS run says so on the card, in the PDF and on the certificate; a frozen version is unchanged" classname="AXI-3017/number-passport.spec.ts" time="13.711">
+</testcase>
+<testcase name="The passport of a number › FR27 EC23 AXI-3303 — an altered lineage file or that of another export beside an untouched one, or a changed table without its lineage file, says nothing of a change and proves nothing" classname="AXI-3017/number-passport.spec.ts" time="19.692">
+</testcase>
+<testcase name="The passport of a number › AC6 FR15 AXI-3124 — a reader who may not open the study of a run sees that the step is verified and nothing of the run" classname="AXI-3017/number-passport.spec.ts" time="8.322">
+</testcase>
+<testcase name="The passport of a number › AC4 FR11 FR12 AXI-3128 — a newer result of the same analysis puts a banner on the draft, an identical one does not" classname="AXI-3017/number-passport.spec.ts" time="13.939">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3017/passport-download-audit.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="1" failures="0" skipped="0" time="8.413" errors="0">
+<testcase name="The log of a downloaded passport PDF › AC16 FR28 AXI-3331 — a person of two workspaces downloads passports from the other one: the log of the owning workspace says so, the other log does not" classname="AXI-3017/passport-download-audit.spec.ts" time="8.413">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3017/requirements.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="5" failures="0" skipped="0" time="45.722" errors="0">
+<testcase name="The edge cases of a passport › AXI-3118 — a table that rests on an Axiome run and on a declared one lists both, and the step reads as declared" classname="AXI-3017/requirements.spec.ts" time="8.762">
+</testcase>
+<testcase name="The edge cases of a passport › AXI-3118 — the chain of a frozen version is refused a change, and the next version takes it" classname="AXI-3017/requirements.spec.ts" time="7.446">
+</testcase>
+<testcase name="The edge cases of a passport › AXI-3120 — a person splits a plan document into items, and an item answered by two analyses lists both with the departure" classname="AXI-3017/requirements.spec.ts" time="10.754">
+</testcase>
+<testcase name="The edge cases of a passport › AXI-3122 — a method without a published record and records that cannot be read are two different gaps, and neither counts" classname="AXI-3017/requirements.spec.ts" time="10.662">
+<system-err>
+</system-err>
+</testcase>
+<testcase name="The edge cases of a passport › AXI-3130 AXI-3121 — the PDF gives each step its status and its hash, and a declared run reads as declared" classname="AXI-3017/requirements.spec.ts" time="8.098">
+<system-err>
+</system-err>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3017/sas-run-edges.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="13" failures="0" skipped="0" time="90.675" errors="0">
+<testcase name="The edge cases of SAS evidence › AC8 AC10 AXI-3216 AXI-3218 — EC11 a log sent elsewhere backs nothing and contradicts nothing" classname="AXI-3017/sas-run-edges.spec.ts" time="0.216">
+</testcase>
+<testcase name="The edge cases of SAS evidence › AC8 AC10 AXI-3216 AXI-3218 — EC12 a program with data lines backs nothing and contradicts nothing" classname="AXI-3017/sas-run-edges.spec.ts" time="0.219">
+</testcase>
+<testcase name="The edge cases of SAS evidence › AC8 AC10 AXI-3216 AXI-3218 — EC12 a run with NOSOURCE backs nothing and contradicts nothing" classname="AXI-3017/sas-run-edges.spec.ts" time="0.208">
+</testcase>
+<testcase name="The edge cases of SAS evidence › AC8 AC10 AXI-3216 AXI-3218 — EC14 a log saved from SAS Studio without the macro backs nothing and contradicts nothing" classname="AXI-3017/sas-run-edges.spec.ts" time="0.215">
+</testcase>
+<testcase name="The edge cases of SAS evidence › AC8 AC10 AXI-3216 AXI-3218 — EC18 a program that came in another delivery backs nothing and contradicts nothing" classname="AXI-3017/sas-run-edges.spec.ts" time="0.211">
+</testcase>
+<testcase name="The edge cases of SAS evidence › FR19 EC15 AXI-3218 — of two delivered files of one name, only the one whose fingerprint is recorded is backed, and the other is not contradicted" classname="AXI-3017/sas-run-edges.spec.ts" time="0.41">
+</testcase>
+<testcase name="The edge cases of SAS evidence › FR19 FR22 EC15 EC22 AXI-3218 AXI-3220 — a changed table in a later delivery is not backed by the log of the original, and that log delivered again is not proposed" classname="AXI-3017/sas-run-edges.spec.ts" time="26.418">
+</testcase>
+<testcase name="The edge cases of SAS evidence › FR18 EC19 AXI-3218 — of several logs, the checks are those of the one that supports the table best" classname="AXI-3017/sas-run-edges.spec.ts" time="0.236">
+</testcase>
+<testcase name="The edge cases of SAS evidence › FR20 EC20 AXI-3218 AXI-3219 — a program that only defines a macro is found in the log, and the card claims no more than that" classname="AXI-3017/sas-run-edges.spec.ts" time="4.007">
+</testcase>
+<testcase name="The edge cases of SAS evidence › FR26 EC21 AXI-3219 — the form says that only the date of the run is compared with the log" classname="AXI-3017/sas-run-edges.spec.ts" time="3.947">
+</testcase>
+<testcase name="The edge cases of SAS evidence › FR24 NFR4 AXI-3216 AXI-3217 — the same files read again give the same facts, and these are not stored twice" classname="AXI-3017/sas-run-edges.spec.ts" time="3.922">
+</testcase>
+<testcase name="The edge cases of SAS evidence › NFR5 EC27 AXI-3216 AXI-3217 AXI-3358 — the evidence of 300 logs, 300 programs and 300 tables is read in under five minutes, and its runs are listed in pages" classname="AXI-3017/sas-run-edges.spec.ts" time="39.703">
+</testcase>
+<testcase name="The edge cases of SAS evidence › FR22 EC26 AXI-3358 — a delivery with more checksum lists than a run may have files gets its run, with the list that matters, and says how many are left out" classname="AXI-3017/sas-run-edges.spec.ts" time="10.963">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3017/sas-runs.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="23" failures="0" skipped="1" time="216.424" errors="0">
+<testcase name="SAS runs backed by their evidence › AC8 FR17 FR22 AXI-3216 AXI-3220 — a complete log gives its program, date, environment, files and tables, and nothing is registered" classname="AXI-3017/sas-runs.spec.ts" time="0.161">
+</testcase>
+<testcase name="SAS runs backed by their evidence › AC8 EC10 EC11 EC14 EC25 FR22 NFR7 AXI-3216 AXI-3220 AXI-3352 — a log that is cut off, diverted, of two sessions, French, unreadable or with a line of 64,000 characters is listed with its reason" classname="AXI-3017/sas-runs.spec.ts" time="0.001">
+</testcase>
+<testcase name="SAS runs backed by their evidence › AC13 FR22 FR25 AXI-3220 — runs are registered when a person confirms them, in that name, and the event names no program" classname="AXI-3017/sas-runs.spec.ts" time="8.884">
+</testcase>
+<testcase name="SAS runs backed by their evidence › FR22 AXI-3220 — a log whose files changed since the list was shown registers nothing, and a registered log is not proposed again" classname="AXI-3017/sas-runs.spec.ts" time="8.36">
+</testcase>
+<testcase name="SAS runs backed by their evidence › AC10 AC12 FR18 FR19 FR21 AXI-3218 — evidence that agrees backs a run and never verifies it, and the figure is that of a count by hand" classname="AXI-3017/sas-runs.spec.ts" time="2.823">
+</testcase>
+<testcase name="SAS runs backed by their evidence › AC11 FR19 FR20 AXI-3218 — one contradiction keeps the run declared and is listed: log_without_errors" classname="AXI-3017/sas-runs.spec.ts" time="0.207">
+</testcase>
+<testcase name="SAS runs backed by their evidence › AC11 FR19 FR20 AXI-3218 — one contradiction keeps the run declared and is listed: execution_date" classname="AXI-3017/sas-runs.spec.ts" time="0.196">
+</testcase>
+<testcase name="SAS runs backed by their evidence › AC11 FR19 FR20 AXI-3218 — one contradiction keeps the run declared and is listed: table_fingerprint" classname="AXI-3017/sas-runs.spec.ts" time="0.205">
+</testcase>
+<testcase name="SAS runs backed by their evidence › AC8 AC10 EC10 EC14 AXI-3218 — what a log does not show backs nothing: no_end" classname="AXI-3017/sas-runs.spec.ts" time="0.196">
+</testcase>
+<testcase name="SAS runs backed by their evidence › AC8 AC10 EC10 EC14 AXI-3218 — what a log does not show backs nothing: language" classname="AXI-3017/sas-runs.spec.ts" time="0.2">
+</testcase>
+<testcase name="SAS runs backed by their evidence › AC8 AC10 EC10 EC14 AXI-3218 — what a log does not show backs nothing: program_not_found" classname="AXI-3017/sas-runs.spec.ts" time="0.208">
+</testcase>
+<testcase name="SAS runs backed by their evidence › FR19 EC13 AXI-3218 — a run that read its data with PROC SQL is backed, and its data is not" classname="AXI-3017/sas-runs.spec.ts" time="0.202">
+</testcase>
+<testcase name="SAS runs backed by their evidence › FR23 AXI-3221 — a record of the macro gives the times of the run, and ties the table and the data to it by content" classname="AXI-3017/sas-runs.spec.ts" time="0.212">
+</testcase>
+<testcase name="SAS runs backed by their evidence › AC10 AC12 FR20 FR26 AXI-3219 — the card says backed by evidence, with every check and the limit, and the header has the fourth figure" classname="AXI-3017/sas-runs.spec.ts" time="3.066">
+</testcase>
+<testcase name="SAS runs backed by their evidence › AC11 FR20 AXI-3219 — the card of a contradicted run says so, and that of a log cut off gives no count of errors" classname="AXI-3017/sas-runs.spec.ts" time="3.611">
+</testcase>
+<testcase name="SAS runs backed by their evidence › AC10 AC11 FR20 FR21 FR26 AXI-3218 — the PDF gives the same status, checks, limit and figure as the card, contradictions included" classname="AXI-3017/sas-runs.spec.ts" time="4.24">
+</testcase>
+<testcase name="SAS runs backed by their evidence › NFR6 AXI-3216 — a patient value that a program printed is in no answer" classname="AXI-3017/sas-runs.spec.ts" time="0.37">
+</testcase>
+<testcase name="SAS runs backed by their evidence › FR24 NFR6 AXI-3217 — a reading is kept with its date and reader version, without a line of the log, and nobody can change it" classname="AXI-3017/sas-runs.spec.ts" time="1.518">
+</testcase>
+<testcase name="SAS runs backed by their evidence › FR7 AXI-3218 — the database refuses an external run as verified, and evidence as the proof of anything else" classname="AXI-3017/sas-runs.spec.ts" time="0.707">
+</testcase>
+<testcase name="SAS runs backed by their evidence › AC12 EC17 NFR2 AXI-3218 AXI-3217 — a certificate and its version keep the evidence of their day, and the next version follows a change" classname="AXI-3017/sas-runs.spec.ts" time="9.275">
+</testcase>
+<testcase name="SAS runs backed by their evidence › AC12 FR21 AXI-3218 — a certificate issued before the fourth figure existed is still served as it was issued, without that figure" classname="AXI-3017/sas-runs.spec.ts" time="1.769">
+</testcase>
+<testcase name="SAS runs backed by their evidence › AC9 EC16 AXI-3217 AXI-3219 — evidence that cannot be read leaves the tables readable and the run declared, and the card says so" classname="AXI-3017/sas-runs.spec.ts" time="170.012">
+</testcase>
+<testcase name="SAS runs backed by their evidence › AC14 AXI-3221 — the macro run in SAS 9.4 M6 or later writes fingerprints equal to the SHA-256 of the files" classname="AXI-3017/sas-runs.spec.ts">
+<properties>
+<property name="skip" value="needs a licensed SAS session: no SAS runs here, and a made-up log would prove nothing">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3018/recorded-drafting.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="4" failures="0" skipped="0" time="23.237" errors="0">
+<testcase name="Drafting on recorded answers › AXI-3142 — a number altered twice: one more try, no proposal, and the run says that the check failed" classname="AXI-3018/recorded-drafting.spec.ts" time="2.596">
+</testcase>
+<testcase name="Drafting on recorded answers › AXI-3142 — what the model is told holds no value of a table outside the written sentences" classname="AXI-3018/recorded-drafting.spec.ts" time="1.966">
+</testcase>
+<testcase name="Drafting on recorded answers › AXI-3142 — two runs on the same tables state the same numbers, whatever order the model gave" classname="AXI-3018/recorded-drafting.spec.ts" time="5.024">
+</testcase>
+<testcase name="Drafting on recorded answers › AXI-3143 — the drafting suite passes, and a suite that fails stops the publication by name" classname="AXI-3018/recorded-drafting.spec.ts" time="13.651">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3018/requirements.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="7" failures="0" skipped="0" time="87.449" errors="0">
+<testcase name="Verified drafting, the rest of its criteria › AXI-3135 — a copy is worded on its page: conditions are kept with the version, and the events hold ids and counts only" classname="AXI-3018/requirements.spec.ts" time="8.569">
+</testcase>
+<testcase name="Verified drafting, the rest of its criteria › AXI-3137 — an arm without patients gives no sentence, and the list says that it does not apply" classname="AXI-3018/requirements.spec.ts" time="5.319">
+</testcase>
+<testcase name="Verified drafting, the rest of its criteria › AXI-3137 — a template without French offers English only, on its page, in the form and through the API" classname="AXI-3018/requirements.spec.ts" time="7.988">
+</testcase>
+<testcase name="Verified drafting, the rest of its criteria › AXI-3139 — one cell that cannot be read leaves its sentence out by name, and every other sentence stands" classname="AXI-3018/requirements.spec.ts" time="6.222">
+</testcase>
+<testcase name="Verified drafting, the rest of its criteria › AXI-3139 AXI-3142 — a section written from forty tables is drafted and checked within five minutes" classname="AXI-3018/requirements.spec.ts" time="16.215">
+</testcase>
+<testcase name="Verified drafting, the rest of its criteria › AXI-3142 AXI-3144 — a run whose text fails its check is tried once more, then stops: no text, no proposal, and the check is named" classname="AXI-3018/requirements.spec.ts" time="28.46">
+</testcase>
+<testcase name="Verified drafting, the rest of its criteria › AXI-3145 — the second upload of a drafted report says how many sentences still hold their link" classname="AXI-3018/requirements.spec.ts" time="14.676">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3018/verified-drafting.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="7" failures="0" skipped="0" time="77.089" errors="0">
+<testcase name="Drafting a results section › AXI-3135 — a copy is edited in versions, the shipped template never changes, and a bad pattern is refused by name" classname="AXI-3018/verified-drafting.spec.ts" time="1.615">
+</testcase>
+<testcase name="Drafting a results section › AXI-3137 AXI-3139 — each shipped section is written from table cells, the same each time, and says what it left out" classname="AXI-3018/verified-drafting.spec.ts" time="10.797">
+</testcase>
+<testcase name="Drafting a results section › AXI-3137 AXI-3141 — a French draft is written, and is never shown because its numbers cannot be checked" classname="AXI-3018/verified-drafting.spec.ts" time="3.382">
+</testcase>
+<testcase name="Drafting a results section › AXI-3141 — an altered, dropped, added or foreign sentence fails the check, and is never the text of the draft" classname="AXI-3018/verified-drafting.spec.ts" time="13.298">
+</testcase>
+<testcase name="Drafting a results section › AXI-3144 — a draft is written on its page, and every sentence opens the cells of its numbers" classname="AXI-3018/verified-drafting.spec.ts" time="9.818">
+</testcase>
+<testcase name="Drafting a results section › AXI-3142 AXI-3144 — the assistant proposes a checked section, the text can be read before, and only an approval stores it" classname="AXI-3018/verified-drafting.spec.ts" time="22.58">
+</testcase>
+<testcase name="Drafting a results section › AXI-3145 — a person approves the text, Word keeps the link of each sentence, and an edited report shows which still hold" classname="AXI-3018/verified-drafting.spec.ts" time="15.599">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/audit-entries.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="4" failures="0" skipped="0" time="29.025" errors="0">
+<testcase name="What the audit log says about report documents › AC11 FR21 — an uploaded report and an uploaded delivery are each in the log, without the name of the file" classname="AXI-3223/audit-entries.spec.ts" time="3.766">
+</testcase>
+<testcase name="What the audit log says about report documents › AC9 FR18 — a certificate downloaded from its page is in the log, with the hash of the file that left" classname="AXI-3223/audit-entries.spec.ts" time="11.244">
+</testcase>
+<testcase name="What the audit log says about report documents › AC9 FR18 — a person of two workspaces downloads from the other one: the log of the owning workspace says so, the other log does not" classname="AXI-3223/audit-entries.spec.ts" time="10.658">
+</testcase>
+<testcase name="What the audit log says about report documents › AC11 FR21 — an upload sent from another workspace is refused, and neither log has an entry" classname="AXI-3223/audit-entries.spec.ts" time="3.357">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/email-change.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="18" failures="0" skipped="0" time="41.28" errors="0">
+<testcase name="Changing the email address of an account › AC1, FR17 — an open session without the password cannot take the account over" classname="AXI-3223/email-change.spec.ts" time="1.061">
+</testcase>
+<testcase name="Changing the email address of an account › AC2, FR18 — until it is confirmed the old address signs in and gets reset links, and the new one does neither" classname="AXI-3223/email-change.spec.ts" time="1.338">
+</testcase>
+<testcase name="Changing the email address of an account › FR18, FR20 — of a reset link and a confirmation at the same moment one counts and the other is refused" classname="AXI-3223/email-change.spec.ts" time="2.174">
+</testcase>
+<testcase name="Changing the email address of an account › AC3, FR18, FR20 — confirmed, the new address counts, and old reset links, sessions and the link itself do not" classname="AXI-3223/email-change.spec.ts" time="1.34">
+</testcase>
+<testcase name="Changing the email address of an account › AC3, EC5 — an access token from before the change still answers, cannot be renewed, and names its end within 15 minutes" classname="AXI-3223/email-change.spec.ts" time="0.972">
+</testcase>
+<testcase name="Changing the email address of an account › AC4, FR19 — the old address is told, without the new one and without a link" classname="AXI-3223/email-change.spec.ts" time="0.952">
+</testcase>
+<testcase name="Changing the email address of an account › AC5, FR21 — an address of another account gets the same answer, and no mail" classname="AXI-3223/email-change.spec.ts" time="1.832">
+</testcase>
+<testcase name="Changing the email address of an account › AC6, FR22 — the audit log has the request and the change, by account id, without an address" classname="AXI-3223/email-change.spec.ts" time="0.995">
+</testcase>
+<testcase name="Changing the email address of an account › AC2, AC3, AC7 — on the pages: the profile asks for the password, and the link asks for a click" classname="AXI-3223/email-change.spec.ts" time="4.954">
+</testcase>
+<testcase name="Changing the email address of an account › AC7, FR23 — a new name alone needs no password" classname="AXI-3223/email-change.spec.ts" time="0.905">
+</testcase>
+<testcase name="Changing the email address of an account › AC8, EC1, FR18 — an unknown, a used, a replaced, a cancelled and an expired link get one answer" classname="AXI-3223/email-change.spec.ts" time="5.4">
+</testcase>
+<testcase name="Changing the email address of an account › FR18 — a request sent while the password is being changed does not survive the change" classname="AXI-3223/email-change.spec.ts" time="10.927">
+</testcase>
+<testcase name="Changing the email address of an account › AC5, FR21 — the address of another account in capitals gets the same answer, and no link" classname="AXI-3223/email-change.spec.ts" time="1.713">
+</testcase>
+<testcase name="Changing the email address of an account › FR18, EC2 — two people ask for the same free address: the first to confirm has it, the other keeps the old one" classname="AXI-3223/email-change.spec.ts" time="2.424">
+</testcase>
+<testcase name="Changing the email address of an account › FR18, EC3 — the link of an account that was suspended in the meantime is refused" classname="AXI-3223/email-change.spec.ts" time="1.235">
+</testcase>
+<testcase name="Changing the email address of an account › FR18, EC4 — a confirmation mail that cannot be sent changes nothing, and the failure is recorded" classname="AXI-3223/email-change.spec.ts" time="1.495">
+</testcase>
+<testcase name="Changing the email address of an account › NFR9 — the database holds the link of nobody" classname="AXI-3223/email-change.spec.ts" time="1.032">
+</testcase>
+<testcase name="Changing the email address of an account › AC9, FR24 — many confirmations in a minute are refused, and other routes still answer" classname="AXI-3223/email-change.spec.ts" time="0.531">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/old-records.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="4" failures="0" skipped="0" time="107.266" errors="0">
+<testcase name="Signatures and certificates outlive the account and the version that made them › FR21 EC9 — the address of a deleted account goes to a new one: the new account has none of the old signatures, on the page, in the certificate and in the API" classname="AXI-3223/old-records.spec.ts" time="18.635">
+<system-err>
+</system-err>
+</testcase>
+<testcase name="Signatures and certificates outlive the account and the version that made them › FR21 EC9 — a person who changes their own address keeps their signatures, and signs with the new address" classname="AXI-3223/old-records.spec.ts" time="57.205">
+</testcase>
+<testcase name="Signatures and certificates outlive the account and the version that made them › FR21 EC7 — a signature from before names and meanings were kept stays valid, says “not recorded”, and is never filled in" classname="AXI-3223/old-records.spec.ts" time="14.428">
+</testcase>
+<testcase name="Signatures and certificates outlive the account and the version that made them › FR21 EC11 EC7 — a certificate of an earlier version keeps its content, its statement of scope, its hash and its JSON file, and says “not recorded”" classname="AXI-3223/old-records.spec.ts" time="16.998">
+<system-err>
+</system-err>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/oq-checking.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="9" failures="0" skipped="0" time="49.227" errors="0">
+<testcase name="Operational cases: checking numbers › FR1, OQ-09 — dates, section numbers, references and protocol numbers are left out" classname="AXI-3223/oq-checking.spec.ts" time="4.953">
+</testcase>
+<testcase name="Operational cases: checking numbers › FR2, OQ-09 — a number carries its statistic, arm, population, time point, unit and the table it cites" classname="AXI-3223/oq-checking.spec.ts" time="5.119">
+</testcase>
+<testcase name="Operational cases: checking numbers › FR4, OQ-09 — each number has exactly one of the four statuses, and the counts add up" classname="AXI-3223/oq-checking.spec.ts" time="0.117">
+</testcase>
+<testcase name="Operational cases: checking numbers › FR10, OQ-09, OQ-11 — each result names its rule and the cells that were considered" classname="AXI-3223/oq-checking.spec.ts" time="5.556">
+</testcase>
+<testcase name="Operational cases: checking numbers › FR3, OQ-10 — with the service that talks to a language model stopped, a check gives the same result" classname="AXI-3223/oq-checking.spec.ts" time="10.32">
+</testcase>
+<testcase name="Operational cases: checking numbers › FR5, OQ-10 — a value of another population and a value in another unit are found, each by its type" classname="AXI-3223/oq-checking.spec.ts" time="5.03">
+</testcase>
+<testcase name="Operational cases: checking numbers › FR7, OQ-12 — the decimal sign and a name of a population that the study declares are applied by the next check" classname="AXI-3223/oq-checking.spec.ts" time="10.266">
+</testcase>
+<testcase name="Operational cases: checking numbers › FR8, OQ-13 — the rules set the status verified on a number that stands in two tables with the same value, and name both cells" classname="AXI-3223/oq-checking.spec.ts" time="4.888">
+</testcase>
+<testcase name="Operational cases: checking numbers › FR12, OQ-15 — the Proof Map shows how many numbers have each status, and how many mismatches there are of each type" classname="AXI-3223/oq-checking.spec.ts" time="2.978">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/oq-findings.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="8" failures="0" skipped="0" time="68.12" errors="0">
+<testcase name="Operational cases: findings and certificates › FR15, OQ-16 — an accepted finding keeps who accepted it and when, and the page shows it" classname="AXI-3223/oq-findings.spec.ts" time="16.457">
+</testcase>
+<testcase name="Operational cases: findings and certificates › FR16, OQ-16 — a number that is pointed to another cell is judged again against that cell" classname="AXI-3223/oq-findings.spec.ts" time="7.092">
+</testcase>
+<testcase name="Operational cases: findings and certificates › FR18, OQ-17 — the QC report gives place, type, status, decision and person of every finding, in both files" classname="AXI-3223/oq-findings.spec.ts" time="5.976">
+<system-err>
+</system-err>
+</testcase>
+<testcase name="Operational cases: findings and certificates › FR18, OQ-17 — after the tables were read again the QC report is refused, until the report is checked again" classname="AXI-3223/oq-findings.spec.ts" time="9.254">
+</testcase>
+<testcase name="Operational cases: findings and certificates › FR9, OQ-23 — the history of a finding says that it was accepted, by whom, when and why" classname="AXI-3223/oq-findings.spec.ts" time="6.172">
+</testcase>
+<testcase name="Operational cases: findings and certificates › FR11, OQ-24 — a certificate holds every part it must hold, and its PDF says the same" classname="AXI-3223/oq-findings.spec.ts" time="6.794">
+<system-err>
+</system-err>
+</testcase>
+<testcase name="Operational cases: findings and certificates › FR13, OQ-24 — a new version of the report ends the certificate, and it says why" classname="AXI-3223/oq-findings.spec.ts" time="6.577">
+</testcase>
+<testcase name="Operational cases: findings and certificates › FR13, OQ-24 — reading the same files again keeps the certificate; another reading of the tables ends it" classname="AXI-3223/oq-findings.spec.ts" time="9.798">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/oq-reading.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="5" failures="0" skipped="0" time="38.153" errors="0">
+<testcase name="Operational cases: reading reports and tables › FR11, OQ-01 — a delivery is registered with its version, the hash of the package and of each file, the person and the date" classname="AXI-3223/oq-reading.spec.ts" time="2.702">
+</testcase>
+<testcase name="Operational cases: reading reports and tables › FR16, OQ-01, OQ-08 — a Viewer reads the space, and every way to write in it is refused" classname="AXI-3223/oq-reading.spec.ts" time="10.364">
+</testcase>
+<testcase name="Operational cases: reading reports and tables › FR6, OQ-05 — a cell of an RTF table carries its unit, its footnote and its position in the file" classname="AXI-3223/oq-reading.spec.ts" time="2.689">
+</testcase>
+<testcase name="Operational cases: reading reports and tables › FR9, OQ-06 — a person says that a column holds row labels, and its numbers are names of rows from then on" classname="AXI-3223/oq-reading.spec.ts" time="5.58">
+</testcase>
+<testcase name="Operational cases: reading reports and tables › FR15, OQ-07 — the words of a listing are not in the search index, and no model is given them" classname="AXI-3223/oq-reading.spec.ts" time="16.818">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/page-version.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="2" failures="0" skipped="0" time="2.735" errors="0">
+<testcase name="The version of the pages › AC11 FR19 — the first page names the version and the commit, before anyone signs in" classname="AXI-3223/page-version.spec.ts" time="0.753">
+</testcase>
+<testcase name="The version of the pages › AC11 FR19 — About Axiome shows the same commit" classname="AXI-3223/page-version.spec.ts" time="1.982">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/password-rule.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="10" failures="0" skipped="0" time="6.178" errors="0">
+<testcase name="One rule for a new password, whoever sets it › FR16 — refused, and no account is made: too short" classname="AXI-3223/password-rule.spec.ts" time="0.303">
+</testcase>
+<testcase name="One rule for a new password, whoever sets it › FR16 — refused, and no account is made: no capital" classname="AXI-3223/password-rule.spec.ts" time="0.313">
+</testcase>
+<testcase name="One rule for a new password, whoever sets it › FR16 — refused, and no account is made: no small letter" classname="AXI-3223/password-rule.spec.ts" time="0.301">
+</testcase>
+<testcase name="One rule for a new password, whoever sets it › FR16 — refused, and no account is made: no digit" classname="AXI-3223/password-rule.spec.ts" time="0.292">
+</testcase>
+<testcase name="One rule for a new password, whoever sets it › FR16 — refused, and no account is made: too long" classname="AXI-3223/password-rule.spec.ts" time="0.31">
+</testcase>
+<testcase name="One rule for a new password, whoever sets it › FR16 — refused, and no account is made: too long for what is compared at sign-in" classname="AXI-3223/password-rule.spec.ts" time="0.303">
+</testcase>
+<testcase name="One rule for a new password, whoever sets it › FR16 — a password that follows the rule opens the new account" classname="AXI-3223/password-rule.spec.ts" time="0.582">
+</testcase>
+<testcase name="One rule for a new password, whoever sets it › FR16 — a person who changes their password is held to the rule, and keeps the old one after a refusal" classname="AXI-3223/password-rule.spec.ts" time="2.116">
+</testcase>
+<testcase name="One rule for a new password, whoever sets it › FR16 — a person who registers is held to the rule" classname="AXI-3223/password-rule.spec.ts" time="0.377">
+</testcase>
+<testcase name="One rule for a new password, whoever sets it › FR16 — a password set with a reset link is held to the rule, and a refusal does not use up the link" classname="AXI-3223/password-rule.spec.ts" time="1.281">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/reading-requirements.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="6" failures="0" skipped="0" time="70.506" errors="0">
+<testcase name="Requirements on reading reports and tables › FR17 — a table whose totals, columns or percentages do not agree is only partly read, and names the check that failed" classname="AXI-3223/reading-requirements.spec.ts" time="1.279">
+</testcase>
+<testcase name="Requirements on reading reports and tables › FR3 EC1 — a table over three pages with repeated headers is one table, with the cells of the same table on one page" classname="AXI-3223/reading-requirements.spec.ts" time="2.566">
+</testcase>
+<testcase name="Requirements on reading reports and tables › FR6 EC3 — a merged header names each column below it" classname="AXI-3223/reading-requirements.spec.ts" time="1.259">
+</testcase>
+<testcase name="Requirements on reading reports and tables › NFR2 — a package of 200 MB is stored and read, and a larger one is refused" classname="AXI-3223/reading-requirements.spec.ts" time="8.428">
+</testcase>
+<testcase name="Requirements on reading reports and tables › FR7 EC7 — tables too large for the memory of the service are not read, the page says to split them, and a part of them is read" classname="AXI-3223/reading-requirements.spec.ts" time="41.597">
+</testcase>
+<testcase name="Requirements on reading reports and tables › FR19 — while a switch is off its routes do not exist, for a person, an agent run and a public link" classname="AXI-3223/reading-requirements.spec.ts" time="15.377">
+<system-err>
+</system-err>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/record-requirements.spec.ts" timestamp="2026-12-25T14:02:55.939Z" hostname="reports-agents-local" tests="4" failures="0" skipped="0" time="109.447" errors="0">
+<testcase name="Requirements on re-cuts, signatures and certificates › FR1 EC2 — rows in another order with the same values are moved, and no sentence is affected" classname="AXI-3223/record-requirements.spec.ts" time="16.842">
+</testcase>
+<testcase name="Requirements on re-cuts, signatures and certificates › FR17 — copying the link of a certificate and opening it are counted, with ids and an outcome only" classname="AXI-3223/record-requirements.spec.ts" time="20.387">
+</testcase>
+<testcase name="Requirements on re-cuts, signatures and certificates › FR17 — opening an impact, confirming a pair of tables, signing and certifying are counted, with ids and counts only" classname="AXI-3223/record-requirements.spec.ts" time="40.946">
+</testcase>
+<testcase name="Requirements on re-cuts, signatures and certificates › NFR2 — a signature and a certificate name their person, and even the database refuses to change or remove them" classname="AXI-3223/record-requirements.spec.ts" time="31.272">
+<system-err>
+</system-err>
+</testcase>
+</testsuite>
+</testsuites>

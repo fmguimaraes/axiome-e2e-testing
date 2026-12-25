@@ -1,0 +1,10 @@
+<testsuites id="" name="" tests="2" failures="0" skipped="0" errors="0" time="153.333176">
+<testsuite name="AXI-3008/AXI-3094-timer.spec.ts" timestamp="2026-12-25T16:47:30.901Z" hostname="agent-epics-agents-local" tests="1" failures="0" skipped="0" time="150.135" errors="0">
+<testcase name="AXI-3008 the timer that writes down an expiry › AXI-3094: the timer writes that an overdue proposal expired and that an approved one was not applied in time, and tells the run" classname="AXI-3008/AXI-3094-timer.spec.ts" time="150.135">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3015/harness/own-password.prepare.ts" timestamp="2026-12-25T16:47:30.901Z" hostname="reports-agents-local-prepare" tests="1" failures="0" skipped="0" time="1.962" errors="0">
+<testcase name="FR19 EC8 AXI-3270 — the seeded signer chooses a password of their own, by the ordinary route" classname="AXI-3015/harness/own-password.prepare.ts" time="1.962">
+</testcase>
+</testsuite>
+</testsuites>

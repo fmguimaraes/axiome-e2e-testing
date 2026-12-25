@@ -1,0 +1,18 @@
+<testsuites id="" name="" tests="3" failures="0" skipped="0" errors="0" time="12.177969000000001">
+<testsuite name="AXI-3015/harness/own-password.prepare.ts" timestamp="2026-12-25T17:12:48.500Z" hostname="reports-agents-local-prepare" tests="1" failures="0" skipped="0" time="1.967" errors="0">
+<testcase name="FR19 EC8 AXI-3270 — the seeded signer chooses a password of their own, by the ordinary route" classname="AXI-3015/harness/own-password.prepare.ts" time="1.967">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3015/recut-and-signoff.spec.ts" timestamp="2026-12-25T17:12:48.500Z" hostname="reports-agents-local" tests="1" failures="0" skipped="0" time="5.707" errors="0">
+<testcase name="A new delivery, sign-offs and certificates › AXI-3023 — without the right, or as an agent, nobody signs or certifies" classname="AXI-3015/recut-and-signoff.spec.ts" time="5.707">
+<system-err>
+</system-err>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3015/requirements.spec.ts" timestamp="2026-12-25T17:12:48.500Z" hostname="reports-agents-local" tests="1" failures="0" skipped="0" time="0.571" errors="0">
+<testcase name="What a new delivery and a signature must also hold to › AXI-3023 — an agent that tries to sign or to certify is refused, and the attempt is on record with its run" classname="AXI-3015/requirements.spec.ts" time="0.571">
+<system-err>
+</system-err>
+</testcase>
+</testsuite>
+</testsuites>

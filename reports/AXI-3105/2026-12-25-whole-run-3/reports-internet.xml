@@ -1,0 +1,38 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="1" time="1.714627">
+<testsuite name="AXI-3013/units-alone.spec.ts" timestamp="2026-12-25T14:45:08.669Z" hostname="reports-agents-local" tests="1" failures="0" skipped="0" time="0.579" errors="1">
+<testcase name="The units without any model library › AXI-3123 AXI-3056 — reading and checking start, pass their tests and check a report where no model library is installed" classname="AXI-3013/units-alone.spec.ts" time="0.579">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../files/reports-internet/AXI-3013-units-alone-The-u-832af--model-library-is-installed-reports-agents-local/error-context.md]]
+]]>
+</system-out>
+<error message="uv pip: error: Failed to fetch: `https://pypi.org/simple/defusedxml/`" type="Error">
+<![CDATA[  [reports-agents-local] › AXI-3013/units-alone.spec.ts:12:3 › The units without any model library › AXI-3123 AXI-3056 — reading and checking start, pass their tests and check a report where no model library is installed @SI-087 @SI-088 
+
+    Error: uv pip: error: Failed to fetch: `https://pypi.org/simple/defusedxml/`
+      Caused by: error sending request for url (https://pypi.org/simple/defusedxml/)
+      Caused by: client error (Connect)
+      Caused by: invalid peer certificate: UnknownIssuer
+
+    hint: Consider enabling use of system TLS certificates with the `--system-certs` command-line flag
+
+
+       at AXI-3013/harness/units.ts:72
+
+      70 |   private must(command: string, ...args: string[]): void {
+      71 |     const { status, stderr } = spawnSync(command, args, { cwd: this.at, env: this.env, encoding: 'utf8' });
+    > 72 |     if (status !== 0) throw new Error(`${command} ${args[0]}: ${stderr}`);
+         |                             ^
+      73 |   }
+      74 |
+      75 |   python(...args: string[]) {
+        at UnitsAlone.must (/home/user/whole/axiome-e2e-testing/tests/AXI-3013/harness/units.ts:72:29)
+        at UnitsAlone (/home/user/whole/axiome-e2e-testing/tests/AXI-3013/harness/units.ts:63:10)
+        at /home/user/whole/axiome-e2e-testing/tests/AXI-3013/units-alone.spec.ts:14:19
+
+    Error Context: ../../../lead/run8/files/reports-internet/AXI-3013-units-alone-The-u-832af--model-library-is-installed-reports-agents-local/error-context.md
+]]>
+</error>
+</testcase>
+</testsuite>
+</testsuites>

@@ -1,0 +1,35 @@
+2026/12/25 15:00:46 socat[20759] E socket(10, 1, 6): Address family not supported by protocol
+2026/12/25 15:00:46 socat[20762] E socket(10, 1, 6): Address family not supported by protocol
+2026/12/25 15:00:46 socat[20765] E socket(10, 1, 6): Address family not supported by protocol
+2026/12/25 15:00:46 socat[20768] E socket(10, 1, 6): Address family not supported by protocol
+2026/12/25 15:00:46 socat[20771] E socket(10, 1, 6): Address family not supported by protocol
+2026/12/25 15:00:46 socat[20774] E socket(10, 1, 6): Address family not supported by protocol
+2026/12/25 15:00:46 socat[20777] E socket(10, 1, 6): Address family not supported by protocol
+  ➜  Local:   https://localhost:3100/
+  ➜  Network: use --host to expose
+
+Running 6 tests using 1 worker
+
+  ✓  1 [axi-3016-word-addin] › tests/AXI-3016/AXI-3206-other-report.spec.ts:139:3 › AXI-3206 — a document gets nothing of another report › AC8 FR16 FR17 — a table search gives the values of the linked report only, and cannot be pointed at another one @SI-010 @SI-091 @SI-093 (122ms)
+  ✓  2 [axi-3016-word-addin] › tests/AXI-3016/AXI-3206-other-report.spec.ts:158:3 › AXI-3206 — a document gets nothing of another report › AC8 FR16 FR18 — a decision search gives the decisions of the linked project only, and the results of no other @SI-010 @SI-091 @SI-093 (288ms)
+  ✓  3 [axi-3016-word-addin] › tests/AXI-3016/AXI-3206-other-report.spec.ts:174:3 › AXI-3206 — a document gets nothing of another report › AC8 FR16 FR19 — nothing is quoted for a document through another report, nor from it, and nothing is recorded @SI-010 @SI-091 @SI-093 (1.1s)
+  ✓  4 [axi-3016-word-addin] › tests/AXI-3016/AXI-3206-other-report.spec.ts:210:3 › AXI-3206 — a document gets nothing of another report › AC8 FR16 FR21 — a value of a document is neither confirmed, updated nor traced through another report @SI-010 @SI-091 @SI-093 (3.6s)
+  ✓  5 [axi-3016-word-addin] › tests/AXI-3016/AXI-3206-other-report.spec.ts:247:3 › AXI-3206 — a document gets nothing of another report › AC8 FR16 AC12 — the check of the values quoted in a document cannot be read through another report @SI-010 @SI-091 @SI-093 (7.5s)
+  ✓  6 [axi-3016-word-addin] › tests/AXI-3016/AXI-3206-other-report.spec.ts:275:3 › AXI-3206 — a document gets nothing of another report › AC8 FR16 NFR5 — an outsider who searches or quotes gets the answer of an unknown link @SI-010 @SI-091 @SI-093 (683ms)
+
+  6 passed (32.9s)
+2026/12/25 15:01:22 socat[20770] W exiting on signal 15
+2026/12/25 15:01:22 socat[20761] W exiting on signal 15
+2026/12/25 15:01:22 socat[20758] W exiting on signal 15
+2026/12/25 15:01:22 socat[20776] W exiting on signal 15
+2026/12/25 15:01:22 socat[20764] W exiting on signal 15
+2026/12/25 15:01:22 socat[20767] W exiting on signal 15
+rc 0
+2026/12/25 15:01:22 socat[20773] W exiting on signal 15
+2026/12/25 15:01:22 socat[20634] W exiting on signal 15
+2026/12/25 15:01:22 socat[20622] W exiting on signal 15
+2026/12/25 15:01:22 socat[20645] W exiting on signal 15
+2026/12/25 15:01:22 socat[20610] W exiting on signal 15
+2026/12/25 15:01:22 socat[20598] W exiting on signal 15
+2026/12/25 15:01:22 socat[20656] W exiting on signal 15
+2026/12/25 15:01:22 socat[20668] W exiting on signal 15

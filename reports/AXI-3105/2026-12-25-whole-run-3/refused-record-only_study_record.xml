@@ -1,0 +1,12 @@
+<testsuites id="" name="" tests="3" failures="0" skipped="0" errors="0" time="19.453717">
+<testsuite name="AXI-3015/harness/own-password.prepare.ts" timestamp="2026-12-25T14:47:38.783Z" hostname="reports-agents-local-prepare" tests="1" failures="0" skipped="0" time="2.107" errors="0">
+<testcase name="FR19 EC8 AXI-3270 — the seeded signer chooses a password of their own, by the ordinary route" classname="AXI-3015/harness/own-password.prepare.ts" time="2.107">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3017/number-passport-record-refused.spec.ts" timestamp="2026-12-25T14:47:38.783Z" hostname="reports-agents-local" tests="2" failures="0" skipped="0" time="15.632" errors="0">
+<testcase name="The passport of a number whose validation record does not count › AC17 FR29 AXI-3333 — a record that must not count leaves the step missing, says why, and proves nothing on the card and the certificate" classname="AXI-3017/number-passport-record-refused.spec.ts" time="14.765">
+</testcase>
+<testcase name="The passport of a number whose validation record does not count › AC17 NFR2 AXI-3333 — a version frozen while test records were accepted keeps its chain after the setting is switched off" classname="AXI-3017/number-passport-record-refused.spec.ts" time="0.867">
+</testcase>
+</testsuite>
+</testsuites>

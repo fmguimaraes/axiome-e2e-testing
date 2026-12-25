@@ -1,0 +1,62 @@
+<testsuites id="" name="" tests="24" failures="0" skipped="0" errors="0" time="248.073217">
+<testsuite name="AXI-3009/AXI-3106-own-service.spec.ts" timestamp="2026-12-25T17:08:36.580Z" hostname="axi-3009-agents-local" tests="3" failures="0" skipped="0" time="87.21" errors="0">
+<testcase name="The memory with other settings of its service › AXI-3106 AXI-3111: without a memory store the assistant answers from the decisions, cites none of them, and the platform logs it" classname="AXI-3009/AXI-3106-own-service.spec.ts" time="25.071">
+</testcase>
+<testcase name="The memory with other settings of its service › NFR3 (AXI-3097), AC12 (AXI-3295) — with a region outside the EU for the meaning of papers, the service refuses to start and names the setting" classname="AXI-3009/AXI-3106-own-service.spec.ts" time="33.054">
+</testcase>
+<testcase name="The memory with other settings of its service › AXI-3097: where no meaning is computed, the page says so, and papers are found by their words" classname="AXI-3009/AXI-3106-own-service.spec.ts" time="29.085">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3007/AXI-3052-tools-page.spec.ts" timestamp="2026-12-25T17:08:36.580Z" hostname="agent-epics-agents-local" tests="8" failures="0" skipped="0" time="25.49" errors="0">
+<testcase name="Agents &gt; Tools › AXI-3052: a tool is said to be used by every skill that uses it, also those not suggested to the administrator" classname="AXI-3007/AXI-3052-tools-page.spec.ts" time="2.65">
+</testcase>
+<testcase name="Agents &gt; Tools › AXI-3052: a role that may use agents but holds none of the rights a tool asks one of is shown without it, and why" classname="AXI-3007/AXI-3052-tools-page.spec.ts" time="1.822">
+</testcase>
+<testcase name="Agents &gt; Tools › AXI-3052: opening, taking away, giving back and exporting are each counted once, with identifiers only" classname="AXI-3007/AXI-3052-tools-page.spec.ts" time="8.267">
+</testcase>
+<testcase name="Agents &gt; Tools › AXI-3052: the page lists every tool with its version, what it may do, its roles and its skills, and filters them" classname="AXI-3007/AXI-3052-tools-page.spec.ts" time="1.841">
+</testcase>
+<testcase name="Agents &gt; Tools › AXI-3052 AXI-3044: an administrator takes a tool from a role on the page, and gives it back; the tier cannot be changed" classname="AXI-3007/AXI-3052-tools-page.spec.ts" time="3.585">
+</testcase>
+<testcase name="Agents &gt; Tools › AXI-3052: the export is a document with every tool, its version and what it may do, for this organisation" classname="AXI-3007/AXI-3052-tools-page.spec.ts" time="1.773">
+</testcase>
+<testcase name="Agents &gt; Tools › AXI-3052: for a person who does not administer agents the page does not exist" classname="AXI-3007/AXI-3052-tools-page.spec.ts" time="2.841">
+</testcase>
+<testcase name="Agents &gt; Tools › AXI-3052: control: the administrator has the page in his menu" classname="AXI-3007/AXI-3052-tools-page.spec.ts" time="2.711">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3008/AXI-3110-section-draft.spec.ts" timestamp="2026-12-25T17:08:36.580Z" hostname="agent-epics-agents-local" tests="2" failures="0" skipped="0" time="54.112" errors="0">
+<testcase name="AXI-3008 the mark of a drafted section › AXI-3108 AXI-3110: the page, the plain export and the Word file of a drafted section name the run and who approved it, beside who approved the text" classname="AXI-3008/AXI-3110-section-draft.spec.ts" time="28.062">
+<system-err>
+</system-err>
+</testcase>
+<testcase name="AXI-3008 the mark of a drafted section › AXI-3110: a proposed section that is rejected is stored nowhere, so nothing of it can be exported" classname="AXI-3008/AXI-3110-section-draft.spec.ts" time="26.05">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3011/AXI-3028-skill-api.spec.ts" timestamp="2026-12-25T17:08:36.580Z" hostname="agent-epics-agents-local" tests="5" failures="0" skipped="0" time="1.828" errors="0">
+<testcase name="Skills through the public API › AXI-3028: a skill is read with its version, steps, tools, inputs, memory and state, and one that does not exist is not found" classname="AXI-3011/AXI-3028-skill-api.spec.ts" time="0.166">
+</testcase>
+<testcase name="Skills through the public API › AXI-3028: every version of a skill stays readable by its number and is exported with its manifest and its scorecard reference" classname="AXI-3011/AXI-3028-skill-api.spec.ts" time="0.157">
+</testcase>
+<testcase name="Skills through the public API › AXI-3028 AXI-3030: not even an administrator of agents can create, change, publish, promote or retire a skill, which stays as it was" classname="AXI-3011/AXI-3028-skill-api.spec.ts" time="0.381">
+</testcase>
+<testcase name="Skills through the public API › AXI-3030: two organisations are offered the same skills, all of the system and shipped by Axiome" classname="AXI-3011/AXI-3028-skill-api.spec.ts" time="0.789">
+</testcase>
+<testcase name="Skills through the public API › AXI-3028: a run with a skill nobody published is refused, and the same request with a published one starts" classname="AXI-3011/AXI-3028-skill-api.spec.ts" time="0.335">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3011/AXI-3037-medical-writer.spec.ts" timestamp="2026-12-25T17:08:36.580Z" hostname="agent-epics-agents-local" tests="6" failures="0" skipped="0" time="66.238" errors="0">
+<testcase name="The skills of a medical writer › AXI-3037: “Verify a report” asks before it uses a verification, and then gives the counts of that verification" classname="AXI-3011/AXI-3037-medical-writer.spec.ts" time="13.62">
+</testcase>
+<testcase name="The skills of a medical writer › AXI-3037: “Explain a finding” answers from the verification, and changes nothing in it" classname="AXI-3011/AXI-3037-medical-writer.spec.ts" time="12.857">
+</testcase>
+<testcase name="The skills of a medical writer › AXI-3037: “Prepare the QC report” asks before it uses a verification, and then gives its findings" classname="AXI-3011/AXI-3037-medical-writer.spec.ts" time="13.067">
+</testcase>
+<testcase name="The skills of a medical writer › AXI-3037 AXI-3034: the three skills are read in the picker and on their pages in the language of the browser, en" classname="AXI-3011/AXI-3037-medical-writer.spec.ts" time="5.715">
+</testcase>
+<testcase name="The skills of a medical writer › AXI-3037 AXI-3034: the three skills are read in the picker and on their pages in the language of the browser, fr" classname="AXI-3011/AXI-3037-medical-writer.spec.ts" time="5.929">
+</testcase>
+<testcase name="The skills of a medical writer › AXI-3037 AXI-3034: in French, the drawer names the skill a request used in French" classname="AXI-3011/AXI-3037-medical-writer.spec.ts" time="15.05">
+</testcase>
+</testsuite>
+</testsuites>
