@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { NO_STACK, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
-import { API, claimsIn, downloadOf, fixture, read, ReportSpace, signatory, type Claim, type Named } from '../AXI-3013/harness/reports';
+import { API, claimsIn, downloadOf, fixture, numberOnReport, read, ReportSpace, signatory, type Claim, type Named } from '../AXI-3013/harness/reports';
 import { eventsOf } from '../AXI-3013/harness/events';
 import { longReport } from '../AXI-3013/harness/long-report';
 import { manyTables, packageOf } from '../AXI-3013/harness/tables';
@@ -71,7 +71,7 @@ test.describe('What the check must also hold to', { tag: ['@SI-088', '@SI-090', 
     for (const [text, raw] of [['17', '17 (13.8)'], ['13.8', '17 (13.8)'], ['12', '12 (10.1)'], ['10.1', '12 (10.1)']])
       expect(claims.find((claim) => claim.text === text), text).toMatchObject({ status: 'mismatch', mismatchType: 'value', reason: 'wrong_table_cited', foundIn: [{ number: '14.3.2', raw }] });
     await space.open(page, 'scientist', `/proof-map/${run.id}`);
-    await page.getByTestId('proof-document').getByRole('button', { name: /^13\.8, Mismatch/ }).first().click();
+    await (await numberOnReport(page, /^13\.8, Mismatch/)).click();
     const pane = page.getByTestId('claim-pane');
     await expect(pane).toContainText('The value stands in another table than the one cited.');
     await expect(pane).toContainText('The same value stands in:');
@@ -84,13 +84,12 @@ test.describe('What the check must also hold to', { tag: ['@SI-088', '@SI-090', 
     const run = await space.verify(report.id, (await space.addTables('tables-delivery-1.zip')).id);
     const sent = await eventsOf(page);
     await space.open(page, 'scientist', `/proof-map/${run.id}`);
-    const claim = (name: RegExp) => page.getByTestId('proof-document').getByRole('button', { name }).first();
-    await claim(/^63\.1, Mismatch/).click();
+    await (await numberOnReport(page, /^63\.1, Mismatch/)).click();
     await page.getByRole('button', { name: 'Accept…' }).click();
     await page.getByLabel('Why is this difference acceptable?').fill('Interim figure, agreed.');
     await page.getByRole('button', { name: 'Accept finding' }).click();
     await expect(page.getByTestId('claim-decision')).toContainText('Interim figure, agreed.');
-    await claim(/^10\.9, Mismatch/).click();
+    await (await numberOnReport(page, /^10\.9, Mismatch/)).click();
     await page.getByRole('button', { name: /Pick another cell/ }).click();
     const picker = page.getByRole('dialog', { name: 'Pick another cell' });
     await picker.getByLabel('Find a table').fill('14.3.2');

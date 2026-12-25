@@ -85,7 +85,7 @@ test.describe('Verified drafting, the rest of its criteria', { tag: ['@SI-089', 
       number: '14.1.1', title: 'Patient Disposition', population: 'All Randomised Patients',
       columns: ['Axiomab 10 mg (N=124)', 'Placebo (N=0)', 'Total (N=124)'],
       rows: [
-        ['Randomised', '124 (100.0)', '0', '124 (100.0)'], ['Completed study', '108 (87.1)', '0', '108 (87.1)'],
+        ['Disposition, n (%)'], ['Randomised', '124 (100.0)', '0', '124 (100.0)'], ['Completed study', '108 (87.1)', '0', '108 (87.1)'],
         ['Discontinued study', '16 (12.9)', '0', '16 (12.9)'],
       ],
     }]);
@@ -145,7 +145,7 @@ test.describe('Verified drafting, the rest of its criteria', { tag: ['@SI-089', 
     test.setTimeout(480_000);
     const tables = manyTables(40, (table, index) => ({
       ...table, number: `14.2.${index + 1}`,
-      rows: table.rows.slice(0, 10).map(([, ...values], row) => [`Endpoint ${LETTERS[row]}`, ...values]),
+      rows: [['Endpoints, n (%)'], ...table.rows.slice(0, 10).map(([, ...values], row): [string, ...string[]] => [`Endpoint ${LETTERS[row]}`, ...values])],
     }));
     const space = await ReportSpace.open(person, 'Forty tables');
     const { id: deliveryId } = await space.addTables(packageOf(tables));
@@ -224,7 +224,7 @@ test.describe('Verified drafting, the rest of its criteria', { tag: ['@SI-089', 
     const newest = async () => (await space.get<Array<Named & { version: number; ingestionStatus: string }>>('/documents'))[0];
     await expect.poll(async () => { const { version, ingestionStatus } = await newest(); return [version, ingestionStatus]; }, { timeout: 120_000 }).toEqual([2, 'ingested']);
     const { id } = await newest();
-    await page.locator(`a[href*="/documents/${id}"]`).first().click();
+    await expect(page.getByTestId(`document-row-${id}`), 'the page shows the version just uploaded').toHaveAttribute('aria-selected', 'true');
     await expect.poll(() => sent('results_draft_reuploaded'), { timeout: 60_000 }).toHaveLength(1);
     const count = sentencesOf(draft).length;
     const said = JSON.stringify(sent('results_draft_reuploaded'));

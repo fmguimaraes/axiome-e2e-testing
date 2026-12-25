@@ -195,8 +195,10 @@ test.describe('Checking a report from Word', { tag: ['@SI-091', '@SI-093', '@SI-
     await pane.verify('Verify', 400_000);
     info.annotations.push({ type: 'measured', description: `${(Date.now() - start) / 1000} s from Verify to the results` });
     const run = await newestRun(space);
-    await expect(pane.results()).toContainText(`${run.coverage.verified} of ${run.coverage.inScope} numbers verified`);
-    await expect(pane.results().locator('dd')).toHaveText(['verified', 'mismatch', 'unmatched', 'outOfScope'].map((name) => String(run.counts[name])));
+    // The pane writes 14040 as 14,040.
+    const shown = (count: number) => count.toLocaleString('en');
+    await expect(pane.results()).toContainText(`${shown(run.coverage.verified)} of ${shown(run.coverage.inScope)} numbers verified`);
+    await expect(pane.results().locator('dd')).toHaveText(['verified', 'mismatch', 'unmatched', 'outOfScope'].map((name) => shown(run.counts[name])));
 
     const last = pane.findings().filter({ has: page.getByText('63.1', { exact: true }) }).last();
     expect(await pane.click(last)).toMatch(/^ACR20 response at Week 24 was achieved by 63\.1% of patients/);

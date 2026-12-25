@@ -61,6 +61,7 @@ export async function tryEachWrite(space: ReportSpace, { checked, finding, fileI
     'post /{spaceId}/recuts': await post('/recuts', { fromDeliveryId: tables.id, toDeliveryId: none }),
     'post /{spaceId}/recuts/{recutId}/pairings': await post(`/recuts/${none}/pairings`, { pairs: [{ oldTableId: 'one', newTableId: null }] }),
     'post /{spaceId}/external-runs': await post('/external-runs', program),
+    'post /{spaceId}/external-runs/from-logs': await post('/external-runs/from-logs', { deliveryId: tables.id, runs: [{ logFileId: fileId, proposalHash: 'a'.repeat(64), programVersion: '1' }] }),
     'post /{spaceId}/external-runs/{externalRunId}/versions': await post(`/external-runs/${none}/versions`, program),
     'put /{spaceId}/external-runs/{externalRunId}/tables': await put(`/external-runs/${none}/tables`, { deliveryId: tables.id, tableIds: [] }),
     'post /{spaceId}/plans/document': await api.post(space.path('/plans/document'), { data: fixture('report-draft-1.docx'), headers: { 'Content-Type': 'application/octet-stream', 'X-File-Name': 'plan.docx' } }),
@@ -68,10 +69,15 @@ export async function tryEachWrite(space: ReportSpace, { checked, finding, fileI
     'post /{spaceId}/plans/{planId}/items': await post(at.plan, { items: [{ text: 'An item.' }] }),
     'delete /{spaceId}/plans/{planId}/items/{itemKey}': await remove(`${at.plan}/item-1`),
     'put /{spaceId}/plans/{planId}/items/{itemKey}/mapping': await put(`${at.plan}/item-1/mapping`, { targets: [] }),
+    'post /{spaceId}/word-link': await post('/word-link'),
+    'delete /{spaceId}/word-link/{linkId}': await remove(`/word-link/${none}`),
+    'post /{spaceId}/word-link/{linkId}/quoted-items': await post(`/word-link/${none}/quoted-items`, { kind: 'table_value', shown: '1', tableId: table.id, cellId: 'c1', part: null }),
+    'post /{spaceId}/word-link/{linkId}/quoted-items/{itemId}/versions': await post(`/word-link/${none}/quoted-items/${none}/versions`, { shown: '1' }),
+    'put /{spaceId}/word-link/{linkId}/quoted-items/{itemId}/versions/{version}/inserted': await put(`/word-link/${none}/quoted-items/${none}/versions/1/inserted`),
   };
 }
 
-const STORED = ['/documents', '/deliveries', '/verification-runs', '/conventions', '/section-drafts', '/section-signoffs', '/certificates', '/recuts', '/external-runs', '/plan', '/finding-history'];
+const STORED = ['/documents', '/deliveries', '/verification-runs', '/conventions', '/section-drafts', '/section-signoffs', '/certificates', '/recuts', '/external-runs', '/plan', '/finding-history', '/word-link'];
 
 /** All that the space holds, with the reading of its tables and the decisions on its numbers. */
 export async function contentOf({ space, tables, run }: Checked): Promise<Record<string, unknown>> {

@@ -1,4 +1,4 @@
-import { expect, type APIResponse, type Page } from '@playwright/test';
+import { expect, type APIResponse, type Locator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -127,3 +127,19 @@ export async function downloadOf(page: Page, act: () => Promise<void>): Promise<
 
 export const isPdf = (data: Buffer) => data.subarray(0, 5).toString() === '%PDF-';
 export const isZip = (data: Buffer) => data.subarray(0, 2).toString() === 'PK';
+
+/**
+ * The first number of this name on the report of the Proof Map. Only the rows near the visible part are drawn, so this
+ * scrolls from the top, as a person does, until the number is there.
+ */
+export async function numberOnReport(page: Page, name: RegExp): Promise<Locator> {
+  const report = page.getByTestId('proof-document');
+  const number = report.getByRole('button', { name }).first();
+  await expect(report.getByRole('button').first()).toBeVisible();
+  await report.evaluate((box) => box.scrollTo(0, 0));
+  await expect(async () => {
+    if (!(await number.count())) await report.evaluate((box) => box.scrollBy(0, box.clientHeight / 2));
+    await expect(number).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 60_000 });
+  return number;
+}

@@ -7,7 +7,8 @@ Scenarios 13 and 18 have not passed yet: their first run stopped on two mistakes
 
 `npx playwright test --project=reports-agents-local --workers=1 --trace off tests/AXI-3013`, with `BASE_URL`, `API_BASE_URL` and
 `AGENTS_LOCAL_PASSWORD` of the stack. `pdftotext` must be installed. `units-alone.spec.ts` needs no
-stack: `AGENTS_SRC` is a checkout of axiome-agents, and `uv` must be installed.
+stack: `AGENTS_SRC` is a checkout of axiome-agents, and `uv` must be installed. It loads packages
+from the internet: without it the test can't run.
 Scenario 17 needs a web app built with `VITE_ANALYTICS_ENABLED=true`.
 
 ## Scenarios
