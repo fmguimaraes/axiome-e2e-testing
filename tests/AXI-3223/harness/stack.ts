@@ -28,7 +28,7 @@ export type Switches = Record<'REPORT_VERIFICATION_ENABLED' | 'REPORT_DRAFTING_E
 export interface Call { method: string; path: string; headers: Record<string, string> }
 export interface Said { status: number; code: string | null }
 
-/** Runs in the container: a second gateway of the same build, beside the real one, is asked and then stopped. */
+/** Runs in a container of its own: a second gateway of the same build is asked and then stopped. */
 const ASK = `
 const { spawn } = require('node:child_process');
 const calls = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
@@ -56,10 +56,25 @@ setTimeout(() => { gateway.kill('SIGKILL'); process.exit(1); }, 170000).unref();
 })().finally(() => gateway.kill('SIGKILL')).catch((error) => { console.error(error); process.exitCode = 1; });
 `;
 
-/** The answers of a gateway that was started with other switches. */
+/** What the container of the gateway was made with: its image and its settings, without the search path of its programs. */
+function madeWith(container: string): { image: string; settings: Record<string, string> } {
+  const [{ Image: image, Config }] = JSON.parse(execFileSync('docker', ['inspect', container], { encoding: 'utf8' })) as [{ Image: string; Config: { Env: string[] } }];
+  const settings = Config.Env.map((each) => [each.slice(0, each.indexOf('=')), each.slice(each.indexOf('=') + 1)] as const).filter(([name]) => name !== 'PATH');
+  return { image, settings: Object.fromEntries(settings) };
+}
+
+/**
+ * The answers of a gateway that was started with other switches. It has the network of the real one but memory of its own:
+ * inside the real one's container both went over its limit, and the machine stopped the real one (25 December 2026).
+ */
 export function askedWith(switches: Switches, calls: Call[]): Said[] {
-  const env = Object.entries({ ...switches, PORT: '3999' }).flatMap(([name, value]) => ['-e', `${name}=${value}`]);
-  const { stdout, stderr } = spawnSync('docker', ['exec', '-i', ...env, containerOf('gateway'), 'node', '-e', ASK], { encoding: 'utf8', input: JSON.stringify(calls), timeout: 180_000 });
+  const real = containerOf('gateway');
+  const { image, settings } = madeWith(real);
+  const env = { ...settings, ...switches, PORT: '3999' };
+  // Only the names are on the command line: the settings hold secrets.
+  const names = Object.keys(env).flatMap((name) => ['-e', name]);
+  const command = ['run', '--rm', '-i', '--memory', '512m', '--network', `container:${real}`, ...names, '--entrypoint', 'node', image, '-e', ASK];
+  const { stdout, stderr } = spawnSync('docker', command, { encoding: 'utf8', input: JSON.stringify(calls), timeout: 180_000, env: { ...process.env, ...env } });
   expect(stdout, stderr).toContain('ANSWERS');
   return JSON.parse(stdout.split('ANSWERS')[1]) as Said[];
 }
