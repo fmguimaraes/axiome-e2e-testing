@@ -1,0 +1,3289 @@
+{
+  "config": {
+    "argv": [
+      "/opt/node22/bin/node",
+      "/home/user/whole/axiome-e2e-testing/node_modules/.bin/playwright",
+      "test",
+      "--trace",
+      "off",
+      "--workers",
+      "1",
+      "--retries",
+      "0",
+      "--output",
+      "/home/user/lead/run7/files/word",
+      "--reporter=list,json,junit",
+      "--project=axi-3016-word-addin"
+    ],
+    "configFile": "/home/user/whole/axiome-e2e-testing/playwright.config.ts",
+    "rootDir": "/home/user/whole/axiome-e2e-testing/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": "/home/user/whole/axiome-e2e-testing/preflight/global-setup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "setup",
+        "name": "setup",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.setup\\.ts/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [
+          "/.*\\.setup\\.ts/",
+          "/AXI-1462\\/AXI-1614-compiled-planner-shadow-run\\.spec\\.ts$/",
+          "/AXI-2060\\/(AXI-2065-evidence-and-charts|AXI-2244-heatmap-dataset|AXI-2243-pairwise-pvalue-brackets|AXI-2248-pdf-export-display-params|AXI-2084-deferred-auto-ingestion)\\.spec\\.ts$|AXI-2073\\/AXI-2262-chart-export-title-fallback\\.spec\\.ts$/",
+          "/AXI-2309\\/AXI-2315-auth-suite\\.spec\\.ts$/",
+          "/AXI-2309\\/(AXI-2318-prod-(daily-suite|suite-infra)|AXI-2319-prod-pass-rule)\\.spec\\.ts$/",
+          "/AXI-2414\\/AXI-2410-column-level-display-labels\\.spec\\.ts$/",
+          "/AXI-2422\\/AXI-242[34]-[^/]+\\.spec\\.ts$/",
+          "/AXI-2540\\/AXI-2549-ingestion-watchdog-retry\\.spec\\.ts$/",
+          "/(AXI-2598\\/AXI-26(01|06|12)|AXI-2630\\/AXI-2663)-[^/]+\\.spec\\.ts$/",
+          "/AXI-2630\\/AXI-2647-adr002-acceptance\\.spec\\.ts$/",
+          "/AXI-2630\\/AXI-2659-plan-to-four-images\\.spec\\.ts$/",
+          "/AXI-2608\\/axi-2608-study-states-capture\\.spec\\.ts$/",
+          "/AXI-2679\\/AXI-2680-save-as-workflow\\.spec\\.ts$/",
+          "/AXI-2679\\/AXI-2704-result-page-workflow\\.spec\\.ts$/",
+          "/AXI-2679\\/AXI-2705-stratified-result\\.spec\\.ts$/",
+          "/AXI-1051\\/epic-poster-removal\\.spec\\.ts$/",
+          "/AXI-2733\\/AXI-2734-user-create-authz\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2803-profile-identity\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2804-profile-db-store\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2805-profile-scope-access\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2806-compose-profiles\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2809-profile-pickers\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2807-profile-versions\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2813-create-profile-list-only\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2810-profile-crud-page\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2811-project-variables\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2812-feature-e2e\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2814-resolve-clashes\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2815-column-meaning\\.spec\\.ts$/",
+          "/AXI-2802\\/AXI-2820-investigator-meaning\\.spec\\.ts$/",
+          "/AXI-1292\\/AXI-1305-[^/]+\\.spec\\.ts$/",
+          "/AXI-1149\\/epic-[^/]+\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2833-internal-listener-auth\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2834-workspace-admin-tier\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2835-password-change-current-check\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2843-drop-password-field\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2829-clients-sites-host-org\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2827-teams-tenant-confined\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2828-[^/]+\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2830-by-id-ownership\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2831-client-exploration-child-ids\\.spec\\.ts$/",
+          "/AXI-2280\\/AXI-2289-nestjs11-runtime\\.spec\\.ts$/",
+          "/AXI-2599\\/AXI-2607-ui-preset-showcase\\.spec\\.ts$/",
+          "/AXI-2598\\/AXI-26(09|10)-[^/]+\\.spec\\.ts$/",
+          "/AXI-2414\\/AXI-2414-w5-golden-slide3\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2836-cross-tenant-refusal-audit\\.spec\\.ts$/",
+          "/AXI-1293\\/AXI-2837-audit-workspace-backfill\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2960-job-token-key\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2964-base-image-harness\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2961-output-content-hash\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2963-external-operation-access\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2977-job-protocol\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2981-reencryption-conversion\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2959-rule-run-cancel\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2966-worker-agent\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2967-worker-reliability\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2998-streamed-transfers\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2972-vetting-pipeline\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2969-rerun-verification\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2970-usage-quotas\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2971-external-operations-ui\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-3003-streamed-transfer-gateway\\.spec\\.ts$/",
+          "/AXI-2957\\/AXI-2978-encrypted-outputs-logs\\.spec\\.ts$/",
+          "/AXI-3009\\/.+\\.spec\\.ts$/",
+          "/AXI-3006\\/.+\\.spec\\.ts$/",
+          "/(AXI-(3007|3008|3010|3011|3019)|AGENTS-JOURNEYS)\\/.+\\.spec\\.ts$/",
+          "/(AXI-(301[234578]|3223)\\/.+|AXI-3016\\/word-pane)\\.spec\\.ts$/",
+          "/AXI-3016\\/(?!word-pane)[^/]+\\.spec\\.ts$/"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "shadow-run-api",
+        "name": "shadow-run-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1462\\/AXI-1614-compiled-planner-shadow-run\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "evidence-api",
+        "name": "evidence-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2060\\/(AXI-2065-evidence-and-charts|AXI-2244-heatmap-dataset|AXI-2243-pairwise-pvalue-brackets|AXI-2248-pdf-export-display-params|AXI-2084-deferred-auto-ingestion)\\.spec\\.ts$|AXI-2073\\/AXI-2262-chart-export-title-fallback\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "auth-api",
+        "name": "auth-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2309\\/AXI-2315-auth-suite\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "prod-suite-api",
+        "name": "prod-suite-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2309\\/(AXI-2318-prod-(daily-suite|suite-infra)|AXI-2319-prod-pass-rule)\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2960-api",
+        "name": "axi-2960-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2960-job-token-key\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2410-api",
+        "name": "axi-2410-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2414\\/AXI-2410-column-level-display-labels\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2422-registry-api",
+        "name": "axi-2422-registry-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2422\\/AXI-242[34]-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2549-api",
+        "name": "axi-2549-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2540\\/AXI-2549-ingestion-watchdog-retry\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2958-api",
+        "name": "axi-2958-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2958-durable-jobs\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2961-api",
+        "name": "axi-2961-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2961-output-content-hash\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2963-api",
+        "name": "axi-2963-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2963-external-operation-access\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2977-api",
+        "name": "axi-2977-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2977-job-protocol\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2966-api",
+        "name": "axi-2966-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2966-worker-agent\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2972-api",
+        "name": "axi-2972-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2972-vetting-pipeline\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2981-api",
+        "name": "axi-2981-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2981-reencryption-conversion\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2959-api",
+        "name": "axi-2959-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2959-rule-run-cancel\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2967-api",
+        "name": "axi-2967-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2967-worker-reliability\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2998-api",
+        "name": "axi-2998-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2998-streamed-transfers\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2969-api",
+        "name": "axi-2969-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2969-rerun-verification\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-3003-api",
+        "name": "axi-3003-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-3003-streamed-transfer-gateway\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2970-api",
+        "name": "axi-2970-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2970-usage-quotas\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2971-api",
+        "name": "axi-2971-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2971-external-operations-ui\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2978-api",
+        "name": "axi-2978-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2978-encrypted-outputs-logs\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "handover-api",
+        "name": "handover-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/(AXI-2598\\/AXI-26(01|06|12)|AXI-2630\\/AXI-2663)-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2647-adr002",
+        "name": "axi-2647-adr002",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2630\\/AXI-2647-adr002-acceptance\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2600-e3",
+        "name": "axi-2600-e3",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2598\\/AXI-26(09|10)-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2659-plan-to-four-images",
+        "name": "axi-2659-plan-to-four-images",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2630\\/AXI-2659-plan-to-four-images\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2607-ui-preset-showcase",
+        "name": "axi-2607-ui-preset-showcase",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2599\\/AXI-2607-ui-preset-showcase\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2608-study-states-capture",
+        "name": "axi-2608-study-states-capture",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2608\\/axi-2608-study-states-capture\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2680-save-as-workflow",
+        "name": "axi-2680-save-as-workflow",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2679\\/AXI-2680-save-as-workflow\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2704-result-page-workflow",
+        "name": "axi-2704-result-page-workflow",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2679\\/AXI-2704-result-page-workflow\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2705-stratified-result",
+        "name": "axi-2705-stratified-result",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2679\\/AXI-2705-stratified-result\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-1051-poster-removal",
+        "name": "axi-1051-poster-removal",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1051\\/epic-poster-removal\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2734-user-create-authz",
+        "name": "axi-2734-user-create-authz",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2733\\/AXI-2734-user-create-authz\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2803-profile-identity",
+        "name": "axi-2803-profile-identity",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2803-profile-identity\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2804-profile-db-store",
+        "name": "axi-2804-profile-db-store",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2804-profile-db-store\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2805-profile-scope-access",
+        "name": "axi-2805-profile-scope-access",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2805-profile-scope-access\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2806-compose-profiles",
+        "name": "axi-2806-compose-profiles",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2806-compose-profiles\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2813-create-profile-list-only",
+        "name": "axi-2813-create-profile-list-only",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2813-create-profile-list-only\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2809-profile-pickers",
+        "name": "axi-2809-profile-pickers",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2809-profile-pickers\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2807-profile-versions",
+        "name": "axi-2807-profile-versions",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2807-profile-versions\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2810-profile-crud-page",
+        "name": "axi-2810-profile-crud-page",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2810-profile-crud-page\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2811-project-variables",
+        "name": "axi-2811-project-variables",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2811-project-variables\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2812-feature-e2e",
+        "name": "axi-2812-feature-e2e",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2812-feature-e2e\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2814-resolve-clashes",
+        "name": "axi-2814-resolve-clashes",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2814-resolve-clashes\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2815-column-meaning",
+        "name": "axi-2815-column-meaning",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2815-column-meaning\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2820-investigator-meaning",
+        "name": "axi-2820-investigator-meaning",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2802\\/AXI-2820-investigator-meaning\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-1305-tenant-harness",
+        "name": "axi-1305-tenant-harness",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1292\\/AXI-1305-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-1149-tenant-hardening-api",
+        "name": "axi-1149-tenant-hardening-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1149\\/epic-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2833-internal-listener-auth",
+        "name": "axi-2833-internal-listener-auth",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2833-internal-listener-auth\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2834-workspace-admin-tier",
+        "name": "axi-2834-workspace-admin-tier",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2834-workspace-admin-tier\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2835-password-change",
+        "name": "axi-2835-password-change",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2835-password-change-current-check\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2843-drop-password-field",
+        "name": "axi-2843-drop-password-field",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2843-drop-password-field\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2829-clients-sites-host-org",
+        "name": "axi-2829-clients-sites-host-org",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2829-clients-sites-host-org\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2827-teams-tenant-confined",
+        "name": "axi-2827-teams-tenant-confined",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2827-teams-tenant-confined\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2828-users-by-id-visibility",
+        "name": "axi-2828-users-by-id-visibility",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2828-[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2830-by-id-ownership",
+        "name": "axi-2830-by-id-ownership",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2830-by-id-ownership\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2831-client-exploration-child-ids",
+        "name": "axi-2831-client-exploration-child-ids",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2831-client-exploration-child-ids\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2289-nestjs11-runtime",
+        "name": "axi-2289-nestjs11-runtime",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2280\\/AXI-2289-nestjs11-runtime\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2856-golden-api",
+        "name": "axi-2856-golden-api",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2414\\/AXI-2414-w5-golden-slide3\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2836-cross-tenant-refusal-audit",
+        "name": "axi-2836-cross-tenant-refusal-audit",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2836-cross-tenant-refusal-audit\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2837-audit-workspace-backfill",
+        "name": "axi-2837-audit-workspace-backfill",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-1293\\/AXI-2837-audit-workspace-backfill\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-2964-base-image-harness",
+        "name": "axi-2964-base-image-harness",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-2957\\/AXI-2964-base-image-harness\\.spec\\.ts$/"
+        ],
+        "timeout": 300000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-3009-agents-local",
+        "name": "axi-3009-agents-local",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-3009\\/.+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-3006-agents-local",
+        "name": "axi-3006-agents-local",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-3006\\/.+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "agent-epics-agents-local",
+        "name": "agent-epics-agents-local",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/(AXI-(3007|3008|3010|3011|3019)|AGENTS-JOURNEYS)\\/.+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "reports-agents-local-prepare",
+        "name": "reports-agents-local-prepare",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-3015\\/harness\\/own-password\\.prepare\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "reports-agents-local",
+        "name": "reports-agents-local",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/(AXI-(301[234578]|3223)\\/.+|AXI-3016\\/word-pane)\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "/home/user/lead/run7/files/word",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "axi-3016-word-addin",
+        "name": "axi-3016-word-addin",
+        "testDir": "/home/user/whole/axiome-e2e-testing/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/AXI-3016\\/(?!word-pane)[^/]+\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ],
+      [
+        "junit"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.62.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "AXI-3015/harness/own-password.prepare.ts",
+      "file": "AXI-3015/harness/own-password.prepare.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "FR19 EC8 AXI-3270 — the seeded signer chooses a password of their own, by the ordinary route",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "reports-agents-local-prepare",
+              "projectName": "reports-agents-local-prepare",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1900,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T03:09:44.873Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a8a39ef517ab81b106e3-17287ab5d2ad8d7b2120",
+          "file": "AXI-3015/harness/own-password.prepare.ts",
+          "line": 6,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "AXI-3016/AXI-3206-document-link.spec.ts",
+      "file": "AXI-3016/AXI-3206-document-link.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "AXI-3206 — a document tied to one report",
+          "file": "AXI-3016/AXI-3206-document-link.spec.ts",
+          "line": 24,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC8 FR15 EC5 — a tied document is checked, and a copy of it reopens on its project and is its next version",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11243,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:09:47.173Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "7a40120de32a3e375e7a-7c65f3e1ec95df71a39d",
+              "file": "AXI-3016/AXI-3206-document-link.spec.ts",
+              "line": 42,
+              "column": 3
+            },
+            {
+              "title": "AC8 FR16 — a tied document is refused by every other report, from Word and from the web app",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1726,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:10:01.185Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "7a40120de32a3e375e7a-3b3a9956edc2e9fb0f2b",
+              "file": "AXI-3016/AXI-3206-document-link.spec.ts",
+              "line": 68,
+              "column": 3
+            },
+            {
+              "title": "NFR5 FR16 — a person without access to the project gets the answer of an unknown link",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1102,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:10:02.922Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "7a40120de32a3e375e7a-182b0eff3e7ef4b7a494",
+              "file": "AXI-3016/AXI-3206-document-link.spec.ts",
+              "line": 86,
+              "column": 3
+            },
+            {
+              "title": "AC8 EC6 FR15 — a second document of a report is a question to the writer, and an unused link can be undone",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3880,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:10:04.034Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "7a40120de32a3e375e7a-ced10b8734b0d17d00a9",
+              "file": "AXI-3016/AXI-3206-document-link.spec.ts",
+              "line": 103,
+              "column": 3
+            },
+            {
+              "title": "FR15 EC6 — a document that was never used gives way to the new one, and one that was checked does not",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9140,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:10:07.921Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "7a40120de32a3e375e7a-098539ade05662620677",
+              "file": "AXI-3016/AXI-3206-document-link.spec.ts",
+              "line": 124,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3016/AXI-3207-table-search.spec.ts",
+      "file": "AXI-3016/AXI-3207-table-search.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "AXI-3207 — search of the newest tables",
+          "file": "AXI-3016/AXI-3207-table-search.spec.ts",
+          "line": 18,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC9 FR17 EC7 — words of a row and a column give that one cell of the newest delivery, as printed",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4151,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:10:17.074Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0d78a54de0b16495d633-4519dc3d7e4839fb9f6c",
+              "file": "AXI-3016/AXI-3207-table-search.spec.ts",
+              "line": 41,
+              "column": 3
+            },
+            {
+              "title": "NFR6 — a word that fits many cells gives the first 50 and says that there are more",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2573,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:10:23.779Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0d78a54de0b16495d633-700f24ada7c3bf383bce",
+              "file": "AXI-3016/AXI-3207-table-search.spec.ts",
+              "line": 68,
+              "column": 3
+            },
+            {
+              "title": "NFR6 — a search on a delivery of 150 tables answers in under two seconds",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4342,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:10:26.359Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0d78a54de0b16495d633-0ed3018d8ca9495bd042",
+              "file": "AXI-3016/AXI-3207-table-search.spec.ts",
+              "line": 79,
+              "column": 3
+            },
+            {
+              "title": "FR17 EC7 — a newest delivery that is still being read, or that failed, is named, and the one before it is searched",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4934,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:10:30.708Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0d78a54de0b16495d633-c334aa08f1f54859676b",
+              "file": "AXI-3016/AXI-3207-table-search.spec.ts",
+              "line": 100,
+              "column": 3
+            },
+            {
+              "title": "AC8 NFR5 — a person who cannot open the project finds nothing through its link",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1504,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:10:35.651Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0d78a54de0b16495d633-5f18e6ca6e13767de7fc",
+              "file": "AXI-3016/AXI-3207-table-search.spec.ts",
+              "line": 134,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3016/AXI-3208-published-decisions.spec.ts",
+      "file": "AXI-3016/AXI-3208-published-decisions.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "AXI-3208 — search of published decisions",
+          "file": "AXI-3016/AXI-3208-published-decisions.spec.ts",
+          "line": 33,
+          "column": 6,
+          "specs": [
+            {
+              "title": "FR18 — an approved decision is not found before its analysis is published, and a draft never is",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-016",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 373,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:10:37.175Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2954ab3ce032445f9381-0e89c17d5558210f8b39",
+              "file": "AXI-3016/AXI-3208-published-decisions.spec.ts",
+              "line": 59,
+              "column": 3
+            },
+            {
+              "title": "AC10 FR18 — a decision of another project of the same workspace is not found",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-016",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 417,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:10:43.682Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2954ab3ce032445f9381-3b6046f896c884cc0d40",
+              "file": "AXI-3016/AXI-3208-published-decisions.spec.ts",
+              "line": 67,
+              "column": 3
+            },
+            {
+              "title": "AC10 FR18 — the pane shows who approved the decision, its analysis, and the stored values in full",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-016",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1626,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:10:44.106Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2954ab3ce032445f9381-25897aa83266488cf9c6",
+              "file": "AXI-3016/AXI-3208-published-decisions.spec.ts",
+              "line": 78,
+              "column": 3
+            },
+            {
+              "title": "FR18 EC8 — a decision whose stored results cannot be read is offered without them, and the pane says so",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-016",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1410,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:10:45.737Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2954ab3ce032445f9381-d6716808fe0261c12928",
+              "file": "AXI-3016/AXI-3208-published-decisions.spec.ts",
+              "line": 101,
+              "column": 3
+            },
+            {
+              "title": "AC8 NFR5 — a person who cannot open the project reads no decision and no result",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-016",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 321,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:10:47.158Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2954ab3ce032445f9381-e29f38f2f47603b3fc05",
+              "file": "AXI-3016/AXI-3208-published-decisions.spec.ts",
+              "line": 130,
+              "column": 3
+            },
+            {
+              "title": "FR18 EC11 — a decision that lost its approval is not found any more",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-016",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1454,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:10:47.489Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2954ab3ce032445f9381-84f466e3c616136a21fd",
+              "file": "AXI-3016/AXI-3208-published-decisions.spec.ts",
+              "line": 143,
+              "column": 3
+            },
+            {
+              "title": "NFR6 — a search among 55 published decisions gives the first ones in under two seconds",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-016",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 12565,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:10:48.949Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2954ab3ce032445f9381-019c56b0f6d3770ce69f",
+              "file": "AXI-3016/AXI-3208-published-decisions.spec.ts",
+              "line": 151,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3016/AXI-3209-insert-value.spec.ts",
+      "file": "AXI-3016/AXI-3209-insert-value.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "AXI-3209 — inserting a quoted value",
+          "file": "AXI-3016/AXI-3209-insert-value.spec.ts",
+          "line": 29,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC11 AC4 FR19 — a table value goes in as printed, and its link leads back to the cell",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4169,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:11:01.525Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "60c6a8c3e03e588ab1ac-a721c93786ef2515cd45",
+              "file": "AXI-3016/AXI-3209-insert-value.spec.ts",
+              "line": 64,
+              "column": 3
+            },
+            {
+              "title": "NFR5 — a value that a newer delivery replaced since the search is not inserted",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3720,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:11:11.737Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "60c6a8c3e03e588ab1ac-89c96df6047b2a210219",
+              "file": "AXI-3016/AXI-3209-insert-value.spec.ts",
+              "line": 87,
+              "column": 3
+            },
+            {
+              "title": "FR20 FR19 — a stored value is rounded to the chosen decimals, a decision goes in word for word",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3695,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:11:15.464Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "60c6a8c3e03e588ab1ac-2b574dfe6e297afe0ecd",
+              "file": "AXI-3016/AXI-3209-insert-value.spec.ts",
+              "line": 100,
+              "column": 3
+            },
+            {
+              "title": "FR19 EC9 EC2 — a protected document takes nothing, says why, and keeps no inserted value",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3831,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:11:19.166Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "60c6a8c3e03e588ab1ac-9c6663af806fd8a4a3a7",
+              "file": "AXI-3016/AXI-3209-insert-value.spec.ts",
+              "line": 128,
+              "column": 3
+            },
+            {
+              "title": "NFR5 — a value copied into another report, or asked for by an outsider, is not vouched for",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5681,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:11:23.003Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "60c6a8c3e03e588ab1ac-48d8ac3e3310b8c6c0ae",
+              "file": "AXI-3016/AXI-3209-insert-value.spec.ts",
+              "line": 141,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3016/AXI-3210-quoted-values-check.spec.ts",
+      "file": "AXI-3016/AXI-3210-quoted-values-check.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "AXI-3210 — checking and updating quoted values",
+          "file": "AXI-3016/AXI-3210-quoted-values-check.spec.ts",
+          "line": 39,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC12 FR22 EC10 — a value a new delivery changed is found with both values, and only the clicked copy is updated",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-090",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 12897,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:11:28.699Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c13d65a78e69737fd1c3-e886ca8fdf91d453958c",
+              "file": "AXI-3016/AXI-3210-quoted-values-check.spec.ts",
+              "line": 87,
+              "column": 3
+            },
+            {
+              "title": "FR22 EC2 EC3 — nothing is updated in a protected document, nor a text edited since the check",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-090",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9114,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:11:49.302Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c13d65a78e69737fd1c3-dc99ecdac9b5db7fd937",
+              "file": "AXI-3016/AXI-3210-quoted-values-check.spec.ts",
+              "line": 138,
+              "column": 3
+            },
+            {
+              "title": "FR22 EC3 — with one copy deleted and one pasted since the check, Update changes nothing and shows the copies",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-090",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 14218,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:11:58.426Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c13d65a78e69737fd1c3-d2b9dfa40fea16785a11",
+              "file": "AXI-3016/AXI-3210-quoted-values-check.spec.ts",
+              "line": 216,
+              "column": 3
+            },
+            {
+              "title": "FR22 EC3 — copies in table cells are told apart by the cells around them, or not updated",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-090",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 12678,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:12:12.654Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c13d65a78e69737fd1c3-03c6c07b1739e37f017f",
+              "file": "AXI-3016/AXI-3210-quoted-values-check.spec.ts",
+              "line": 235,
+              "column": 3
+            },
+            {
+              "title": "FR22 EC3 — copies in two equal paragraphs are not updated once the document changed, until a new check",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-090",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 13295,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:12:25.340Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c13d65a78e69737fd1c3-29336488b3e622ed2d54",
+              "file": "AXI-3016/AXI-3210-quoted-values-check.spec.ts",
+              "line": 249,
+              "column": 3
+            },
+            {
+              "title": "FR22 EC3 — when the first of two paragraphs alike is deleted, the other one is not updated in its place",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-090",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 12920,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:12:38.644Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c13d65a78e69737fd1c3-b36c7ee3e3e509e6ecef",
+              "file": "AXI-3016/AXI-3210-quoted-values-check.spec.ts",
+              "line": 263,
+              "column": 3
+            },
+            {
+              "title": "FR22 EC3 — a copy of the paragraph pasted before the checked one is not updated in its place",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-090",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 12609,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:12:51.571Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c13d65a78e69737fd1c3-cbfebcd392834bb7d18f",
+              "file": "AXI-3016/AXI-3210-quoted-values-check.spec.ts",
+              "line": 275,
+              "column": 3
+            },
+            {
+              "title": "FR21 EC10 — each copy inside the document is checked, and one from another report is not from this document",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-090",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 13138,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:13:04.187Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c13d65a78e69737fd1c3-d2ac51d388c3d110ed8a",
+              "file": "AXI-3016/AXI-3210-quoted-values-check.spec.ts",
+              "line": 286,
+              "column": 3
+            },
+            {
+              "title": "FR21 EC1 — with tracked changes, a value is read as if they were all accepted",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-090",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6862,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:13:17.331Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c13d65a78e69737fd1c3-bda0276745105a81b874",
+              "file": "AXI-3016/AXI-3210-quoted-values-check.spec.ts",
+              "line": 307,
+              "column": 3
+            },
+            {
+              "title": "FR21 EC8 — a source that cannot be read just now leaves the value not checked, and never confirms it",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-090",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10035,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:13:24.199Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c13d65a78e69737fd1c3-00768dff6b4d50016cb8",
+              "file": "AXI-3016/AXI-3210-quoted-values-check.spec.ts",
+              "line": 323,
+              "column": 3
+            },
+            {
+              "title": "FR21 EC11 — the text of a decision that lost its approval stays, and its source is no longer available",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-090",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11157,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:13:34.241Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c13d65a78e69737fd1c3-510e0752b44a0ba0fbd4",
+              "file": "AXI-3016/AXI-3210-quoted-values-check.spec.ts",
+              "line": 344,
+              "column": 3
+            },
+            {
+              "title": "AC13 FR12 EC11 — a published decision confirms its number in Word and on the Proof Map, until it is withdrawn",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-090",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 110000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11956,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:13:45.408Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c13d65a78e69737fd1c3-50f78c5037f1b7268d64",
+              "file": "AXI-3016/AXI-3210-quoted-values-check.spec.ts",
+              "line": 361,
+              "column": 3
+            },
+            {
+              "title": "NFR5 — the check of a report is not given to who cannot open its project",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-090",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6211,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:13:57.371Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c13d65a78e69737fd1c3-3236ffd45a3b6eea8cf9",
+              "file": "AXI-3016/AXI-3210-quoted-values-check.spec.ts",
+              "line": 403,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3016/AXI-3210-same-title-results.spec.ts",
+      "file": "AXI-3016/AXI-3210-same-title-results.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "AXI-3210 — results with the same title",
+          "file": "AXI-3016/AXI-3210-same-title-results.spec.ts",
+          "line": 41,
+          "column": 6,
+          "specs": [
+            {
+              "title": "EC11 FR22 — the same evidence published again offers its new value, also beside a namesake",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-090",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 21954,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:14:03.597Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "32242356896c2f484c92-8cfaf3623ca96094ca53",
+              "file": "AXI-3016/AXI-3210-same-title-results.spec.ts",
+              "line": 84,
+              "column": 3
+            },
+            {
+              "title": "EC11 FR22 — the same evidence published again for other rows is no source",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-090",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 15858,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:14:28.081Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "32242356896c2f484c92-fba6fc2a4e2355235d04",
+              "file": "AXI-3016/AXI-3210-same-title-results.spec.ts",
+              "line": 116,
+              "column": 3
+            },
+            {
+              "title": "EC11 FR18 FR19 — a namesake is told apart in the pane, and never takes the place of a result that is gone",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-090",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 15545,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:14:43.947Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "32242356896c2f484c92-568cd8f241f80dff6e3b",
+              "file": "AXI-3016/AXI-3210-same-title-results.spec.ts",
+              "line": 137,
+              "column": 3
+            },
+            {
+              "title": "EC11 FR18 — the pane says it when nothing tells two results of one title apart",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-090",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7399,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:14:59.498Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "32242356896c2f484c92-8915d21a842f6f977680",
+              "file": "AXI-3016/AXI-3210-same-title-results.spec.ts",
+              "line": 174,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3016/AXI-3211-typed-tags.spec.ts",
+      "file": "AXI-3016/AXI-3211-typed-tags.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "AXI-3211 — tags typed in the document",
+          "file": "AXI-3016/AXI-3211-typed-tags.spec.ts",
+          "line": 18,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC14 AC4 FR23 FR24 — the chosen value takes the place of the tag, and nothing else changes",
+              "ok": true,
+              "tags": [
+                "SI-091"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4026,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:15:06.911Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "542eb8d2d8a071cc793a-05c16392e896377e2cd6",
+              "file": "AXI-3016/AXI-3211-typed-tags.spec.ts",
+              "line": 43,
+              "column": 3
+            },
+            {
+              "title": "AC14 FR23 — a Word that does not report typing lists the tags when asked, and one is replaced as well",
+              "ok": true,
+              "tags": [
+                "SI-091"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2883,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:15:13.479Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "542eb8d2d8a071cc793a-5f44a9e06ec42cb7220e",
+              "file": "AXI-3016/AXI-3211-typed-tags.spec.ts",
+              "line": 67,
+              "column": 3
+            },
+            {
+              "title": "FR23 EC12 — an unfinished, empty, split or too long tag is not listed, and stays as typed",
+              "ok": true,
+              "tags": [
+                "SI-091"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2483,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:15:16.369Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "542eb8d2d8a071cc793a-f24a2bff14247a97e726",
+              "file": "AXI-3016/AXI-3211-typed-tags.spec.ts",
+              "line": 82,
+              "column": 3
+            },
+            {
+              "title": "AC14 FR23 EC2 — a tag that was removed is not taken for another one that reads the same",
+              "ok": true,
+              "tags": [
+                "SI-091"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2760,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:15:18.860Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "542eb8d2d8a071cc793a-d46cdebb7d01095eb35c",
+              "file": "AXI-3016/AXI-3211-typed-tags.spec.ts",
+              "line": 96,
+              "column": 3
+            },
+            {
+              "title": "FR9 EC2 FR23 — an edited tag, or one in a protected document, is left as it is",
+              "ok": true,
+              "tags": [
+                "SI-091"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3032,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:15:21.629Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "542eb8d2d8a071cc793a-0d0a6554beb44133afee",
+              "file": "AXI-3016/AXI-3211-typed-tags.spec.ts",
+              "line": 113,
+              "column": 3
+            },
+            {
+              "title": "NFR4 AC14 EC2 — a tag is listed, refused and replaced in French",
+              "ok": true,
+              "tags": [
+                "SI-091"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3055,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:15:24.668Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "542eb8d2d8a071cc793a-2088e84c32daee009363",
+              "file": "AXI-3016/AXI-3211-typed-tags.spec.ts",
+              "line": 134,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AXI-3016/epic-writing-pass.spec.ts",
+      "file": "AXI-3016/epic-writing-pass.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "AXI-3016 — writing in a French Word",
+          "file": "AXI-3016/epic-writing-pass.spec.ts",
+          "line": 20,
+          "column": 6,
+          "specs": [
+            {
+              "title": "NFR4 AC11 AC12 — tying, searching, inserting, checking and updating are all in French",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9343,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:15:27.740Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "58b95629efae2cec0240-3050edcfe19e61e9a83c",
+              "file": "AXI-3016/epic-writing-pass.spec.ts",
+              "line": 31,
+              "column": 3
+            },
+            {
+              "title": "FR24 — the usage events of that pass hold ids, kinds and counts, and no word or number of the work",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:15:39.750Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "58b95629efae2cec0240-8d7b24d6b0e434c3113e",
+              "file": "AXI-3016/epic-writing-pass.spec.ts",
+              "line": 64,
+              "column": 3
+            },
+            {
+              "title": "NFR2 — nothing of the document, the search or the values stays in the browser",
+              "ok": true,
+              "tags": [
+                "SI-010",
+                "SI-091",
+                "SI-093"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "axi-3016-word-addin",
+                  "projectName": "axi-3016-word-addin",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 14,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T03:15:39.761Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "58b95629efae2cec0240-77fc9d0b11d603ec8525",
+              "file": "AXI-3016/epic-writing-pass.spec.ts",
+              "line": 79,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-25T03:09:43.519Z",
+    "duration": 356373.81200000003,
+    "expected": 49,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

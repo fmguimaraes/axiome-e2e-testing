@@ -1,0 +1,118 @@
+<testsuites id="" name="" tests="49" failures="0" skipped="0" errors="0" time="356.37381200000004">
+<testsuite name="AXI-3015/harness/own-password.prepare.ts" timestamp="2026-12-25T03:09:44.529Z" hostname="reports-agents-local-prepare" tests="1" failures="0" skipped="0" time="1.9" errors="0">
+<testcase name="FR19 EC8 AXI-3270 — the seeded signer chooses a password of their own, by the ordinary route" classname="AXI-3015/harness/own-password.prepare.ts" time="1.9">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3016/AXI-3206-document-link.spec.ts" timestamp="2026-12-25T03:09:44.529Z" hostname="axi-3016-word-addin" tests="5" failures="0" skipped="0" time="27.091" errors="0">
+<testcase name="AXI-3206 — a document tied to one report › AC8 FR15 EC5 — a tied document is checked, and a copy of it reopens on its project and is its next version" classname="AXI-3016/AXI-3206-document-link.spec.ts" time="11.243">
+</testcase>
+<testcase name="AXI-3206 — a document tied to one report › AC8 FR16 — a tied document is refused by every other report, from Word and from the web app" classname="AXI-3016/AXI-3206-document-link.spec.ts" time="1.726">
+</testcase>
+<testcase name="AXI-3206 — a document tied to one report › NFR5 FR16 — a person without access to the project gets the answer of an unknown link" classname="AXI-3016/AXI-3206-document-link.spec.ts" time="1.102">
+</testcase>
+<testcase name="AXI-3206 — a document tied to one report › AC8 EC6 FR15 — a second document of a report is a question to the writer, and an unused link can be undone" classname="AXI-3016/AXI-3206-document-link.spec.ts" time="3.88">
+</testcase>
+<testcase name="AXI-3206 — a document tied to one report › FR15 EC6 — a document that was never used gives way to the new one, and one that was checked does not" classname="AXI-3016/AXI-3206-document-link.spec.ts" time="9.14">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3016/AXI-3207-table-search.spec.ts" timestamp="2026-12-25T03:09:44.529Z" hostname="axi-3016-word-addin" tests="5" failures="0" skipped="0" time="17.504" errors="0">
+<testcase name="AXI-3207 — search of the newest tables › AC9 FR17 EC7 — words of a row and a column give that one cell of the newest delivery, as printed" classname="AXI-3016/AXI-3207-table-search.spec.ts" time="4.151">
+</testcase>
+<testcase name="AXI-3207 — search of the newest tables › NFR6 — a word that fits many cells gives the first 50 and says that there are more" classname="AXI-3016/AXI-3207-table-search.spec.ts" time="2.573">
+</testcase>
+<testcase name="AXI-3207 — search of the newest tables › NFR6 — a search on a delivery of 150 tables answers in under two seconds" classname="AXI-3016/AXI-3207-table-search.spec.ts" time="4.342">
+</testcase>
+<testcase name="AXI-3207 — search of the newest tables › FR17 EC7 — a newest delivery that is still being read, or that failed, is named, and the one before it is searched" classname="AXI-3016/AXI-3207-table-search.spec.ts" time="4.934">
+</testcase>
+<testcase name="AXI-3207 — search of the newest tables › AC8 NFR5 — a person who cannot open the project finds nothing through its link" classname="AXI-3016/AXI-3207-table-search.spec.ts" time="1.504">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3016/AXI-3208-published-decisions.spec.ts" timestamp="2026-12-25T03:09:44.529Z" hostname="axi-3016-word-addin" tests="7" failures="0" skipped="0" time="18.166" errors="0">
+<testcase name="AXI-3208 — search of published decisions › FR18 — an approved decision is not found before its analysis is published, and a draft never is" classname="AXI-3016/AXI-3208-published-decisions.spec.ts" time="0.373">
+</testcase>
+<testcase name="AXI-3208 — search of published decisions › AC10 FR18 — a decision of another project of the same workspace is not found" classname="AXI-3016/AXI-3208-published-decisions.spec.ts" time="0.417">
+</testcase>
+<testcase name="AXI-3208 — search of published decisions › AC10 FR18 — the pane shows who approved the decision, its analysis, and the stored values in full" classname="AXI-3016/AXI-3208-published-decisions.spec.ts" time="1.626">
+</testcase>
+<testcase name="AXI-3208 — search of published decisions › FR18 EC8 — a decision whose stored results cannot be read is offered without them, and the pane says so" classname="AXI-3016/AXI-3208-published-decisions.spec.ts" time="1.41">
+</testcase>
+<testcase name="AXI-3208 — search of published decisions › AC8 NFR5 — a person who cannot open the project reads no decision and no result" classname="AXI-3016/AXI-3208-published-decisions.spec.ts" time="0.321">
+</testcase>
+<testcase name="AXI-3208 — search of published decisions › FR18 EC11 — a decision that lost its approval is not found any more" classname="AXI-3016/AXI-3208-published-decisions.spec.ts" time="1.454">
+</testcase>
+<testcase name="AXI-3208 — search of published decisions › NFR6 — a search among 55 published decisions gives the first ones in under two seconds" classname="AXI-3016/AXI-3208-published-decisions.spec.ts" time="12.565">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3016/AXI-3209-insert-value.spec.ts" timestamp="2026-12-25T03:09:44.529Z" hostname="axi-3016-word-addin" tests="5" failures="0" skipped="0" time="21.096" errors="0">
+<testcase name="AXI-3209 — inserting a quoted value › AC11 AC4 FR19 — a table value goes in as printed, and its link leads back to the cell" classname="AXI-3016/AXI-3209-insert-value.spec.ts" time="4.169">
+</testcase>
+<testcase name="AXI-3209 — inserting a quoted value › NFR5 — a value that a newer delivery replaced since the search is not inserted" classname="AXI-3016/AXI-3209-insert-value.spec.ts" time="3.72">
+</testcase>
+<testcase name="AXI-3209 — inserting a quoted value › FR20 FR19 — a stored value is rounded to the chosen decimals, a decision goes in word for word" classname="AXI-3016/AXI-3209-insert-value.spec.ts" time="3.695">
+</testcase>
+<testcase name="AXI-3209 — inserting a quoted value › FR19 EC9 EC2 — a protected document takes nothing, says why, and keeps no inserted value" classname="AXI-3016/AXI-3209-insert-value.spec.ts" time="3.831">
+</testcase>
+<testcase name="AXI-3209 — inserting a quoted value › NFR5 — a value copied into another report, or asked for by an outsider, is not vouched for" classname="AXI-3016/AXI-3209-insert-value.spec.ts" time="5.681">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3016/AXI-3210-quoted-values-check.spec.ts" timestamp="2026-12-25T03:09:44.529Z" hostname="axi-3016-word-addin" tests="13" failures="0" skipped="0" time="147.09" errors="0">
+<testcase name="AXI-3210 — checking and updating quoted values › AC12 FR22 EC10 — a value a new delivery changed is found with both values, and only the clicked copy is updated" classname="AXI-3016/AXI-3210-quoted-values-check.spec.ts" time="12.897">
+</testcase>
+<testcase name="AXI-3210 — checking and updating quoted values › FR22 EC2 EC3 — nothing is updated in a protected document, nor a text edited since the check" classname="AXI-3016/AXI-3210-quoted-values-check.spec.ts" time="9.114">
+</testcase>
+<testcase name="AXI-3210 — checking and updating quoted values › FR22 EC3 — with one copy deleted and one pasted since the check, Update changes nothing and shows the copies" classname="AXI-3016/AXI-3210-quoted-values-check.spec.ts" time="14.218">
+</testcase>
+<testcase name="AXI-3210 — checking and updating quoted values › FR22 EC3 — copies in table cells are told apart by the cells around them, or not updated" classname="AXI-3016/AXI-3210-quoted-values-check.spec.ts" time="12.678">
+</testcase>
+<testcase name="AXI-3210 — checking and updating quoted values › FR22 EC3 — copies in two equal paragraphs are not updated once the document changed, until a new check" classname="AXI-3016/AXI-3210-quoted-values-check.spec.ts" time="13.295">
+</testcase>
+<testcase name="AXI-3210 — checking and updating quoted values › FR22 EC3 — when the first of two paragraphs alike is deleted, the other one is not updated in its place" classname="AXI-3016/AXI-3210-quoted-values-check.spec.ts" time="12.92">
+</testcase>
+<testcase name="AXI-3210 — checking and updating quoted values › FR22 EC3 — a copy of the paragraph pasted before the checked one is not updated in its place" classname="AXI-3016/AXI-3210-quoted-values-check.spec.ts" time="12.609">
+</testcase>
+<testcase name="AXI-3210 — checking and updating quoted values › FR21 EC10 — each copy inside the document is checked, and one from another report is not from this document" classname="AXI-3016/AXI-3210-quoted-values-check.spec.ts" time="13.138">
+</testcase>
+<testcase name="AXI-3210 — checking and updating quoted values › FR21 EC1 — with tracked changes, a value is read as if they were all accepted" classname="AXI-3016/AXI-3210-quoted-values-check.spec.ts" time="6.862">
+</testcase>
+<testcase name="AXI-3210 — checking and updating quoted values › FR21 EC8 — a source that cannot be read just now leaves the value not checked, and never confirms it" classname="AXI-3016/AXI-3210-quoted-values-check.spec.ts" time="10.035">
+</testcase>
+<testcase name="AXI-3210 — checking and updating quoted values › FR21 EC11 — the text of a decision that lost its approval stays, and its source is no longer available" classname="AXI-3016/AXI-3210-quoted-values-check.spec.ts" time="11.157">
+</testcase>
+<testcase name="AXI-3210 — checking and updating quoted values › AC13 FR12 EC11 — a published decision confirms its number in Word and on the Proof Map, until it is withdrawn" classname="AXI-3016/AXI-3210-quoted-values-check.spec.ts" time="11.956">
+</testcase>
+<testcase name="AXI-3210 — checking and updating quoted values › NFR5 — the check of a report is not given to who cannot open its project" classname="AXI-3016/AXI-3210-quoted-values-check.spec.ts" time="6.211">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3016/AXI-3210-same-title-results.spec.ts" timestamp="2026-12-25T03:09:44.529Z" hostname="axi-3016-word-addin" tests="4" failures="0" skipped="0" time="60.756" errors="0">
+<testcase name="AXI-3210 — results with the same title › EC11 FR22 — the same evidence published again offers its new value, also beside a namesake" classname="AXI-3016/AXI-3210-same-title-results.spec.ts" time="21.954">
+</testcase>
+<testcase name="AXI-3210 — results with the same title › EC11 FR22 — the same evidence published again for other rows is no source" classname="AXI-3016/AXI-3210-same-title-results.spec.ts" time="15.858">
+</testcase>
+<testcase name="AXI-3210 — results with the same title › EC11 FR18 FR19 — a namesake is told apart in the pane, and never takes the place of a result that is gone" classname="AXI-3016/AXI-3210-same-title-results.spec.ts" time="15.545">
+</testcase>
+<testcase name="AXI-3210 — results with the same title › EC11 FR18 — the pane says it when nothing tells two results of one title apart" classname="AXI-3016/AXI-3210-same-title-results.spec.ts" time="7.399">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3016/AXI-3211-typed-tags.spec.ts" timestamp="2026-12-25T03:09:44.529Z" hostname="axi-3016-word-addin" tests="6" failures="0" skipped="0" time="18.239" errors="0">
+<testcase name="AXI-3211 — tags typed in the document › AC14 AC4 FR23 FR24 — the chosen value takes the place of the tag, and nothing else changes" classname="AXI-3016/AXI-3211-typed-tags.spec.ts" time="4.026">
+</testcase>
+<testcase name="AXI-3211 — tags typed in the document › AC14 FR23 — a Word that does not report typing lists the tags when asked, and one is replaced as well" classname="AXI-3016/AXI-3211-typed-tags.spec.ts" time="2.883">
+</testcase>
+<testcase name="AXI-3211 — tags typed in the document › FR23 EC12 — an unfinished, empty, split or too long tag is not listed, and stays as typed" classname="AXI-3016/AXI-3211-typed-tags.spec.ts" time="2.483">
+</testcase>
+<testcase name="AXI-3211 — tags typed in the document › AC14 FR23 EC2 — a tag that was removed is not taken for another one that reads the same" classname="AXI-3016/AXI-3211-typed-tags.spec.ts" time="2.76">
+</testcase>
+<testcase name="AXI-3211 — tags typed in the document › FR9 EC2 FR23 — an edited tag, or one in a protected document, is left as it is" classname="AXI-3016/AXI-3211-typed-tags.spec.ts" time="3.032">
+</testcase>
+<testcase name="AXI-3211 — tags typed in the document › NFR4 AC14 EC2 — a tag is listed, refused and replaced in French" classname="AXI-3016/AXI-3211-typed-tags.spec.ts" time="3.055">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3016/epic-writing-pass.spec.ts" timestamp="2026-12-25T03:09:44.529Z" hostname="axi-3016-word-addin" tests="3" failures="0" skipped="0" time="9.363" errors="0">
+<testcase name="AXI-3016 — writing in a French Word › NFR4 AC11 AC12 — tying, searching, inserting, checking and updating are all in French" classname="AXI-3016/epic-writing-pass.spec.ts" time="9.343">
+</testcase>
+<testcase name="AXI-3016 — writing in a French Word › FR24 — the usage events of that pass hold ids, kinds and counts, and no word or number of the work" classname="AXI-3016/epic-writing-pass.spec.ts" time="0.006">
+</testcase>
+<testcase name="AXI-3016 — writing in a French Word › NFR2 — nothing of the document, the search or the values stays in the browser" classname="AXI-3016/epic-writing-pass.spec.ts" time="0.014">
+</testcase>
+</testsuite>
+</testsuites>

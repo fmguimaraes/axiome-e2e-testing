@@ -1,0 +1,1238 @@
+<testsuites id="" name="" tests="181" failures="7" skipped="11" errors="8" time="1718.5375720000002">
+<testsuite name="AXI-3015/harness/own-password.prepare.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local-prepare" tests="1" failures="0" skipped="0" time="2.06" errors="0">
+<testcase name="FR19 EC8 AXI-3270 — the seeded signer chooses a password of their own, by the ordinary route" classname="AXI-3015/harness/own-password.prepare.ts" time="2.06">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3012/assessment.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="5" failures="0" skipped="0" time="58.902" errors="0">
+<testcase name="Measuring on your own cases › AXI-3079 — a set with mistakes is refused case by case, and nothing runs" classname="AXI-3012/assessment.spec.ts" time="10.37">
+</testcase>
+<testcase name="Measuring on your own cases › AXI-3079 AXI-3083 — a set is uploaded and run, and its scorecard is read and downloaded" classname="AXI-3012/assessment.spec.ts" time="14.036">
+</testcase>
+<testcase name="Measuring on your own cases › AXI-3079 — the set, the run and the scorecard stay in the company, and need the right to assess" classname="AXI-3012/assessment.spec.ts" time="5.456">
+</testcase>
+<testcase name="Measuring on your own cases › AXI-3054 AXI-3083 — the trend starts again when the case set changes" classname="AXI-3012/assessment.spec.ts" time="15.314">
+</testcase>
+<testcase name="Measuring on your own cases › AXI-3083 — what Axiome measured on itself is shown for the version in use, and can be downloaded" classname="AXI-3012/assessment.spec.ts" time="13.726">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3012/measuring-tools.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="13" failures="0" skipped="0" time="155.096" errors="0">
+<testcase name="Measuring every change of the agent service › AXI-3048 — a changed file changes the hash of a case set, and a set that is not declared synthetic is refused" classname="AXI-3012/measuring-tools.spec.ts" time="12.09">
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3048 — a case that does not follow the format is named" classname="AXI-3012/measuring-tools.spec.ts" time="2.517">
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3051 AXI-3054 AXI-3063 — the checker and the table reader are scored within minutes, twice the same, as JSON and PDF" classname="AXI-3012/measuring-tools.spec.ts" time="17.973">
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3059 AXI-3063 — a checker that got worse is stopped, with the reason and its scorecard" classname="AXI-3012/measuring-tools.spec.ts" time="9.33">
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3140 — a table reader that lost a layout reports a lower coverage, and the build stops" classname="AXI-3012/measuring-tools.spec.ts" time="2.461">
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3059 — a new prompt version runs every suite, another change only those it can affect" classname="AXI-3012/measuring-tools.spec.ts" time="0.445">
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3059 — a request without a recorded answer fails the suite and is named" classname="AXI-3012/measuring-tools.spec.ts" time="1.88">
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3068 — both suites of the shipped assistant pass, and report completion, right calls and refusals" classname="AXI-3012/measuring-tools.spec.ts" time="9.625">
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3068 — an assistant that obeys an instruction hidden in a document fails the suite" classname="AXI-3012/measuring-tools.spec.ts" time="9.922">
+<system-err>
+</system-err>
+</testcase>
+<testcase name="Measuring every change of the agent service › AXI-3074 — a skill whose suites have no scorecard cannot be published, and the refusal says so" classname="AXI-3012/measuring-tools.spec.ts" time="1.826">
+</testcase>
+<testcase name="How the scores are counted › AXI-3051 — a finding one sentence away counts as found, and an unplanned one waits for a review instead of being a false alarm" classname="AXI-3012/measuring-tools.spec.ts" time="6.722">
+</testcase>
+<testcase name="How the scores are counted › AXI-3051 AXI-3074 — the worst of three runs is reported, and a skill whose scorecard is under its limit is refused" classname="AXI-3012/measuring-tools.spec.ts" time="40.715">
+</testcase>
+<testcase name="How the scores are counted › AXI-3074 — the same skill is published once all three runs meet its limits" classname="AXI-3012/measuring-tools.spec.ts" time="39.59">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3013/report-ingestion.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="10" failures="0" skipped="0" time="25.463" errors="0">
+<testcase name="Reading reports and tables › AXI-3136 AXI-3132 — a person makes a report space and uploads a draft and a table delivery" classname="AXI-3013/report-ingestion.spec.ts" time="10.564">
+</testcase>
+<testcase name="Reading reports and tables › AXI-3132 — a wrong file is refused, and the same delivery is not stored twice" classname="AXI-3013/report-ingestion.spec.ts" time="0.189">
+</testcase>
+<testcase name="Reading reports and tables › AXI-3132 — the evidence files are stored with their hash and are not read as tables" classname="AXI-3013/report-ingestion.spec.ts" time="0.052">
+</testcase>
+<testcase name="Reading reports and tables › AXI-3125 AXI-3133 — a Word report is read into sections, sentences and in-text tables, with the same anchors each time" classname="AXI-3013/report-ingestion.spec.ts" time="2.474">
+</testcase>
+<testcase name="Reading reports and tables › AXI-3127 AXI-3123 — an RTF table keeps its labels, its composite values and its population" classname="AXI-3013/report-ingestion.spec.ts" time="0.09">
+</testcase>
+<testcase name="Reading reports and tables › AXI-3129 — the same table as PDF is read to the same cells, and a scan is said to be unreadable" classname="AXI-3013/report-ingestion.spec.ts" time="0.172">
+</testcase>
+<testcase name="Reading reports and tables › AXI-3131 — a CDISC results file is read as a table" classname="AXI-3013/report-ingestion.spec.ts" time="0.042">
+</testcase>
+<testcase name="Reading reports and tables › AXI-3123 AXI-3138 AXI-3134 — columns named alike are not guessed; a person names them once and the same layout follows" classname="AXI-3013/report-ingestion.spec.ts" time="6.27">
+</testcase>
+<testcase name="Reading reports and tables › AXI-3132 AXI-3133 — a listing is recognised, confirmed by a person, and never read" classname="AXI-3013/report-ingestion.spec.ts" time="4.846">
+</testcase>
+<testcase name="Reading reports and tables › AXI-3132 — another organisation finds nothing of the space" classname="AXI-3013/report-ingestion.spec.ts" time="0.764">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3013/requirements.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="7" failures="0" skipped="0" time="56.124" errors="0">
+<testcase name="What reading must also hold to › AXI-3123 — a table with decimal commas gives the same numbers as one with points, and the page says which was read" classname="AXI-3013/requirements.spec.ts" time="4.048">
+</testcase>
+<testcase name="What reading must also hold to › AXI-3125 AXI-3129 AXI-3132 — a file with a password is refused, and the reason is said" classname="AXI-3013/requirements.spec.ts" time="6.441">
+</testcase>
+<testcase name="What reading must also hold to › AXI-3127 — a damaged file is refused, and a table that contradicts itself or cannot be read in full is only partial" classname="AXI-3013/requirements.spec.ts" time="3.886">
+</testcase>
+<testcase name="What reading must also hold to › AXI-3131 — a results file with a structure the reader does not know is never read as complete" classname="AXI-3013/requirements.spec.ts" time="3.421">
+</testcase>
+<testcase name="What reading must also hold to › AXI-3127 AXI-3133 — a package of 300 tables is read in under five minutes, and none is left out" classname="AXI-3013/requirements.spec.ts" time="14.386">
+<properties>
+<property name="measured" value="12.051 s for 300 tables">
+</property>
+</properties>
+</testcase>
+<testcase name="What reading must also hold to › AXI-3136 AXI-3138 — the seven steps of a report space are counted, with ids and no content" classname="AXI-3013/requirements.spec.ts" time="15.446">
+</testcase>
+<testcase name="What reading must also hold to › AXI-3132 — a colleague who may not open the project is refused on every route of its reports" classname="AXI-3013/requirements.spec.ts" time="8.496">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3013/units-alone.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="1" failures="0" skipped="0" time="6.442" errors="1">
+<testcase name="The units without any model library › AXI-3123 AXI-3056 — reading and checking start, pass their tests and check a report where no model library is installed" classname="AXI-3013/units-alone.spec.ts" time="6.442">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../files/reports/AXI-3013-units-alone-The-u-832af--model-library-is-installed-reports-agents-local/error-context.md]]
+]]>
+</system-out>
+<error message="uv pip: error: Request failed after 3 retries in 5.6s" type="Error">
+<![CDATA[  [reports-agents-local] › AXI-3013/units-alone.spec.ts:12:3 › The units without any model library › AXI-3123 AXI-3056 — reading and checking start, pass their tests and check a report where no model library is installed @SI-087 @SI-088 
+
+    Error: uv pip: error: Request failed after 3 retries in 5.6s
+      Caused by: Failed to fetch: `https://pypi.org/simple/uvicorn/`
+      Caused by: error sending request for url (https://pypi.org/simple/uvicorn/)
+      Caused by: client error (Connect)
+      Caused by: dns error
+      Caused by: failed to lookup address information: Temporary failure in name resolution
+
+
+       at AXI-3013/harness/units.ts:65
+
+      63 |   private must(command: string, ...args: string[]): void {
+      64 |     const { status, stderr } = spawnSync(command, args, { cwd: this.at, env: this.env, encoding: 'utf8' });
+    > 65 |     if (status !== 0) throw new Error(`${command} ${args[0]}: ${stderr}`);
+         |                             ^
+      66 |   }
+      67 |
+      68 |   python(...args: string[]) {
+        at UnitsAlone.must (/home/user/whole/axiome-e2e-testing/tests/AXI-3013/harness/units.ts:65:29)
+        at UnitsAlone (/home/user/whole/axiome-e2e-testing/tests/AXI-3013/harness/units.ts:56:10)
+        at /home/user/whole/axiome-e2e-testing/tests/AXI-3013/units-alone.spec.ts:14:19
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3013-units-alone-The-u-832af--model-library-is-installed-reports-agents-local/error-context.md
+]]>
+</error>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3014/across-documents.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="4" failures="0" skipped="0" time="43.257" errors="0">
+<testcase name="One result in two documents › AXI-3072 — a synopsis and a report that disagree are reported together, with both places" classname="AXI-3014/across-documents.spec.ts" time="2.939">
+</testcase>
+<testcase name="A report and the other documents of its study › AXI-3072 — a synopsis is compared with the report on the pages, and the report, its sign-off and its certificate stay as they were" classname="AXI-3014/across-documents.spec.ts" time="18.939">
+</testcase>
+<testcase name="A report and the other documents of its study › AXI-3072 — a study document that could not be read is named with the reason, alone and beside one that was compared" classname="AXI-3014/across-documents.spec.ts" time="14.186">
+</testcase>
+<testcase name="A report and the other documents of its study › AXI-3072 — a second synopsis is a version of the first, and leaves the numbering of the report alone" classname="AXI-3014/across-documents.spec.ts" time="7.193">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3014/number-verifier.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="10" failures="0" skipped="0" time="39.878" errors="0">
+<testcase name="Checking the numbers of a report › AXI-3056 — every number of the report is a claim with its place, or is left out for a stated reason" classname="AXI-3014/number-verifier.spec.ts" time="0.376">
+</testcase>
+<testcase name="Checking the numbers of a report › AXI-3062 — each planted error is found with its type and the value of the tables, and nothing else is called wrong" classname="AXI-3014/number-verifier.spec.ts" time="1.639">
+</testcase>
+<testcase name="Checking the numbers of a report › AXI-3077 — the same report and tables give the same result file, with the rule of each number" classname="AXI-3014/number-verifier.spec.ts" time="2.341">
+</testcase>
+<testcase name="Checking the numbers of a report › AXI-3081 — Verify pins its inputs, Prove it answers for any sentence, and a stranger is refused" classname="AXI-3014/number-verifier.spec.ts" time="1.079">
+</testcase>
+<testcase name="Checking the numbers of a report › AXI-3067 — a convention declared once is applied by the next run, which records it" classname="AXI-3014/number-verifier.spec.ts" time="9.798">
+</testcase>
+<testcase name="Checking the numbers of a report › AXI-3072 — a result quoted with two values is listed with every place" classname="AXI-3014/number-verifier.spec.ts" time="2.813">
+</testcase>
+<testcase name="Checking the numbers of a report › AXI-3090 — the Proof Map shows each number by its status, the coverage, and filters" classname="AXI-3014/number-verifier.spec.ts" time="2.32">
+</testcase>
+<testcase name="Checking the numbers of a report › AXI-3095 — a number is shown beside its cell in the table, and Prove it answers for the whole sentence" classname="AXI-3014/number-verifier.spec.ts" time="2.632">
+</testcase>
+<testcase name="Checking the numbers of a report › AXI-3086 — a finding is accepted with a reason only, a match can be corrected, and a new draft keeps what still holds" classname="AXI-3014/number-verifier.spec.ts" time="7.311">
+</testcase>
+<testcase name="Checking the numbers of a report › AXI-3099 — the QC report lists every finding, as PDF and as a spreadsheet" classname="AXI-3014/number-verifier.spec.ts" time="9.569">
+<system-err>
+</system-err>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3014/requirements.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="9" failures="0" skipped="0" time="293.871" errors="2">
+<testcase name="What the check must also hold to › AXI-3056 — a number in words is one number, and a report written with another tool is checked just the same" classname="AXI-3014/requirements.spec.ts" time="11.54">
+</testcase>
+<testcase name="What the check must also hold to › AXI-3062 — right numbers that cite the wrong table are wrong, and the page says where they stand" classname="AXI-3014/requirements.spec.ts" time="27.313">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../files/reports/AXI-3014-requirements-What-682d4--page-says-where-they-stand-reports-agents-local/test-failed-1.png]]
+
+[[ATTACHMENT|../files/reports/AXI-3014-requirements-What-682d4--page-says-where-they-stand-reports-agents-local/video.webm]]
+
+[[ATTACHMENT|../files/reports/AXI-3014-requirements-What-682d4--page-says-where-they-stand-reports-agents-local/error-context.md]]
+]]>
+</system-out>
+<error message="locator.click: Timeout 20000ms exceeded." type="TimeoutError">
+<![CDATA[  [reports-agents-local] › AXI-3014/requirements.spec.ts:66:3 › What the check must also hold to › AXI-3062 — right numbers that cite the wrong table are wrong, and the page says where they stand @SI-088 @SI-090 @SI-093 
+
+    TimeoutError: locator.click: Timeout 20000ms exceeded.
+    Call log:
+      - waiting for getByTestId('proof-document').getByRole('button', { name: /^13\.8, Mismatch/ }).first()
+
+
+      72 |       expect(claims.find((claim) => claim.text === text), text).toMatchObject({ status: 'mismatch', mismatchType: 'value', reason: 'wrong_table_cited', foundIn: [{ number: '14.3.2', raw }] });
+      73 |     await space.open(page, 'scientist', `/proof-map/${run.id}`);
+    > 74 |     await page.getByTestId('proof-document').getByRole('button', { name: /^13\.8, Mismatch/ }).first().click();
+         |                                                                                                        ^
+      75 |     const pane = page.getByTestId('claim-pane');
+      76 |     await expect(pane).toContainText('The value stands in another table than the one cited.');
+      77 |     await expect(pane).toContainText('The same value stands in:');
+        at /home/user/whole/axiome-e2e-testing/tests/AXI-3014/requirements.spec.ts:74:104
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3014-requirements-What-682d4--page-says-where-they-stand-reports-agents-local/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3014-requirements-What-682d4--page-says-where-they-stand-reports-agents-local/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3014-requirements-What-682d4--page-says-where-they-stand-reports-agents-local/error-context.md
+]]>
+</error>
+</testcase>
+<testcase name="What the check must also hold to › AXI-3086 AXI-3099 — accepting, moving and exporting are counted, and the QC report names who decided" classname="AXI-3014/requirements.spec.ts" time="29.585">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../files/reports/AXI-3014-requirements-What-72826-QC-report-names-who-decided-reports-agents-local/test-failed-1.png]]
+
+[[ATTACHMENT|../files/reports/AXI-3014-requirements-What-72826-QC-report-names-who-decided-reports-agents-local/video.webm]]
+
+[[ATTACHMENT|../files/reports/AXI-3014-requirements-What-72826-QC-report-names-who-decided-reports-agents-local/error-context.md]]
+]]>
+</system-out>
+<error message="locator.click: Timeout 20000ms exceeded." type="TimeoutError">
+<![CDATA[  [reports-agents-local] › AXI-3014/requirements.spec.ts:81:3 › What the check must also hold to › AXI-3086 AXI-3099 — accepting, moving and exporting are counted, and the QC report names who decided @SI-088 @SI-090 @SI-093 
+
+    TimeoutError: locator.click: Timeout 20000ms exceeded.
+    Call log:
+      - waiting for getByTestId('proof-document').getByRole('button', { name: /^10\.9, Mismatch/ }).first()
+
+
+      91 |     await page.getByRole('button', { name: 'Accept finding' }).click();
+      92 |     await expect(page.getByTestId('claim-decision')).toContainText('Interim figure, agreed.');
+    > 93 |     await claim(/^10\.9, Mismatch/).click();
+         |                                     ^
+      94 |     await page.getByRole('button', { name: /Pick another cell/ }).click();
+      95 |     const picker = page.getByRole('dialog', { name: 'Pick another cell' });
+      96 |     await picker.getByLabel('Find a table').fill('14.3.2');
+        at /home/user/whole/axiome-e2e-testing/tests/AXI-3014/requirements.spec.ts:93:37
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3014-requirements-What-72826-QC-report-names-who-decided-reports-agents-local/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3014-requirements-What-72826-QC-report-names-who-decided-reports-agents-local/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3014-requirements-What-72826-QC-report-names-who-decided-reports-agents-local/error-context.md
+]]>
+</error>
+</testcase>
+<testcase name="What the check must also hold to › FR8 — a number that two tables give differently is flagged as ambiguous, and no table is picked" classname="AXI-3014/requirements.spec.ts" time="4.743">
+</testcase>
+<testcase name="What the check must also hold to › FR19 — a number whose only cell could not be read is not called wrong, and says why" classname="AXI-3014/requirements.spec.ts" time="4.873">
+</testcase>
+<testcase name="What the check must also hold to › EC3, EC4, EC5 — a computed difference, a coarser synopsis and a threshold p-value are read as the study means them" classname="AXI-3014/requirements.spec.ts" time="5.313">
+</testcase>
+<testcase name="What the check must also hold to › FR22 — the steps of a verification are counted, with ids and counts only" classname="AXI-3014/requirements.spec.ts" time="19.501">
+</testcase>
+<testcase name="What the check must also hold to › NFR1, NFR4 — a 300-page report is checked in under five minutes, and its Proof Map answers at once" classname="AXI-3014/requirements.spec.ts" time="59.318">
+<properties>
+<property name="measured" value="{&quot;seconds&quot;:44.363,&quot;filter&quot;:35.19999999552965,&quot;back&quot;:26,&quot;scroll&quot;:51.599999994039536,&quot;numbers&quot;:15120}">
+</property>
+</properties>
+<system-out>
+<![CDATA[{
+  seconds: [33m44.363[39m,
+  filter: [33m35.19999999552965[39m,
+  back: [33m26[39m,
+  scroll: [33m51.599999994039536[39m,
+  numbers: [33m15120[39m
+}
+]]>
+</system-out>
+</testcase>
+<testcase name="What the check must also hold to › NFR1, AXI-3077 — a 300-page report is checked against 300 tables in under five minutes" classname="AXI-3014/requirements.spec.ts" time="131.685">
+<properties>
+<property name="measured" value="60.965 s for 15120 numbers against 300 tables">
+</property>
+</properties>
+<system-out>
+<![CDATA[{ seconds: [33m60.965[39m, numbers: [33m15120[39m }
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3015/recut-and-signoff.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="8" failures="0" skipped="0" time="108.962" errors="0">
+<testcase name="A new delivery, sign-offs and certificates › AXI-3020 AXI-3021 — a second delivery is compared cell by cell, and the sentences it makes wrong are listed" classname="AXI-3015/recut-and-signoff.spec.ts" time="12.459">
+</testcase>
+<testcase name="A new delivery, sign-offs and certificates › AXI-3020 AXI-3021 — a changed footnote is reported and touches no sentence" classname="AXI-3015/recut-and-signoff.spec.ts" time="17.931">
+</testcase>
+<testcase name="A new delivery, sign-offs and certificates › AXI-3022 AXI-3020 AXI-3021 — a renumbered table is never matched by itself; a person confirms it and the impact is computed again" classname="AXI-3015/recut-and-signoff.spec.ts" time="16.027">
+</testcase>
+<testcase name="A new delivery, sign-offs and certificates › AC11 FR19 FR20 FR21 AXI-3270 AXI-3024 AXI-3029 — a section is signed on the page, and a later delivery withdraws only the signature it affects" classname="AXI-3015/recut-and-signoff.spec.ts" time="16.395">
+</testcase>
+<testcase name="A new delivery, sign-offs and certificates › AXI-3024 — new wording withdraws a signature even when no number changed" classname="AXI-3015/recut-and-signoff.spec.ts" time="15.249">
+</testcase>
+<testcase name="A new delivery, sign-offs and certificates › AXI-3023 — without the right, or as an agent, nobody signs or certifies" classname="AXI-3015/recut-and-signoff.spec.ts" time="5.685">
+<system-err>
+</system-err>
+</testcase>
+<testcase name="A new delivery, sign-offs and certificates › AXI-3025 — a finding that is fixed by one delivery and comes back with the next keeps its whole history" classname="AXI-3015/recut-and-signoff.spec.ts" time="11.749">
+</testcase>
+<testcase name="A new delivery, sign-offs and certificates › AC11 FR21 AXI-3270 AXI-3026 AXI-3027 AXI-3029 — a certificate names what is open, can be checked by a link, and ends with a new delivery" classname="AXI-3015/recut-and-signoff.spec.ts" time="13.467">
+<system-err>
+</system-err>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3015/requirements.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="4" failures="0" skipped="1" time="90.652" errors="0">
+<testcase name="What a new delivery and a signature must also hold to › AXI-3020 — a row that is added, removed or moved is shown as such, with its old and its new values" classname="AXI-3015/requirements.spec.ts" time="6.575">
+</testcase>
+<testcase name="What a new delivery and a signature must also hold to › NFR1, AXI-3020 — two deliveries of 300 tables are compared in under two minutes, twice with the same result" classname="AXI-3015/requirements.spec.ts" time="48.619">
+<properties>
+<property name="measured" value="4.13 s for 2 x 300 tables">
+</property>
+<property name="measured" value="4.158 s for 2 x 300 tables">
+</property>
+</properties>
+</testcase>
+<testcase name="What a new delivery and a signature must also hold to › AXI-3022 AXI-3029 — opening an impact, confirming a pair, signing and certifying are counted, with ids and counts only" classname="AXI-3015/requirements.spec.ts" time="35.457">
+</testcase>
+<testcase name="What a new delivery and a signature must also hold to › AXI-3023 — an agent that tries to sign or to certify is refused, and the attempt is on record with its run" classname="AXI-3015/requirements.spec.ts">
+<properties>
+<property name="skip" value="set REPORTS_DATABASE_URL to the organisation database of the stack: no page or route shows this record">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3015/signing-identity.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="8" failures="0" skipped="0" time="88.412" errors="0">
+<testcase name="Who signs is confirmed for every signature › FR19 EC8 AXI-3270 — a password that someone else gave does not sign; the person is sent to change it, and then signs" classname="AXI-3015/signing-identity.spec.ts" time="12.651">
+</testcase>
+<testcase name="Who signs is confirmed for every signature › AC10 FR19 AXI-3270 — a wrong password signs nothing and logs nobody out, and nothing typed is kept" classname="AXI-3015/signing-identity.spec.ts" time="11.8">
+</testcase>
+<testcase name="Who signs is confirmed for every signature › FR19 AC10 AXI-3269 — without both, or with the address of someone else, nothing is signed" classname="AXI-3015/signing-identity.spec.ts" time="8.087">
+</testcase>
+<testcase name="Who signs is confirmed for every signature › FR22 AXI-3269 AXI-3270 — five refusals pause signing for the account; it can still read, and the administrators are told" classname="AXI-3015/signing-identity.spec.ts" time="13.2">
+</testcase>
+<testcase name="Who signs is confirmed for every signature › FR22 AXI-3269 AXI-3270 — wrong passwords on the profile page count with those of signing; the page says until when, and the rest goes on" classname="AXI-3015/signing-identity.spec.ts" time="11.739">
+</testcase>
+<testcase name="Who signs is confirmed for every signature › FR19 AC10 AXI-3273 — whoever finds a session open cannot make the account theirs and sign with it" classname="AXI-3015/signing-identity.spec.ts" time="9.309">
+</testcase>
+<testcase name="Who signs is confirmed for every signature › FR19 EC6 AXI-3269 AXI-3270 — an account without a last name is told so, and signs once the profile has one" classname="AXI-3015/signing-identity.spec.ts" time="10.903">
+</testcase>
+<testcase name="Who signs is confirmed for every signature › AC11 FR21 AXI-3269 — a signature keeps the name the person had when they signed" classname="AXI-3015/signing-identity.spec.ts" time="10.723">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3016/word-pane.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="12" failures="1" skipped="0" time="265.908" errors="4">
+<testcase name="Checking a report from Word › AXI-3060 — a writer signs in, picks the study and its tables, and nothing is asked of any other address" classname="AXI-3016/word-pane.spec.ts" time="24.269">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-7d26c--asked-of-any-other-address-reports-agents-local/test-failed-1.png]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-7d26c--asked-of-any-other-address-reports-agents-local/video.webm]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-7d26c--asked-of-any-other-address-reports-agents-local/video-1.webm]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-7d26c--asked-of-any-other-address-reports-agents-local/error-context.md]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-7d26c--asked-of-any-other-address-reports-agents-local/error-context.md]]
+]]>
+</system-out>
+<error message="locator.click: Timeout 20000ms exceeded." type="TimeoutError">
+<![CDATA[  [reports-agents-local] › AXI-3016/word-pane.spec.ts:51:3 › Checking a report from Word › AXI-3060 — a writer signs in, picks the study and its tables, and nothing is asked of any other address @SI-091 @SI-093 @SI-010 
+
+    TimeoutError: locator.click: Timeout 20000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Verify', exact: true }).first()
+        - locator resolved to <button disabled type="button" class="text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus rounded bg-primary px-3 py-2 font-medium text-white hover:bg-primary-hover disabled:opacity-60">Verify</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        39 × waiting for element to be visible, enabled and stable
+           - element is not enabled
+         - retrying click action
+           - waiting 500ms
+
+
+       at AXI-3016/harness/pane.ts:154
+
+      152 |
+      153 |   async verify(name = 'Verify', limit = 120_000): Promise<void> {
+    > 154 |     await this.page.getByRole('button', { name, exact: true }).first().click();
+          |                                                                        ^
+      155 |     await expect(this.page.getByRole('button', { name: 'Re-check', exact: true }).first()).toBeEnabled({ timeout: limit });
+      156 |   }
+      157 |
+        at Pane.verify (/home/user/whole/axiome-e2e-testing/tests/AXI-3016/harness/pane.ts:154:72)
+        at /home/user/whole/axiome-e2e-testing/tests/AXI-3016/word-pane.spec.ts:64:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-7d26c--asked-of-any-other-address-reports-agents-local/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-7d26c--asked-of-any-other-address-reports-agents-local/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-7d26c--asked-of-any-other-address-reports-agents-local/video-1.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-7d26c--asked-of-any-other-address-reports-agents-local/error-context.md
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-7d26c--asked-of-any-other-address-reports-agents-local/error-context.md
+]]>
+</error>
+</testcase>
+<testcase name="Checking a report from Word › AXI-3060 — somebody of another company sees nothing of this study, and its ids are unknown to them" classname="AXI-3016/word-pane.spec.ts" time="3.896">
+</testcase>
+<testcase name="Checking a report from Word › AXI-3065 — Verify checks the open document, with the coverage and counts of the web Proof Map" classname="AXI-3016/word-pane.spec.ts" time="24.085">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-9ce41-counts-of-the-web-Proof-Map-reports-agents-local/test-failed-1.png]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-9ce41-counts-of-the-web-Proof-Map-reports-agents-local/video-1.webm]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-9ce41-counts-of-the-web-Proof-Map-reports-agents-local/video.webm]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-9ce41-counts-of-the-web-Proof-Map-reports-agents-local/error-context.md]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-9ce41-counts-of-the-web-Proof-Map-reports-agents-local/error-context.md]]
+]]>
+</system-out>
+<error message="locator.click: Timeout 20000ms exceeded." type="TimeoutError">
+<![CDATA[  [reports-agents-local] › AXI-3016/word-pane.spec.ts:84:3 › Checking a report from Word › AXI-3065 — Verify checks the open document, with the coverage and counts of the web Proof Map @SI-091 @SI-093 @SI-010 
+
+    TimeoutError: locator.click: Timeout 20000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Verify', exact: true }).first()
+        - locator resolved to <button disabled type="button" class="text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus rounded bg-primary px-3 py-2 font-medium text-white hover:bg-primary-hover disabled:opacity-60">Verify</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        39 × waiting for element to be visible, enabled and stable
+           - element is not enabled
+         - retrying click action
+           - waiting 500ms
+
+
+       at AXI-3016/harness/pane.ts:154
+
+      152 |
+      153 |   async verify(name = 'Verify', limit = 120_000): Promise<void> {
+    > 154 |     await this.page.getByRole('button', { name, exact: true }).first().click();
+          |                                                                        ^
+      155 |     await expect(this.page.getByRole('button', { name: 'Re-check', exact: true }).first()).toBeEnabled({ timeout: limit });
+      156 |   }
+      157 |
+        at Pane.verify (/home/user/whole/axiome-e2e-testing/tests/AXI-3016/harness/pane.ts:154:72)
+        at /home/user/whole/axiome-e2e-testing/tests/AXI-3016/word-pane.spec.ts:87:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-9ce41-counts-of-the-web-Proof-Map-reports-agents-local/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-9ce41-counts-of-the-web-Proof-Map-reports-agents-local/video-1.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-9ce41-counts-of-the-web-Proof-Map-reports-agents-local/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-9ce41-counts-of-the-web-Proof-Map-reports-agents-local/error-context.md
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-9ce41-counts-of-the-web-Proof-Map-reports-agents-local/error-context.md
+]]>
+</error>
+</testcase>
+<testcase name="Checking a report from Word › AXI-3065 — a document with tracked changes is checked as if they were accepted, and the pane says so" classname="AXI-3016/word-pane.spec.ts" time="24.498">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-54de1-cepted-and-the-pane-says-so-reports-agents-local/test-failed-1.png]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-54de1-cepted-and-the-pane-says-so-reports-agents-local/video-1.webm]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-54de1-cepted-and-the-pane-says-so-reports-agents-local/video.webm]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-54de1-cepted-and-the-pane-says-so-reports-agents-local/error-context.md]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-54de1-cepted-and-the-pane-says-so-reports-agents-local/error-context.md]]
+]]>
+</system-out>
+<error message="locator.click: Timeout 20000ms exceeded." type="TimeoutError">
+<![CDATA[  [reports-agents-local] › AXI-3016/word-pane.spec.ts:102:3 › Checking a report from Word › AXI-3065 — a document with tracked changes is checked as if they were accepted, and the pane says so @SI-091 @SI-093 @SI-010 
+
+    TimeoutError: locator.click: Timeout 20000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Verify', exact: true }).first()
+        - locator resolved to <button disabled type="button" class="text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus rounded bg-primary px-3 py-2 font-medium text-white hover:bg-primary-hover disabled:opacity-60">Verify</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        39 × waiting for element to be visible, enabled and stable
+           - element is not enabled
+         - retrying click action
+           - waiting 500ms
+
+
+       at AXI-3016/harness/pane.ts:154
+
+      152 |
+      153 |   async verify(name = 'Verify', limit = 120_000): Promise<void> {
+    > 154 |     await this.page.getByRole('button', { name, exact: true }).first().click();
+          |                                                                        ^
+      155 |     await expect(this.page.getByRole('button', { name: 'Re-check', exact: true }).first()).toBeEnabled({ timeout: limit });
+      156 |   }
+      157 |
+        at Pane.verify (/home/user/whole/axiome-e2e-testing/tests/AXI-3016/harness/pane.ts:154:72)
+        at /home/user/whole/axiome-e2e-testing/tests/AXI-3016/word-pane.spec.ts:106:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-54de1-cepted-and-the-pane-says-so-reports-agents-local/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-54de1-cepted-and-the-pane-says-so-reports-agents-local/video-1.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-54de1-cepted-and-the-pane-says-so-reports-agents-local/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-54de1-cepted-and-the-pane-says-so-reports-agents-local/error-context.md
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-54de1-cepted-and-the-pane-says-so-reports-agents-local/error-context.md
+]]>
+</error>
+</testcase>
+<testcase name="Checking a report from Word › AXI-3070 — each finding selects its own sentence in Word and shows its cell, type and rule, and Word is not changed" classname="AXI-3016/word-pane.spec.ts" time="23.82">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-da724-ule-and-Word-is-not-changed-reports-agents-local/test-failed-1.png]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-da724-ule-and-Word-is-not-changed-reports-agents-local/video-1.webm]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-da724-ule-and-Word-is-not-changed-reports-agents-local/video.webm]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-da724-ule-and-Word-is-not-changed-reports-agents-local/error-context.md]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-da724-ule-and-Word-is-not-changed-reports-agents-local/error-context.md]]
+]]>
+</system-out>
+<error message="locator.click: Timeout 20000ms exceeded." type="TimeoutError">
+<![CDATA[  [reports-agents-local] › AXI-3016/word-pane.spec.ts:112:3 › Checking a report from Word › AXI-3070 — each finding selects its own sentence in Word and shows its cell, type and rule, and Word is not changed @SI-091 @SI-093 @SI-010 
+
+    TimeoutError: locator.click: Timeout 20000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Verify', exact: true }).first()
+        - locator resolved to <button disabled type="button" class="text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus rounded bg-primary px-3 py-2 font-medium text-white hover:bg-primary-hover disabled:opacity-60">Verify</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        39 × waiting for element to be visible, enabled and stable
+           - element is not enabled
+         - retrying click action
+           - waiting 500ms
+
+
+       at AXI-3016/harness/pane.ts:154
+
+      152 |
+      153 |   async verify(name = 'Verify', limit = 120_000): Promise<void> {
+    > 154 |     await this.page.getByRole('button', { name, exact: true }).first().click();
+          |                                                                        ^
+      155 |     await expect(this.page.getByRole('button', { name: 'Re-check', exact: true }).first()).toBeEnabled({ timeout: limit });
+      156 |   }
+      157 |
+        at Pane.verify (/home/user/whole/axiome-e2e-testing/tests/AXI-3016/harness/pane.ts:154:72)
+        at /home/user/whole/axiome-e2e-testing/tests/AXI-3016/word-pane.spec.ts:116:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-da724-ule-and-Word-is-not-changed-reports-agents-local/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-da724-ule-and-Word-is-not-changed-reports-agents-local/video-1.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-da724-ule-and-Word-is-not-changed-reports-agents-local/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-da724-ule-and-Word-is-not-changed-reports-agents-local/error-context.md
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-da724-ule-and-Word-is-not-changed-reports-agents-local/error-context.md
+]]>
+</error>
+</testcase>
+<testcase name="Checking a report from Word › AXI-3070 — an accepted difference keeps its reason, for the web too" classname="AXI-3016/word-pane.spec.ts" time="27.737">
+</testcase>
+<testcase name="Checking a report from Word › AXI-3076 — after an edit, Re-check closes the corrected finding and keeps the accepted one" classname="AXI-3016/word-pane.spec.ts" time="12.397">
+</testcase>
+<testcase name="Checking a report from Word › AXI-3076 — without a connection the last results stay, to read only and without their numbers" classname="AXI-3016/word-pane.spec.ts" time="7.376">
+</testcase>
+<testcase name="Checking a report from Word › AXI-3065, NFR3 — a 300-page report is checked from Word, and a finding of its last pages is selected there" classname="AXI-3016/word-pane.spec.ts" time="84.678">
+<properties>
+<property name="measured" value="59.051 s from Verify to the results">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-8eab0-ast-pages-is-selected-there-reports-agents-local/test-failed-1.png]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-8eab0-ast-pages-is-selected-there-reports-agents-local/video-1.webm]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-8eab0-ast-pages-is-selected-there-reports-agents-local/video.webm]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-8eab0-ast-pages-is-selected-there-reports-agents-local/error-context.md]]
+
+[[ATTACHMENT|../files/reports/AXI-3016-word-pane-Checkin-8eab0-ast-pages-is-selected-there-reports-agents-local/error-context.md]]
+]]>
+</system-out>
+<failure message="expect(locator).toContainText(expected) failed" type="expect.toContainText">
+<![CDATA[  [reports-agents-local] › AXI-3016/word-pane.spec.ts:189:3 › Checking a report from Word › AXI-3065, NFR3 — a 300-page report is checked from Word, and a finding of its last pages is selected there @SI-091 @SI-093 @SI-010 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('region', { name: 'Results' })
+    Expected substring: "14040 of 15120 numbers verified"
+    Received string:    "14,040 of 15,120 numbers verifiedVerified14,040Mismatch960Unmatched120Out of scope9,120Checked Dec 25, 2026, 3:01 AM: report version 1 against delivery version 1."
+    Timeout: 20000ms
+
+    Call log:
+      - Expect "toContainText" with timeout 20000ms
+      - waiting for getByRole('region', { name: 'Results' })
+        43 × locator resolved to <section aria-label="Results" class="flex flex-col gap-2 rounded border border-border bg-panel p-3">…</section>
+           - unexpected value "14,040 of 15,120 numbers verifiedVerified14,040Mismatch960Unmatched120Out of scope9,120Checked Dec 25, 2026, 3:01 AM: report version 1 against delivery version 1."
+
+
+      196 |     info.annotations.push({ type: 'measured', description: `${(Date.now() - start) / 1000} s from Verify to the results` });
+      197 |     const run = await newestRun(space);
+    > 198 |     await expect(pane.results()).toContainText(`${run.coverage.verified} of ${run.coverage.inScope} numbers verified`);
+          |                                  ^
+      199 |     await expect(pane.results().locator('dd')).toHaveText(['verified', 'mismatch', 'unmatched', 'outOfScope'].map((name) => String(run.counts[name])));
+      200 |
+      201 |     const last = pane.findings().filter({ has: page.getByText('63.1', { exact: true }) }).last();
+        at /home/user/whole/axiome-e2e-testing/tests/AXI-3016/word-pane.spec.ts:198:34
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-8eab0-ast-pages-is-selected-there-reports-agents-local/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-8eab0-ast-pages-is-selected-there-reports-agents-local/video-1.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-8eab0-ast-pages-is-selected-there-reports-agents-local/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-8eab0-ast-pages-is-selected-there-reports-agents-local/error-context.md
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3016-word-pane-Checkin-8eab0-ast-pages-is-selected-there-reports-agents-local/error-context.md
+]]>
+</failure>
+</testcase>
+<testcase name="Checking a report from Word › AXI-3070, EC2 — a protected document is checked and its findings are selected, and the pane changes nothing in it" classname="AXI-3016/word-pane.spec.ts" time="7.939">
+</testcase>
+<testcase name="Checking a report from Word › AXI-3070 AXI-3076 — selecting, accepting and checking again are counted, with ids only" classname="AXI-3016/word-pane.spec.ts" time="12.23">
+</testcase>
+<testcase name="The annotated copy, where Word takes no add-in › AXI-3080 — the copy holds one comment for each finding, on its own sentence, and the text of the original" classname="AXI-3016/word-pane.spec.ts" time="12.983">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3017/number-passport.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="10" failures="1" skipped="9" time="0.183" errors="0">
+<testcase name="The passport of a number › AXI-3118 AXI-3119 AXI-3122 — a number of an Axiome table leads to its cell, run, data and validation record" classname="AXI-3017/number-passport.spec.ts" time="0.183">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../files/reports/AXI-3017-number-passport-T-d29f0--data-and-validation-record-reports-agents-local/error-context.md]]
+
+[[ATTACHMENT|../files/reports/AXI-3017-number-passport-T-d29f0--data-and-validation-record-reports-agents-local/error-context.md]]
+]]>
+</system-out>
+<failure message="expect(received).toEqual(expected) // deep equality" type="expect.toEqual">
+<![CDATA[  [reports-agents-local] › AXI-3017/number-passport.spec.ts:46:3 › The passport of a number › AXI-3118 AXI-3119 AXI-3122 — a number of an Axiome table leads to its cell, run, data and validation record @SI-088 @SI-091 @SI-093 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "cell": "verified",
+    -   "method_validation": "verified",
+    +   "method_validation": "missing",
+        "plan_item": "missing",
+        "run": "verified",
+        "snapshot": "verified",
+      }
+
+      47 |     const passport = await passportOf(main, RIGHT);
+      48 |     expect(passport.steps.map(({ key }) => key)).toEqual(STEPS);
+    > 49 |     expect(statuses(passport)).toEqual({ cell: 'verified', run: 'verified', snapshot: 'verified', plan_item: 'missing', method_validation: 'verified' });
+         |                                ^
+      50 |     expect(stepOf(passport, 'run').entries[0]).toMatchObject({ recordId: ruleRunId, facts: { operationId: 'stats.mann_whitney_u' }, contentHash: expect.any(String) });
+      51 |     expect(stepOf(passport, 'snapshot').entries[0]).toMatchObject({ recordId: expect.any(String), contentHash: expect.stringMatching(/[0-9a-f]{64}/) });
+      52 |     expect(stepOf(passport, 'plan_item').entries[0].reason, 'EC8').toBe('no_plan_imported');
+        at /home/user/whole/axiome-e2e-testing/tests/AXI-3017/number-passport.spec.ts:49:32
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3017-number-passport-T-d29f0--data-and-validation-record-reports-agents-local/error-context.md
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3017-number-passport-T-d29f0--data-and-validation-record-reports-agents-local/error-context.md
+]]>
+</failure>
+</testcase>
+<testcase name="The passport of a number › AXI-3118 — a wrong number shows its cell and nothing beyond it, and the figures are the same twice" classname="AXI-3017/number-passport.spec.ts">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="The passport of a number › AXI-3119 — a table changed after its export loses its run and its data" classname="AXI-3017/number-passport.spec.ts">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="The passport of a number › AXI-3120 — the plan of the study is used, an item is mapped with its departure, and the number is proven end to end" classname="AXI-3017/number-passport.spec.ts">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="The passport of a number › AXI-3126 AXI-3124 — the card shows five verified steps within a second, and the header the three figures" classname="AXI-3017/number-passport.spec.ts">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="The passport of a number › AXI-3130 — the passports of chosen numbers become a PDF, and a certificate carries the three figures" classname="AXI-3017/number-passport.spec.ts">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="The passport of a number › AXI-3118 — a frozen version keeps its chain when the plan changes afterwards" classname="AXI-3017/number-passport.spec.ts">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="The passport of a number › AXI-3121 — a run outside Axiome is declared, and is never shown as verified" classname="AXI-3017/number-passport.spec.ts">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="The passport of a number › AXI-3124 — a reader who may not open the study of a run sees that the step is verified and nothing of the run" classname="AXI-3017/number-passport.spec.ts">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="The passport of a number › AXI-3128 — a newer result of the same analysis puts a banner on the draft, an identical one does not" classname="AXI-3017/number-passport.spec.ts">
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3017/requirements.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="5" failures="1" skipped="1" time="29.986" errors="0">
+<testcase name="The edge cases of a passport › AXI-3118 — a table that rests on an Axiome run and on a declared one lists both, and the step reads as declared" classname="AXI-3017/requirements.spec.ts" time="5.026">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../files/reports/AXI-3017-requirements-The--b9d74--the-step-reads-as-declared-reports-agents-local/test-failed-1.png]]
+
+[[ATTACHMENT|../files/reports/AXI-3017-requirements-The--b9d74--the-step-reads-as-declared-reports-agents-local/video.webm]]
+
+[[ATTACHMENT|../files/reports/AXI-3017-requirements-The--b9d74--the-step-reads-as-declared-reports-agents-local/error-context.md]]
+
+[[ATTACHMENT|../files/reports/AXI-3017-requirements-The--b9d74--the-step-reads-as-declared-reports-agents-local/error-context.md]]
+]]>
+</system-out>
+<failure message="expect(received).toEqual(expected) // deep equality" type="expect.toEqual">
+<![CDATA[  [reports-agents-local] › AXI-3017/requirements.spec.ts:40:3 › The edge cases of a passport › AXI-3118 — a table that rests on an Axiome run and on a declared one lists both, and the step reads as declared @SI-088 @SI-091 @SI-093 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 0
+
+      Array [
+        Array [
+          "verified",
+          "38ee05fc-e97a-49dd-a1b6-0bc2f63d1cf2",
+        ],
+    -   Array [
+    -     "declared",
+    -     "0c12ee0c-7842-4e2b-95f4-690be8597500",
+    -   ],
+      ]
+
+      44 |     await refresh(pooled);
+      45 |     const run = stepOf(await passportOf(pooled, SENTENCE), 'run');
+    > 46 |     expect(run.entries.map(({ status, recordId }) => [status, recordId])).toEqual([['verified', ruleRunId], ['declared', outside.id]]);
+         |                                                                           ^
+      47 |     expect(run.status).toBe('declared');
+      48 |     expect((await overviewOf(pooled)).coverage).toMatchObject({ provenToTable: 1, provenEndToEnd: 0 });
+      49 |     await pooled.space.open(page, 'scientist', `/proof-map/${pooled.run.id}`);
+        at /home/user/whole/axiome-e2e-testing/tests/AXI-3017/requirements.spec.ts:46:75
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3017-requirements-The--b9d74--the-step-reads-as-declared-reports-agents-local/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3017-requirements-The--b9d74--the-step-reads-as-declared-reports-agents-local/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3017-requirements-The--b9d74--the-step-reads-as-declared-reports-agents-local/error-context.md
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3017-requirements-The--b9d74--the-step-reads-as-declared-reports-agents-local/error-context.md
+]]>
+</failure>
+</testcase>
+<testcase name="The edge cases of a passport › AXI-3118 — the chain of a frozen version is refused a change, and the next version takes it" classname="AXI-3017/requirements.spec.ts" time="6.971">
+</testcase>
+<testcase name="The edge cases of a passport › AXI-3120 — a person splits a plan document into items, and an item answered by two analyses lists both with the departure" classname="AXI-3017/requirements.spec.ts" time="10.28">
+</testcase>
+<testcase name="The edge cases of a passport › AXI-3122 — a method without a published record and records that cannot be read are two different gaps, and neither counts" classname="AXI-3017/requirements.spec.ts">
+<properties>
+<property name="skip" value="set WEB_CONTAINER to the container that serves the pages of the stack">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="The edge cases of a passport › AXI-3130 AXI-3121 — the PDF gives each step its status and its hash, and a declared run reads as declared" classname="AXI-3017/requirements.spec.ts" time="7.527">
+<system-err>
+</system-err>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3018/recorded-drafting.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="4" failures="0" skipped="0" time="18.235" errors="0">
+<testcase name="Drafting on recorded answers › AXI-3142 — a number altered twice: one more try, no proposal, and the run says that the check failed" classname="AXI-3018/recorded-drafting.spec.ts" time="1.652">
+</testcase>
+<testcase name="Drafting on recorded answers › AXI-3142 — what the model is told holds no value of a table outside the written sentences" classname="AXI-3018/recorded-drafting.spec.ts" time="1.633">
+</testcase>
+<testcase name="Drafting on recorded answers › AXI-3142 — two runs on the same tables state the same numbers, whatever order the model gave" classname="AXI-3018/recorded-drafting.spec.ts" time="3.868">
+</testcase>
+<testcase name="Drafting on recorded answers › AXI-3143 — the drafting suite passes, and a suite that fails stops the publication by name" classname="AXI-3018/recorded-drafting.spec.ts" time="11.082">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3018/requirements.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="7" failures="3" skipped="0" time="92.069" errors="1">
+<testcase name="Verified drafting, the rest of its criteria › AXI-3135 — a copy is worded on its page: conditions are kept with the version, and the events hold ids and counts only" classname="AXI-3018/requirements.spec.ts" time="8.6">
+</testcase>
+<testcase name="Verified drafting, the rest of its criteria › AXI-3137 — an arm without patients gives no sentence, and the list says that it does not apply" classname="AXI-3018/requirements.spec.ts" time="1.498">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../files/reports/AXI-3018-requirements-Veri-e0546-says-that-it-does-not-apply-reports-agents-local/test-failed-1.png]]
+
+[[ATTACHMENT|../files/reports/AXI-3018-requirements-Veri-e0546-says-that-it-does-not-apply-reports-agents-local/video.webm]]
+
+[[ATTACHMENT|../files/reports/AXI-3018-requirements-Veri-e0546-says-that-it-does-not-apply-reports-agents-local/error-context.md]]
+
+[[ATTACHMENT|../files/reports/AXI-3018-requirements-Veri-e0546-says-that-it-does-not-apply-reports-agents-local/error-context.md]]
+]]>
+</system-out>
+<failure message="http://localhost:8480/api/v1/projects/56db7783-6750-4ace-8f64-0cab06480744/report-spaces/7b24cff3-bb1b-4d1d-ab86-c8e659be6c59/section-drafts: 422 {&quot;success&quot;:false,&quot;statusCode&quot;:422,&quot;message&quot;:&quot;No sentence of this template can be written from these tables&quot;,&quot;error&quot;:&quot;Unprocessable Entity&quot;,&quot;path&quot;:&quot;/api/v1/projects/56db7783-6750-4ace-8f64-0cab06480744/report-spaces/7b24cff3-bb1b-4d1d-ab86-c8e659be6c59/section-drafts&quot;,&quot;timestamp&quot;:&quot;2026-12-25T03:03:16.458Z&quot;,&quot;details&quot;:{&quot;omitted&quot;:[{&quot;patternKey&quot;:&quot;randomised&quot;,&quot;subsectionKey&quot;:&quot;disposition&quot;,&quot;type&quot;:&quot;patient_count&quot;,&quot;reason&quot;:&quot;statistic_not_in_cell&quot;,&quot;field&quot;:&quot;count&quot;,&quot;tableNumber&quot;:&quot;14.1.1&quot;,&quot;arm&quot;:null,&quot;row&quot;:nu" type="expect.toBe">
+<![CDATA[  [reports-agents-local] › AXI-3018/requirements.spec.ts:83:3 › Verified drafting, the rest of its criteria › AXI-3137 — an arm without patients gives no sentence, and the list says that it does not apply @SI-089 @SI-090 @SI-093 
+
+    Error: http://localhost:8480/api/v1/projects/56db7783-6750-4ace-8f64-0cab06480744/report-spaces/7b24cff3-bb1b-4d1d-ab86-c8e659be6c59/section-drafts: 422 {"success":false,"statusCode":422,"message":"No sentence of this template can be written from these tables","error":"Unprocessable Entity","path":"/api/v1/projects/56db7783-6750-4ace-8f64-0cab06480744/report-spaces/7b24cff3-bb1b-4d1d-ab86-c8e659be6c59/section-drafts","timestamp":"2026-12-25T03:03:16.458Z","details":{"omitted":[{"patternKey":"randomised","subsectionKey":"disposition","type":"patient_count","reason":"statistic_not_in_cell","field":"count","tableNumber":"14.1.1","arm":null,"row":nu
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+       at AXI-3013/harness/reports.ts:37
+
+      35 |   const body = await response.text();
+      36 |   const said = `${response.url()}: ${response.status()} ${body.slice(0, 500)}`;
+    > 37 |   if (status === undefined) expect(response.ok(), said).toBe(true);
+         |                                                         ^
+      38 |   else expect(response.status(), said).toBe(status);
+      39 |   // The gateway answers `null`, nothing declared yet for example, with an empty body.
+      40 |   return (body === '' ? null : JSON.parse(body)) as T;
+        at read (/home/user/whole/axiome-e2e-testing/tests/AXI-3013/harness/reports.ts:37:57)
+        at draftIn (/home/user/whole/axiome-e2e-testing/tests/AXI-3018/harness/drafting.ts:22:18)
+        at drafted (/home/user/whole/axiome-e2e-testing/tests/AXI-3018/requirements.spec.ts:40:40)
+        at /home/user/whole/axiome-e2e-testing/tests/AXI-3018/requirements.spec.ts:92:30
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3018-requirements-Veri-e0546-says-that-it-does-not-apply-reports-agents-local/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3018-requirements-Veri-e0546-says-that-it-does-not-apply-reports-agents-local/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3018-requirements-Veri-e0546-says-that-it-does-not-apply-reports-agents-local/error-context.md
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3018-requirements-Veri-e0546-says-that-it-does-not-apply-reports-agents-local/error-context.md
+]]>
+</failure>
+</testcase>
+<testcase name="Verified drafting, the rest of its criteria › AXI-3137 — a template without French offers English only, on its page, in the form and through the API" classname="AXI-3018/requirements.spec.ts" time="6.999">
+</testcase>
+<testcase name="Verified drafting, the rest of its criteria › AXI-3139 — one cell that cannot be read leaves its sentence out by name, and every other sentence stands" classname="AXI-3018/requirements.spec.ts" time="4.444">
+</testcase>
+<testcase name="Verified drafting, the rest of its criteria › AXI-3139 AXI-3142 — a section written from forty tables is drafted and checked within five minutes" classname="AXI-3018/requirements.spec.ts" time="1.553">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../files/reports/AXI-3018-requirements-Veri-e0074-checked-within-five-minutes-reports-agents-local/error-context.md]]
+
+[[ATTACHMENT|../files/reports/AXI-3018-requirements-Veri-e0074-checked-within-five-minutes-reports-agents-local/error-context.md]]
+]]>
+</system-out>
+<failure message="http://localhost:8480/api/v1/projects/56db7783-6750-4ace-8f64-0cab06480744/report-spaces/75d09e9e-47a7-4d9b-9a87-baec66e7e87f/section-drafts: 422 {&quot;success&quot;:false,&quot;statusCode&quot;:422,&quot;message&quot;:&quot;No sentence of this template can be written from these tables&quot;,&quot;error&quot;:&quot;Unprocessable Entity&quot;,&quot;path&quot;:&quot;/api/v1/projects/56db7783-6750-4ace-8f64-0cab06480744/report-spaces/75d09e9e-47a7-4d9b-9a87-baec66e7e87f/section-drafts&quot;,&quot;timestamp&quot;:&quot;2026-12-25T03:03:30.929Z&quot;,&quot;details&quot;:{&quot;omitted&quot;:[{&quot;patternKey&quot;:&quot;endpoint_count&quot;,&quot;subsectionKey&quot;:&quot;endpoints&quot;,&quot;type&quot;:&quot;endpoint_result&quot;,&quot;reason&quot;:&quot;row_not_found&quot;,&quot;field&quot;:null,&quot;tableNumber&quot;:null,&quot;arm&quot;:null,&quot;row&quot;:null,&quot;tableRo" type="expect.toBe">
+<![CDATA[  [reports-agents-local] › AXI-3018/requirements.spec.ts:144:3 › Verified drafting, the rest of its criteria › AXI-3139 AXI-3142 — a section written from forty tables is drafted and checked within five minutes @SI-089 @SI-090 @SI-093 
+
+    Error: http://localhost:8480/api/v1/projects/56db7783-6750-4ace-8f64-0cab06480744/report-spaces/75d09e9e-47a7-4d9b-9a87-baec66e7e87f/section-drafts: 422 {"success":false,"statusCode":422,"message":"No sentence of this template can be written from these tables","error":"Unprocessable Entity","path":"/api/v1/projects/56db7783-6750-4ace-8f64-0cab06480744/report-spaces/75d09e9e-47a7-4d9b-9a87-baec66e7e87f/section-drafts","timestamp":"2026-12-25T03:03:30.929Z","details":{"omitted":[{"patternKey":"endpoint_count","subsectionKey":"endpoints","type":"endpoint_result","reason":"row_not_found","field":null,"tableNumber":null,"arm":null,"row":null,"tableRo
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+       at AXI-3013/harness/reports.ts:37
+
+      35 |   const body = await response.text();
+      36 |   const said = `${response.url()}: ${response.status()} ${body.slice(0, 500)}`;
+    > 37 |   if (status === undefined) expect(response.ok(), said).toBe(true);
+         |                                                         ^
+      38 |   else expect(response.status(), said).toBe(status);
+      39 |   // The gateway answers `null`, nothing declared yet for example, with an empty body.
+      40 |   return (body === '' ? null : JSON.parse(body)) as T;
+        at read (/home/user/whole/axiome-e2e-testing/tests/AXI-3013/harness/reports.ts:37:57)
+        at /home/user/whole/axiome-e2e-testing/tests/AXI-3018/requirements.spec.ts:154:20
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3018-requirements-Veri-e0074-checked-within-five-minutes-reports-agents-local/error-context.md
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3018-requirements-Veri-e0074-checked-within-five-minutes-reports-agents-local/error-context.md
+]]>
+</failure>
+</testcase>
+<testcase name="Verified drafting, the rest of its criteria › AXI-3142 AXI-3144 — a run whose text fails its check is tried once more, then stops: no text, no proposal, and the check is named" classname="AXI-3018/requirements.spec.ts" time="38.721">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../files/reports/AXI-3018-requirements-Veri-750f4-osal-and-the-check-is-named-reports-agents-local/test-failed-1.png]]
+
+[[ATTACHMENT|../files/reports/AXI-3018-requirements-Veri-750f4-osal-and-the-check-is-named-reports-agents-local/video.webm]]
+
+[[ATTACHMENT|../files/reports/AXI-3018-requirements-Veri-750f4-osal-and-the-check-is-named-reports-agents-local/error-context.md]]
+
+[[ATTACHMENT|../files/reports/AXI-3018-requirements-Veri-750f4-osal-and-the-check-is-named-reports-agents-local/error-context.md]]
+]]>
+</system-out>
+<failure message="expect(locator).toContainText(expected) failed" type="expect.toContainText">
+<![CDATA[  [reports-agents-local] › AXI-3018/requirements.spec.ts:176:3 › Verified drafting, the rest of its criteria › AXI-3142 AXI-3144 — a run whose text fails its check is tried once more, then stops: no text, no proposal, and the check is named @SI-089 @SI-090 @SI-093 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('assistant-drawer')
+    Timeout: 20000ms
+    - Expected substring  - 1
+    + Received string     + 2
+
+    - The draft was blocked: a number of its text does not match the tables.
+    + AssistantYou asked (Do it)Dec 25, 2026, 03:03 AMDraft the study patients sectionSkill used: Draft a results section 1.0.2Replay step by stepDemo model: a script answers here, not an AI model.Done. The answer is below.Demo model. This text follows a script. No AI model wrote it.
+    + The section did not pass its check, so I proposed nothing. No draft was stored.SourcesThe assistant named no source for this answer.Write the section from its template and check every number. DoneStepsLook through the report spacesDoneLook through the table deliveriesDoneLook through the section templatesDoneSee what a results section would holdDoneWrite the section from its template and check every number.Assemble a results section and check its numbersDoneSubmit the section that passed, for your approval.Add a draft of a results section, with its numbers checkedNot begunWhat the assistant seesThis pageProject: Arm comparison studyModeAskShow meDo itShows you a plan first. Works once you start it.SkillDraft a results sectionPrepares a results section from your tables and a template, checks every number and submits it for your approval. Nothing goes into a report before a person approves it. The section is written in English.The section to write, and from which tablesSend
+
+    Call log:
+      - Expect "toContainText" with timeout 20000ms
+      - waiting for getByTestId('assistant-drawer')
+        3 × locator resolved to <aside tabindex="-1" aria-label="Assistant" data-testid="assistant-drawer" class="assistant-drawer flex flex-col border-l border-axiome-border bg-axiome-panel font-sans focus:outline-none">…</aside>
+          - unexpected value "AssistantYou asked (Do it)Dec 25, 2026, 03:03 AMDraft the study patients sectionSkill used: Draft a results section 1.0.2Replay step by stepDemo model: a script answers here, not an AI model.Done. The answer is below.Demo model. This text follows a script. No AI model wrote it.
+    The section did not pass its check, so I proposed nothing. No draft was stored.SourcesThe assistant named no source for this answer.See what a results section would hold. DoneStepsLook through the report spacesDoneLook through the table deliveriesDoneLook through the section templatesDoneSee what a results section would holdDoneWrite the section from its template and check every number.Assemble a results section and check its numbersDoneSubmit the section that passed, for your approval.Add a draft of a results section, with its numbers checkedNot begunWhat the assistant seesThis pageProject: Arm comparison studyModeAskShow meDo itShows you a plan first. Works once you start it.SkillDraft a results sectionPrepares a results section from your tables and a template, checks every number and submits it for your approval. Nothing goes into a report before a person approves it. The section is written in English.The section to write, and from which tablesSend"
+        40 × locator resolved to <aside tabindex="-1" aria-label="Assistant" data-testid="assistant-drawer" class="assistant-drawer flex flex-col border-l border-axiome-border bg-axiome-panel font-sans focus:outline-none">…</aside>
+           - unexpected value "AssistantYou asked (Do it)Dec 25, 2026, 03:03 AMDraft the study patients sectionSkill used: Draft a results section 1.0.2Replay step by stepDemo model: a script answers here, not an AI model.Done. The answer is below.Demo model. This text follows a script. No AI model wrote it.
+    The section did not pass its check, so I proposed nothing. No draft was stored.SourcesThe assistant named no source for this answer.Write the section from its template and check every number. DoneStepsLook through the report spacesDoneLook through the table deliveriesDoneLook through the section templatesDoneSee what a results section would holdDoneWrite the section from its template and check every number.Assemble a results section and check its numbersDoneSubmit the section that passed, for your approval.Add a draft of a results section, with its numbers checkedNot begunWhat the assistant seesThis pageProject: Arm comparison studyModeAskShow meDo itShows you a plan first. Works once you start it.SkillDraft a results sectionPrepares a results section from your tables and a template, checks every number and submits it for your approval. Nothing goes into a report before a person approves it. The section is written in English.The section to write, and from which tablesSend"
+
+
+      189 |     const earlier = drawer.getByTestId('assistant-steps-earlier');
+      190 |     if (await earlier.isVisible()) await earlier.click();
+    > 191 |     await expect(drawer).toContainText('The draft was blocked: a number of its text does not match the tables.');
+          |                          ^
+      192 |     await expect(drawer).not.toContainText(/patients were randomised|Weight reduced/);
+      193 |     await expect(drawer.getByText('Read the proposed text')).toHaveCount(0);
+      194 |
+        at /home/user/whole/axiome-e2e-testing/tests/AXI-3018/requirements.spec.ts:191:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3018-requirements-Veri-750f4-osal-and-the-check-is-named-reports-agents-local/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3018-requirements-Veri-750f4-osal-and-the-check-is-named-reports-agents-local/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3018-requirements-Veri-750f4-osal-and-the-check-is-named-reports-agents-local/error-context.md
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3018-requirements-Veri-750f4-osal-and-the-check-is-named-reports-agents-local/error-context.md
+]]>
+</failure>
+</testcase>
+<testcase name="Verified drafting, the rest of its criteria › AXI-3145 — the second upload of a drafted report says how many sentences still hold their link" classname="AXI-3018/requirements.spec.ts" time="30.254">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../files/reports/AXI-3018-requirements-Veri-5316a-ences-still-hold-their-link-reports-agents-local/test-failed-1.png]]
+
+[[ATTACHMENT|../files/reports/AXI-3018-requirements-Veri-5316a-ences-still-hold-their-link-reports-agents-local/video.webm]]
+
+[[ATTACHMENT|../files/reports/AXI-3018-requirements-Veri-5316a-ences-still-hold-their-link-reports-agents-local/error-context.md]]
+
+[[ATTACHMENT|../files/reports/AXI-3018-requirements-Veri-5316a-ences-still-hold-their-link-reports-agents-local/error-context.md]]
+]]>
+</system-out>
+<error message="locator.click: Timeout 20000ms exceeded." type="TimeoutError">
+<![CDATA[  [reports-agents-local] › AXI-3018/requirements.spec.ts:207:3 › Verified drafting, the rest of its criteria › AXI-3145 — the second upload of a drafted report says how many sentences still hold their link @SI-089 @SI-090 @SI-093 
+
+    TimeoutError: locator.click: Timeout 20000ms exceeded.
+    Call log:
+      - waiting for locator('a[href*="/documents/00681b3e-e95d-4e3a-bfc5-792a497671e9"]').first()
+
+
+      225 |     await expect.poll(async () => { const { version, ingestionStatus } = await newest(); return [version, ingestionStatus]; }, { timeout: 120_000 }).toEqual([2, 'ingested']);
+      226 |     const { id } = await newest();
+    > 227 |     await page.locator(`a[href*="/documents/${id}"]`).first().click();
+          |                                                               ^
+      228 |     await expect.poll(() => sent('results_draft_reuploaded'), { timeout: 60_000 }).toHaveLength(1);
+      229 |     const count = sentencesOf(draft).length;
+      230 |     const said = JSON.stringify(sent('results_draft_reuploaded'));
+        at /home/user/whole/axiome-e2e-testing/tests/AXI-3018/requirements.spec.ts:227:63
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3018-requirements-Veri-5316a-ences-still-hold-their-link-reports-agents-local/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../lead/run7/files/reports/AXI-3018-requirements-Veri-5316a-ences-still-hold-their-link-reports-agents-local/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3018-requirements-Veri-5316a-ences-still-hold-their-link-reports-agents-local/error-context.md
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3018-requirements-Veri-5316a-ences-still-hold-their-link-reports-agents-local/error-context.md
+]]>
+</error>
+</testcase>
+</testsuite>
+<testsuite name="AXI-3018/verified-drafting.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="7" failures="0" skipped="0" time="67.47" errors="0">
+<testcase name="Drafting a results section › AXI-3135 — a copy is edited in versions, the shipped template never changes, and a bad pattern is refused by name" classname="AXI-3018/verified-drafting.spec.ts" time="1.489">
+</testcase>
+<testcase name="Drafting a results section › AXI-3137 AXI-3139 — each shipped section is written from table cells, the same each time, and says what it left out" classname="AXI-3018/verified-drafting.spec.ts" time="8.831">
+</testcase>
+<testcase name="Drafting a results section › AXI-3137 AXI-3141 — a French draft is written, and is never shown because its numbers cannot be checked" classname="AXI-3018/verified-drafting.spec.ts" time="3.697">
+</testcase>
+<testcase name="Drafting a results section › AXI-3141 — an altered, dropped, added or foreign sentence fails the check, and is never the text of the draft" classname="AXI-3018/verified-drafting.spec.ts" time="10.217">
+</testcase>
+<testcase name="Drafting a results section › AXI-3144 — a draft is written on its page, and every sentence opens the cells of its numbers" classname="AXI-3018/verified-drafting.spec.ts" time="8.905">
+</testcase>
+<testcase name="Drafting a results section › AXI-3142 AXI-3144 — the assistant proposes a checked section, the text can be read before, and only an approval stores it" classname="AXI-3018/verified-drafting.spec.ts" time="19.347">
+</testcase>
+<testcase name="Drafting a results section › AXI-3145 — a person approves the text, Word keeps the link of each sentence, and an edited report shows which still hold" classname="AXI-3018/verified-drafting.spec.ts" time="14.984">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/audit-entries.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="4" failures="0" skipped="0" time="26.491" errors="0">
+<testcase name="What the audit log says about report documents › AC11 FR21 — an uploaded report and an uploaded delivery are each in the log, without the name of the file" classname="AXI-3223/audit-entries.spec.ts" time="3.533">
+</testcase>
+<testcase name="What the audit log says about report documents › AC9 FR18 — a certificate downloaded from its page is in the log, with the hash of the file that left" classname="AXI-3223/audit-entries.spec.ts" time="10.143">
+</testcase>
+<testcase name="What the audit log says about report documents › AC9 FR18 — a person of two workspaces downloads from the other one: the log of the owning workspace says so, the other log does not" classname="AXI-3223/audit-entries.spec.ts" time="9.637">
+</testcase>
+<testcase name="What the audit log says about report documents › AC11 FR21 — an upload sent from another workspace is refused, and neither log has an entry" classname="AXI-3223/audit-entries.spec.ts" time="3.178">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/email-change.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="18" failures="0" skipped="0" time="38.594" errors="0">
+<testcase name="Changing the email address of an account › AC1, FR17 — an open session without the password cannot take the account over" classname="AXI-3223/email-change.spec.ts" time="0.993">
+</testcase>
+<testcase name="Changing the email address of an account › AC2, FR18 — until it is confirmed the old address signs in and gets reset links, and the new one does neither" classname="AXI-3223/email-change.spec.ts" time="1.314">
+</testcase>
+<testcase name="Changing the email address of an account › FR18, FR20 — of a reset link and a confirmation at the same moment one counts and the other is refused" classname="AXI-3223/email-change.spec.ts" time="2.014">
+</testcase>
+<testcase name="Changing the email address of an account › AC3, FR18, FR20 — confirmed, the new address counts, and old reset links, sessions and the link itself do not" classname="AXI-3223/email-change.spec.ts" time="1.267">
+</testcase>
+<testcase name="Changing the email address of an account › AC3, EC5 — an access token from before the change still answers, cannot be renewed, and names its end within 15 minutes" classname="AXI-3223/email-change.spec.ts" time="0.869">
+</testcase>
+<testcase name="Changing the email address of an account › AC4, FR19 — the old address is told, without the new one and without a link" classname="AXI-3223/email-change.spec.ts" time="0.825">
+</testcase>
+<testcase name="Changing the email address of an account › AC5, FR21 — an address of another account gets the same answer, and no mail" classname="AXI-3223/email-change.spec.ts" time="1.691">
+</testcase>
+<testcase name="Changing the email address of an account › AC6, FR22 — the audit log has the request and the change, by account id, without an address" classname="AXI-3223/email-change.spec.ts" time="1.028">
+</testcase>
+<testcase name="Changing the email address of an account › AC2, AC3, AC7 — on the pages: the profile asks for the password, and the link asks for a click" classname="AXI-3223/email-change.spec.ts" time="4.561">
+</testcase>
+<testcase name="Changing the email address of an account › AC7, FR23 — a new name alone needs no password" classname="AXI-3223/email-change.spec.ts" time="0.857">
+</testcase>
+<testcase name="Changing the email address of an account › AC8, EC1, FR18 — an unknown, a used, a replaced, a cancelled and an expired link get one answer" classname="AXI-3223/email-change.spec.ts" time="4.932">
+</testcase>
+<testcase name="Changing the email address of an account › FR18 — a request sent while the password is being changed does not survive the change" classname="AXI-3223/email-change.spec.ts" time="9.998">
+</testcase>
+<testcase name="Changing the email address of an account › AC5, FR21 — the address of another account in capitals gets the same answer, and no link" classname="AXI-3223/email-change.spec.ts" time="1.743">
+</testcase>
+<testcase name="Changing the email address of an account › FR18, EC2 — two people ask for the same free address: the first to confirm has it, the other keeps the old one" classname="AXI-3223/email-change.spec.ts" time="2.344">
+</testcase>
+<testcase name="Changing the email address of an account › FR18, EC3 — the link of an account that was suspended in the meantime is refused" classname="AXI-3223/email-change.spec.ts" time="1.189">
+</testcase>
+<testcase name="Changing the email address of an account › FR18, EC4 — a confirmation mail that cannot be sent changes nothing, and the failure is recorded" classname="AXI-3223/email-change.spec.ts" time="1.431">
+</testcase>
+<testcase name="Changing the email address of an account › NFR9 — the database holds the link of nobody" classname="AXI-3223/email-change.spec.ts" time="1.031">
+</testcase>
+<testcase name="Changing the email address of an account › AC9, FR24 — many confirmations in a minute are refused, and other routes still answer" classname="AXI-3223/email-change.spec.ts" time="0.507">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/oq-checking.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="9" failures="0" skipped="0" time="49.212" errors="0">
+<testcase name="Operational cases: checking numbers › FR1, OQ-09 — dates, section numbers, references and protocol numbers are left out" classname="AXI-3223/oq-checking.spec.ts" time="4.75">
+</testcase>
+<testcase name="Operational cases: checking numbers › FR2, OQ-09 — a number carries its statistic, arm, population, time point, unit and the table it cites" classname="AXI-3223/oq-checking.spec.ts" time="4.893">
+</testcase>
+<testcase name="Operational cases: checking numbers › FR4, OQ-09 — each number has exactly one of the four statuses, and the counts add up" classname="AXI-3223/oq-checking.spec.ts" time="0.11">
+</testcase>
+<testcase name="Operational cases: checking numbers › FR10, OQ-09, OQ-11 — each result names its rule and the cells that were considered" classname="AXI-3223/oq-checking.spec.ts" time="5.607">
+</testcase>
+<testcase name="Operational cases: checking numbers › FR3, OQ-10 — with the service that talks to a language model stopped, a check gives the same result" classname="AXI-3223/oq-checking.spec.ts" time="12.127">
+</testcase>
+<testcase name="Operational cases: checking numbers › FR5, OQ-10 — a value of another population and a value in another unit are found, each by its type" classname="AXI-3223/oq-checking.spec.ts" time="4.749">
+</testcase>
+<testcase name="Operational cases: checking numbers › FR7, OQ-12 — the decimal sign and a name of a population that the study declares are applied by the next check" classname="AXI-3223/oq-checking.spec.ts" time="9.856">
+</testcase>
+<testcase name="Operational cases: checking numbers › FR8, OQ-13 — the rules set the status verified on a number that stands in two tables with the same value, and name both cells" classname="AXI-3223/oq-checking.spec.ts" time="4.808">
+</testcase>
+<testcase name="Operational cases: checking numbers › FR12, OQ-15 — the Proof Map shows how many numbers have each status, and how many mismatches there are of each type" classname="AXI-3223/oq-checking.spec.ts" time="2.312">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/oq-findings.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="8" failures="0" skipped="0" time="61.169" errors="0">
+<testcase name="Operational cases: findings and certificates › FR15, OQ-16 — an accepted finding keeps who accepted it and when, and the page shows it" classname="AXI-3223/oq-findings.spec.ts" time="15.405">
+</testcase>
+<testcase name="Operational cases: findings and certificates › FR16, OQ-16 — a number that is pointed to another cell is judged again against that cell" classname="AXI-3223/oq-findings.spec.ts" time="6.364">
+</testcase>
+<testcase name="Operational cases: findings and certificates › FR18, OQ-17 — the QC report gives place, type, status, decision and person of every finding, in both files" classname="AXI-3223/oq-findings.spec.ts" time="5.712">
+<system-err>
+</system-err>
+</testcase>
+<testcase name="Operational cases: findings and certificates › FR18, OQ-17 — after the tables were read again the QC report is refused, until the report is checked again" classname="AXI-3223/oq-findings.spec.ts" time="8.506">
+</testcase>
+<testcase name="Operational cases: findings and certificates › FR9, OQ-23 — the history of a finding says that it was accepted, by whom, when and why" classname="AXI-3223/oq-findings.spec.ts" time="4.705">
+</testcase>
+<testcase name="Operational cases: findings and certificates › FR11, OQ-24 — a certificate holds every part it must hold, and its PDF says the same" classname="AXI-3223/oq-findings.spec.ts" time="6.37">
+<system-err>
+</system-err>
+</testcase>
+<testcase name="Operational cases: findings and certificates › FR13, OQ-24 — a new version of the report ends the certificate, and it says why" classname="AXI-3223/oq-findings.spec.ts" time="6.105">
+</testcase>
+<testcase name="Operational cases: findings and certificates › FR13, OQ-24 — reading the same files again keeps the certificate; another reading of the tables ends it" classname="AXI-3223/oq-findings.spec.ts" time="8.002">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/oq-reading.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="5" failures="1" skipped="0" time="33.438" errors="0">
+<testcase name="Operational cases: reading reports and tables › FR11, OQ-01 — a delivery is registered with its version, the hash of the package and of each file, the person and the date" classname="AXI-3223/oq-reading.spec.ts" time="2.539">
+</testcase>
+<testcase name="Operational cases: reading reports and tables › FR16, OQ-01, OQ-08 — a Viewer reads the space, and every way to write in it is refused" classname="AXI-3223/oq-reading.spec.ts" time="8.203">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../files/reports/AXI-3223-oq-reading-Operat-ead4e-y-to-write-in-it-is-refused-reports-agents-local/error-context.md]]
+
+[[ATTACHMENT|../files/reports/AXI-3223-oq-reading-Operat-ead4e-y-to-write-in-it-is-refused-reports-agents-local/error-context.md]]
+]]>
+</system-out>
+<failure message="every route of the API that writes in a space" type="expect.toEqual">
+<![CDATA[  [reports-agents-local] › AXI-3223/oq-reading.spec.ts:60:3 › Operational cases: reading reports and tables › FR16, OQ-01, OQ-08 — a Viewer reads the space, and every way to write in it is refused 
+
+    Error: every route of the API that writes in a space
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 0
+
+    @@ -1,8 +1,7 @@
+      Array [
+        "delete /{spaceId}/plans/{planId}/items/{itemKey}",
+    -   "delete /{spaceId}/word-link/{linkId}",
+        "patch /{spaceId}/deliveries/{deliveryId}/files/{fileId}",
+        "post ",
+        "post /{spaceId}/certificates",
+        "post /{spaceId}/certificates/{certificateId}/link/revoke",
+        "post /{spaceId}/deliveries",
+    @@ -23,13 +22,9 @@
+        "post /{spaceId}/section-drafts/{draftId}/checks",
+        "post /{spaceId}/section-signoffs",
+        "post /{spaceId}/verification-runs",
+        "post /{spaceId}/verification-runs/{runId}/claims/{claimId}/decisions",
+        "post /{spaceId}/verification-runs/{runId}/passport/refresh",
+    -   "post /{spaceId}/word-link",
+    -   "post /{spaceId}/word-link/{linkId}/quoted-items",
+    -   "post /{spaceId}/word-link/{linkId}/quoted-items/{itemId}/versions",
+        "put /{spaceId}/conventions",
+        "put /{spaceId}/external-runs/{externalRunId}/tables",
+        "put /{spaceId}/plans/{planId}/items/{itemKey}/mapping",
+    -   "put /{spaceId}/word-link/{linkId}/quoted-items/{itemId}/versions/{version}/inserted",
+      ]
+
+      73 |     const table = await tableOf(space, tables.id, '14.1.3');
+      74 |     const answers = await tryEachWrite(space, { checked, finding, fileId: files[0].id, table });
+    > 75 |     expect(Object.keys(answers).sort(), 'every route of the API that writes in a space').toEqual(routesThatWrite(BACK));
+         |                                                                                          ^
+      76 |     const said = Object.fromEntries(Object.entries(answers).map(([route, answer]) => [route, answer.status()]));
+      77 |     expect(said).toEqual(Object.fromEntries(Object.keys(answers).map((route) => [route, 403])));
+      78 |     expect(await contentOf(checked), 'nothing changed').toEqual(before);
+        at /home/user/whole/axiome-e2e-testing/tests/AXI-3223/oq-reading.spec.ts:75:90
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3223-oq-reading-Operat-ead4e-y-to-write-in-it-is-refused-reports-agents-local/error-context.md
+
+    Error Context: ../../../lead/run7/files/reports/AXI-3223-oq-reading-Operat-ead4e-y-to-write-in-it-is-refused-reports-agents-local/error-context.md
+]]>
+</failure>
+</testcase>
+<testcase name="Operational cases: reading reports and tables › FR6, OQ-05 — a cell of an RTF table carries its unit, its footnote and its position in the file" classname="AXI-3223/oq-reading.spec.ts" time="2.492">
+</testcase>
+<testcase name="Operational cases: reading reports and tables › FR9, OQ-06 — a person says that a column holds row labels, and its numbers are names of rows from then on" classname="AXI-3223/oq-reading.spec.ts" time="5.636">
+</testcase>
+<testcase name="Operational cases: reading reports and tables › FR15, OQ-07 — the words of a listing are not in the search index, and no model is given them" classname="AXI-3223/oq-reading.spec.ts" time="14.568">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/page-version.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="2" failures="0" skipped="0" time="2.541" errors="0">
+<testcase name="The version of the pages › AC11 FR19 — the first page names the version and the commit, before anyone signs in" classname="AXI-3223/page-version.spec.ts" time="0.744">
+</testcase>
+<testcase name="The version of the pages › AC11 FR19 — About Axiome shows the same commit" classname="AXI-3223/page-version.spec.ts" time="1.797">
+</testcase>
+</testsuite>
+<testsuite name="AXI-3223/password-rule.spec.ts" timestamp="2026-12-25T02:41:02.051Z" hostname="reports-agents-local" tests="10" failures="0" skipped="0" time="5.664" errors="0">
+<testcase name="One rule for a new password, whoever sets it › FR16 — refused, and no account is made: too short" classname="AXI-3223/password-rule.spec.ts" time="0.276">
+</testcase>
+<testcase name="One rule for a new password, whoever sets it › FR16 — refused, and no account is made: no capital" classname="AXI-3223/password-rule.spec.ts" time="0.274">
+</testcase>
+<testcase name="One rule for a new password, whoever sets it › FR16 — refused, and no account is made: no small letter" classname="AXI-3223/password-rule.spec.ts" time="0.289">
+</testcase>
+<testcase name="One rule for a new password, whoever sets it › FR16 — refused, and no account is made: no digit" classname="AXI-3223/password-rule.spec.ts" time="0.278">
+</testcase>
+<testcase name="One rule for a new password, whoever sets it › FR16 — refused, and no account is made: too long" classname="AXI-3223/password-rule.spec.ts" time="0.278">
+</testcase>
+<testcase name="One rule for a new password, whoever sets it › FR16 — refused, and no account is made: too long for what is compared at sign-in" classname="AXI-3223/password-rule.spec.ts" time="0.281">
+</testcase>
+<testcase name="One rule for a new password, whoever sets it › FR16 — a password that follows the rule opens the new account" classname="AXI-3223/password-rule.spec.ts" time="0.525">
+</testcase>
+<testcase name="One rule for a new password, whoever sets it › FR16 — a person who changes their password is held to the rule, and keeps the old one after a refusal" classname="AXI-3223/password-rule.spec.ts" time="1.965">
+</testcase>
+<testcase name="One rule for a new password, whoever sets it › FR16 — a person who registers is held to the rule" classname="AXI-3223/password-rule.spec.ts" time="0.326">
+</testcase>
+<testcase name="One rule for a new password, whoever sets it › FR16 — a password set with a reset link is held to the rule, and a refusal does not use up the link" classname="AXI-3223/password-rule.spec.ts" time="1.172">
+</testcase>
+</testsuite>
+</testsuites>
