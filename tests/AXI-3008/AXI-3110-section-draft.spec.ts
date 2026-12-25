@@ -7,7 +7,7 @@ import { administrator, approve, proposalOf, proposeWith, refused, reject, whoIs
 
 interface Check { id: string; passed: boolean }
 interface Plain { approvedBy: string | null; assistantOrigin: Array<{ kind: string; id: string; label: string; origins: Array<{ runId: string; approvedByName: string }> }> | null }
-const REQUEST = 'Draft the study patients section';
+const REQUEST = 'Draft the study patients section in “Clinical study report AXB-301”';
 
 /** The drafts of the study that the stack is seeded with, by address. Another study has no tables to draft from. */
 async function draftsOf(person: Person): Promise<string[]> {
