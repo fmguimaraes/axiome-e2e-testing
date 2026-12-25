@@ -91,7 +91,7 @@ test.describe('AXI-3301 — the pane on the platform’s own address', { tag: ['
 
   test('AC14 AC3 — nobody shows the application, or the page that asks for the password, in a frame', async ({ browser }) => {
     const [host] = ALLOWED as [string];
-    const context = await browserAt(browser, [host]);
+    const context = await browserAt(browser, ALLOWED);
     try {
       const page = await context.newPage();
       await context.exposeFunction('wordCall', () => []);
@@ -100,6 +100,7 @@ test.describe('AXI-3301 — the pane on the platform’s own address', { tag: ['
       for (const path of ['/', '/login', '/word-panel/dialog.html', '/taskpane.html']) {
         expect((await framed(page, host, ADDRESS + path)).refused, path).toBe(true);
       }
+      for (const other of ALLOWED) expect((await framed(page, other, `${ADDRESS}/login`)).refused, other).toBe(true);
       await page.goto(`${ADDRESS}/login`);
       await expect(page.locator('input[type="password"]')).toBeVisible();
     } finally {
