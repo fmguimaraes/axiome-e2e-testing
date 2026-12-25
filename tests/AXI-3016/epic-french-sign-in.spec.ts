@@ -5,7 +5,7 @@ import { FrenchTexts } from './harness/french';
 import type { WordVersion } from './harness/fakeOffice';
 import { ApiCaller, createStudy, type Study } from './harness/study';
 import { WordFile } from './harness/wordFile';
-import { PANE_ORIGIN, WordWindow } from './harness/wordWindow';
+import { PANE_ORIGIN, serveOffice, WordWindow } from './harness/wordWindow';
 
 /**
  * AXI-3016 — NFR4, first part: what the pane says in French when it cannot start or nobody can sign
@@ -80,7 +80,10 @@ test.describe('AXI-3016 — French texts of start and sign-in', { tag: ['@SI-010
     const dialog = await word.fillSignIn({ ...study.writer, password: 'Not-the-password-1!' });
     await french.areShown(dialog, 'signIn.wrongCredentials');
 
-    const alone = await openAlone(browser, '/dialog.html');
+    // Microsoft's script starts here outside Office; its stand-in does too, and says another language than the browser.
+    const alone = await openAlone(browser, '/dialog.html', (page) =>
+      serveOffice(page.context(), { language: 'en-US', wordApi: 9, host: '', dialogError: null }),
+    );
     await french.areShown(alone, 'signIn.invalidRequest');
     await alone.context().close();
   });
