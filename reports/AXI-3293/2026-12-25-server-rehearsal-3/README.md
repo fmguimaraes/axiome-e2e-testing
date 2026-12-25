@@ -19,7 +19,7 @@ The second try was stopped by hand once the second fault was known.
 
 ## Memory
 
-Peak of the whole rehearsal. At least 30% must be spare.
+At least 30% must be spare. These are not the peaks of the whole rehearsal: they were read partway through it, and those of the Word panel at its end. The first try that morning (`server-first-try.log`) measured more for some services, most of all the proxy (60 of 128 MB) and the report service (117 of 1,024 MB). All stay under 70%.
 
 | Service | Peak | Limit | Used |
 | --- | --- | --- | --- |
