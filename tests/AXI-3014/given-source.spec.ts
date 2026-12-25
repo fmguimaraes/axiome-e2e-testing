@@ -35,7 +35,7 @@ test.describe('The source a person gave', { tag: ['@SI-088', '@SI-093', '@SI-090
     expect(first.of('19'), 'the rules alone name no cell').toMatchObject({ isSourceGiven: false, source: null });
     expect(first.run.counts.verifiedGiven).toBe(0);
     await space.open(page, 'scientist', `/proof-map/${first.run.id}`);
-    await (await lookedUp(page, reader(page).getByRole('button', { name: /^19, / }))).click();
+    await (await lookedUp(page, reader(page).locator(`[data-claim-id="${first.of('19').id}"]`))).click();
     await page.getByRole('button', { name: /Pick another cell/ }).click();
     const picker = page.getByRole('dialog', { name: 'Pick another cell' });
     await picker.getByLabel('Find a table').fill('14.3.2');
@@ -43,7 +43,7 @@ test.describe('The source a person gave', { tag: ['@SI-088', '@SI-093', '@SI-090
     await picker.getByRole('button', { name: /^17 \(13\.8\), Nasopharyngitis/ }).click();
     await picker.getByRole('button', { name: 'Check against this cell' }).click();
     await expect(picker).toHaveCount(0);
-    await expect(reader(page).getByRole('button', { name: /^19, Mismatch/ }), 'compared with that cell, and wrong').toBeVisible();
+    await expect(reader(page).locator(`[data-claim-id="${first.of('19').id}"]`), 'compared with that cell, and wrong').toHaveAccessibleName(/^19, Mismatch/);
 
     // The writer corrects the number, and changes another number of the same sentence.
     const second = await check(draft('smokers', '17', OTHER_ARM));
@@ -54,7 +54,7 @@ test.describe('The source a person gave', { tag: ['@SI-088', '@SI-093', '@SI-090
     expect(second.run.counts.verifiedGiven).toBe(1);
     await space.open(page, 'scientist', `/proof-map/${second.run.id}`);
     await expect(page.getByTestId('coverage')).toContainText('Source given by a person for 1 of the numbers found');
-    await (await lookedUp(page, reader(page).getByRole('button', { name: /^17, .*source given by a person/ }))).click();
+    await (await lookedUp(page, reader(page).locator(`[data-claim-id="${kept.id}"]`))).click();
     await expect(page.getByTestId('claim-pane')).toContainText('A person named that cell; the rules compared the number with it.');
 
     // EC9: nobody has read the cell for women.
@@ -64,7 +64,7 @@ test.describe('The source a person gave', { tag: ['@SI-088', '@SI-093', '@SI-090
     expect(open.likelySource, 'the former cell is asked about').toMatchObject({ agreement: 'agrees', cells: [{ cellId: kept.source!.cellId, value: '17' }] });
     expect(third.run.counts.verifiedGiven).toBe(0);
     await space.open(page, 'scientist', `/proof-map/${third.run.id}`);
-    await (await lookedUp(page, reader(page).getByRole('button', { name: /^17, / }))).click();
+    await (await lookedUp(page, reader(page).locator(`[data-claim-id="${open.id}"]`))).click();
     await expect(page.getByTestId('claim-pane')).toContainText('women');
     await expect(page.getByTestId('coverage')).not.toContainText('Source given by a person');
   });

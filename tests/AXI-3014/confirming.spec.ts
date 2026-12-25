@@ -23,7 +23,15 @@ const ALLOWED = [
 
 const act = (page: Page) => page.getByTestId('confirm-statement');
 const pressed = (page: Page) => page.locator('[data-claim-id][aria-pressed="true"]');
-const prove = async (page: Page, sentence: string) => (await lookedUp(page, page.getByRole('button', { name: `Prove it: ${sentence}` }))).focus().then(() => page.keyboard.press('Enter'));
+/** By keyboard. The page may draw the row anew while the report still moves: the button is then looked up once more. */
+const prove = async (page: Page, sentence: string) => {
+  const button = page.getByRole('button', { name: `Prove it: ${sentence}` });
+  await expect(async () => {
+    await (await lookedUp(page, button)).focus({ timeout: 2_000 });
+    await expect(button.first()).toBeFocused({ timeout: 1_000 });
+  }).toPass({ timeout: 60_000 });
+  await page.keyboard.press('Enter');
+};
 const select = async (page: Page, id: string) => (await lookedUp(page, page.locator(`[data-claim-id="${id}"]`))).click();
 
 test.describe('A person confirms a statement', { tag: ['@SI-088', '@SI-010', '@SI-090', '@SI-093'] }, () => {
@@ -91,6 +99,10 @@ test.describe('A person confirms a statement', { tag: ['@SI-088', '@SI-010', '@S
     await page.keyboard.press('Alt+Enter');
     await expect(verified).toContainText(`${numbers.length} of ${inScope} verified by a person`);
     await expect(page.getByTestId('coverage-found'), 'what the rules found stays as it was').toContainText(`${found} of ${inScope}`);
+    // FR22: how many numbers and where, never which words or values.
+    const ids = { report_document_id: report.report.id, verification_run_id: report.run.id };
+    const propsOf = (name: string) => (sent(name) as Array<{ props: object }>).map(({ props }) => props);
+    await expect.poll(() => propsOf('statement_confirmed')).toEqual([{ ...ids, number_count: numbers.length, place: 'sentence' }]);
     expect(await confirmedIds(report), 'these numbers and no other').toEqual(numbers.map(({ id }) => id).sort());
 
     await page.reload();
@@ -103,11 +115,8 @@ test.describe('A person confirms a statement', { tag: ['@SI-088', '@SI-010', '@S
     await expect(verified).toContainText(`${numbers.length - 1} of ${inScope} verified by a person`);
     expect(await confirmedIds(report)).toEqual(numbers.slice(1).map(({ id }) => id).sort());
 
-    // FR22: how many numbers and where, never which words or values.
-    const ids = { report_document_id: report.report.id, verification_run_id: report.run.id };
-    const propsOf = (name: string) => (sent(name) as Array<{ props: object }>).map(({ props }) => props);
     await expect.poll(() => propsOf('confirmation_withdrawn')).toEqual([{ ...ids, claim_id: numbers[0].id, number_count: 1, place: 'sentence' }]);
-    expect(propsOf('statement_confirmed')).toEqual([{ ...ids, number_count: numbers.length, place: 'sentence' }]);
+    expect(propsOf('statement_confirmed'), 'told once').toHaveLength(1);
   });
 
   test('FR32 — a wrong number of the sentence is left out of the act and named, and stays a mismatch', async ({ page }) => {
@@ -127,7 +136,7 @@ test.describe('A person confirms a statement', { tag: ['@SI-088', '@SI-010', '@S
     const report = await checked('One row');
     const rowOf = ({ cellId }: { cellId?: string | null }) => /^(.*#r\d+)c\d+$/s.exec(cellId ?? '')?.[1];
     type InTable = Confirmable & { cellId: string | null };
-    const inTables = ((await report.claims()) as InTable[]).filter(({ sentenceAnchor, status }) => sentenceAnchor === null && status === 'verified');
+    const inTables = ((await report.claims()) as InTable[]).filter(({ sentenceAnchor, status }) => sentenceAnchor === null && status === 'verified').filter(rowOf); // the size in a column heading stands in no row
     const first = inTables.find((claim) => inTables.filter((other) => rowOf(other) === rowOf(claim)).length > 1)!;
     const row = inTables.filter((claim) => rowOf(claim) === rowOf(first));
     await open(page, report);

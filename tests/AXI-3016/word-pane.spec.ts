@@ -313,8 +313,15 @@ test.describe('The annotated copy, where Word takes no add-in', { tag: ['@SI-018
     const sentenceOf = (id: string) => files[DOCUMENT].toString().match(new RegExp(`<w:commentRangeStart w:id="${id}"/>(.*?)<w:commentRangeEnd w:id="${id}"/>`, 's'))![1].replace(/<[^>]*>/g, '');
     const { paragraphs } = await space.outline(report.id);
     const sentences = paragraphs.flatMap(({ sentences: own }) => own);
-    const wanted = (await space.claims(run.id)).filter(({ status }) => ['mismatch', 'unmatched'].includes(status)).map(({ sentenceAnchor }) => sentences.find(({ anchor }) => anchor === sentenceAnchor)!.text);
-    expect(comments.map(([, id]) => sentenceOf(id).trim()).sort()).toEqual(wanted.map((text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')).sort());
+    const findings = (await space.claims(run.id)).filter(({ status }) => ['mismatch', 'unmatched'].includes(status));
+    const wanted = findings.flatMap(({ sentenceAnchor }) => sentences.filter(({ anchor }) => anchor === sentenceAnchor).map(({ text }) => text));
+    // A number of a table stands in no sentence: its comment is on its cell, or on the heading of its column.
+    const inTables = findings.filter(({ sentenceAnchor }) => sentenceAnchor === null);
+    const marked = comments.map(([, id]) => sentenceOf(id).trim());
+    const cells = marked.filter((text) => !wanted.includes(text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')));
+    expect(cells).toHaveLength(inTables.length);
+    for (const { text } of inTables) expect(cells.some((cell) => cell.includes(text)), `the cell or heading with ${text}`).toBe(true);
+    expect(marked.filter((text) => !cells.includes(text)).sort()).toEqual(wanted.map((text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')).sort());
     expect(comments.find(([, id]) => sentenceOf(id).includes('63.1'))![0].replace(/<[^>]*>/g, '')).toContain('61.3');
     expect(paragraphsOf(copy.data)).toEqual(paragraphsOf(DRAFT));
     await expect.poll(() => sent('report_annotated_copy_exported')).toHaveLength(1);

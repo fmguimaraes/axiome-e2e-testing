@@ -1,5 +1,7 @@
 import { expect, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import { spawn, type ChildProcess } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PASSWORD } from '../../AXI-3009/harness/agents-local';
 import { paragraphsOf } from './word-file';
@@ -16,11 +18,20 @@ const BUILT_FOR = 'http://localhost:3000';
 export const TENANT = process.env.PANE_TENANT ?? BUILT_FOR;
 const SERVED = 'http://localhost:3100';
 
-/** Serves the pane as its own `localhost` environment. */
+/**
+ * Serves the pane as its own `localhost` environment, over http also where the developer has made the
+ * certificates of the add-in: the server looks for them in the home folder, so it gets an empty one.
+ */
 export async function servePane(): Promise<ChildProcess> {
-  const server = spawn(process.execPath, [join(ADDIN_SRC!, 'node_modules/vite/bin/vite.js'), '--mode', 'localhost'], { cwd: ADDIN_SRC, stdio: 'ignore' });
+  const env = { ...process.env, HOME: mkdtempSync(join(tmpdir(), 'pane-home-')) };
+  const server = spawn(process.execPath, [join(ADDIN_SRC!, 'node_modules/vite/bin/vite.js'), '--mode', 'localhost'], { cwd: ADDIN_SRC, env, stdio: 'ignore' });
   const answers = () => fetch(`${SERVED}/taskpane.html`).then(({ ok }) => ok, () => false);
-  await expect.poll(answers, { timeout: 60_000 }).toBe(true);
+  try {
+    await expect.poll(answers, { timeout: 60_000 }).toBe(true);
+  } catch (error) {
+    server.kill();
+    throw error;
+  }
   return server;
 }
 
