@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { NO_STACK, PASSWORD, type Person } from '../AXI-3009/harness/agents-local';
 import { wordFileOf } from '../AXI-3013/harness/docx';
 import { ReportSpace, signatory } from '../AXI-3013/harness/reports';
-import { EDGES, edgeDelivery, FAILED_TRIES, largeDelivery, lateProgram, logPath, NAMESAKE, programPath, tableOf, threeDeliveries, type Edge } from './harness/edges';
+import { EDGES, edgeDelivery, FAILED_TRIES, largeDelivery, lateProgram, LISTS, logPath, manyLists, NAMESAKE, programPath, tableOf, threeDeliveries, type Edge } from './harness/edges';
 import { Evidence, openCard, passportOf, refresh, statuses, stepOf, type Checked, type Passport } from './harness/passport';
 import { CASES, DAY, HAS_MACRO, NO_MACRO, SENTENCES } from './harness/sas';
 import { HAS_DOCKER, NO_DOCKER, rowsOf } from './harness/stack';
@@ -137,15 +137,54 @@ test.describe('The edge cases of SAS evidence', { tag: ['@SI-087', '@SI-088', '@
     expect(rows('report_run_evidence_readings', 'delivery_id')).toEqual(readings);
   });
 
-  test('NFR5 AXI-3216 AXI-3217 — the evidence of 300 logs, 300 programs and 300 tables is read in under five minutes', async () => {
+  test('NFR5 EC27 AXI-3216 AXI-3217 AXI-3358 — the evidence of 300 logs, 300 programs and 300 tables is read in under five minutes, and its runs are listed in pages', async ({ page }) => {
     test.setTimeout(480_000);
     const space = await ReportSpace.open(person, 'Many SAS runs');
     const began = Date.now();
     const answer = await space.send('/deliveries', largeDelivery(), 'tables.zip');
     expect(answer.ok(), await answer.text()).toBe(true);
     const { delivery } = (await answer.json()) as { delivery: { id: string } };
-    const found = await new Evidence(space, delivery.id).until('read', 300_000);
+    const large = new Evidence(space, delivery.id);
+    const found = await large.until('read', 300_000);
     expect(Date.now() - began, 'the upload included').toBeLessThan(300_000);
-    expect(found.proposals).toHaveLength(300);
+    expect(found).toMatchObject({ totals: { proposals: 300, notProposed: 0 } });
+    const pages = [found];
+    for (let after = found.nextAfter; after; after = pages.at(-1)!.nextAfter) pages.push(await large.proposals(after));
+    expect(pages.map(({ proposals }) => proposals.length)).toEqual([100, 100, 100]);
+    expect(new Set(pages.flatMap(({ proposals }) => proposals.map(({ programId }) => programId))).size).toBe(300);
+
+    await space.open(page, 'scientist', '?tab=external-runs');
+    await page.getByRole('button', { name: 'Find runs in the logs' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Find runs in the logs' });
+    const listed = dialog.getByRole('list', { name: 'Runs found in the logs' }).getByRole('checkbox');
+    await expect(dialog).toContainText('Shown: 100 of 300 runs found');
+    await expect(listed).toHaveCount(100);
+    await dialog.getByRole('button', { name: 'Show more' }).click();
+    await expect(dialog).toContainText('Shown: 200 of 300 runs found');
+    await dialog.getByRole('button', { name: 'Show more' }).click();
+    await expect(listed).toHaveCount(300);
+    await expect(dialog.getByRole('button', { name: 'Show more' })).toHaveCount(0);
+  });
+
+  test('FR22 EC26 AXI-3358 — a delivery with more checksum lists than a run may have files gets its run, with the list that matters, and says how many are left out', async ({ page }) => {
+    const space = await ReportSpace.open(person, 'Many checksum lists');
+    const document = await space.addReport(wordFileOf(SENTENCES.recorded));
+    const lists = new Evidence(space, (await space.addTables(manyLists(), 'lists.zip')).id);
+    const { proposals, notProposed } = await lists.until('read');
+    expect(notProposed).toEqual([]);
+    expect(proposals).toMatchObject([{ omittedChecksumLists: LISTS - 1 }]);
+    expect(proposals[0].evidence.map(({ path }) => path).sort()).toEqual(['checksums.txt', logPath('otherDelivery'), programPath('otherDelivery')].sort());
+
+    await space.open(page, 'scientist', '?tab=external-runs');
+    await page.getByRole('button', { name: 'Find runs in the logs' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Find runs in the logs' });
+    await expect(dialog).toContainText(`${LISTS - 1} checksum lists of this delivery are not attached`);
+    await dialog.getByRole('button', { name: 'Choose all' }).click();
+    await dialog.getByRole('button', { name: 'Register 1 run' }).click();
+    await expect(dialog).toHaveCount(0);
+
+    const at: Checked = { space, document, delivery: { id: lists.deliveryId }, run: await space.verify(document.id, lists.deliveryId) };
+    await refresh(at);
+    expect(statuses(await passportOf(at, SENTENCES.recorded))).toMatchObject({ cell: 'verified', run: 'corroborated', snapshot: 'corroborated' });
   });
 });
