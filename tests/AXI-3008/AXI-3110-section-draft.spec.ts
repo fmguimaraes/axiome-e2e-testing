@@ -1,15 +1,16 @@
 import { expect, test } from '@playwright/test';
 import { NO_STACK, openAs, PASSWORD, Person } from '../AXI-3009/harness/agents-local';
 import { API, listOf, read } from '../AXI-3006/harness/runs';
+import { ReportSpace } from '../AXI-3013/harness/reports';
+import { TABLES } from '../AXI-3223/harness/planted';
 import { hasReaders, NO_READERS, unspaced, wordsOf, type Named } from './harness/exports';
 import { mark, saysItsOrigin } from './harness/marks';
 import { administrator, approve, proposalOf, proposeWith, refused, reject, whoIs } from './harness/proposals';
 
 interface Check { id: string; passed: boolean }
 interface Plain { approvedBy: string | null; assistantOrigin: Array<{ kind: string; id: string; label: string; origins: Array<{ runId: string; approvedByName: string }> }> | null }
-const REQUEST = 'Draft the study patients section in “Clinical study report AXB-301”';
 
-/** The drafts of the study that the stack is seeded with, by address. Another study has no tables to draft from. */
+/** The drafts of the project, by address. */
 async function draftsOf(person: Person): Promise<string[]> {
   const root = `${API}/projects/${person.place.projectId}/report-spaces`;
   const found: string[] = [];
@@ -18,6 +19,13 @@ async function draftsOf(person: Person): Promise<string[]> {
     found.push(...drafts.map((draft) => `${root}/${id}/section-drafts/${draft.id}`));
   }
   return found;
+}
+
+/** In a report space of its own: an assistant sees the 50 newest of a project, and other tests leave many. */
+async function requestFor(person: Person): Promise<string> {
+  const space = await ReportSpace.open(person, 'Drafted section');
+  await space.addTables(TABLES);
+  return `Draft the study patients section in “${space.name}”`;
 }
 
 test.describe('AXI-3008 the mark of a drafted section', { tag: ['@SI-018', '@SI-092'] }, () => {
@@ -30,7 +38,7 @@ test.describe('AXI-3008 the mark of a drafted section', { tag: ['@SI-018', '@SI-
     const [author, approver] = [await whoIs(scientist), await whoIs(admin)];
     expect(author.name, 'two people, so that one cannot pass for the other').not.toBe(approver.name);
     const { projectId } = scientist.place;
-    const { runId, proposal } = await proposeWith(scientist, projectId, 'draft-results-section', REQUEST);
+    const { runId, proposal } = await proposeWith(scientist, projectId, 'draft-results-section', await requestFor(scientist));
     expect((await approve(admin, proposal.id)).ok()).toBe(true);
     const { entity } = (await proposalOf(scientist, proposal.id)).decisions.find(({ outcome }) => outcome === 'applied')!;
     expect(entity).toMatchObject({ kind: 'section_draft' });
@@ -60,7 +68,7 @@ test.describe('AXI-3008 the mark of a drafted section', { tag: ['@SI-018', '@SI-
   test('AXI-3110: a proposed section that is rejected is stored nowhere, so nothing of it can be exported', async () => {
     const scientist = await Person.scientist();
     const before = await draftsOf(scientist);
-    const { proposal } = await proposeWith(scientist, scientist.place.projectId, 'draft-results-section', REQUEST);
+    const { proposal } = await proposeWith(scientist, scientist.place.projectId, 'draft-results-section', await requestFor(scientist));
     expect((await reject(scientist, proposal.id, 'Not this section.')).ok()).toBe(true);
     expect(await draftsOf(scientist)).toEqual(before);
   });

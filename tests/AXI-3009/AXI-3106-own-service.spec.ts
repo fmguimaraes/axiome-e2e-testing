@@ -4,7 +4,7 @@ import { recordDecision } from '../AXI-3019/harness/people';
 import { makePerson, makeWorld, platformAt } from '../AXI-3010/harness/world';
 import { inside, newWord, NO_STACK, PASSWORD, Person, searchOnPage, signIn } from './harness/agents-local';
 import { addPaper, indexed, memoryOf, openMemory, textFile } from './harness/memory';
-import { withOrganizationService } from './harness/organization-service';
+import { organizationServiceRefusing, withOrganizationService } from './harness/organization-service';
 import { rowsOf, storeOf, stores } from './harness/stores';
 
 /**
@@ -41,16 +41,24 @@ test.describe('The memory with other settings of its service', { tag: ['@SI-084'
     });
   });
 
-  test('AXI-3097: with a region outside the EU no meaning is computed, the page says so, and papers are found by their words', async ({ page }) => {
+  test('NFR3 (AXI-3097), AC12 (AXI-3295) — with a region outside the EU for the meaning of papers, the service refuses to start and names the setting', async () => {
+    for (const region of ['us-east-1', 'eu-west-2']) {
+      const { status, said } = await organizationServiceRefusing({ PROJECT_MEMORY_EMBEDDINGS: 'bedrock', PROJECT_MEMORY_EMBEDDINGS_REGION: region });
+      expect(status, `${region}: it ended by itself, with an error`).toBeGreaterThan(0);
+      expect(said).toContain(`PROJECT_MEMORY_EMBEDDINGS_REGION must be in the EU, not ${region}`);
+    }
+  });
+
+  test('AXI-3097: where no meaning is computed, the page says so, and papers are found by their words', async ({ page }) => {
     const world = await makeWorld();
     try {
-      await withOrganizationService({ PROJECT_MEMORY_EMBEDDINGS: 'bedrock', PROJECT_MEMORY_EMBEDDINGS_REGION: 'us-east-1' }, async () => {
+      await withOrganizationService({ PROJECT_MEMORY_EMBEDDINGS: 'off' }, async () => {
         const word = newWord();
         const { person, project } = world;
         const id = await addPaper(person, textFile(`${word}.txt`, `Arm A was dosed at noon, code ${word}.`));
         expect((await indexed(person, id)).status).toBe('indexed');
         const { index } = await read<{ index: object }>(person.api.get(memoryOf(project.id, 'papers')));
-        expect(index).toMatchObject({ mode: 'keyword', problems: ['embeddings_not_allowed'], passages: 1, embedded: 0 });
+        expect(index).toMatchObject({ mode: 'keyword', problems: ['embeddings_off'], passages: 1, embedded: 0 });
         expect(rowsOf(storeOf(person.place.organizationId), project.id)).toMatchObject({ memory_passages: 1, memory_passage_vectors: 0 });
         await openMemory(page, world, world.who, 'papers');
         await expect(page.getByText('Papers are found by words only for now.')).toBeVisible();

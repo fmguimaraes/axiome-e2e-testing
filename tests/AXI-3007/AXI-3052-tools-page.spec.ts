@@ -153,7 +153,7 @@ test.describe('Agents > Tools', { tag: ['@SI-031', '@SI-010', '@SI-083'] }, () =
     await expect(page.getByTestId('agent-tool-row')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Export catalogue' })).toHaveCount(0);
     await page.goto('/');
-    await expect(page.getByRole('link', { name: 'Overview', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Workspaces', exact: true })).toBeVisible(); // the menu is there
     await expect(page.getByRole('link', { name: 'Agents', exact: true }), 'not in his menu').toHaveCount(0);
   });
 
