@@ -23,6 +23,9 @@ const QC_OUTPUT_FIELDS = [
   { key: 'qc_fail_reasons', type: 'string[]', description: 'QC failure reason codes' },
 ];
 
+/** Every `QC_RULE` must declare what a failed guard does (`requiresGuardOutput`); same values as the seeded IMM-QC-12. */
+const QC_GUARD_OUTPUT = { confidenceCap: 0.4, requireHumanReview: true };
+
 function ruleDefinition() {
   return {
     attributeEvaluations: [
@@ -38,6 +41,7 @@ function ruleDefinition() {
     ],
     expression: { type: 'LEAF', evaluationId: 'e2e-arm-floor' },
     outputFields: QC_OUTPUT_FIELDS,
+    guardOutput: QC_GUARD_OUTPUT,
     guidance: COMPLETE_GUIDANCE,
   };
 }
@@ -72,6 +76,8 @@ export async function servedWorkspaceArmRule(api: Api, world: ReviewWorld, scope
 async function approveAsSecondUser(world: ReviewWorld, scope: QcScope, ruleId: string): Promise<void> {
   const role = await world.role('axi2760-reviewer', ['rule:read', 'rule:publish']);
   const reviewer = await world.actor('axi2760-reviewer', role);
+  // AXI-2735: a workspace invite is refused for a user who belongs to no organization.
+  await send(world.admin, 'post', `/api/v1/organizations/${scope.orgId}/department-users`, { userId: reviewer.userId });
   await send(world.admin, 'post', `/api/v1/workspaces/${scope.workspaceId}/members`, {
     userId: reviewer.userId,
     organizationId: scope.orgId,
