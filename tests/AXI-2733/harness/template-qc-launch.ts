@@ -6,7 +6,7 @@ import { asList, sleep, workspaceHeader, type Api } from '../../AXI-1400/harness
 import type { Tenant } from '../../AXI-1400/harness/seed';
 import { anchorDataset, type AnchoredDataset } from '../../AXI-1604/harness/anchor-dataset';
 import { drainGoverned } from '../../AXI-2308/harness/opening-templates';
-import { ok } from './qc-run-scope';
+import { QC_OPERATION, ok } from './qc-run-scope';
 
 /**
  * AXI-2761 (epic AXI-2733, area R-H — RBRC FR5, FR6, FR7, FR17, FR22; design note AXI-2759 §3, §8):
@@ -31,6 +31,7 @@ const FIXTURES_DIR = join(process.cwd(), 'tests', 'AXI-2733', 'fixtures');
 const PROFILE_ID = 'immuno_oncology';
 const WIZARD_RUNS = '/api/v1/guided-analysis/wizard-runs';
 const POLL_MS = 2_000;
+const TERMINAL_RUN = new Set(['COMPLETED', 'FAILED', 'CANCELLED']);
 
 export const SUBJECT_COLUMN = 'patient_id';
 export const T1_QUESTION = 'Does score differ between A and B?';
@@ -137,33 +138,47 @@ export async function launchAndSettle(api: Api, scope: TemplateScope, body: unkn
   return { runId: res.body.runId, planId: res.body.planId, viewAnalysisId: res.body.viewAnalysisId, status };
 }
 
-/** The governed run's status once the RUN itself (not only its nodes) has reached a terminal state. */
-export async function settledRun(api: Api, scope: TemplateScope, runId: string): Promise<any> {
-  const url = `/api/v1/governed-execution/status?projectId=${scope.projectId}&runId=${runId}`;
+/**
+ * Sign the run's interpretation off, then wait for the RUN itself to end. A guided run parks at
+ * `AWAITING_APPROVAL` on its `<runId>__interpretation` node until a person decides, so it never
+ * completes on its own. The terminal state is the governed `status` (`COMPLETED|FAILED|CANCELLED`);
+ * `runStatus` is a different field (the page badge: `declared|running|ok|degraded|failed`).
+ */
+export async function signOffAndComplete(api: Api, scope: TemplateScope, launch: Launch): Promise<any> {
+  await ok(api.post('/api/v1/governed-execution/resolve', {
+    projectId: scope.projectId, runId: launch.runId, nodeId: `${launch.runId}__interpretation`, approved: true, note: 'AXI-2761 e2e',
+  }, scope.headers), 'sign off the interpretation');
+  const url = `/api/v1/governed-execution/status?projectId=${scope.projectId}&runId=${launch.runId}`;
   let body: any = null;
   for (let i = 0; i < 60; i++) {
     body = (await api.get(url, scope.headers)).body;
-    if (['COMPLETED', 'FAILED', 'CANCELLED'].includes(body?.runStatus)) return body;
+    if (TERMINAL_RUN.has(body?.status)) return body;
     await sleep(POLL_MS);
   }
-  throw new Error(`governed run ${runId} never reached a terminal run status: ${JSON.stringify(body)}`);
+  throw new Error(`governed run ${launch.runId} never reached a terminal status: ${JSON.stringify(body)}`);
 }
 
-/** The compiled plan the launch ran (the plan list carries the plan JSON). */
-export async function planOf(api: Api, scope: TemplateScope, planId: string): Promise<any> {
-  const res = await api.get(`/api/v1/guided-analysis/plans?projectId=${scope.projectId}&planId=${planId}`, scope.headers);
-  expect(res.status, JSON.stringify(res.body)).toBe(200);
-  const rows = (res.body?.data ?? res.body?.plans ?? res.body) as any[];
-  const row = Array.isArray(rows) ? rows.find((p) => p.id === planId || p.planId === planId) : rows;
-  expect(row, `plan ${planId} is listed`).toBeTruthy();
-  return row.plan ?? row.planJson ?? row;
-}
-
-/** The plan's `qc_check` nodes, keyed by the rule code each cites. */
-export function qcNodesOf(plan: any): Record<string, any> {
-  return Object.fromEntries(
-    (plan.nodes as any[]).filter((n) => n.nodeType === 'qc_check').map((n) => [n.params?.ruleCode, n]),
-  );
+/**
+ * The QC checks this launch ran, keyed by rule code: the full rule-run record of every
+ * `qc.rule_gate` run whose snapshot belongs to the launch's own analysis.
+ *
+ * Read from the runs, not from the plan: no route serves a wizard launch's compiled nodes. The launch
+ * stores no `GuidedAnalysisPlan` row, so `GET /guided-analysis/plans` never lists it, and
+ * `POST /opening-templates/compile` compiles a plan with a different `planId`. A run records what
+ * its check node bound (`operationParams.columnBindings`) and the snapshot it read.
+ */
+export async function qcChecksOf(api: Api, scope: TemplateScope, launch: Launch): Promise<Record<string, any>> {
+  const snapshots = asList((await ok(api.get(`/api/v1/view-analyses/${launch.viewAnalysisId}/snapshots?page=1&limit=100`, scope.headers), 'snapshots of the launch')));
+  const snapshotIds = new Set(snapshots.map((s: any) => s.id));
+  const runs = await projectRuns(api, scope, { operationId: QC_OPERATION });
+  const own = runs.filter((r) => snapshotIds.has(r.snapshotId));
+  const byCode: Record<string, any> = {};
+  for (const run of own) {
+    const { ruleCode } = await qcSummaryOfRun(api, scope, run);
+    expect(byCode[ruleCode], `${ruleCode} ran once in this launch`).toBeUndefined();
+    byCode[ruleCode] = run;
+  }
+  return byCode;
 }
 
 /** Every rule run in the scope's project for this rule (or operation), newest first, as full records. */

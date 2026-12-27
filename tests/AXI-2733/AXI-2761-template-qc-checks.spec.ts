@@ -7,13 +7,12 @@ import {
   declareBatchPartition,
   launchAndSettle,
   makeTemplateScope,
-  planOf,
   projectRuns,
-  qcNodesOf,
+  qcChecksOf,
   qcSummaryOfRun,
   replayBody,
   saveAsWorkflow,
-  settledRun,
+  signOffAndComplete,
   t1Body,
 } from './harness/template-qc-launch';
 
@@ -66,20 +65,17 @@ test.describe('AXI-2761 R-H - template-declared QC checks on the result (API, re
     // Act
     const launch = await launchAndSettle(api, scope, t1Body(scope));
 
-    // Assert - the plan carries the declared check, bound to the grouping slot and the mapped subject key.
-    const run = await settledRun(api, scope, launch.runId);
-    expect(run.runStatus, JSON.stringify(run)).toBe('COMPLETED');
-    const checks = qcNodesOf(await planOf(api, scope, launch.planId));
+    // Assert - the launch ran exactly the declared check, bound to the grouping slot and the mapped subject key.
+    const run = await signOffAndComplete(api, scope, launch);
+    expect(run.status, JSON.stringify(run)).toBe('COMPLETED');
+    const checks = await qcChecksOf(api, scope, launch);
     expect(Object.keys(checks)).toEqual(['IMM-QC-12']);
-    expect(checks['IMM-QC-12'].params).toMatchObject({
-      qualifiesResult: true,
-      columnBindings: { 'min_arm_subjects.grouping': 'arm', 'min_arm_subjects.subject': SUBJECT_COLUMN },
-    });
+    const check = checks['IMM-QC-12'];
+    expect(check.ruleId).toBe(immQc12);
+    expect(check.operationParams.columnBindings).toEqual({ 'min_arm_subjects.grouping': 'arm', 'min_arm_subjects.subject': SUBJECT_COLUMN });
     // ...and its QC run read the SAME snapshot the Mann-Whitney U result read.
     const [result] = await projectRuns(api, scope, { operationId: MANN_WHITNEY });
-    const [check] = await projectRuns(api, scope, { ruleId: immQc12 });
     expect(result, 'a Mann-Whitney U run exists').toBeTruthy();
-    expect(check, 'an IMM-QC-12 run exists').toBeTruthy();
     expect(check.snapshotId).toBe(result.snapshotId);
     const qc = await qcSummaryOfRun(api, scope, check);
     expect(qc.resolvedAttributes).toContain('min_arm_subjects');
@@ -96,16 +92,25 @@ test.describe('AXI-2761 R-H - template-declared QC checks on the result (API, re
     const launch = await launchAndSettle(api, scope, t1Body(scope));
 
     // Assert
-    const run = await settledRun(api, scope, launch.runId);
-    expect(run.runStatus, JSON.stringify(run)).toBe('COMPLETED');
-    const checks = qcNodesOf(await planOf(api, scope, launch.planId));
+    const run = await signOffAndComplete(api, scope, launch);
+    expect(run.status, JSON.stringify(run)).toBe('COMPLETED');
+    const checks = await qcChecksOf(api, scope, launch);
     expect(Object.keys(checks).sort()).toEqual(['IMM-QC-02', 'IMM-QC-12']);
-    expect(checks['IMM-QC-02'].params).toMatchObject({ qualifiesResult: true, columnBindings: { batch_variance_explained: 'score' } });
+    const batch = checks['IMM-QC-02'];
+    expect(batch.ruleId).toBe(immQc02);
+    expect(batch.operationParams.columnBindings).toEqual({ batch_variance_explained: 'score' });
     const [result] = await projectRuns(api, scope, { operationId: MANN_WHITNEY });
-    const [batch] = await projectRuns(api, scope, { ruleId: immQc02 });
-    expect(batch, 'an IMM-QC-02 run exists').toBeTruthy();
+    expect(result, 'a Mann-Whitney U run exists').toBeTruthy();
     expect(batch.snapshotId).toBe(result.snapshotId);
-    expect((await qcSummaryOfRun(api, scope, batch)).ruleCode).toBe('IMM-QC-02');
+    const qc = await qcSummaryOfRun(api, scope, batch);
+    // The run accounts for the attribute the check is about, whether it could evaluate it or not.
+    expect([...qc.resolvedAttributes, ...qc.notEvaluated], JSON.stringify(qc)).toContain('batch_variance_explained');
+    // Reported, not pinned: whether a batch partition WITHOUT a site partition is enough to evaluate
+    // the rule is an open owner question (AXI-1709's both-partitions test against RBRC FR22).
+    test.info().annotations.push({
+      type: 'IMM-QC-02 verdict',
+      description: JSON.stringify({ verdict: qc.verdict, notEvaluated: qc.notEvaluated, resolvedAttributes: qc.resolvedAttributes }),
+    });
   });
 
   test('FR7 EC3 - a refused IMM-QC-12 fails only its own step; the result step succeeds and the run completes @SI-045 @SI-047', async () => {
@@ -116,15 +121,16 @@ test.describe('AXI-2761 R-H - template-declared QC checks on the result (API, re
     const launch = await launchAndSettle(api, scope, t1Body(scope));
 
     // Assert
-    const run = await settledRun(api, scope, launch.runId);
-    const plan = await planOf(api, scope, launch.planId);
-    const checkNode = qcNodesOf(plan)['IMM-QC-12'];
-    const resultNode = (plan.nodes as any[]).find((n) => n.operation?.operationId === MANN_WHITNEY);
-    const statusOf = (nodeId: string) => (run.nodes as any[]).find((n) => n.nodeId === nodeId);
-    expect(statusOf(checkNode.id)?.status, JSON.stringify(run.nodes)).toBe('FAILED');
-    expect(String(statusOf(checkNode.id)?.error)).toContain('qc_include');
-    expect(statusOf(resultNode.id)?.status, JSON.stringify(run.nodes)).toBe('SUCCEEDED');
-    expect(run.runStatus, JSON.stringify(run)).toBe('COMPLETED');
+    const run = await signOffAndComplete(api, scope, launch);
+    expect(run.status, JSON.stringify(run)).toBe('COMPLETED');
+    // Exactly one step failed, with the reason only a QC run gives; every other step, the result's included, succeeded.
+    const nodes = run.nodes as any[];
+    const failed = nodes.filter((n) => n.status === 'FAILED');
+    expect(failed, JSON.stringify(nodes)).toHaveLength(1);
+    expect(String(failed[0].error)).toContain('qc_include');
+    expect(nodes.filter((n) => n !== failed[0]).map((n) => n.status), JSON.stringify(nodes)).toEqual(['SUCCEEDED', 'SUCCEEDED', 'SUCCEEDED']);
+    const [result] = await projectRuns(api, scope, { operationId: MANN_WHITNEY });
+    expect(result?.status, 'the Mann-Whitney U result was computed').toBe('SUCCEEDED');
     // The refusal is a refusal to RUN, never a recorded verdict: no IMM-QC-12 run row exists.
     expect(await projectRuns(api, scope, { ruleId: immQc12 })).toEqual([]);
   });
@@ -139,16 +145,15 @@ test.describe('AXI-2761 R-H - template-declared QC checks on the result (API, re
     const replay = await launchAndSettle(api, scope, replayBody(scope, savedTemplateId));
 
     // Assert - the replayed check binds no subject key the recorded steps did not record (FR102)...
-    const replayRun = await settledRun(api, scope, replay.runId);
-    expect(replayRun.runStatus, JSON.stringify(replayRun)).toBe('COMPLETED');
-    const check = qcNodesOf(await planOf(api, scope, replay.planId))['IMM-QC-12'];
-    expect(check, 'the replayed plan carries the declared check').toBeTruthy();
-    expect(check.params.columnBindings).toBeUndefined();
+    const replayRun = await signOffAndComplete(api, scope, replay);
+    expect(replayRun.status, JSON.stringify(replayRun)).toBe('COMPLETED');
+    const bound = (await qcChecksOf(api, scope, first))['IMM-QC-12'];
+    expect(bound?.operationParams?.columnBindings, 'the first launch bound the subject key').toMatchObject({ 'min_arm_subjects.subject': SUBJECT_COLUMN });
+    const replayed = (await qcChecksOf(api, scope, replay))['IMM-QC-12'];
+    expect(replayed, 'the replay ran the declared check').toBeTruthy();
+    expect(replayed.operationParams?.columnBindings, JSON.stringify(replayed.operationParams)).toBeUndefined();
     // ...so its QC run degrades and names the attribute it could not evaluate, never a pass.
-    const runs = await projectRuns(api, scope, { ruleId: immQc12 });
-    const unbound = runs.find((r) => !r.operationParams?.columnBindings?.['min_arm_subjects.subject']);
-    expect(unbound, `an unbound IMM-QC-12 run exists among ${runs.length}`).toBeTruthy();
-    const qc = await qcSummaryOfRun(api, scope, unbound);
+    const qc = await qcSummaryOfRun(api, scope, replayed);
     expect(qc.verdict, JSON.stringify(qc)).toBe('degrade');
     expect(qc.notEvaluated.length, JSON.stringify(qc)).toBeGreaterThan(0);
     expect(qc.resolvedAttributes).not.toContain('min_arm_subjects');
