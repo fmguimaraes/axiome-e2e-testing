@@ -5,7 +5,7 @@ import { choose, gotoSettled } from '../AXI-2308/harness/new-analysis';
 /**
  * AXI-2853 (epic AXI-2733 — Plan Before Data FR19 as amended; found by AXI-2608): the Study page
  * variables card never saves a blank-named variable row to the SAP draft. "+ Add field" opens a
- * LOCAL row that is saved only once it carries a name and a label; an in-place edit that blanks a
+ * LOCAL row that is saved only once it carries a name (a blank label takes the name); an in-place edit that blanks a
  * name is refused on the card with its reason; switching a variable to a grouping role declares
  * `levels: []`, so the save is admitted. The class under test: no card write is ever answered
  * `422 SAP_CONTENT_INVALID`. Scenarios: `axiome-docs/manual-e2e/AXI-2733-Investigator-SAP-Follow-Ups.md`
@@ -116,7 +116,7 @@ test.afterAll(async () => {
 });
 
 test.describe('AXI-2853 variables card: no blank variable row reaches the SAP draft @SI-066 @SI-042', () => {
-  test('FR19 AXI-2853.1 "+ Add field" opens a local row; nothing is saved until it has a name and a label, then one admitted save', async ({ page }) => {
+  test('FR19 AXI-2853.1 "+ Add field" opens a local row; nothing is saved until it has a name (a blank label takes the name), then one admitted save', async ({ page }) => {
     // Arrange
     observeDraftWrites(page);
     await signInInvestigator(page);
@@ -124,30 +124,24 @@ test.describe('AXI-2853 variables card: no blank variable row reaches the SAP dr
     const rowsBefore = await variableRows(page).count();
     const savesBefore = fieldWrites().length;
 
-    // Act — open the local row, leave it blank, cancel; then open it again and name it
+    // Act — open the local row, leave it blank (confirm disabled); a name with no label is enough
+    // to admit it (FR19 amended: a blank label takes the name) — confirm it with no label typed.
     await choose(page, 'sap-variables-add-field');
     await expect(page.getByTestId('sap-variables-new-field')).toBeVisible();
     await expect(page.getByTestId('sap-variables-new-field-confirm')).toBeDisabled();
     await page.getByTestId('sap-variables-new-field-name').fill('arm');
-    await expect(page.getByTestId('sap-variables-new-field-confirm')).toBeDisabled();
-    await choose(page, 'sap-variables-new-field-cancel');
-    await expect(page.getByTestId('sap-variables-new-field')).toHaveCount(0);
-    expect(fieldWrites().length, 'a blank or half-named row is never saved').toBe(savesBefore);
-    await expect(variableRows(page)).toHaveCount(rowsBefore);
-
-    await choose(page, 'sap-variables-add-field');
-    await page.getByTestId('sap-variables-new-field-name').fill('arm');
-    await page.getByTestId('sap-variables-new-field-label').fill('Treatment arm');
+    await expect(page.getByTestId('sap-variables-new-field-confirm')).toBeEnabled();
     await choose(page, 'sap-variables-new-field-confirm');
 
-    // Assert — exactly one save, admitted, and the named row is shown
+    // Assert — exactly one save, admitted, and the row shows the name as its label
     await expect(variableRows(page)).toHaveCount(rowsBefore + 1, { timeout: 15_000 });
     await expect.poll(() => fieldWrites().length, { timeout: 15_000 }).toBe(savesBefore + 1);
     const save = fieldWrites().at(-1) as DraftWrite;
     expect(save.status, save.body).toBeLessThan(300);
     expect(writes.filter((w) => w.status === 422), 'no 422 SAP_CONTENT_INVALID').toEqual([]);
     await expect(page.getByTestId('sap-variables-new-field')).toHaveCount(0);
-    await expect(variableRows(page).last()).toContainText('Treatment arm');
+    const newId = (await variableRows(page).last().getAttribute('data-testid')) as string;
+    await expect(page.getByTestId(`${newId}-label`)).toContainText('arm');
   });
 
   test('FR19 AXI-2853.2 blanking a variable name in place is refused on the card with its reason; nothing is saved', async ({ page }) => {
